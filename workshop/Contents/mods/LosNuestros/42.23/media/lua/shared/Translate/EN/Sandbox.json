@@ -95,5 +95,7 @@
     "Sandbox_LosNuestros_EsperaSubir": "Espera al subir",
     "Sandbox_LosNuestros_EsperaSubir_tooltip": "Segundos que espera el conductor a que suban todos. Quien no llegue va a pie.",
     "Sandbox_LosNuestros_CargarMaletero": "Usar el maletero",
-    "Sandbox_LosNuestros_CargarMaletero_tooltip": "En las misiones lejanas, lo encontrado va al maletero y pueden traer más."
+    "Sandbox_LosNuestros_CargarMaletero_tooltip": "En las misiones lejanas, lo encontrado va al maletero y pueden traer más.",
+    "Sandbox_LosNuestros_RespetarPuestos": "Respetar los puestos",
+    "Sandbox_LosNuestros_RespetarPuestos_tooltip": "Con Knox Dominion, quien lidera o guarda una región no recibe órdenes que lo saquen de allí. Apagado, deja el puesto y obedece."
 }

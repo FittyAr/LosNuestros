@@ -89,3 +89,13 @@ Haz una copia de la partida antes: si algo falla aquí, se puede perder un coche
    lo encontrado en el maletero.
 5. Repite guardando y cargando la partida con el grupo fuera.
 6. Con el coche encerrado o sin salida, deben rendirse y seguir a pie.
+
+## Knox Dominion
+
+Solo en una partida creada con su comienzo.
+
+1. Envía a alguien a una región tuya desde la radio de mando. En el panel debe leerse «De camino a…» y,
+   al llegar, «De guardia en…» o «Lidera…».
+2. Dale la orden «Esperar»: debe estar apagada y decir que tiene un puesto. El rol sí se puede cambiar.
+3. Apaga «Respetar los puestos» y repite: obedece y Knox Dominion deja de contarlo en esa región.
+4. En «Misiones» debe leerse la región en la que estás. Marca una zona de una facción en guerra: el mapa avisa.

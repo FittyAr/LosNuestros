@@ -21,6 +21,12 @@ local function prepararCapa()
         if p.hora ~= nil then o.hour = p.hora end
         return o
     end
+    function Capa:recount()
+        LOSMapPick.recount(self)
+        local r = self.rect
+        local region = r and Puente.regionEn((r.x1 + r.x2) / 2, (r.y1 + r.y2) / 2)
+        if region and region.trato == "guerra" and not self.warn then self.warn = LN.T("Region_Guerra", region.nombre, region.dueno) end
+    end
     function Capa:onSend()
         if not self.rect then return end
         local r, hora, p = self.rect, self.hour, self.pendiente

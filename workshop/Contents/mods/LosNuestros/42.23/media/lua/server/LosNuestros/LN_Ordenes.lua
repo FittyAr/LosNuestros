@@ -9,6 +9,7 @@ require "LosNuestros/LN_Conducta"
 require "LosNuestros/LN_Busqueda"
 require "LosNuestros/LN_Base"
 require "LosNuestros/LN_Misiones"
+require "LosNuestros/LN_PuenteKnox"
 
 local Ordenes = {}
 LN.Ordenes = Ordenes
@@ -46,6 +47,19 @@ function VIAS.base(o, ids, jugador, vias)
     return n + m, rechazo
 end
 
+-- Quien tenía un puesto en una región de Knox Dominion lo deja si la orden cambió lo que hace.
+-- mandar() da la orden y devuelve lo mismo que una vía.
+local function relevando(personas, mandar)
+    local antes = {}
+    for _, p in ipairs(personas) do if p.puesto then antes[p.id] = LN.Puente.ordenDe(p.id) or {} end end
+    local n, rechazo = mandar()
+    for id, a in pairs(antes) do
+        local b = LN.Puente.ordenDe(id) or {}
+        if a.kind ~= b.kind or a.x ~= b.x or a.y ~= b.y then LN.Puente.dejarPuesto(id) end
+    end
+    return n, rechazo
+end
+
 -- Se marca la zona y, al confirmar, sale quien aún pueda recibir la orden.
 function VIAS.mapa(o, ids, jugador)
     local exigir = LN.Config.valor("ExigirContacto")
@@ -54,7 +68,7 @@ function VIAS.mapa(o, ids, jugador)
         for _, id in ipairs(LN.Puente.miembros()) do sigue[id] = true end
         for _, id in ipairs(ids) do if sigue[id] then personas[#personas + 1] = LN.Puente.integrante(id, jugador) end end
         local e = Ordenes.evaluar(o, personas, #personas, exigir)
-        LN.Misiones.salir(e.pueden, zona, hora)
+        relevando(personas, function() return LN.Misiones.salir(e.pueden, zona, hora) end)
     end)
     return abierto and #ids or 0
 end
@@ -124,6 +138,9 @@ local SIN_CUERPO = { orden = true, base = true, conducta = true, salida = true, 
 -- Decisiones de organización: no hace falta que te oigan.
 local SIN_CONTACTO = { rol = true, liberar = true, turno = true }
 
+-- Vías que sacan a alguien de donde está.
+local MUEVE = { orden = true, base = true, asignar = true, salida = true, mapa = true, descanso = true }
+
 local function porCantidad(o, n, total)
     if n == 0 then return "sinSeleccion" end
     if o.cuantos == "uno" and n ~= 1 then return "soloUno" end
@@ -135,6 +152,10 @@ end
 local function porPersona(o, p, exigir)
     if SIN_CONTACTO[o.via] then return nil end
     if p.perdido then return "perdido" end
+    if MUEVE[o.via] and p.puesto then
+        if p.puesto == "viaje" or p.puesto == "espia" then return "deEncargo" end
+        if LN.Config.valor("RespetarPuestos") then return "enPuesto" end
+    end
     if o.cerca and p.via ~= "voz" then return "lejos" end
     if o.via == "regresar" and not p.salida then return "noEstaFuera" end
     if not p.via then
@@ -195,7 +216,7 @@ function Ordenes.dar(idOrden, ids, jugador)
     end)
     local e = Ordenes.evaluar(o, personas, #miembros, LN.Config.valor("ExigirContacto"))
     if not e.ok then return { ok = false, motivo = e.motivo, enviados = 0, pedidos = #personas } end
-    local n, rechazo = VIAS[o.via](o, e.pueden, jugador, vias)
+    local n, rechazo = relevando(MUEVE[o.via] and o.via ~= "mapa" and personas or {}, function() return VIAS[o.via](o, e.pueden, jugador, vias) end)
     LN.info("Orden %s: %d de %d", o.id, n, #personas)
     return {
         ok = n > 0, enviados = n, pedidos = #personas, texto = rechazo,

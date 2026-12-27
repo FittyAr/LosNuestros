@@ -9,7 +9,8 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 > **En desarrollo.** Ya están el panel, las órdenes, la radio, los roles, la conducta ante los
 > zombis, el trato con otros supervivientes, la búsqueda de objetos, la base
-> autónoma y las misiones de grupo, a pie o en coche. Falta la integración con Knox Dominion ([hoja de ruta](CLAUDE.md#hoja-de-ruta)). Todavía no está en el Workshop.
+> autónoma, las misiones de grupo, a pie o en coche, y la integración con Knox Dominion. Falta la guía
+> dentro del juego ([hoja de ruta](CLAUDE.md#hoja-de-ruta)). Todavía no está en el Workshop.
 
 ## Requisitos
 
@@ -73,6 +74,12 @@ Enhanced puede descargarlo solo.
 
 En «Grupos guardados», un clic en el nombre elige a su gente y el icono de la derecha mete o saca a los
 elegidos. La zona de cada misión se dibuja en el mapa. Lejos de ti la búsqueda se calcula, como arriba.
+
+### Knox Dominion
+
+Si juegas con su comienzo, el panel muestra quién lidera o guarda cada región, y a esas personas no se
+les dan órdenes que las saquen de allí salvo que apagues «Respetar los puestos». «Misiones» dice de
+quién es la región en la que estás y el mapa avisa si la zona marcada está en guerra contigo.
 
 ### Conducta ante los zombis
 

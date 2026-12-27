@@ -92,7 +92,7 @@ function Puente.contactosRadio(jugador)
         local nivel = los().Standing.level(e.owner)
         lista[#lista + 1] = {
             clave = "r" .. e.key, llamada = e.key, radio = true, nivel = nivel, enemigos = nivel == "hostile",
-            nombre = e.owner.known and los().Standing.nameOf(e.owner) or nil,
+            nombre = Puente.faccionDe and Puente.faccionDe(e.speaker) or e.owner.known and los().Standing.nameOf(e.owner) or nil,
             distancia = math.floor(e.dist + 0.5), presentes = {}, armados = 0, rendidos = 0,
         }
     end

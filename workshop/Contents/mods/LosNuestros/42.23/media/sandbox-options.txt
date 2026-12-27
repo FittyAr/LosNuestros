@@ -56,6 +56,12 @@ option LosNuestros.MisionesEnMapa
     page = LosNuestros, translation = LosNuestros_MisionesEnMapa,
 }
 
+option LosNuestros.RespetarPuestos
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_RespetarPuestos,
+}
+
 option LosNuestros.RadioCoche
 {
     type = integer, min = 10, max = 60, default = 30,

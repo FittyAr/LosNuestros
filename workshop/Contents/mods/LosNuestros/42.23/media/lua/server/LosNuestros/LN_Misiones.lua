@@ -150,7 +150,8 @@ end
 
 --- Lo que muestra la página de misiones para las personas elegidas.
 function Misiones.ver(ids)
-    local t = { coche = verCoche(ids or {}), grupos = LN.Puente.tiene("grupos") and LN.Puente.grupos() or {}, lista = #LN.Busqueda.lista(), salidas = {}, informes = LN.copiar(LN.Salidas.informes()) }
+    local yo = getSpecificPlayer(0)
+    local t = { region = LN.Puente.regionEn(yo:getX(), yo:getY()), coche = verCoche(ids or {}), grupos = LN.Puente.tiene("grupos") and LN.Puente.grupos() or {}, lista = #LN.Busqueda.lista(), salidas = {}, informes = LN.copiar(LN.Salidas.informes()) }
     for _, s in ipairs(LN.Salidas.abiertas()) do t.salidas[#t.salidas + 1] = LN.Salidas.ver(s) end
     return t
 end

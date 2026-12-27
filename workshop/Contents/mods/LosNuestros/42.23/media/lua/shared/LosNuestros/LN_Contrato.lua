@@ -62,4 +62,10 @@ LN.CONTRATO = {
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 
+-- Knox Dominion es opcional: sin alguna de estas funciones, el mod sigue como si no estuviera.
+LN.CONTRATO_KNOX = {
+    "FactionWar.on", "FactionWar.state", "FactionWar.zoneAt", "FactionWar.zone", "FactionWar.zoneName", "FactionWar.ownerOf", "FactionWar.ownerName",
+    "FactionWar.isRebel", "FactionWar.hostileToPlayer", "FactionWar.releasePerson",
+}
+
 return LN.CONTRATO

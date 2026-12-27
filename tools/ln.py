@@ -76,9 +76,10 @@ def rutas_contrato():
 
 def definida(ruta, codigo):
     """¿Algún archivo define LastOnesStanding.<ruta>? Resuelve los alias locales de cada archivo."""
-    *tabla, funcion = ruta.split(".")
+    knox = ruta.startswith("FactionWar.")
+    *tabla, funcion = ruta.removeprefix("FactionWar.").split(".")
     for texto in codigo:
-        alias = {"LOS", "LastOnesStanding"}
+        alias = {"FW", "FactionWar"} if knox else {"LOS", "LastOnesStanding"}
         for paso in tabla:
             nuevos = set()
             for a in alias:
@@ -103,7 +104,7 @@ def cmd_build():
 
 
 def cmd_contrato():
-    codigo = []
+    codigo, instalados = [], set()
     for mod_id, d in dependencias().items():
         carpeta = carpeta_mod(d["taller"], mod_id)
         if not carpeta:
@@ -111,9 +112,10 @@ def cmd_contrato():
             continue
         version = re.search(r"(?m)^modversion=(.*)$", (carpeta / "mod.info").read_text(encoding="utf-8", errors="replace"))
         print(f"[OK] {d['nombre']}: {version[1].strip() if version else '?'} (probado {d['probado']})")
-        if mod_id.startswith("LastOnesStanding"):
+        if mod_id.startswith("LastOnesStanding") or mod_id == "KnoxDominion":
+            instalados.add(mod_id)
             codigo += [f.read_text(encoding="utf-8", errors="replace") for f in (carpeta / "media/lua").rglob("*.lua")]
-    rutas = rutas_contrato()
+    rutas = [r for r in rutas_contrato() if "KnoxDominion" in instalados or not r.startswith("FactionWar.")]
     faltan = [r for r in rutas if not definida(r, codigo)]
     for r in faltan:
         print(f"[!!] Falta {r}")

@@ -653,5 +653,14 @@
     "IGUI_LosNuestros_Motivo_sinGasolina": "No hay gasolina para ir y volver",
     "IGUI_LosNuestros_Fase_encoche": "en coche",
     "IGUI_LosNuestros_FaseAyuda_encoche": "Va en el vehículo de la misión.",
-    "IGUI_LosNuestros_Salida_Maletero": "en el maletero: %1"
+    "IGUI_LosNuestros_Salida_Maletero": "en el maletero: %1",
+    "IGUI_LosNuestros_Puesto_lider": "Lidera %1",
+    "IGUI_LosNuestros_Puesto_guardia": "De guardia en %1",
+    "IGUI_LosNuestros_Puesto_viaje": "De camino a %1",
+    "IGUI_LosNuestros_Puesto_espia": "Espía en %1",
+    "IGUI_LosNuestros_Motivo_enPuesto": "Tiene un puesto en una región",
+    "IGUI_LosNuestros_Motivo_deEncargo": "Está de encargo para Knox Dominion",
+    "IGUI_LosNuestros_Region_libre": "de nadie",
+    "IGUI_LosNuestros_Region_Ayuda": "La región de Knox Dominion en la que estás y quién la controla.",
+    "IGUI_LosNuestros_Region_Guerra": "%1 es de %2, en guerra contigo."
 }

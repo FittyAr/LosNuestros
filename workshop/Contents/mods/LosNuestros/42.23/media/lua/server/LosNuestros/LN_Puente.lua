@@ -164,6 +164,7 @@ function Puente.integrante(id, jugador)
         distancia = x and y and math.floor(IsoUtils.DistanceTo(jugador:getX(), jugador:getY(), x, y) + 0.5) or nil,
     }
     if not t.oficio then t.oficio = nil end
+    t.puesto, t.region = Puente.puestoDe(id)
     if npc then
         local st = npc:getStats()
         t.salud = los().hp(npc)
@@ -176,7 +177,7 @@ function Puente.integrante(id, jugador)
         t.salud = h.overall and h.overall / 100 or nil
         t.hambre, t.sed, t.cansancio = s.HUNGER or 0, s.THIRST or 0, s.FATIGUE or 0
     end
-    t.actividad = t.perdido and LN.T("Haciendo_lost") or actividad(rec, npc and br, t.orden)
+    t.actividad = t.perdido and LN.T("Haciendo_lost") or t.puesto and LN.T("Puesto_" .. t.puesto, t.region) or actividad(rec, npc and br, t.orden)
     return t
 end
 

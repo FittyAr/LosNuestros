@@ -41,6 +41,10 @@ local function dibujarPersona(f, d, encima)
         cx = cx - lado - 3
         Tema.dibujarIcono(f, p.turno == "day" and "turnodia" or "turnonoche", cx, m, lado, C.tenue)
     end
+    if p.puesto then
+        cx = cx - lado - 3
+        Tema.dibujarIcono(f, "region", cx, m, lado, C.radio)
+    end
     if p.asignada then
         cx = cx - lado - 3
         Tema.dibujarIcono(f, "base", cx, m, lado, C.acento)

@@ -2,6 +2,19 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 0.9.0 (2026-12-27)
+
+Integración opcional con Knox Dominion. Probado solo con simulaciones.
+
+- El panel dice quién **lidera** o **guarda** una región, quién va de camino y quién espía.
+- **Respetar los puestos**: a esas personas no se les dan órdenes que las saquen de allí, ni salen por
+  las reservas. Con el ajuste apagado obedecen y dejan el puesto, como desde la radio de Knox Dominion.
+  Quien viaja o espía no recibe otras órdenes hasta terminar.
+- «Misiones» muestra la región en la que estás y quién la controla. Al marcar una zona en territorio en
+  guerra contigo, el mapa avisa.
+- Los grupos que responden por radio aparecen con el nombre de su facción.
+- Sin Knox Dominion, o en una partida sin su comienzo, nada cambia.
+
 ## 0.8.0 (2026-12-27)
 
 Vehículos en las misiones. Probado solo con simulaciones.

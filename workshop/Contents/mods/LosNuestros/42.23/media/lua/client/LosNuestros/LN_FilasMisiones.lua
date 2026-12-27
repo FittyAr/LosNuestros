@@ -11,6 +11,7 @@ local Comun, Busqueda, Comunidad = LN.UI.Filas, LN.UI.FilasBusqueda, LN.UI.Filas
 local Filas = {}
 LN.UI.FilasMisiones = Filas
 
+local TRATO = { tuya = C.bien, guerra = C.mal, otra = C.radio, libre = C.tenue }
 local PELIGRO = "PeligroMision"
 
 local function dibujarGrupo(f, d, encima)
@@ -60,6 +61,13 @@ function Filas.crear(datos, r, elegidos, valores, p)
     }
     if coche.nombre then
         t[5] = { dibujar = Comun.detalle, icono = "gasolina", nombre = LN.T("Mision_Deposito"), detalle = LN.T("Mision_PorCiento", tostring(math.floor(coche.gasolina * 100 + 0.5))) }
+    end
+    local region = datos.region
+    if region then
+        t[#t + 1] = {
+            dibujar = Comun.detalle, icono = "region", color = TRATO[region.trato], nombre = region.nombre, detalle = region.dueno or LN.T("Region_libre"),
+            colorDetalle = TRATO[region.trato], ayuda = LN.T("Region_Ayuda"),
+        }
     end
     for _, s in ipairs(datos.salidas) do
         if s.origen == "mision" then

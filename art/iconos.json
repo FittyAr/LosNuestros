@@ -41,5 +41,7 @@
 
     "mision": "map_search", "regresar": "keyboard_return", "grupo": "account_multiple", "asignargrupo": "account_multiple_plus", "peligro": "shield_alert",
 
-    "coche": "car", "gasolina": "gas_station", "maletero": "car_back"
+    "coche": "car", "gasolina": "gas_station", "maletero": "car_back",
+
+    "region": "flag"
 }

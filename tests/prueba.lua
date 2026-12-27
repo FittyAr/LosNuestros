@@ -752,6 +752,36 @@ prueba("coche: llegar y volver a la vista", function()
     J.sentar(1, v, 0) J.sentar(2, v, 1) paso() igual(llamadas("conduce")[1][3], 10) v.x = 12 J.finTrayecto(1, true, "there") igual(L.fichas[2].order.endWhy, "found", "sigue de vuelta a guardar")
 end)
 
+-- Knox Dominion -------------------------------------------------------------------------
+
+local function knox(sin)
+    local estado = { owners = { ["1"] = "player", ["2"] = "convicts" }, desks = { ["1"] = { stationed = { 2 } } } }
+    FactionWar = {
+        PLAYER = "player", on = function() return J.sinComienzo ~= true end, state = function() return estado end, zoneAt = function(x) return x < 100 and 1 or x < 1000 and 2 or 3 end,
+        zone = function(z) return { name = "Region" .. z } end, zoneName = function(n) return n end, ownerOf = function(z) return estado.owners[tostring(z)] end,
+        ownerName = function(o) return o == "player" and "Los mios" or "The Convicts" end, isRebel = function() return false end, hostileToPlayer = function(o) return o == "convicts" end,
+        releasePerson = function(id, rec) table.insert(J.llamadas, { "releva", id }) rec.fwLeaderOf = nil end,
+    }
+    if sin then FactionWar[sin] = nil end
+end
+
+prueba("knox: puestos", function()
+    empezar() knox() L.fichas[1].fwLeaderOf = 1 L.fichas[4].fwTravel = { to = 1 }
+    local r = LN.Canal.pedir("panel", { ids = { 1 } }) igual(r.integrantes[1].puesto, "lider") igual(r.integrantes[1].actividad, "Lidera Region1") igual(r.integrantes[2].puesto, "guardia")
+    igual(dar("esperar", { 1 }).motivo, "enPuesto") igual(dar("esperar", { 4 }).motivo, "deEncargo") igual(dar("rolmedico", { 1 }).ok, true, "el rol si")
+    LN.Config.fijar("RespetarPuestos", false) igual(dar("esperar", { 1 }).ok, true) igual(#llamadas("releva"), 1) igual(dar("esperar", { 4 }).motivo, "deEncargo", "de viaje no")
+    L.fichas[1].order = { kind = "follow" } J.sinComienzo = true LN.Config.fijar("RespetarPuestos", true) igual(dar("esperar", { 2 }).ok, true, "partida sin su comienzo") J.sinComienzo = nil
+    knox("zoneName") igual(dar("esperar", { 2 }).ok, true, "version distinta") igual(LN.Puente.regionEn(1, 1), nil) FactionWar = nil
+end)
+
+prueba("knox: regiones", function()
+    empezar() LN.Misiones.empezar() igual(LN.Canal.pedir("misiones").region, nil) knox()
+    local r = LN.Canal.pedir("misiones").region igual(r.nombre, "Region1") igual(r.trato, "tuya") igual(LN.Puente.regionEn(2000, 0).trato, "libre")
+    L.oyen = { { key = "f9", dist = 3, owner = { id = 9 }, speaker = { fwFaction = "convicts" } } } igual(LN.Puente.contactosRadio(J.jugador)[1].nombre, "The Convicts") L.oyen = {}
+    dar("mision", { 1 }) L.capa.rect = ZONA L.capa:recount() assert(string.find(L.capa.warn, "The Convicts")) L.capa.rect = { x1 = 1, x2 = 9, y1 = 1, y2 = 9 } L.capa.warn = nil L.capa:recount() igual(L.capa.warn, nil)
+    FactionWar = nil
+end)
+
 prueba("grupos guardados", function()
     empezar()
     igual(LN.Canal.pedir("agrupar", { nombre = "Alpha", ids = { 1, 2 } }), true) igual(#LN.Canal.pedir("misiones").grupos[1].ids, 2)

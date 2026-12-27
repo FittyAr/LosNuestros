@@ -36,7 +36,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
-                       LN_PuenteBase, LN_PuenteMisiones, LN_PuenteCoches (adaptador)
+                       LN_PuenteBase, LN_PuenteMisiones, LN_PuenteCoches, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
                        LN_Busqueda (lista)   LN_Salidas (quién está fuera y qué lleva)   LN_Base (reservas)
@@ -73,6 +73,8 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   la de verdad espera en `persona.orden`. Al perderse de vista, el coche es una tabla de `Cars.capture` en
   `viaje.datos`; `convoyAway` y `convoyCar` hacen que LOS los mueva deprisa y lo reponga. Un coche está en
   el mundo o guardado, nunca en los dos sitios: cualquier cambio aquí tiene que respetarlo.
+- **Knox Dominion.** Opcional: `LN_PuenteKnox` responde nil si falta, si le falta una función de
+  `LN.CONTRATO_KNOX` o si la partida no usa su comienzo (`FactionWar.on()`). Nada más debe depender de él.
 - **Estado.** Solo `LN_Estado.lua` toca `ModData`. Un cambio de formato sube `ESQUEMA` y añade su migración.
 - **Ajustes.** `LN_Config.lua`, `sandbox-options.txt` y `Sandbox.json` declaran lo mismo. Prioridad:
   partida, sandbox, valor por defecto.

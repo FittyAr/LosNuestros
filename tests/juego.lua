@@ -458,6 +458,7 @@ ISWorldMap = Base:derive("ISWorldMap")
 function ISWorldMap:render() end
 LOSMapPick = ISPanel:derive("LOSMapPick")
 function LOSMapPick:new(_, id) local o = Base.new(self, 0, 0, 800, 600) o.id, o.hour = id, 19 return o end
+function LOSMapPick:recount() end
 function LOSMapPick:closeMap() self.cerrado = true end
 ISLayoutManager = { RegisterWindow = function() end }
 NeatTool = { truncateText = function(s, w) assert(type(s) == "string") return #s * 8 <= w and s or string.sub(s, 1, math.max(0, math.floor(w / 8))) end }
