@@ -49,7 +49,8 @@ function Comunidad.repasar()
             local rol = LN.Roles.elegir(c, ocupados)
             if Comunidad.asignar(id, rol, false) then
                 ocupados[rol] = (ocupados[rol] or 0) + 1
-                LN.Puente.anunciar(LN.T("Rol_Nuevo", LN.Puente.nombre(id), LN.T("Orden_rol" .. rol)))
+                -- Aparte: un fallo al mostrarlo no debe dejar a los demás sin rol.
+                LN.intentar("Anunciar rol", LN.Puente.anunciar, LN.T("Rol_Nuevo", LN.Puente.nombre(id), LN.T("Orden_rol" .. rol)))
             end
         end
     end

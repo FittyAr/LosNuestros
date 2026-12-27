@@ -59,7 +59,7 @@ function instanceof(o) return o ~= nil and o ~= false end
 function getGameTime() return { getWorldAgeHours = function() return J.hora or 100 end } end
 function getCell() return { getZombieList = function() return J.lista(J.zombis or {}) end } end
 function addSound(_, _, _, _, r) J.llamadas[#J.llamadas + 1] = { "ruido", r } end
-HaloTextHelper = { addText = function(_, s, color) assert(color, "falta el color") J.llamadas[#J.llamadas + 1] = { "halo", s } end }
+HaloTextHelper = { addGoodText = function(_, s) J.llamadas[#J.llamadas + 1] = { "halo", s } end }
 CharacterStat = { HUNGER = "h", THIRST = "s", FATIGUE = "c" }
 IsoUtils = { DistanceTo = function(a, b, c, d) return math.sqrt((a - c) ^ 2 + (b - d) ^ 2) end }
 local nucleo = { getGoodHighlitedColor = function() return {} end, getVersion = function() return J.version or "42.23.0 abc" end, getScreenWidth = function() return J.tamano[1] end, getScreenHeight = function() return J.tamano[2] end }

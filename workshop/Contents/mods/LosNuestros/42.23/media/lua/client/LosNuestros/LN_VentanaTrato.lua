@@ -1,4 +1,4 @@
--- Acceso rápido para tratar con otros supervivientes, pensado para usarlo con prisa:
+-- Acceso rápido para tratar con otros supervivientes y con tu grupo, pensado para usarlo con prisa:
 -- una columna corta, un número por acción y nada que escribir.
 -- Solo muestra copias y envía pedidos por LN.Canal.
 
@@ -7,6 +7,7 @@ require "ISUI/ISLayoutManager"
 require "LosNuestros/LN_Tema"
 require "LosNuestros/LN_Canal"
 require "LosNuestros/LN_Tratos"
+require "LosNuestros/LN_Panel"
 
 local Tema = LN.Tema
 local C = Tema.COLOR
@@ -18,7 +19,7 @@ local LINEAS_PIE = 3
 
 local ASPECTO = {
     hostil = { "hostil", C.mal }, pidiendo = { "hora", C.regular }, tregua = { "paz", C.regular },
-    calma = { "encuentro", C.bien }, radio = { "radio", C.radio },
+    calma = { "encuentro", C.bien }, radio = { "radio", C.radio }, mios = { "integrantes", C.acento },
 }
 
 function Ventana:new()
@@ -46,7 +47,7 @@ function Ventana:actualizar()
     self.elegido = self.datos.elegido
     local m = Tema.margen
     self.filasY = m * 4 + Tema.filaOrden + Tema.FH
-    self.pieY = self.filasY + #self.datos.acciones * Tema.filaOrden + m
+    self.pieY = self.elegido and self.filasY + #self.datos.acciones * Tema.filaOrden + m or m
     self:setHeight(self.pieY + Tema.FH * LINEAS_PIE + m)
     self:setY(math.max(0, math.min(self:getY(), getCore():getScreenHeight() - self.height)))
 end
@@ -68,11 +69,18 @@ local function motivoDe(clave) return LN.TO("Motivo_" .. tostring(clave)) or LN.
 function Ventana:hacer(n)
     local a = self.datos.acciones[n]
     if not a then return end
-    local nombre = LN.T("Trato_" .. a.id)
+    local d = LN.Tratos.porId[a.id]
+    local nombre = LN.T(d.texto)
     if not a.ok then return self:decir(LN.T("Resultado_No", nombre, motivoDe(a.motivo)), C.mal) end
+    if d.abre == "panel" then
+        self:setVisible(false)
+        return LN.Panel.abrir()
+    end
     local r = LN.Canal.pedir("trato", { accion = a.id, contacto = self.datos.elegido })
     if not r then self:decir(LN.T("Resultado_Fallo"), C.mal)
-    elseif not r.ok then self:decir(LN.T("Resultado_No", nombre, motivoDe(r.motivo)), C.mal)
+    elseif not r.ok then self:decir(LN.T("Resultado_No", nombre, r.texto or motivoDe(r.motivo)), C.mal)
+    elseif r.enviados and r.enviados < r.pedidos then self:decir(LN.T("Resultado_Parcial", nombre, tostring(r.enviados), tostring(r.pedidos)) .. " " .. (r.texto or motivoDe(r.motivo)), C.regular)
+    elseif r.enviados then self:decir(LN.T("Resultado_Si", nombre, tostring(r.enviados)), C.bien)
     elseif r.aviso then self:decir(LN.T("TratoAviso_" .. r.aviso), C.regular)
     else self:decir(LN.T("Resultado_Hecho", nombre), C.bien) end
     self:actualizar()
@@ -90,7 +98,7 @@ local function estadoDe(c)
     local s = c.situacion
     if s == "tregua" or s == "pidiendo" then return LN.T("Situacion_" .. s, tostring(c.quedan or 0)) end
     if s == "hostil" and c.saqueadores then return LN.T("Situacion_saqueadores") end
-    if s == "hostil" then return LN.T("Situacion_hostil") end
+    if s == "hostil" or s == "mios" then return LN.T("Situacion_" .. s) end
     return LN.TO("Nivel_" .. tostring(c.nivel)) or LN.T("Nivel_neutral")
 end
 
@@ -110,11 +118,11 @@ function Ventana:dibujarCabecera(c, i)
     x = x + lado + m
     local derecha = varios and w - m * 2 - lado or w - m * 2
     if varios then derecha = derecha - Tema.textoDerecha(self, LN.T("Panel_Parcial", tostring(i), tostring(#self.datos.contactos)), derecha, y, w / 4, C.apagado) - m end
-    Tema.texto(self, c.nombre or LN.T("Trato_Desconocidos"), x, y, derecha - x, C.texto)
+    Tema.texto(self, c.nombre or LN.T(c.situacion == "mios" and "Trato_LosMios" or "Trato_Desconocidos"), x, y, derecha - x, C.texto)
     -- Segunda línea: cómo están las cosas, cuántos son y a qué distancia.
     y = alto + m * 2
     local dx = w - m * 2
-    dx = dx - Tema.textoDerecha(self, LN.T("Panel_Distancia", tostring(c.distancia)), dx, y, w / 4, C.tenue) - m
+    if c.distancia then dx = dx - Tema.textoDerecha(self, LN.T("Panel_Distancia", tostring(c.distancia)), dx, y, w / 4, C.tenue) - m end
     local mini = Tema.iconoMini
     local function cuenta(icono, n, color)
         if n < 1 then return end
@@ -137,7 +145,7 @@ function Ventana:dibujarAccion(n, a, y, encima)
     local x = m * 3 + Tema.FH
     Tema.dibujarIcono(self, d.icono, x, y + (alto - Tema.icono) / 2, Tema.icono, a.ok and d.riesgo and C.regular or color)
     x = x + Tema.icono + m
-    local ancho = Tema.texto(self, LN.T("Trato_" .. a.id), x, ty, w - x - m * 2, color)
+    local ancho = Tema.texto(self, LN.T(d.texto), x, ty, w - x - m * 2, color)
     local nota, tono = nil, C.apagado
     if not a.ok then nota = motivoDe(a.motivo)
     elseif a.posible then
@@ -164,7 +172,7 @@ function Ventana:render()
     local m = Tema.margen
     local c, i = self:contacto()
     if not c then
-        Tema.parrafo(self, LN.T("Trato_Nadie"), m * 2, m * 2, self.width - m * 4, C.tenue, 3)
+        Tema.parrafo(self, LN.T("Trato_Nadie"), m * 2, self.pieY, self.width - m * 4, C.tenue, 3)
         return
     end
     self:dibujarCabecera(c, i)
@@ -173,7 +181,7 @@ function Ventana:render()
     -- Pie: la ayuda de lo que señalas; si no, el último resultado o la nota de la situación.
     local texto, color = LN.TO("SituacionAyuda_" .. c.situacion), C.tenue
     if self.mensaje and getTimestampMs() < self.mensajeHasta then texto, color = self.mensaje, self.mensajeColor end
-    if encima then texto, color = LN.T("TratoAyuda_" .. self.datos.acciones[encima].id), C.tenue end
+    if encima then texto, color = LN.T(LN.Tratos.porId[self.datos.acciones[encima].id].ayuda), C.tenue end
     if texto then Tema.parrafo(self, texto, m * 2, self.pieY, self.width - m * 4, color, LINEAS_PIE) end
 end
 

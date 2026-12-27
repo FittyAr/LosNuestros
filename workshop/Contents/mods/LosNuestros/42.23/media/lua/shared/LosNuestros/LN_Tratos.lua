@@ -1,8 +1,10 @@
--- Lo que se puede hacer con gente ajena al grupo: solo datos.
+-- Lo que ofrece la ventana rápida con cada contacto: solo datos.
 --   en       situaciones en las que aparece (ver LN.Encuentros)
 --   alcance  distancia máxima; nil si no importa
 --   parte    grupo de LN.CONTRATO que necesita
 --   riesgo   se marca como arriesgada
+--   orden    orden de LN.Catalogo para todo tu grupo
+--   abre     ventana que abre la interfaz, sin pasar por la lógica
 --   aparece  condición extra para mostrarse (campo del contacto)
 -- El orden fija el número de cada acción dentro de su situación.
 
@@ -49,13 +51,27 @@ Tratos.LISTA = {
     { id = "radionoticias", en = { radio = true }, parte = "radioAjena", pregunta = "news" },
     { id = "radiodonde", en = { radio = true }, parte = "radioAjena", pregunta = "where" },
     { id = "radioayuda", en = { radio = true }, parte = "radioAjena", pregunta = "help" },
+
+    -- Tu grupo entero
+    { id = "miosseguir", en = { mios = true }, orden = "seguir" },
+    { id = "miosesperar", en = { mios = true }, orden = "esperar" },
+    { id = "miosvigilar", en = { mios = true }, orden = "vigilar" },
+    { id = "miosvolver", en = { mios = true }, orden = "volver" },
+    { id = "miosconmigo", en = { mios = true }, orden = "conmigo" },
+    { id = "miosretirada", en = { mios = true }, orden = "retirada" },
+    { id = "miosaltofuego", en = { mios = true }, orden = "altofuego" },
+    { id = "miosfuego", en = { mios = true }, orden = "fuego" },
+    { id = "miosagacharse", en = { mios = true }, orden = "agacharse" },
+    { id = "abrirpanel", en = { mios = true }, abre = "panel", icono = "integrantes" },
 }
 
 Tratos.MAXIMO = 10 -- Teclas 1 a 9 y 0.
 
 Tratos.porId = {}
 for _, a in ipairs(Tratos.LISTA) do
-    a.icono = a.icono or a.id
+    a.icono = a.icono or a.orden or a.id
+    a.texto = a.orden and "Orden_" .. a.orden or "Trato_" .. a.id
+    a.ayuda = a.orden and "Ayuda_" .. a.orden or "TratoAyuda_" .. a.id
     Tratos.porId[a.id] = a
 end
 

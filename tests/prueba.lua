@@ -276,13 +276,13 @@ local function perdona(id, blanco) return J.pesos.spares(false, { id = id, targe
 prueba("contactos: enemigos primero y agrupados", function()
     encuentro()
     local v = ver()
-    igual(#v.contactos, 2) igual(v.contactos[1].clave, "fbanda") igual(v.contactos[1].cuantos, 2) igual(v.contactos[1].situacion, "hostil")
+    igual(#v.contactos, 3) igual(v.contactos[3].clave, "mios") igual(v.contactos[1].clave, "fbanda") igual(v.contactos[1].cuantos, 2) igual(v.contactos[1].situacion, "hostil")
     igual(v.elegido, "fbanda") igual(v.contactos[2].situacion, "calma") assert(accion(v, "alto").ok) igual(accion(v, "paz"), nil)
     v = ver("s20") igual(v.elegido, "s20") assert(accion(v, "unirse").ok) igual(accion(v, "unirse").posible, 55) igual(accion(v, "obligar"), nil)
     assert(LN.Canal.esSimple(v))
     local r = LN.Canal.pedir("resumen") igual(r.hay, 2) igual(r.enemigos, true)
-    J.ciego = true J.reloj = J.reloj + 60000 v = ver() igual(#v.contactos, 2, "a un enemigo cercano se le puede gritar")
-    L.grupos.banda.hostilePlayer = nil J.reloj = J.reloj + 60000 igual(#ver().contactos, 1)
+    J.ciego = true J.reloj = J.reloj + 60000 v = ver() igual(#v.contactos, 3, "a un enemigo cercano se le puede gritar")
+    L.grupos.banda.hostilePlayer = nil J.reloj = J.reloj + 60000 igual(#ver().contactos, 2)
 end)
 
 prueba("posibilidad con sentido comun", function()
@@ -364,23 +364,47 @@ prueba("rendiciones", function()
     J.ciego = true igual(trato("rendirme", "fbanda").motivo, "nadieTeVe")
 end)
 
+prueba("la ventana rapida incluye a los nuestros", function()
+    grupo()
+    L.grupo = { 1 }
+    local v = ver()
+    igual(#v.contactos, 1) igual(v.elegido, "mios") igual(v.contactos[1].nombre, "Ana Perez") igual(v.contactos[1].distancia, 3)
+    igual(LN.Canal.pedir("resumen").hay, 0, "el aviso es solo para ajenos")
+    igual(trato("miosesperar", "mios").enviados, 1) igual(L.fichas[1].order.kind, "wait")
+    L.grupo = { 1, 2, 3, 4 }
+    v = ver() igual(v.contactos[1].nombre, nil) igual(v.contactos[1].cuantos, 4)
+    local r = trato("miosseguir", "mios") igual(r.enviados, 3) igual(r.pedidos, 4) igual(r.motivo, "sinRadio")
+    L.base = false igual(accion(ver(), "miosvolver").motivo, "sinBase")
+    igual(trato("saludar", "mios").motivo, "cambio") igual(trato("miosseguir", "fbanda").motivo, "ausente")
+    L.grupo = {} igual(#ver().contactos, 0)
+end)
+
+prueba("un aviso que falla no deja a nadie sin rol", function()
+    grupo()
+    local antes = HaloTextHelper.addGoodText
+    HaloTextHelper.addGoodText = function() error("aviso de prueba") end
+    LN.Comunidad.repasar()
+    HaloTextHelper.addGoodText = antes
+    for _, id in ipairs(L.grupo) do assert(LN.Comunidad.rolDe(id), id) end
+end)
+
 prueba("todos los tratos se pueden ejecutar", function()
     for _, a in ipairs(LN.Tratos.LISTA) do
-        assert(LN.CONTRATO[a.parte], a.id .. ": parte desconocida")
+        assert(a.en.mios or LN.CONTRATO[a.parte], a.id .. ": parte desconocida")
         encuentro()
         L.admite, L.obligable = true, true
         L.oyen = { { owner = { id = "lejos", known = true, hostilePlayer = true }, key = "fz", dist = 90 } }
         local c = "s20"
-        if a.en.radio then c = "rfz" elseif a.en.hostil or a.en.tregua then c = "fbanda" end
+        if a.en.mios then c = "mios" elseif a.en.radio then c = "rfz" elseif a.en.hostil or a.en.tregua then c = "fbanda" end
         if a.id == "unirsetodos" then J.ajeno(30, "Uma", 2, "grupo") c = "fgrupo" end
         if a.id == "dejarir" then L.rendidos[10] = true end
         if a.en.tregua and not a.en.hostil then trato("alto", c) avanzar(4000) J.llamadas = {} end
-        local r = trato(a.id, c)
+        local r = a.abre and { ok = true } or trato(a.id, c)
         igual(r.ok, true, a.id .. " (" .. tostring(r.motivo) .. ")")
-        assert(#J.llamadas > 0, a.id .. " no hizo nada")
+        assert(a.abre or #J.llamadas > 0, a.id .. " no hizo nada")
     end
     igual(trato("inventado", "s20").ok, false) igual(trato("saludar", "nadie").motivo, "ausente") igual(trato("alto", "s20").motivo, "cambio")
-    for _, s in ipairs({ "hostil", "tregua", "calma", "radio" }) do
+    for _, s in ipairs({ "hostil", "tregua", "calma", "radio", "mios" }) do
         local n = 0
         for _, a in ipairs(LN.Tratos.LISTA) do if a.en[s] and not a.aparece then n = n + 1 end end
         assert(n >= 3 and n <= LN.Tratos.MAXIMO, s .. ": " .. n)
@@ -468,8 +492,13 @@ prueba("ventana de trato: teclas, raton y boton", function()
     v:onMouseDown(40, J.my - v.y) v:onMouseUp(40, J.my - v.y) igual(llamadas("unirse")[1][2], 20)
     v:onMouseDown(5, 5) v:onMouseUp(5, 5) igual(v.elegido, "fbanda", "flecha")
     v:onKeyRelease(1) igual(v.visible, false) igual(v:isKeyConsumed(2), false)
-    L.Bodies.byId = {} avanzar(600) igual(b.visible, false) LN.VentanaTrato.alternar() J.pintar(v) igual(#v.datos.acciones, 0) igual(v:isKeyConsumed(2), false)
-    LN.VentanaTrato.alternar() J.mx, J.my = 0, 0
+    L.Bodies.byId, L.grupo = {}, {} avanzar(600) igual(b.visible, false) LN.VentanaTrato.alternar() J.pintar(v) igual(#v.datos.acciones, 0) igual(v:isKeyConsumed(2), false)
+    LN.VentanaTrato.alternar()
+    grupo() LN.VentanaTrato.alternar() J.pintar(v) igual(v.elegido, "mios")
+    v:onKeyRelease(3) assert(string.find(v.mensaje, "3 de 4", 1, true), v.mensaje)
+    if LN.Panel.instancia then LN.Panel.instancia:setVisible(false) end
+    v:onKeyRelease(11) igual(v.visible, false) igual(LN.Panel.instancia.visible, true, "abre el panel")
+    J.mx, J.my = 0, 0
 end)
 
 prueba("multijugador", function()
@@ -480,7 +509,7 @@ prueba("no faltan textos ni hubo errores ocultos", function()
     for clave in pairs(J.faltan) do error("falta el texto " .. clave) end
     for _, l in ipairs(J.registro) do
         if string.find(l, "ERROR", 1, true) and not string.find(l, "Pedido rompe", 1, true) and not string.find(l, "no son simples", 1, true)
-            and not string.find(l, "Parte 'combate'", 1, true) then error(l) end
+            and not string.find(l, "Parte 'combate'", 1, true) and not string.find(l, "aviso de prueba", 1, true) then error(l) end
     end
 end)
 
@@ -505,13 +534,13 @@ if arg[5] then
     end
     if arg[6] == "ajustes" then p:irA("ajustes") end
     if arg[6] == "rol" then p.abiertas = { rol = true } p:actualizar() end
-    if arg[6] == "hostil" or arg[6] == "tregua" or arg[6] == "calma" or arg[6] == "radio" then
+    if arg[6] == "hostil" or arg[6] == "tregua" or arg[6] == "calma" or arg[6] == "radio" or arg[6] == "mios" then
         encuentro()
         L.oyen = { { owner = { id = "Los del puente", known = true }, key = "fz", dist = 90 } }
         LN.VentanaTrato.alternar()
         p = LN.VentanaTrato.instancia
         if arg[6] == "tregua" then p:hacer(1) avanzar(4000) p.mensaje = nil end
-        if arg[6] == "calma" then p.elegido = "s20" elseif arg[6] == "radio" then p.elegido = "rfz" end
+        if arg[6] == "calma" then p.elegido = "s20" elseif arg[6] == "radio" then p.elegido = "rfz" elseif arg[6] == "mios" then p.elegido = "mios" end
         p:actualizar()
     end
     J.mx, J.my = p.x + p.width * 0.7, p.y + (p.filasY and p.filasY + 10 or 190)

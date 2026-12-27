@@ -2,6 +2,13 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 0.3.1 (2026-12-27)
+
+- La ventana rápida incluye también a tu grupo, con nueve órdenes y acceso al panel. Antes decía que
+  no había nadie cerca aunque te acompañaran.
+- Corregido el aviso en pantalla al recibir un rol, que fallaba y podía dejar a otros reclutas sin rol
+  durante unos minutos.
+
 ## 0.3.0 (2026-12-27)
 
 Roles y trato con otros supervivientes. La 0.2.0 cargó en el juego sin errores; lo nuevo solo se ha

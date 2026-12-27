@@ -25,11 +25,12 @@
 ## Encuentros
 
 1. Acércate a un desconocido: aparece el botón. Pulsa **Bloq Mayús** y el número de «Únete a mí».
-2. Con la ventana abierta, los números no deben cambiar el arma y debes poder moverte.
-3. Con hostiles, pide el alto el fuego sin apuntar. Si aceptan, nadie dispara en ningún sentido.
-4. Apúntales durante la tregua: primero avisan y a los pocos segundos se rompe.
-5. En otra tregua, propón la paz y «Cada uno por su lado»: deben marcharse andando.
-6. Con el juego en pausa, el tiempo de la tregua no corre.
+2. Con alguien en tu grupo y nadie más cerca, la ventana debe mostrar «Los míos» o su nombre y sus órdenes.
+3. Con la ventana abierta, los números no deben cambiar el arma y debes poder moverte.
+4. Con hostiles, pide el alto el fuego sin apuntar. Si aceptan, nadie dispara en ningún sentido.
+5. Apúntales durante la tregua: primero avisan y a los pocos segundos se rompe.
+6. En otra tregua, propón la paz y «Cada uno por su lado»: deben marcharse andando.
+7. Con el juego en pausa, el tiempo de la tregua no corre.
 
 ## Registro
 

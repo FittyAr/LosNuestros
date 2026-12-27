@@ -55,7 +55,7 @@ end
 --- Texto breve sobre el jugador.
 function Puente.anunciar(texto)
     local j = getSpecificPlayer(0)
-    if j and HaloTextHelper then HaloTextHelper.addText(j, texto, getCore():getGoodHighlitedColor()) end
+    if j and HaloTextHelper then HaloTextHelper.addGoodText(j, texto) end
 end
 
 return Puente

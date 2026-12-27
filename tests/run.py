@@ -80,8 +80,8 @@ for o, s in ordenes:
 
 tratos = re.findall(r'(?m)^    \{ id = "(\w+)", en = \{(.*)\},$', lua[L.LUA / "shared/LosNuestros/LN_Tratos.lua"])
 pide(len(tratos) > 25, "no se pudo leer LN_Tratos.lua")
-for t, _ in tratos:
-    for p in ("Trato_", "TratoAyuda_"):
+for t, resto in tratos:
+    for p in () if "orden = " in resto else ("Trato_", "TratoAyuda_"):
         pide(f"IGUI_LosNuestros_{p}{t}" in textos, f"trato {t}: falta el texto {p}")
 logica = "\n".join(sin_comentarios(s) for f, s in lua.items() if "server" in f.parts)
 encuentros = sin_comentarios(lua[L.LUA / "server/LosNuestros/LN_Encuentros.lua"])
@@ -99,7 +99,7 @@ for v in re.findall(r'voz\(t\.portavoz, (.*?)\)', logica):
 # Iconos: todo lo que se dibuja tiene el suyo y no sobra ninguno.
 config = lua[L.LUA / "shared/LosNuestros/LN_Config.lua"]
 usados = {o for o, _ in ordenes} | {i for _, i in secciones} | set(re.findall(r'icono = "(\w+)"', config))
-usados |= {(re.search(r'icono = "(\w+)"', r) or [None, t])[1] for t, r in tratos}
+usados |= {(re.search(r'(?:icono|orden) = "(\w+)"', r) or [None, t])[1] for t, r in tratos}
 interfaz = "\n".join(sin_comentarios(s) for f, s in lua.items() if "client" in f.parts)
 hay = {f.stem for f in (L.MOD / "media/ui/LosNuestros").glob("*.png")}
 pide(usados <= hay, f"faltan iconos: {sorted(usados - hay)}")

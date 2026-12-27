@@ -1,5 +1,5 @@
--- Trato con gente ajena: qué se puede hacer con cada contacto y cómo se hace.
--- Situaciones: hostil, pidiendo, tregua, calma y radio.
+-- Ventana rápida: qué se puede hacer con cada contacto y cómo se hace.
+-- Situaciones: hostil, pidiendo, tregua, calma, radio y mios (tu propio grupo).
 
 require "LosNuestros/LN_Tratos"
 require "LosNuestros/LN_Tregua"
@@ -10,6 +10,7 @@ LN.Encuentros = Encuentros
 
 local function situacion(g)
     if g.radio then return "radio" end
+    if g.mios then return "mios" end
     local fase = LN.Tregua.estado(g.clave)
     if fase then return fase end
     if g.enemigos then return "hostil" end
@@ -57,7 +58,21 @@ local function evaluar(a, g, jugador, x)
     return { id = a.id, ok = motivo == nil, motivo = motivo, posible = not motivo and LN.Config.valor("MostrarPosibilidades") and posibilidad(a, g, jugador, x) or nil }
 end
 
+--- Órdenes para todo tu grupo: las mismas reglas que en el panel.
+local function accionesMios(g, jugador)
+    local personas, exigir, t = {}, LN.Config.valor("ExigirContacto"), {}
+    for _, p in ipairs(g.presentes) do personas[#personas + 1] = LN.Puente.integrante(p.id, jugador) end
+    for _, a in ipairs(LN.Tratos.LISTA) do
+        if a.en.mios then
+            local e = a.orden and LN.Ordenes.evaluar(LN.Catalogo.porId[a.orden], personas, #personas, exigir) or { ok = true }
+            t[#t + 1] = { id = a.id, ok = e.ok, motivo = not e.ok and e.motivo or nil }
+        end
+    end
+    return t
+end
+
 local function acciones(g, sit, jugador)
+    if sit == "mios" then return accionesMios(g, jugador) end
     local t, x = {}, contexto(g, sit, jugador)
     for _, a in ipairs(LN.Tratos.LISTA) do
         if a.en[sit] and (not a.aparece or x[a.aparece]) and #t < LN.Tratos.MAXIMO then t[#t + 1] = evaluar(a, g, jugador, x) end
@@ -65,9 +80,23 @@ local function acciones(g, sit, jugador)
     return t
 end
 
-local function todos(jugador, conRadio)
+local function miGrupo(jugador)
+    local ids = LN.Puente.miembros()
+    if #ids == 0 then return nil end
+    local g = { clave = "mios", mios = true, presentes = {}, armados = 0, rendidos = 0, nombre = #ids == 1 and LN.Puente.nombre(ids[1]) or nil }
+    for _, id in ipairs(ids) do
+        g.presentes[#g.presentes + 1] = { id = id }
+        local d = LN.Puente.distanciaA(jugador, id)
+        if d and d < (g.distancia or 1e9) then g.distancia = math.floor(d + 0.5) end
+    end
+    return g
+end
+
+--- Primero la gente ajena, luego los tuyos y al final la radio.
+local function todos(jugador)
     local t = LN.Puente.contactos(jugador)
-    if conRadio then for _, g in ipairs(LN.Puente.contactosRadio(jugador)) do t[#t + 1] = g end end
+    t[#t + 1] = miGrupo(jugador)
+    for _, g in ipairs(LN.Puente.contactosRadio(jugador)) do t[#t + 1] = g end
     return t
 end
 
@@ -81,7 +110,7 @@ end
 --- Lo que muestra la ventana: contactos y acciones del elegido (o del primero).
 function Encuentros.ver(clave, jugador)
     if not LN.Puente.tiene("encuentros") then return { contactos = {}, motivo = "noDisponible" } end
-    local lista, elegido = todos(jugador, true), nil
+    local lista, elegido = todos(jugador), nil
     for _, g in ipairs(lista) do if g.clave == clave then elegido = g end end
     elegido = elegido or lista[1]
     local r = { contactos = {}, acciones = {} }
@@ -165,8 +194,14 @@ function Encuentros.hacer(idAccion, clave, jugador)
     if not a or not LN.Puente.tiene("encuentros") then return { ok = false, motivo = "noDisponible" } end
     if jugador:isDead() or jugador:isAsleep() then return { ok = false, motivo = "noPuedes" } end
     local g = nil
-    for _, uno in ipairs(todos(jugador, a.en.radio == true)) do if uno.clave == clave then g = uno end end
+    for _, uno in ipairs(todos(jugador)) do if uno.clave == clave then g = uno end end
     if not g then return { ok = false, motivo = "ausente" } end
+    if a.orden then
+        if not g.mios then return { ok = false, motivo = "cambio" } end
+        local ids = {}
+        for _, p in ipairs(g.presentes) do ids[#ids + 1] = p.id end
+        return LN.Ordenes.dar(a.orden, ids, jugador)
+    end
     -- La situación pudo cambiar desde que se dibujó la ventana.
     local sit = situacion(g)
     local x = contexto(g, sit, jugador)

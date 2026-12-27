@@ -236,4 +236,9 @@ function Panel.alternar()
     end
 end
 
+function Panel.abrir()
+    local p = Panel.instancia
+    if p and p:getIsVisible() then p:bringToTop() else Panel.alternar() end
+end
+
 return Panel

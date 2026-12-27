@@ -48,6 +48,7 @@ números eligen la acción, **Tab** cambia de grupo y **Esc** cierra. La tecla s
 - **Hostiles:** alto el fuego, exigir que se rindan, rendirte u ordenar a los tuyos.
 - **En tregua:** proponer la paz, que se marchen, soltar a los rendidos o romperla.
 - **Tranquilos:** saludar, invitar a unirse, comerciar, preguntar, pedir que se vayan o amenazar.
+- **Tu grupo:** seguir, esperar, vigilar, volver a la base y órdenes de combate, para todos a la vez.
 - **Por radio:** llamar, proponer la paz o un intercambio, pedir noticias, posición o ayuda.
 
 Un alto el fuego no está garantizado: mientras lo piensan pueden seguir disparando, y si les apuntas
