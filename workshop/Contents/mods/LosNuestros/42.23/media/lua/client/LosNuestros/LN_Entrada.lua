@@ -1,9 +1,11 @@
--- Formas de abrir el panel y la ventana de encuentros: teclas y botones en pantalla.
+-- Teclas, botón del panel y vigilancia de lo que está siempre en pantalla.
 
 require "PZAPI/ModOptions"
 require "ISUI/ISLayoutManager"
 require "LosNuestros/LN_Panel"
 require "LosNuestros/LN_VentanaTrato"
+require "LosNuestros/LN_Pestana"
+require "LosNuestros/LN_Marcas"
 require "LosNuestros/LN_Aviso"
 
 local opciones = PZAPI.ModOptions:create(LN.ID, LN.T("Panel_Titulo"))
@@ -13,12 +15,15 @@ local tecla = opciones:addKeyBind("panel", LN.T("Tecla_Panel"), Keyboard.KEY_F7,
 -- Bloq Mayus: junto a WASD y sin uso en el juego.
 local teclaTrato = opciones:addKeyBind("encuentro", LN.T("Tecla_Encuentro"), Keyboard.KEY_CAPITAL or 58, LN.T("Tecla_Encuentro_ayuda"))
 
+local teclaConducta = opciones:addKeyBind("conducta", LN.T("Tecla_Conducta"), Keyboard.KEY_F9, LN.T("Tecla_Conducta_ayuda"))
+
 local function alPulsarTecla(k)
     if k == 0 then return end
     local j = getSpecificPlayer(0)
     if not j or j:isDead() then return end
     if k == tecla:getValue() then LN.intentar("Abrir el panel", LN.Panel.alternar)
-    elseif k == teclaTrato:getValue() then LN.intentar("Abrir encuentros", LN.VentanaTrato.alternar) end
+    elseif k == teclaTrato:getValue() then LN.intentar("Abrir encuentros", LN.VentanaTrato.alternar)
+    elseif k == teclaConducta:getValue() then LN.intentar("Cambiar conducta", LN.Pestana.rotarConducta) end
 end
 
 -- Botón de NeatUI que se puede arrastrar.
@@ -74,28 +79,25 @@ local function mostrar(b, si)
     if b and b:getIsVisible() ~= si then b:setVisible(si) end
 end
 
-local boton, botonTrato, proxima = nil, nil, 0
+local boton, proxima = nil, 0
 
 -- El ajuste puede cambiar durante la partida y la gente va y viene: se mira cada medio segundo.
-local function vigilarBotones()
+local function vigilar()
     local ahora = getTimestampMs()
     if ahora < proxima then return end
     proxima = ahora + 500
     local j = getSpecificPlayer(0)
-    local ajustes = j and not j:isDead() and LN.Canal.pedir("listo") == true and LN.Canal.pedir("ajustes") or {}
+    local ajustes = j and not j:isDead() and LN.Canal.pedir("listo") == true and LN.Canal.pedir("ajustes") or nil
     LN.Tema.medir()
-    if ajustes.BotonPantalla and not boton then
+    local conBoton = ajustes ~= nil and ajustes.BotonPantalla == true
+    if conBoton and not boton then
         boton = nuevoBoton("Boton", math.floor(LN.Tema.FH * 6), "integrantes", LN.Panel.alternar)
     end
-    mostrar(boton, ajustes.BotonPantalla == true)
-    local r = ajustes.AvisoEncuentro and LN.Canal.pedir("resumen") or nil
-    local hay = r ~= nil and r.hay > 0
-    if hay and not botonTrato then
-        botonTrato = nuevoBoton("BotonTrato", math.floor(LN.Tema.FH * 9), "encuentro", LN.VentanaTrato.alternar)
-        botonTrato:setActiveColor(0.78, 0.24, 0.18)
-    end
-    mostrar(botonTrato, hay)
-    if hay then botonTrato:setActive(r.enemigos) end
+    mostrar(boton, conBoton)
+    LN.intentar("Pestana", LN.Pestana.vigilar, ajustes)
+    LN.Marcas.vigilar(ajustes)
+    local v = LN.VentanaTrato.instancia
+    if v and ajustes then v.opacidad = ajustes.OpacidadRapida / 100 end
 end
 
 Events.OnKeyPressed.Add(alPulsarTecla)
@@ -108,7 +110,9 @@ Events.OnGameStart.Add(function()
         LN.intentar("Aviso de dependencias", LN.Aviso.mostrar)
         if not vigilando and LN.Canal.pedir("listo") == true then
             vigilando = true
-            Events.OnTick.Add(function() LN.intentar("Botones en pantalla", vigilarBotones) end)
+            Events.OnTick.Add(function() LN.intentar("Interfaz en pantalla", vigilar) end)
+            -- Antes que las ventanas: los iconos quedan sobre el mundo y debajo de ellas.
+            Events.OnPreUIDraw.Add(function() LN.intentar("Iconos de estado", LN.Marcas.dibujar) end)
         end
     end
     Events.OnTick.Add(primerTick)

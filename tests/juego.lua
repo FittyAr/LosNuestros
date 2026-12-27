@@ -52,13 +52,15 @@ function getTexture(r) return { ruta = r } end
 ModData = { getOrCreate = function(k) J.guardado[k] = J.guardado[k] or {} return J.guardado[k] end }
 SandboxVars = { LosNuestros = {} }
 UIFont = { Small = 1, Medium = 2 }
-Keyboard = { KEY_F7 = 65, KEY_CAPITAL = 58, KEY_ESCAPE = 1, KEY_1 = 2, KEY_TAB = 15 }
+Keyboard = { KEY_F7 = 65, KEY_F9 = 67, KEY_CAPITAL = 58, KEY_ESCAPE = 1, KEY_1 = 2, KEY_TAB = 15 }
 Perks = setmetatable({}, { __index = function(_, k) return k end })
 function ZombRand(n) return math.min(n - 1, J.azar or 0) end
 function instanceof(o) return o ~= nil and o ~= false end
 function getGameTime() return { getWorldAgeHours = function() return J.hora or 100 end } end
 function getCell() return { getZombieList = function() return J.lista(J.zombis or {}) end } end
 function addSound(_, _, _, _, r) J.llamadas[#J.llamadas + 1] = { "ruido", r } end
+function isoToScreenX(_, x) return 960 + x * 64 end
+function isoToScreenY(_, _, y, z) return 540 + y * 32 - z * 96 end
 HaloTextHelper = { addGoodText = function(_, s) J.llamadas[#J.llamadas + 1] = { "halo", s } end }
 CharacterStat = { HUNGER = "h", THIRST = "s", FATIGUE = "c" }
 IsoUtils = { DistanceTo = function(a, b, c, d) return math.sqrt((a - c) ^ 2 + (b - d) ^ 2) end }
@@ -68,6 +70,7 @@ local letras = { getFontHeight = function(_, f) return f == 2 and 24 or 18 end, 
 function getTextManager() return letras end
 J.jugador = {
     getZ = function() return 0 end, isAiming = function() return J.apunta == true end, getDotWithForwardDirection = function() return 1 end,
+    getStats = function() return { getNumChasingZombies = function() return J.persiguen or 0 end, getNumVeryCloseZombies = function() return J.encima or 0 end } end,
     getPrimaryHandItem = function() return J.arma end, Say = function(_, s) J.llamadas[#J.llamadas + 1] = { "digo", s } end,
     playEmote = function(_, g) J.llamadas[#J.llamadas + 1] = { "gesto", g } end,
     getX = function() return 0 end, getY = function() return 0 end, isDead = function() return J.muerto == true end, isAsleep = function() return false end }
@@ -86,9 +89,10 @@ function J.persona(id, nombre, x, datos)
     LastOnesStanding.Bodies.byId[id] = {
         id = id, isDead = function() return datos.muerto == true end, getX = function() return x end, getY = function() return 0 end,
         DistTo = function(_, o) return math.abs(o:getX() - x) end, getPerkLevel = function(_, h) return datos.habilidades and datos.habilidades[h] or 0 end,
+        isSneaking = function() return false end, isSpeaking = function() return datos.habla == true end, getZ = function() return 0 end,
         getStats = function() return { get = function(_, k) return ({ h = 0.2, s = 0.1, c = 0.5 })[k] end } end,
         getBodyDamage = function() return { getBodyParts = function() return J.lista({ {
-            bleeding = function() return datos.sangra == true end, bandaged = function() return false end, bitten = function() return false end,
+            bleeding = function() return datos.sangra == true end, bandaged = function() return false end, bitten = function() return datos.mordida == true end,
             isCut = function() return false end, scratched = function() return false end, isDeepWounded = function() return false end,
         } }) end } end,
     }
@@ -113,7 +117,7 @@ end
 function J.mods()
     J.activos = { "NeatUI_Framework", "LastOnesStanding1993", "LastOnesStandingEnhancedAddon" }
     J.versiones = { NeatUI_Framework = "1.0.12", LastOnesStanding1993 = "1.0", LastOnesStandingEnhancedAddon = "1.13.0" }
-    local L = { VERSION = "1.5", fichas = {}, grupo = {}, radios = {}, grupos = {}, prioridades = {}, oyen = {}, rendidos = {}, base = true, almacen = true }
+    local L = { VERSION = "1.5", fichas = {}, armas = {}, grupo = {}, radios = {}, grupos = {}, prioridades = {}, oyen = {}, rendidos = {}, base = true, almacen = true }
     LastOnesStanding = L
     L.T = function(s) return s .. " [t]" end
     L.hp = function() return 0.8 end
@@ -123,7 +127,32 @@ function J.mods()
     L.Records = { get = function(id) return L.fichas[id] end, data = function() return {} end }
     L.canSee = function() return J.ciego ~= true end
     L.idOf = function(c) return c.id end
-    L.weaponOf = function() return {} end
+    L.weaponOf = function(c) return L.armas[c.id] or {} end
+    L.Ammo = { status = function(_, w) return w.carga end }
+    L.targetOf = function(z) return z.victima end
+    L.Team = { helping = function(_, z) return z.senalado == true end }
+    -- Lista de conductas de LOS, reducida: elegir objetivo, huir, replegarse, atacar y ayudar.
+    J.hizo = {}
+    local function hace(que) return function(c) J.hizo[#J.hizo + 1] = que return true end end
+    local lista = {
+        { name = "target", run = function(c) if c.ve then c.target, c.td, c.human = c.ve, c.ve.d, c.ve.persona end return false end },
+        { name = "molotovDead", run = function(c) if L.molotov and c.target then return hace("molotov")(c) end return false end },
+        { name = "flee", run = function(c) if c.target and c.huye then return hace("huye")(c) end return false end },
+        { name = "stayBack", run = function(c) if c.target and c.br.stayBack and c.td > 2.5 then return hace("contigo")(c) end return false end },
+        { name = "engage", run = function(c) if c.target then return hace(c.br.holdFire and "golpea" or "ataca")(c) end return false end },
+        { name = "help", run = hace("ayuda") }, { name = "radioCall", run = hace("acude") }, { name = "noise", run = hace("investiga") },
+    }
+    L.Behaviours = { of = function(capa) return capa == "danger" and lista or {} end }
+    --- Una vuelta del cerebro de id viendo a ve. Devuelve lo que hizo.
+    function J.pensar(id, ve, extra)
+        J.hizo = {}
+        local br = L.Brain.state[id] or {}
+        L.Brain.state[id] = br
+        local c = { id = id, npc = L.Bodies.byId[id], br = br, rec = L.fichas[id], role = L.fichas[id].role, player = J.jugador, now = J.reloj, ve = ve }
+        for k, v in pairs(extra or {}) do c[k] = v end
+        for _, b in ipairs(lista) do if b.run(c) then break end end
+        return J.hizo[1]
+    end
     L.sayRaw = function(c, s) anota("dice", c.id, s) end
     J.pesos, J.oyentes = {}, {}
     L.Hooks = {
@@ -186,7 +215,7 @@ function J.mods()
         playerRadio = function() end,
         radioToGive = function() return L.sobra end, giveRadio = function(_, id) anota("giveRadio", id) end,
     }
-    L.Commands = { give = function(_, k, _, solo) anota("grito", k, solo) return 1, 0 end }
+    L.Commands = { give = function(_, k, _, solo) anota("grito", k, solo) return 1, 0 end, stayBack = function() end }
     L.Leisure = { giveBreak = function(id) anota("break", id) end }
     L.MapPick = { can = function() return L.mapa ~= false end, open = function(id) anota("mapa", id) end }
     L.DistractMenu = { open = function(id) anota("distraer", id) end }

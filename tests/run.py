@@ -72,7 +72,7 @@ for f, s in lua.items():
 
 ordenes = re.findall(r'\{ id = "(\w+)", seccion = "(\w+)"', lua[L.LUA / "shared/LosNuestros/LN_Catalogo.lua"])
 secciones = re.findall(r'\{ id = "(\w+)", icono = "(\w+)" \}', lua[L.LUA / "shared/LosNuestros/LN_Catalogo.lua"])
-pide(len(ordenes) > 40 and len(secciones) == 7, "no se pudo leer el catálogo")
+pide(len(ordenes) > 40 and len(secciones) == 8, "no se pudo leer el catálogo")
 for o, s in ordenes:
     pide(s in dict(secciones), f"orden {o}: sección {s} desconocida")
     for p in ("Orden_", "Ayuda_"):
@@ -103,10 +103,16 @@ usados |= {(re.search(r'(?:icono|orden) = "(\w+)"', r) or [None, t])[1] for t, r
 interfaz = "\n".join(sin_comentarios(s) for f, s in lua.items() if "client" in f.parts)
 hay = {f.stem for f in (L.MOD / "media/ui/LosNuestros").glob("*.png")}
 pide(usados <= hay, f"faltan iconos: {sorted(usados - hay)}")
-usados |= {i for i in hay if f'"{i}"' in interfaz}
+vigilancia = sin_comentarios(lua[L.LUA / "server/LosNuestros/LN_Vigilancia.lua"])
+vigilancia += sin_comentarios(lua[L.LUA / "server/LosNuestros/LN_PuenteCombate.lua"])
+usados |= {i for i in hay if f'"{i}"' in interfaz + vigilancia}
 pide(hay <= usados, f"iconos sin uso: {sorted(hay - usados)}")
 for nombre in re.findall(r'(?:dibujarIcono|medidor)\(\w+, "(\w+)"|crearBoton\("(\w+)"|icono = "(\w+)"', interfaz):
     pide(next(filter(None, nombre)) in hay, f"icono inexistente: {nombre}")
+for a, b in re.findall(r'(?:pon|necesidad)\("(\w+)"|return "(sin\w+)"', vigilancia):
+    pide((a or b) in hay, f"icono de estado inexistente: {a or b}")
+for c in re.findall(r'\{ id = "(\w+)" \}', lua[L.LUA / "shared/LosNuestros/LN_Conductas.lua"]):
+    pide("conducta" + c in dict(ordenes), f"conducta {c}: falta su orden en el catálogo")
 
 # Sandbox: igual que LN_Config.lua
 sandbox = lee(L.MOD / "media/sandbox-options.txt")

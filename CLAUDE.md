@@ -33,11 +33,13 @@ búsqueda por tipo, las misiones y los vehículos.
 workshop/Contents/mods/LosNuestros/42.23/media/lua/
   shared/LosNuestros/  LN_Nucleo (registro, LN.intentar, LN.T)   LN_Version   LN_Estado (datos guardados)
                        LN_Config (ajustes)   LN_Dependencias   LN_Contrato   LN_Canal
-                       datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)
-  server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato (adaptador)   LN_Arranque (servicios)
+                       datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
+  server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate (adaptador)
+                       LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
   client/LosNuestros/  LN_Tema   LN_Componentes   LN_FilasComunidad   LN_FilasAjustes   LN_Panel
-                       LN_VentanaTrato   LN_Aviso   LN_Entrada (teclas y botones)
+                       LN_VentanaTrato   LN_Pestana (riesgo, en un borde)   LN_Marcas (iconos sobre ellos)
+                       LN_Aviso   LN_Entrada (teclas y vigilancia)
 ```
 
 - **Adaptador.** Solo los `LN_Puente*.lua` tocan LOS, Enhanced o Knox Dominion. Toda función suya que
@@ -50,6 +52,9 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   Máximo 10 por situación, una por tecla. Textos `Trato_` y `TratoAyuda_`, icono en `art/iconos.json`.
 - **Tregua.** Máquina de estados propia. El alto el fuego real lo da el punto de extensión `spares` de LOS,
   que se consulta antes de cada disparo: tiene que ser rápido y, si falla una vez, LOS deja de llamarlo.
+- **Conducta.** LOS decide en una lista ordenada (`Behaviours.of("danger")`). `LN_PuenteCombate` envuelve
+  `target` para descartar zombis y `stayBack` para que no se alejen; huir o curarse van antes y no se
+  tocan. Corre en cada pensamiento de cada integrante: rápido y sin crear más tablas de las necesarias.
 - **Estado.** Solo `LN_Estado.lua` toca `ModData`. Un cambio de formato sube `ESQUEMA` y añade su migración.
 - **Ajustes.** `LN_Config.lua`, `sandbox-options.txt` y `Sandbox.json` declaran lo mismo. Prioridad:
   partida, sandbox, valor por defecto.
@@ -81,11 +86,12 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 |---|---|
 | 0.2.0 | Base del proyecto, panel, órdenes, voz y radio |
 | 0.3.0 | Roles reasignables sobre las prioridades de Enhanced (`A.setPriority`) y trato con otros supervivientes |
-| 0.4.0 | Búsqueda por categorías, objetos concretos y cantidades |
-| 0.5.0 | Base autónoma: asignación, turnos y reservas mínimas |
-| 0.6.0 | Misiones de grupo desde el mapa |
-| 0.7.0 | Vehículos en las misiones. Empieza con una prueba técnica |
-| 0.8.0 | Integración opcional con Knox Dominion |
+| 0.4.0 | Conducta ante los zombis, pestaña con el riesgo e iconos de estado |
+| 0.5.0 | Búsqueda por categorías, objetos concretos y cantidades |
+| 0.6.0 | Base autónoma: asignación, turnos y reservas mínimas |
+| 0.7.0 | Misiones de grupo desde el mapa |
+| 0.8.0 | Vehículos en las misiones. Empieza con una prueba técnica |
+| 0.9.0 | Integración opcional con Knox Dominion |
 | 1.0.0 | Equilibrio, rendimiento, guía en el juego y ficha del Workshop |
 | 1.1.0 | Otros idiomas |
 

@@ -25,6 +25,25 @@ option LosNuestros.RolAutomatico
     page = LosNuestros, translation = LosNuestros_RolAutomatico,
 }
 
+option LosNuestros.ConductaInicial
+{
+    type = enum, numValues = 3, default = 2,
+    page = LosNuestros, translation = LosNuestros_ConductaInicial,
+    valueTranslation = LosNuestros_ConductaInicial,
+}
+
+option LosNuestros.DistanciaDefensa
+{
+    type = integer, min = 3, max = 15, default = 6,
+    page = LosNuestros, translation = LosNuestros_DistanciaDefensa,
+}
+
+option LosNuestros.DefensaCallada
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_DefensaCallada,
+}
+
 option LosNuestros.DuracionTregua
 {
     type = integer, min = 30, max = 300, default = 90,
@@ -43,10 +62,76 @@ option LosNuestros.MostrarPosibilidades
     page = LosNuestros, translation = LosNuestros_MostrarPosibilidades,
 }
 
-option LosNuestros.AvisoEncuentro
+option LosNuestros.Pestana
 {
     type = boolean, default = true,
-    page = LosNuestros, translation = LosNuestros_AvisoEncuentro,
+    page = LosNuestros, translation = LosNuestros_Pestana,
+}
+
+option LosNuestros.PestanaZombis
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_PestanaZombis,
+}
+
+option LosNuestros.PestanaPulso
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_PestanaPulso,
+}
+
+option LosNuestros.OpacidadPestana
+{
+    type = integer, min = 20, max = 100, default = 70,
+    page = LosNuestros, translation = LosNuestros_OpacidadPestana,
+}
+
+option LosNuestros.OpacidadRapida
+{
+    type = integer, min = 40, max = 100, default = 90,
+    page = LosNuestros, translation = LosNuestros_OpacidadRapida,
+}
+
+option LosNuestros.Iconos
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_Iconos,
+}
+
+option LosNuestros.IconosHeridas
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_IconosHeridas,
+}
+
+option LosNuestros.IconosNecesidades
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_IconosNecesidades,
+}
+
+option LosNuestros.IconosUmbral
+{
+    type = integer, min = 20, max = 90, default = 45,
+    page = LosNuestros, translation = LosNuestros_IconosUmbral,
+}
+
+option LosNuestros.IconosArmas
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_IconosArmas,
+}
+
+option LosNuestros.IconosConducta
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_IconosConducta,
+}
+
+option LosNuestros.IconosTamano
+{
+    type = integer, min = 60, max = 200, default = 100,
+    page = LosNuestros, translation = LosNuestros_IconosTamano,
 }
 
 option LosNuestros.OcultarRuedas

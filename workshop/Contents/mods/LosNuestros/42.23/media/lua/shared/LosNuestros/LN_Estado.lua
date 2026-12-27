@@ -7,7 +7,7 @@ local Estado = {}
 LN.Estado = Estado
 
 local ETIQUETA = "LosNuestros"
-Estado.ESQUEMA = 2
+Estado.ESQUEMA = 3
 
 -- Paso N: lleva los datos del esquema N-1 al N.
 Estado.MIGRACIONES = {
@@ -15,6 +15,12 @@ Estado.MIGRACIONES = {
     [2] = function(d)
         d.roles = d.roles or {}           -- [id] = { rol, aplicadas = { categoria = prioridad } }
         d.traiciones = d.traiciones or {} -- horas de juego en las que rompiste una tregua
+    end,
+    [3] = function(d)
+        d.conductas = d.conductas or {}   -- [id] = conducta elegida ante los zombis
+        -- La pestaña sustituye al botón de encuentros.
+        if d.ajustes.AvisoEncuentro == false then d.ajustes.Pestana = false end
+        d.ajustes.AvisoEncuentro = nil
     end,
 }
 

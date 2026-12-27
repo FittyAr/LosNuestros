@@ -4,6 +4,7 @@ require "LosNuestros/LN_Canal"
 require "LosNuestros/LN_Dependencias"
 require "LosNuestros/LN_Ordenes"
 require "LosNuestros/LN_Encuentros"
+require "LosNuestros/LN_Vigilancia"
 
 local revision = nil
 
@@ -45,6 +46,18 @@ C.atender("resumen", function(_, jugador)
     if not jugador or not listo() then return nil end
     return LN.Encuentros.resumen(jugador)
 end)
+C.atender("conducta", function(_, jugador)
+    if not jugador or not listo() then return { ok = false, motivo = "noDisponible" } end
+    return LN.Ordenes.rotarConducta(jugador)
+end)
+C.atender("estados", function(_, jugador)
+    if not jugador or not listo() then return nil end
+    return LN.Vigilancia.estados(jugador)
+end)
+C.atender("posiciones", function(_, jugador)
+    if not jugador or not listo() then return nil end
+    return LN.Vigilancia.posiciones(jugador)
+end)
 C.atender("encuentro", function(d, jugador)
     if not jugador or not listo() then return nil end
     return LN.Encuentros.ver(d.contacto, jugador)
@@ -59,6 +72,7 @@ local function ponerEnMarcha()
     LN.Puente.ruedas(function() return LN.Config.valor("OcultarRuedas") end)
     LN.intentar("Roles", LN.Comunidad.empezar)
     LN.intentar("Treguas", LN.Tregua.empezar)
+    LN.intentar("Conductas", LN.Conducta.empezar)
     if enMarcha then return end
     enMarcha = true
     Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)

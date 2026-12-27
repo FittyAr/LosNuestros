@@ -61,11 +61,13 @@ end
 --- Órdenes para todo tu grupo: las mismas reglas que en el panel.
 local function accionesMios(g, jugador)
     local personas, exigir, t = {}, LN.Config.valor("ExigirContacto"), {}
+    local conducta = LN.Conducta.delGrupo(jugador)
     for _, p in ipairs(g.presentes) do personas[#personas + 1] = LN.Puente.integrante(p.id, jugador) end
     for _, a in ipairs(LN.Tratos.LISTA) do
         if a.en.mios then
             local e = a.orden and LN.Ordenes.evaluar(LN.Catalogo.porId[a.orden], personas, #personas, exigir) or { ok = true }
-            t[#t + 1] = { id = a.id, ok = e.ok, motivo = not e.ok and e.motivo or nil }
+            local o = a.orden and LN.Catalogo.porId[a.orden]
+            t[#t + 1] = { id = a.id, ok = e.ok, motivo = not e.ok and e.motivo or nil, actual = o ~= nil and o.via == "conducta" and o.kind == conducta }
         end
     end
     return t
@@ -100,11 +102,48 @@ local function todos(jugador)
     return t
 end
 
---- Resumen para el botón en pantalla: { hay, enemigos }.
+-- Riesgo, de menor a mayor. Cada uno tiene su color en la interfaz.
+local RIESGO = { "nadie", "calma", "atencion", "peligro", "critico" }
+local CERCA = 12
+
+--- Riesgo de un grupo ajeno, como posición en RIESGO. nosotros: tú y los que te acompañan.
+function Encuentros.riesgoGente(g, sit, nosotros)
+    if sit == "calma" then return g.nivel == "wary" and 3 or 2 end
+    local enPie = #g.presentes - g.rendidos
+    if sit ~= "hostil" or enPie < 1 then return 3 end
+    return (enPie > nosotros or (g.armados > 0 and g.distancia <= CERCA)) and 5 or 4
+end
+
+function Encuentros.riesgoZombis(persiguen, encima)
+    if persiguen >= 12 or encima >= 4 then return 5 elseif persiguen >= 5 or encima >= 1 then return 4 end
+    return persiguen >= 1 and 3 or 1
+end
+
+--- Resumen para la pestaña: el riesgo mayor, qué lo causa, cuántos son y a qué distancia.
 function Encuentros.resumen(jugador)
-    if not LN.Puente.tiene("encuentros") then return { hay = 0, enemigos = false } end
-    local t = LN.Puente.contactos(jugador)
-    return { hay = #t, enemigos = t[1] ~= nil and t[1].enemigos and not LN.Tregua.estado(t[1].clave) }
+    local r = { riesgo = RIESGO[1], cuantos = 0, zombis = 0, grupo = #LN.Puente.miembros() }
+    if r.grupo > 0 and LN.Puente.tiene("conducta") then r.conducta = LN.Conducta.delGrupo(jugador) end
+    local peor = 1
+    if LN.Config.valor("PestanaZombis") then
+        local persiguen, encima = LN.Puente.zombis(jugador)
+        r.zombis, peor = persiguen, Encuentros.riesgoZombis(persiguen, encima)
+        if peor > 1 then r.causa = "zombis" end
+    end
+    if LN.Puente.tiene("encuentros") then
+        local nosotros = 1 + LN.Puente.acompanantes(jugador)
+        for _, g in ipairs(LN.Puente.contactos(jugador)) do
+            local sit = situacion(g)
+            local n = Encuentros.riesgoGente(g, sit, nosotros)
+            r.cuantos = r.cuantos + #g.presentes
+            -- A igual riesgo manda la gente: es con quien puedes hacer algo desde aquí.
+            if n > peor or (n == peor and r.causa ~= "gente") then
+                peor, r.causa, r.situacion, r.distancia = n, "gente", sit, g.distancia
+            end
+            if not r.distancia then r.distancia = g.distancia end
+        end
+    end
+    r.riesgo = RIESGO[peor]
+    return r
 end
 
 --- Lo que muestra la ventana: contactos y acciones del elegido (o del primero).

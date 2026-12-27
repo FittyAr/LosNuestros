@@ -2,6 +2,22 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 0.4.0 (2026-12-27)
+
+Conducta ante los zombis, pestaña en el borde e iconos de estado. Probado solo con simulaciones.
+
+- **Conducta ante los zombis**, por persona o para todo el grupo: No provocar, Defender o Atacar.
+  Con las dos primeras nadie se aleja de ti para ir a buscarlos. Por defecto, Defender.
+- Se cambia con F9 (configurable), con un clic en la pestaña, desde la ventana rápida o en el panel.
+- **Pestaña acoplable** a cualquier borde, en lugar del botón de encuentros. Su color indica el
+  riesgo, por personas y por zombis que te persiguen. La ventana rápida se abre a su lado.
+- **Iconos sobre tus compañeros**: sangrado, mordedura, heridas, salud baja, sin arma, sin munición,
+  hambre, sed, cansancio, sueño y conducta.
+- Quince ajustes nuevos: opacidad de la pestaña y de la ventana rápida, latido, distancia al
+  defender, disparos, conducta inicial y qué iconos se ven, con qué umbral y tamaño.
+- En la ventana rápida de tu grupo, la conducta sustituye a alto el fuego, abrir fuego y agacharse,
+  que siguen en el panel. «Abran fuego» pasa la conducta a Atacar.
+
 ## 0.3.1 (2026-12-27)
 
 - La ventana rápida incluye también a tu grupo, con nueve órdenes y acceso al panel. Antes decía que

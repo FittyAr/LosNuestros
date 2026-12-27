@@ -14,6 +14,7 @@ LN.Catalogo = Catalogo
 
 Catalogo.SECCIONES = {
     { id = "mover", icono = "mover" },
+    { id = "conducta", icono = "conducta" },
     { id = "rol", icono = "rol" },
     { id = "buscar", icono = "buscar" },
     { id = "base", icono = "base" },
@@ -29,6 +30,11 @@ Catalogo.ORDENES = {
     { id = "patrullar", seccion = "mover", via = "orden", kind = "patrol" },
     { id = "volver", seccion = "mover", via = "base", kind = "chores", parte = "base" },
     { id = "descansar", seccion = "mover", via = "descanso", parte = "descanso" },
+
+    -- Qué hacen ante los zombis quienes te acompañan (ver LN_Conductas).
+    { id = "conductapasiva", seccion = "conducta", via = "conducta", kind = "pasiva", parte = "conducta" },
+    { id = "conductadefender", seccion = "conducta", via = "conducta", kind = "defender", parte = "conducta" },
+    { id = "conductalibre", seccion = "conducta", via = "conducta", kind = "libre", parte = "conducta" },
 
     -- El rol reparte el trabajo de la base; se puede cambiar sin contacto.
     { id = "rolmedico", seccion = "rol", via = "rol", kind = "medico", parte = "roles" },

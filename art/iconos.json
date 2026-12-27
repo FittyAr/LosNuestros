@@ -30,5 +30,8 @@
     "dejarir": "lock_open", "romper": "link_off", "saludar": "hand_wave", "unirse": "account_plus", "unirsetodos": "account_multiple_plus",
     "obligar": "gavel", "comerciar": "arrow_left_right", "necesidades": "comment_question", "quienes": "account_group_outline",
     "frecuencia": "radio_tower", "suyo": "account_arrow_right", "marchar": "door_open",
-    "llamar": "phone", "radionoticias": "newspaper", "radiodonde": "map_marker_question", "radioayuda": "lifebuoy"
+    "llamar": "phone", "radionoticias": "newspaper", "radiodonde": "map_marker_question", "radioayuda": "lifebuoy",
+
+    "conducta": "shield_half_full", "conductapasiva": "volume_off", "conductadefender": "shield", "conductalibre": "sword",
+    "zombi": "emoticon_dead", "mordida": "biohazard", "sinarma": "hand_back_right_off", "sinmunicion": "ammunition"
 }

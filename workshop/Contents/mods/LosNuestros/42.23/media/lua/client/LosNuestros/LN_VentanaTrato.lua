@@ -8,6 +8,7 @@ require "LosNuestros/LN_Tema"
 require "LosNuestros/LN_Canal"
 require "LosNuestros/LN_Tratos"
 require "LosNuestros/LN_Panel"
+require "LosNuestros/LN_Pestana"
 
 local Tema = LN.Tema
 local C = Tema.COLOR
@@ -27,7 +28,7 @@ function Ventana:new()
     local ancho = Tema.FH * 21
     local sw, sh = getCore():getScreenWidth(), getCore():getScreenHeight()
     local o = ISUIElement.new(self, math.floor(math.min(sw * 0.6, sw - ancho - 10)), math.floor(sh * 0.28), ancho, Tema.FH * 10)
-    o.datos, o.proxima = { contactos = {}, acciones = {} }, 0
+    o.datos, o.proxima, o.opacidad = { contactos = {}, acciones = {} }, 0, 0.9
     o:setWantKeyEvents(true)
     return o
 end
@@ -49,7 +50,14 @@ function Ventana:actualizar()
     self.filasY = m * 4 + Tema.filaOrden + Tema.FH
     self.pieY = self.elegido and self.filasY + #self.datos.acciones * Tema.filaOrden + m or m
     self:setHeight(self.pieY + Tema.FH * LINEAS_PIE + m)
-    self:setY(math.max(0, math.min(self:getY(), getCore():getScreenHeight() - self.height)))
+    local p = LN.Pestana.visible()
+    if p then
+        local x, y = p:junto(self.width, self.height)
+        self:setX(x)
+        self:setY(y)
+    else
+        self:setY(math.max(0, math.min(self:getY(), getCore():getScreenHeight() - self.height)))
+    end
 end
 
 function Ventana:cambiar(paso)
@@ -107,7 +115,7 @@ function Ventana:dibujarCabecera(c, i)
     local varios = #self.datos.contactos > 1
     local lado, x = Tema.icono, m * 2
     local a = ASPECTO[c.situacion]
-    Tema.panel(self, Tema.TEX.titulo, 0, 0, w, alto + m, C.hundido, 0.95)
+    Tema.panel(self, Tema.TEX.titulo, 0, 0, w, alto + m, C.hundido, self.opacidad)
     if varios then
         Tema.dibujarIcono(self, "anterior", m, (alto - lado) / 2 + m / 2, lado, C.texto)
         Tema.dibujarIcono(self, "cerrada", w - m - lado, (alto - lado) / 2 + m / 2, lado, C.texto)
@@ -139,7 +147,7 @@ end
 function Ventana:dibujarAccion(n, a, y, encima)
     local m, w, alto = Tema.margen, self.width, Tema.filaOrden
     local d = LN.Tratos.porId[a.id]
-    Tema.panel(self, Tema.TEX.tarjeta, m, y + 1, w - m * 2, alto - 2, encima and a.ok and C.encima or C.tarjeta, a.ok and 0.95 or 0.5)
+    Tema.panel(self, Tema.TEX.tarjeta, m, y + 1, w - m * 2, alto - 2, encima and a.ok and C.encima or a.actual and C.elegida or C.tarjeta, (a.ok and 1 or 0.5) * self.opacidad)
     local color, ty = a.ok and C.texto or C.apagado, y + math.floor((alto - Tema.FH) / 2)
     self:drawTextCentre(tostring(n % 10), m * 2 + Tema.FH / 2, ty, C.acento.r, C.acento.g, C.acento.b, a.ok and 1 or 0.4, UIFont.Small)
     local x = m * 3 + Tema.FH
@@ -151,6 +159,7 @@ function Ventana:dibujarAccion(n, a, y, encima)
     elseif a.posible then
         local nivel, c = nivelPosible(a.posible)
         nota, tono = LN.T("Posible_" .. nivel), c
+    elseif a.actual then nota, tono = LN.T("Panel_SuConducta"), C.acento
     elseif d.riesgo then nota, tono = LN.T("Posible_riesgo"), C.regular end
     local queda = w - x - ancho - m * 4
     if nota and queda > Tema.FH * 2 then Tema.textoDerecha(self, nota, w - m * 2, ty, queda, tono) end
@@ -165,7 +174,7 @@ end
 
 function Ventana:prerender()
     if getTimestampMs() >= self.proxima then LN.intentar("Actualizar encuentros", self.actualizar, self) end
-    Tema.panel(self, Tema.TEX.ventana, 0, 0, self.width, self.height, C.fondo, 0.92)
+    Tema.panel(self, Tema.TEX.ventana, 0, 0, self.width, self.height, C.fondo, self.opacidad)
 end
 
 function Ventana:render()
@@ -195,7 +204,8 @@ function Ventana:onMouseDown(x, y)
 end
 
 function Ventana:arrastrar()
-    if not self.pulsada or self.oy > Tema.filaOrden + Tema.margen then return end
+    -- Con la pestaña a la vista, el sitio lo marca ella.
+    if not self.pulsada or self.oy > Tema.filaOrden + Tema.margen or LN.Pestana.visible() then return end
     local mx, my = getMouseX(), getMouseY()
     if not self.movida and math.abs(mx - self.px) + math.abs(my - self.py) < MOVER then return end
     self.movida = true

@@ -59,9 +59,9 @@ Tratos.LISTA = {
     { id = "miosvolver", en = { mios = true }, orden = "volver" },
     { id = "miosconmigo", en = { mios = true }, orden = "conmigo" },
     { id = "miosretirada", en = { mios = true }, orden = "retirada" },
-    { id = "miosaltofuego", en = { mios = true }, orden = "altofuego" },
-    { id = "miosfuego", en = { mios = true }, orden = "fuego" },
-    { id = "miosagacharse", en = { mios = true }, orden = "agacharse" },
+    { id = "miospasiva", en = { mios = true }, orden = "conductapasiva" },
+    { id = "miosdefender", en = { mios = true }, orden = "conductadefender" },
+    { id = "mioslibre", en = { mios = true }, orden = "conductalibre" },
     { id = "abrirpanel", en = { mios = true }, abre = "panel", icono = "integrantes" },
 }
 

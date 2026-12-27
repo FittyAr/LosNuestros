@@ -4,6 +4,7 @@ require "LosNuestros/LN_Estado"
 require "LosNuestros/LN_Config"
 require "LosNuestros/LN_Roles"
 require "LosNuestros/LN_PuenteRoles"
+require "LosNuestros/LN_Conducta"
 
 local Comunidad = {}
 LN.Comunidad = Comunidad
@@ -29,13 +30,14 @@ end
 
 --- Reparte un rol a quien no lo tiene y olvida a quien ya no está en el grupo.
 function Comunidad.repasar()
-    if not LN.Puente.tiene("roles") then return end
     local ocupados, estan, faltan = {}, {}, {}
     for _, id in ipairs(LN.Puente.miembros()) do
         estan[tostring(id)] = true
         local rol = Comunidad.rolDe(id)
         if rol then ocupados[rol] = (ocupados[rol] or 0) + 1 else faltan[#faltan + 1] = id end
     end
+    LN.Conducta.limpiar(estan)
+    if not LN.Puente.tiene("roles") then return end
     local fuera = {}
     for clave in pairs(roles()) do if not estan[clave] then fuera[#fuera + 1] = clave end end
     for _, clave in ipairs(fuera) do

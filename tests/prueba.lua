@@ -40,7 +40,7 @@ end
 
 local L = J.mods()
 -- Orden del juego: shared, client y, al entrar en la partida, server.
-for _, m in ipairs({ "Nucleo", "Version", "Estado", "Config", "Canal", "Contrato", "Dependencias", "Catalogo", "Roles", "Tratos", "Entrada", "Arranque" }) do require("LosNuestros/LN_" .. m) end
+for _, m in ipairs({ "Nucleo", "Version", "Estado", "Config", "Canal", "Contrato", "Dependencias", "Catalogo", "Roles", "Conductas", "Tratos", "Entrada", "Arranque" }) do require("LosNuestros/LN_" .. m) end
 
 local function grupo()
     L = J.mods()
@@ -182,7 +182,7 @@ prueba("todas las ordenes se pueden ejecutar", function()
         assert(not o.parte or LN.CONTRATO[o.parte], o.id .. ": parte desconocida")
         local r = dar(o.id, { 1 })
         igual(r.ok, true, o.id .. " (" .. tostring(r.motivo) .. ")")
-        assert(#J.llamadas > 0 or (o.id == "rolayudante" and LN.Comunidad.rolDe(1) == "ayudante"), o.id .. " no llamo a LOS")
+        assert(#J.llamadas > 0 or (o.via == "conducta" and LN.Conducta.de(1) == o.kind) or (o.id == "rolayudante" and LN.Comunidad.rolDe(1) == "ayudante"), o.id .. " no llamo a LOS")
     end
 end)
 
@@ -245,6 +245,11 @@ prueba("cambiar de rol respeta lo hecho a mano", function()
     L.fichas[2].menor = true dar("rolguardia", { 2 }) igual(prioridad(2, "patrol"), nil) igual(prioridad(2, "defense"), 2)
 end)
 
+prueba("la pestana hereda el ajuste del boton anterior", function()
+    grupo() J.guardado = { LosNuestros = { esquema = 2, ajustes = { AvisoEncuentro = false, Opacidad = 80 }, roles = {}, traiciones = {} } }
+    igual(LN.Config.valor("Pestana"), false) igual(LN.Config.valor("Opacidad"), 80) igual(LN.Estado.datos().ajustes.AvisoEncuentro, nil)
+end)
+
 prueba("partidas de la version anterior", function()
     J.guardado = {}
     LN.Estado.datos().ajustes.Opacidad = 60
@@ -280,7 +285,7 @@ prueba("contactos: enemigos primero y agrupados", function()
     igual(v.elegido, "fbanda") igual(v.contactos[2].situacion, "calma") assert(accion(v, "alto").ok) igual(accion(v, "paz"), nil)
     v = ver("s20") igual(v.elegido, "s20") assert(accion(v, "unirse").ok) igual(accion(v, "unirse").posible, 55) igual(accion(v, "obligar"), nil)
     assert(LN.Canal.esSimple(v))
-    local r = LN.Canal.pedir("resumen") igual(r.hay, 2) igual(r.enemigos, true)
+    local r = LN.Canal.pedir("resumen") igual(r.cuantos, 3) igual(r.situacion, "hostil")
     J.ciego = true J.reloj = J.reloj + 60000 v = ver() igual(#v.contactos, 3, "a un enemigo cercano se le puede gritar")
     L.grupos.banda.hostilePlayer = nil J.reloj = J.reloj + 60000 igual(#ver().contactos, 2)
 end)
@@ -307,7 +312,7 @@ prueba("alto el fuego aceptado", function()
     avanzar(4000)
     igual(ver().contactos[1].situacion, "tregua") igual(perdona(10), true) igual(perdona(11, 1), true) igual(perdona(1, 11), true)
     igual(perdona(10, 20), false, "la tregua es con nosotros, no con terceros") igual(perdona(20, 10), false)
-    igual(LN.Canal.pedir("resumen").enemigos, false)
+    igual(LN.Canal.pedir("resumen").riesgo, "atencion", "en tregua")
     avanzar(95000) igual(perdona(10), false, "vence") igual(ver().contactos[1].situacion, "hostil")
     igual(accion(ver(), "alto").motivo, "acabanDeDecirNo") igual(#LN.Estado.datos().traiciones, 0)
     avanzar(46000) igual(accion(ver(), "alto").ok, true)
@@ -369,7 +374,7 @@ prueba("la ventana rapida incluye a los nuestros", function()
     L.grupo = { 1 }
     local v = ver()
     igual(#v.contactos, 1) igual(v.elegido, "mios") igual(v.contactos[1].nombre, "Ana Perez") igual(v.contactos[1].distancia, 3)
-    igual(LN.Canal.pedir("resumen").hay, 0, "el aviso es solo para ajenos")
+    igual(LN.Canal.pedir("resumen").cuantos, 0, "el aviso es solo para ajenos")
     igual(trato("miosesperar", "mios").enviados, 1) igual(L.fichas[1].order.kind, "wait")
     L.grupo = { 1, 2, 3, 4 }
     v = ver() igual(v.contactos[1].nombre, nil) igual(v.contactos[1].cuantos, 4)
@@ -401,7 +406,7 @@ prueba("todos los tratos se pueden ejecutar", function()
         if a.en.tregua and not a.en.hostil then trato("alto", c) avanzar(4000) J.llamadas = {} end
         local r = a.abre and { ok = true } or trato(a.id, c)
         igual(r.ok, true, a.id .. " (" .. tostring(r.motivo) .. ")")
-        assert(a.abre or #J.llamadas > 0, a.id .. " no hizo nada")
+        assert(a.abre or #J.llamadas > 0 or (a.orden and LN.Conducta.de(L.grupo[1]) == LN.Catalogo.porId[a.orden].kind), a.id .. " no hizo nada")
     end
     igual(trato("inventado", "s20").ok, false) igual(trato("saludar", "nadie").motivo, "ausente") igual(trato("alto", "s20").motivo, "cambio")
     for _, s in ipairs({ "hostil", "tregua", "calma", "radio", "mios" }) do
@@ -420,6 +425,89 @@ prueba("Knox Dominion: fanaticos y guerra", function()
 end)
 
 -- Interfaz -------------------------------------------------------------------------
+
+-- Conducta ante los zombis ----------------------------------------------------------
+
+--- Zombi a d casillas de quien piensa y a aTi del jugador. victima: a quien persigue.
+local function zombi(d, aTi, victima, aVictima)
+    return { d = d, victima = victima, DistTo = function(_, q) return q == victima and aVictima or q == J.jugador and aTi or d end }
+end
+local function conConducta()
+    grupo()
+    LN.Comunidad.repasar() LN.Conducta.empezar()
+end
+
+prueba("conducta: por defecto defiende y no va a buscar problemas", function()
+    conConducta()
+    igual(LN.Conducta.de(1), "defender")
+    igual(J.pensar(1, zombi(12, 14)), "contigo", "lejano y distraido")
+    igual(J.pensar(1, zombi(5, 5)), "contigo", "cerca pero distraido")
+    igual(J.pensar(1, zombi(12, 14, J.jugador, 14)), "contigo", "viene pero esta lejos")
+    igual(J.pensar(1, zombi(5, 4, J.jugador, 4)), "golpea", "viene por ti y sin disparar")
+    igual(J.pensar(1, zombi(9, 9, L.Bodies.byId[2], 1)), "golpea", "atrapa a un companero")
+    igual(J.pensar(1, zombi(2, 5)), "golpea", "encima se defiende")
+    local s = zombi(12, 14) s.senalado = true igual(J.pensar(1, s), "golpea", "el que tu senalas")
+    igual(J.pensar(1, zombi(12, 14), { huye = true }), "huye", "huir va antes")
+    igual(L.Brain.state[1].stayBack, nil, "no deja rastro en LOS")
+    LN.Config.fijar("DistanciaDefensa", 15) igual(J.pensar(1, zombi(12, 14, J.jugador, 14)), "golpea")
+    LN.Config.fijar("DefensaCallada", false) igual(J.pensar(1, zombi(5, 4, J.jugador, 4)), "ataca")
+end)
+
+prueba("conducta: pasiva, libre y a quien no se aplica", function()
+    conConducta()
+    igual(dar("conductapasiva", { 1, 2, 3, 4 }).enviados, 3, "Caro no te oye")
+    igual(J.pensar(1, zombi(5, 4, J.jugador, 4)), "contigo") igual(J.pensar(1, zombi(9, 1, J.jugador, 1)), "golpea", "te atrapan")
+    igual(J.pensar(1), nil, "no acude a ruidos ni a peleas ajenas")
+    L.molotov = true igual(J.pensar(1, zombi(5, 4, J.jugador, 4)), "contigo", "sin molotov")
+    local gente = zombi(20, 20) gente.persona = true igual(J.pensar(1, gente), "ataca", "sin molotov")
+    L.molotov = nil igual(J.pensar(1, gente), "ataca", "frente a personas si dispara")
+    L.fichas[1].holdFire = true J.pensar(1, zombi(1, 1)) igual(J.pensar(1, gente), "golpea", "respeta tu alto el fuego")
+    L.fichas[1].holdFire, L.Brain.state[1].holdFire = nil, nil
+    L.fichas[1].order.kind = "patrol" igual(J.pensar(1, zombi(12, 14)), "ataca", "quien trabaja actua por su cuenta")
+    L.fichas[1].order.kind = "follow"
+    dar("fuego", { 1 }) igual(LN.Conducta.de(1), "libre") igual(J.pensar(1, zombi(12, 14)), "ataca") igual(J.pensar(1), "ayuda")
+    igual(LN.Conducta.de(2), "pasiva") igual(LN.Conducta.delGrupo(J.jugador), "mixta")
+    igual(LN.Canal.pedir("conducta").conducta, "pasiva", "si no coinciden, la prudente")
+    igual(LN.Canal.pedir("conducta").conducta, "defender") igual(LN.Canal.pedir("conducta").conducta, "libre")
+    table.remove(L.grupo, 2) LN.Comunidad.repasar() igual(LN.Estado.datos().conductas["2"], nil, "olvida a quien se va")
+end)
+
+prueba("conducta: un fallo nuestro deja a LOS como siempre", function()
+    conConducta()
+    local original = LN.Conducta.de
+    LN.Conducta.de = function() error("aviso de prueba") end
+    igual(J.pensar(1, zombi(12, 14)), "ataca")
+    LN.Conducta.de = original
+end)
+
+prueba("riesgo de la pestana", function()
+    encuentro()
+    local function r() return LN.Canal.pedir("resumen") end
+    igual(r().riesgo, "critico", "armados y cerca, o mas que nosotros") igual(r().causa, "gente")
+    L.Bodies.byId = {}
+    igual(r().riesgo, "nadie") igual(r().cuantos, 0)
+    J.persiguen = 2 igual(r().riesgo, "atencion") J.persiguen = 6 igual(r().riesgo, "peligro") J.encima = 4 igual(r().riesgo, "critico") igual(r().causa, "zombis")
+    LN.Config.fijar("PestanaZombis", false) igual(r().riesgo, "nadie") J.persiguen, J.encima = nil, nil
+    local g = { presentes = { 1, 2 }, rendidos = 0, armados = 0, distancia = 25 }
+    igual(LN.Encuentros.riesgoGente(g, "hostil", 3), 4) igual(LN.Encuentros.riesgoGente(g, "hostil", 1), 5) igual(LN.Encuentros.riesgoGente(g, "tregua", 1), 3)
+    g.rendidos = 2 igual(LN.Encuentros.riesgoGente(g, "hostil", 1), 3)
+    igual(LN.Encuentros.riesgoGente(g, "calma", 1), 2) g.nivel = "wary" igual(LN.Encuentros.riesgoGente(g, "calma", 1), 3)
+end)
+
+prueba("iconos de estado", function()
+    grupo()
+    J.persona(5, "Eva", 6, { mordida = true, habla = true })
+    L.armas[5] = { isRanged = function() return true end, carga = "dry" }
+    local function de(id) local s = {} for _, e in ipairs(LN.Canal.pedir("estados")[tostring(id)] or {}) do s[#s + 1] = e.icono end return table.concat(s, " ") end
+    igual(de(1), "conductadefender") igual(de(2), "sangra conductadefender") igual(de(3), "") igual(de(5), "mordida sinmunicion conductadefender")
+    LN.Config.fijar("IconosUmbral", 20) igual(de(1), "hambre conductadefender", "el cansancio espera a 60")
+    LN.Config.fijar("IconosHeridas", false) LN.Config.fijar("IconosArmas", false) LN.Config.fijar("IconosConducta", false) igual(de(5), "hambre")
+    igual(#LN.Canal.pedir("posiciones"), 3, "solo los cercanos")
+    LN.Marcas.vigilar({ Iconos = true, IconosTamano = 150 })
+    local n = 0 J.trazo = function(t) if t == "imagen" then n = n + 1 end end
+    J.reloj = J.reloj + 2000 LN.Marcas.dibujar() J.trazo = nil igual(n, 3)
+    LN.Config.fijar("Iconos", false) J.reloj = J.reloj + 2000 J.pintado = {} LN.Marcas.dibujar() igual(next(LN.Canal.pedir("estados")), nil)
+end)
 
 local function filaCon(lista, texto)
     for _, f in ipairs(lista.itemPool) do
@@ -450,7 +538,7 @@ prueba("panel: secciones, ajustes y tamano", function()
     local p = LN.Panel.instancia
     local antes = #p.listaOrdenes.dataSource
     clic(filaCon(p.listaOrdenes, "Moverse y descansar")) assert(#p.listaOrdenes.dataSource < antes)
-    clic(p.botonAjustes) igual(p.pagina, "ajustes") igual(p.lista.visible, false) J.pintar(p)
+    clic(p.botonAjustes) igual(p.pagina, "ajustes") igual(p.lista.visible, false) p:setHeight(3000) J.pintar(p)
     local f = filaCon(p.listaAjustes, "Opacidad del panel")
     clic(f, f.width - 10) igual(LN.Config.valor("Opacidad"), 95) J.pintar(p)
     clic(filaCon(p.listaAjustes, "Que conteste solo uno")) igual(LN.Config.valor("UnaVoz"), false)
@@ -478,12 +566,11 @@ end)
 prueba("ventana de trato: teclas, raton y boton", function()
     encuentro()
     avanzar(600)
-    local b
-    for _, v in ipairs(J.ventanas) do if v.Type == "LN_Flotante" and v.alPulsar == LN.VentanaTrato.alternar then b = v end end
-    assert(b and b.visible and b.isActive, "aviso rojo con enemigos cerca")
+    local b = LN.Pestana.instancia
+    assert(b and b.visible) igual(b.r.riesgo, "critico") igual(b.x + b.width, 1920, "pegada a la derecha") J.pintar(b)
     J.emitir("OnKeyPressed", 58)
     local v = LN.VentanaTrato.instancia
-    assert(v.visible and v.quiereTeclas) J.pintar(v)
+    assert(v.visible and v.quiereTeclas) J.pintar(v) igual(v.x + v.width, b.x, "se abre junto a la pestana")
     igual(v:isKeyConsumed(2), true) igual(v:isKeyConsumed(30), false, "moverse sigue funcionando")
     v:onKeyRelease(2) igual(ver().contactos[1].situacion, "pidiendo") J.pintar(v)
     v:onKeyRelease(15) igual(v.elegido, "s20") J.pintar(v)
@@ -492,12 +579,33 @@ prueba("ventana de trato: teclas, raton y boton", function()
     v:onMouseDown(40, J.my - v.y) v:onMouseUp(40, J.my - v.y) igual(llamadas("unirse")[1][2], 20)
     v:onMouseDown(5, 5) v:onMouseUp(5, 5) igual(v.elegido, "fbanda", "flecha")
     v:onKeyRelease(1) igual(v.visible, false) igual(v:isKeyConsumed(2), false)
-    L.Bodies.byId, L.grupo = {}, {} avanzar(600) igual(b.visible, false) LN.VentanaTrato.alternar() J.pintar(v) igual(#v.datos.acciones, 0) igual(v:isKeyConsumed(2), false)
+    L.Bodies.byId, L.grupo = {}, {} avanzar(600) igual(b.r.riesgo, "nadie") LN.VentanaTrato.alternar() J.pintar(v) igual(#v.datos.acciones, 0) igual(v:isKeyConsumed(2), false)
     LN.VentanaTrato.alternar()
     grupo() LN.VentanaTrato.alternar() J.pintar(v) igual(v.elegido, "mios")
     v:onKeyRelease(3) assert(string.find(v.mensaje, "3 de 4", 1, true), v.mensaje)
     if LN.Panel.instancia then LN.Panel.instancia:setVisible(false) end
     v:onKeyRelease(11) igual(v.visible, false) igual(LN.Panel.instancia.visible, true, "abre el panel")
+    J.mx, J.my = 0, 0
+end)
+
+prueba("pestana: arrastrar, bordes, conducta y ajustes", function()
+    encuentro() J.persona(1, "Ana", 3, {}) avanzar(600)
+    local b = LN.Pestana.instancia
+    local function lleva(x, y)
+        J.mx, J.my = b.x + 5, b.y + 5 b:onMouseDown(5, 5) J.mx, J.my = x, y b:onMouseMove() b:onMouseUp()
+        J.mx, J.my = 0, 0 J.pintar(b)
+    end
+    lleva(20, 600) igual(b.lado, "izquierda") igual(b.x, 0) assert(b.height > b.width)
+    lleva(900, 1060) igual(b.lado, "abajo") igual(b.y + b.height, 1080) assert(b.width > b.height)
+    lleva(900, 10) igual(b.lado, "arriba") igual(b.y, 0)
+    local x, y = b:junto(300, 200) igual(y, b.height) igual(x, b.x)
+    local d = {} b:SaveLayout("", d) lleva(1900, 500) igual(b.lado, "derecha")
+    J.mx, J.my = b.x + 10, b.y + b.zona + 8 J.pintar(b) b:onMouseDown(10, b.zona + 8) b:onMouseUp()
+    igual(LN.Conducta.de(1), "libre", "clic en el icono de la conducta") assert(string.find(b.aviso, "Atacar", 1, true), b.aviso) J.pintar(b)
+    J.emitir("OnKeyPressed", 67) igual(LN.Conducta.de(1), "pasiva", "tecla")
+    b:RestoreLayout("", d) igual(b.lado, "arriba")
+    L.fichas[1].x = 300 J.emitir("OnKeyPressed", 67) igual(LN.Conducta.de(1), "pasiva", "no te oye") J.pintar(b)
+    LN.Config.fijar("Pestana", false) avanzar(600) igual(b.visible, false) J.emitir("OnKeyPressed", 67)
     J.mx, J.my = 0, 0
 end)
 
@@ -531,6 +639,31 @@ if arg[5] then
         local t = { ... }
         for i = 1, 10 do t[i] = tostring(t[i] or "") end
         f:write(table.concat(t, "\t"), "\n")
+    end
+    if arg[6] == "pestana" then
+        local P = LN.Pestana
+        local casos = {
+            { riesgo = "nadie", cuantos = 0, zombis = 0, grupo = 2, conducta = "defender" },
+            { riesgo = "calma", causa = "gente", situacion = "calma", cuantos = 1, distancia = 9, zombis = 0, grupo = 2, conducta = "pasiva" },
+            { riesgo = "atencion", causa = "gente", situacion = "tregua", cuantos = 3, distancia = 15, zombis = 0, grupo = 2, conducta = "mixta" },
+            { riesgo = "peligro", causa = "zombis", cuantos = 0, zombis = 7, grupo = 2, conducta = "libre" },
+            { riesgo = "critico", causa = "gente", situacion = "hostil", cuantos = 4, distancia = 8, zombis = 2, grupo = 2, conducta = "defender" },
+        }
+        J.trazo("nueve", 0, 0, 760, 420, 0.29, 0.32, 0.26, 1)
+        for i, r in ipairs(casos) do
+            local b = P:new() b:initialise() b.r, b.latido, b.lado = r, true, i % 2 == 1 and "derecha" or "izquierda" b:componer()
+            b:setX(20 + (i - 1) * 60) b:setY(20) J.reloj = 400 b:render()
+        end
+        local b = P:new() b:initialise() b.r, b.lado, b.latido = casos[5], "arriba", true b:componer() b:setX(360) b:setY(20) b:render()
+        b = P:new() b:initialise() b.r, b.lado, b.opacidad = casos[3], "abajo", 0.3 b:componer() b:setX(560) b:setY(20) b:render()
+        b = P:new() b:initialise() b.r, b.pulsada = casos[4], true b:componer() b:setX(700) b:setY(110) J.mx, J.my = 710, 120 b:render()
+        LN.Tema.medir() L.armas[2] = { isRanged = function() return true end, carga = "dry" }
+        J.persona(1, "Ana", -9, {}) J.persona(2, "Beto", -7, { sangra = true, mordida = true })
+        LN.Marcas.vigilar({ Iconos = true, IconosTamano = 100 }) J.reloj = 1e7
+        isoToScreenY = function(_, _, _, z) return 340 - z * 96 end
+        isoToScreenX = function(_, px) return (px + 9) * 120 + 120 end
+        LN.Marcas.dibujar()
+        f:close() os.exit(0)
     end
     if arg[6] == "ajustes" then p:irA("ajustes") end
     if arg[6] == "rol" then p.abiertas = { rol = true } p:actualizar() end

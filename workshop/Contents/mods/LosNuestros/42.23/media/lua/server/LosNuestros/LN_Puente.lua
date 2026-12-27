@@ -111,15 +111,16 @@ function Puente.contacto(id, jugador)
 end
 
 local function heridas(npc)
-    local n, sangra = 0, false
+    local n, sangra, mordida = 0, false, false
     local partes = npc:getBodyDamage():getBodyParts()
     for i = 0, partes:size() - 1 do
         local p = partes:get(i)
         local sangrando = p:bleeding() and not p:bandaged()
         if sangrando then sangra = true end
+        if p:bitten() then mordida = true end
         if sangrando or p:bitten() or ((p:isCut() or p:scratched() or p:isDeepWounded()) and not p:bandaged()) then n = n + 1 end
     end
-    return n, sangra
+    return n, sangra, mordida
 end
 
 local function mayuscula(s) return (string.gsub(s, "^%l", string.upper)) end
@@ -167,7 +168,7 @@ function Puente.integrante(id, jugador)
         local st = npc:getStats()
         t.salud = los().hp(npc)
         t.hambre, t.sed, t.cansancio = st:get(CharacterStat.HUNGER), st:get(CharacterStat.THIRST), st:get(CharacterStat.FATIGUE)
-        t.heridas, t.sangra = heridas(npc)
+        t.heridas, t.sangra, t.mordida = heridas(npc)
         t.duerme = br ~= nil and br.asleep and true or false
     else
         local h = rec.health or {}

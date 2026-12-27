@@ -22,9 +22,20 @@
 2. Cámbialo en «Rol en la comunidad» y dale «Cuida de la base»: debe empezar por lo propio del rol.
 3. Cambia a mano una prioridad en la ventana de Enhanced y luego el rol: tu cambio debe seguir ahí.
 
+## Conducta, pestaña e iconos
+
+1. Con un compañero que te siga y en «Defender», acércate a un grupo de zombis sin que te vean: debe
+   quedarse contigo. Atrae a uno o dos: debe atacarlos cuando estén cerca, sin disparar.
+2. En «No provocar» no debe atacar hasta que los tenga encima o te atrapen.
+3. En «Atacar» debe volver a lanzarse como antes. Prueba F9 y el clic en el icono de la pestaña.
+4. Herido o rodeado, debe seguir huyendo o soltándose con cualquier conducta.
+5. Arrastra la pestaña a los cuatro bordes; guarda, sal y vuelve: debe seguir en su sitio.
+6. Los iconos deben quedar justo encima del nombre, también al acercar y alejar la cámara, y debajo
+   de las ventanas.
+
 ## Encuentros
 
-1. Acércate a un desconocido: aparece el botón. Pulsa **Bloq Mayús** y el número de «Únete a mí».
+1. Acércate a un desconocido: la pestaña cambia de color. Pulsa **Bloq Mayús** y el número de «Únete a mí».
 2. Con alguien en tu grupo y nadie más cerca, la ventana debe mostrar «Los míos» o su nombre y sus órdenes.
 3. Con la ventana abierta, los números no deben cambiar el arma y debes poder moverte.
 4. Con hostiles, pide el alto el fuego sin apuntar. Si aceptan, nadie dispara en ningún sentido.

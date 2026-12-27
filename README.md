@@ -7,8 +7,8 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **En desarrollo.** La versión 0.3.0 trae el panel, las órdenes, la radio, los roles y el trato
-> con otros supervivientes. La búsqueda por tipo de objeto, las misiones de grupo y los vehículos
+> **En desarrollo.** La versión 0.4.0 trae el panel, las órdenes, la radio, los roles, la conducta
+> ante los zombis y el trato con otros supervivientes. La búsqueda por tipo de objeto, las misiones de grupo y los vehículos
 > llegan después ([hoja de ruta](CLAUDE.md#hoja-de-ruta)). Todavía no está en el Workshop.
 
 ## Requisitos
@@ -38,17 +38,38 @@ con **F7** o con el botón de la pantalla. La [guía de pruebas](docs/PRUEBAS.md
 - «Rol en la comunidad» decide de qué trabaja cada uno en la base.
 - «Ajustes» cambia las opciones de la partida y muestra las versiones de los mods.
 
+### Conducta ante los zombis
+
+![Pestaña en varias situaciones e iconos de estado](docs/img/pestana.png)
+
+| Conducta | Qué hacen |
+|---|---|
+| No provocar | Los dejan en paz. Solo pelean si los tienen encima o atrapan a alguien |
+| Defender | Atacan a los que vienen por el grupo cuando ya están cerca. Es la inicial |
+| Atacar | Atacan a los que ven, como en Last Ones Standing |
+
+**F9** cambia la de todo el grupo; en el panel se elige por persona. Vale para quienes te siguen o te
+esperan cerca, y no afecta a la pelea con personas hostiles. Con las dos primeras usan armas cuerpo a
+cuerpo contra los zombis para no atraer a más.
+
+### La pestaña
+
+Se queda en un borde de la pantalla y su color dice el riesgo: verde, ámbar o rojo que late. Muestra
+cuántos hay, a qué distancia y la conducta del grupo. Un clic abre la ventana rápida, un clic en la
+conducta la cambia, el botón derecho abre el panel y se arrastra a cualquier borde. La transparencia,
+el latido y los iconos que aparecen sobre tus compañeros se configuran en «Ajustes».
+
 ### Otros supervivientes
 
 ![Ventana de trato](docs/img/trato.png)
 
-**Bloq Mayús** abre la ventana de trato; también el botón que aparece cuando hay alguien cerca. Los
+**Bloq Mayús** abre y cierra la ventana rápida; también un clic en la pestaña. Los
 números eligen la acción, **Tab** cambia de grupo y **Esc** cierra. La tecla se cambia en Opciones de mods.
 
 - **Hostiles:** alto el fuego, exigir que se rindan, rendirte u ordenar a los tuyos.
 - **En tregua:** proponer la paz, que se marchen, soltar a los rendidos o romperla.
 - **Tranquilos:** saludar, invitar a unirse, comerciar, preguntar, pedir que se vayan o amenazar.
-- **Tu grupo:** seguir, esperar, vigilar, volver a la base y órdenes de combate, para todos a la vez.
+- **Tu grupo:** seguir, esperar, vigilar, volver a la base, retirada y conducta, para todos a la vez.
 - **Por radio:** llamar, proponer la paz o un intercambio, pedir noticias, posición o ayuda.
 
 Un alto el fuego no está garantizado: mientras lo piensan pueden seguir disparando, y si les apuntas

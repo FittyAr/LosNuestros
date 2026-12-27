@@ -2,6 +2,7 @@
 
 require "LosNuestros/LN_Tema"
 require "LosNuestros/LN_Catalogo"
+require "LosNuestros/LN_Pestana"
 
 local Tema = LN.Tema
 local C = Tema.COLOR
@@ -35,6 +36,11 @@ local function dibujarPersona(f, d, encima)
     if (p.heridas or 0) > 0 then
         cx = cx - lado - 3
         Tema.dibujarIcono(f, p.sangra and "sangra" or "herida", cx, m, lado, p.sangra and C.mal or C.regular)
+    end
+    if p.conducta and p.presente then
+        cx = cx - lado - 3
+        local icono, color = LN.Pestana.aspecto(p.conducta)
+        Tema.dibujarIcono(f, icono, cx, m, lado, color)
     end
     if p.distancia then
         cx = cx - 4
@@ -87,9 +93,11 @@ local function dibujarOrden(f, d, encima)
     local queda, nota = f.width - x - w - m * 3, nil
     if not e.ok then nota = Filas.motivo(e.motivo)
     elseif e.pueden < e.de then nota = LN.T("Panel_Parcial", tostring(e.pueden), tostring(e.de))
-    elseif actual then nota = LN.T(d.esRol and "Panel_SuRol" or "Panel_Actual") end
+    elseif actual then nota = LN.T(d.notaActual) end
     if nota and queda > Tema.FH * 2 then Tema.textoDerecha(f, nota, f.width - m, y, queda, e.ok and C.regular or C.apagado) end
 end
+
+local NOTA = { rol = "Panel_SuRol", conducta = "Panel_SuConducta" }
 
 function Filas.ordenes(estados, abiertas, alAbrir, alOrdenar)
     local t = {}
@@ -105,7 +113,7 @@ function Filas.ordenes(estados, abiertas, alAbrir, alOrdenar)
                     local ayuda = LN.T("Ayuda_" .. o.id)
                     if e.motivo then ayuda = ayuda .. " " .. Filas.motivo(e.motivo) .. "." end
                     t[#t + 1] = {
-                        dibujar = dibujarOrden, icono = o.icono, nombre = LN.T("Orden_" .. o.id), estado = e, ayuda = ayuda, esRol = o.via == "rol",
+                        dibujar = dibujarOrden, icono = o.icono, nombre = LN.T("Orden_" .. o.id), estado = e, ayuda = ayuda, notaActual = NOTA[o.via] or "Panel_Actual",
                         pulsar = function() alOrdenar(o.id, e) end,
                     }
                 end

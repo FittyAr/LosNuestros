@@ -5,6 +5,7 @@ require "LosNuestros/LN_Catalogo"
 require "LosNuestros/LN_Config"
 require "LosNuestros/LN_Puente"
 require "LosNuestros/LN_Comunidad"
+require "LosNuestros/LN_Conducta"
 
 local Ordenes = {}
 LN.Ordenes = Ordenes
@@ -44,7 +45,10 @@ end
 
 function VIAS.grito(o, ids, jugador)
     local uno = #ids == 1 and o.cuantos ~= "todos" and ids[1] or nil
-    return LN.Puente.gritar(jugador, o.kind, uno) and #ids or 0
+    if not LN.Puente.gritar(jugador, o.kind, uno) then return 0 end
+    -- "Abran fuego" contradice a una conducta prudente: gana lo último que ordenaste.
+    if o.kind == "fire" then for _, id in ipairs(ids) do LN.Conducta.fijar(id, "libre") end end
+    return #ids
 end
 
 function VIAS.descanso(_, ids, jugador, vias)
@@ -63,6 +67,10 @@ function VIAS.rol(o, ids)
     return unoPorUno(ids, function(id) return LN.Comunidad.asignar(id, o.kind, true) end)
 end
 
+function VIAS.conducta(o, ids)
+    return unoPorUno(ids, function(id) return LN.Conducta.fijar(id, o.kind) end)
+end
+
 function VIAS.ventana(o, ids, _, vias)
     return unoPorUno(ids, function(id) return LN.Puente.abrir(o.id, id, vias[id]) end)
 end
@@ -70,7 +78,7 @@ end
 Ordenes.VIAS = VIAS
 
 -- Vías que valen para alguien lejano (sin cuerpo en el mundo) si no se exige contacto.
-local SIN_CUERPO = { orden = true, base = true }
+local SIN_CUERPO = { orden = true, base = true, conducta = true }
 
 local function porCantidad(o, n, total)
     if n == 0 then return "sinSeleccion" end
@@ -140,6 +148,14 @@ function Ordenes.dar(idOrden, ids, jugador)
     }
 end
 
+--- Cambio rápido: pasa al grupo a la conducta siguiente. Devuelve lo mismo que dar y la conducta.
+function Ordenes.rotarConducta(jugador)
+    local siguiente = LN.Conductas.siguiente(LN.Conducta.delGrupo(jugador))
+    local r = Ordenes.dar(LN.Conductas.porId[siguiente].orden, LN.Puente.miembros(), jugador)
+    r.conducta = siguiente
+    return r
+end
+
 --- Lo que muestra el panel: integrantes y estado de cada orden para la selección.
 function Ordenes.panel(ids, jugador)
     local elegido, integrantes, seleccion = {}, {}, {}
@@ -147,7 +163,7 @@ function Ordenes.panel(ids, jugador)
     for _, id in ipairs(LN.Puente.miembros()) do
         local ok, p = LN.intentar("Leer integrante", LN.Puente.integrante, id, jugador)
         if ok and p then
-            p.rol = LN.Comunidad.rolDe(id)
+            p.rol, p.conducta = LN.Comunidad.rolDe(id), LN.Conducta.de(id)
             integrantes[#integrantes + 1] = p
             if elegido[id] then seleccion[#seleccion + 1] = p end
         end
@@ -161,6 +177,8 @@ function Ordenes.panel(ids, jugador)
             for _, p in ipairs(seleccion) do if p.orden == anotada then actual = actual + 1 end end
         elseif o.via == "rol" then
             for _, p in ipairs(seleccion) do if p.rol == o.kind then actual = actual + 1 end end
+        elseif o.via == "conducta" then
+            for _, p in ipairs(seleccion) do if p.conducta == o.kind then actual = actual + 1 end end
         end
         ordenes[o.id] = { ok = e.ok, motivo = e.motivo, pueden = #e.pueden, de = #seleccion, actual = actual }
     end
