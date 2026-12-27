@@ -87,6 +87,21 @@ function Tema.textoDerecha(ui, s, x, y, ancho, color)
     return w
 end
 
+--- Escribe el texto en varias líneas, como mucho tantas como lineas.
+function Tema.parrafo(ui, s, x, y, ancho, color, lineas)
+    local tm, linea, n = getTextManager(), "", 1
+    for palabra in string.gmatch(s, "%S+") do
+        local larga = linea == "" and palabra or linea .. " " .. palabra
+        if linea ~= "" and n < lineas and tm:MeasureStringX(UIFont.Small, larga) > ancho then
+            Tema.texto(ui, linea, x, y + (n - 1) * Tema.FH, ancho, color)
+            linea, n = palabra, n + 1
+        else
+            linea = larga
+        end
+    end
+    if linea ~= "" then Tema.texto(ui, linea, x, y + (n - 1) * Tema.FH, ancho, color) end
+end
+
 --- Verde, amarillo o rojo para un valor de 0 (mal) a 1 (bien).
 function Tema.colorNivel(v)
     if v >= 0.65 then return Tema.COLOR.bien elseif v >= 0.35 then return Tema.COLOR.regular end

@@ -1,7 +1,7 @@
 version=1
 title=Los Nuestros
 description=[h1]Los Nuestros[/h1]
-description=Dirige a tu comunidad desde un panel: quién es cada uno, cómo está, qué hace y qué orden puedes darle, de viva voz o por radio.
+description=Dirige a tu comunidad desde un panel: quién es cada uno, cómo está, qué hace y qué orden puedes darle, de viva voz o por radio. Reparte roles y trata con otros supervivientes sin escribir: alto el fuego, paz, unirse, comerciar.
 description=
 description=[b]Requiere[/b] NeatUI Framework, Last Ones Standing y Last Ones Standing: Enhanced. Solo para un jugador. No es compatible con Bandits.
 tags=Build 42;Interface;Misc

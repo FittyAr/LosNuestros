@@ -14,6 +14,7 @@ LN.Catalogo = Catalogo
 
 Catalogo.SECCIONES = {
     { id = "mover", icono = "mover" },
+    { id = "rol", icono = "rol" },
     { id = "buscar", icono = "buscar" },
     { id = "base", icono = "base" },
     { id = "oficio", icono = "oficio" },
@@ -28,6 +29,18 @@ Catalogo.ORDENES = {
     { id = "patrullar", seccion = "mover", via = "orden", kind = "patrol" },
     { id = "volver", seccion = "mover", via = "base", kind = "chores", parte = "base" },
     { id = "descansar", seccion = "mover", via = "descanso", parte = "descanso" },
+
+    -- El rol reparte el trabajo de la base; se puede cambiar sin contacto.
+    { id = "rolmedico", seccion = "rol", via = "rol", kind = "medico", parte = "roles" },
+    { id = "rolcocinero", seccion = "rol", via = "rol", kind = "cocinero", parte = "roles" },
+    { id = "rolcarpintero", seccion = "rol", via = "rol", kind = "carpintero", parte = "roles" },
+    { id = "rolmecanico", seccion = "rol", via = "rol", kind = "mecanico", parte = "roles" },
+    { id = "rolgranjero", seccion = "rol", via = "rol", kind = "granjero", parte = "roles" },
+    { id = "rolsastre", seccion = "rol", via = "rol", kind = "sastre", parte = "roles" },
+    { id = "roltrampero", seccion = "rol", via = "rol", kind = "trampero", parte = "roles" },
+    { id = "rolguardia", seccion = "rol", via = "rol", kind = "guardia", parte = "roles" },
+    { id = "rolsaqueador", seccion = "rol", via = "rol", kind = "saqueador", parte = "roles" },
+    { id = "rolayudante", seccion = "rol", via = "rol", kind = "ayudante", parte = "roles" },
 
     { id = "registrar", seccion = "buscar", via = "orden", kind = "house", parte = "casa", cerca = true },
     { id = "explorar", seccion = "buscar", via = "orden", kind = "explore", resulta = "scavenge" },

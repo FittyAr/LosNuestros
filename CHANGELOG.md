@@ -2,6 +2,22 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 0.3.0 (2026-12-27)
+
+Roles y trato con otros supervivientes. La 0.2.0 cargó en el juego sin errores; lo nuevo solo se ha
+probado con simulaciones.
+
+- Diez roles. Al unirse alguien recibe el que encaja con su oficio y habilidades, y se cambia desde
+  el panel. Cada rol fija las prioridades de trabajo de Enhanced sin pisar las que cambies a mano.
+- Ventana rápida para tratar con otros supervivientes (Bloq Mayús, configurable): una acción por
+  número, sin escribir ni usar la rueda. Cambia según sean hostiles, estén en tregua, tranquilos o
+  al otro lado de la radio.
+- Alto el fuego temporal. La respuesta depende de su carácter, las fuerzas, las heridas, los zombis
+  cercanos y tu historial. Pueden negarse o mentir. Apuntarles o golpearles lo rompe.
+- Durante la tregua: proponer la paz o que cada uno siga su camino.
+- Botón en pantalla cuando hay desconocidos cerca, en rojo si son hostiles.
+- Ajustes nuevos: roles automáticos, duración de la tregua, treguas falsas, posibilidades y botón.
+
 ## 0.2.0 (2026-12-27)
 
 Primera versión para probar. Aún no se ha comprobado dentro del juego.

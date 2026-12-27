@@ -7,9 +7,9 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **En desarrollo.** La versión 0.2.0 trae el panel, las órdenes y la radio. Los roles, la búsqueda
-> por tipo de objeto, las misiones de grupo y los vehículos llegan después
-> ([hoja de ruta](CLAUDE.md#hoja-de-ruta)). Todavía no está en el Workshop.
+> **En desarrollo.** La versión 0.3.0 trae el panel, las órdenes, la radio, los roles y el trato
+> con otros supervivientes. La búsqueda por tipo de objeto, las misiones de grupo y los vehículos
+> llegan después ([hoja de ruta](CLAUDE.md#hoja-de-ruta)). Todavía no está en el Workshop.
 
 ## Requisitos
 
@@ -35,7 +35,23 @@ con **F7** o con el botón de la pantalla. La [guía de pruebas](docs/PRUEBAS.md
 
 - Pulsa un nombre para elegir a esa persona. La casilla o Ctrl suman más; «Todos» elige al grupo.
 - Pulsa una orden para darla. Si está apagada, al pie se explica por qué.
+- «Rol en la comunidad» decide de qué trabaja cada uno en la base.
 - «Ajustes» cambia las opciones de la partida y muestra las versiones de los mods.
+
+### Otros supervivientes
+
+![Ventana de trato](docs/img/trato.png)
+
+**Bloq Mayús** abre la ventana de trato; también el botón que aparece cuando hay alguien cerca. Los
+números eligen la acción, **Tab** cambia de grupo y **Esc** cierra. La tecla se cambia en Opciones de mods.
+
+- **Hostiles:** alto el fuego, exigir que se rindan, rendirte u ordenar a los tuyos.
+- **En tregua:** proponer la paz, que se marchen, soltar a los rendidos o romperla.
+- **Tranquilos:** saludar, invitar a unirse, comerciar, preguntar, pedir que se vayan o amenazar.
+- **Por radio:** llamar, proponer la paz o un intercambio, pedir noticias, posición o ayuda.
+
+Un alto el fuego no está garantizado: mientras lo piensan pueden seguir disparando, y si les apuntas
+se niegan. Si aceptan, dura 90 segundos (ajustable). Romperlo se recuerda durante una semana.
 
 ## Desarrollo
 

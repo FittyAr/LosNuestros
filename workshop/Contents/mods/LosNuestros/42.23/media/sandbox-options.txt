@@ -19,6 +19,36 @@ option LosNuestros.HoraRegreso
     valueTranslation = LosNuestros_HoraRegreso,
 }
 
+option LosNuestros.RolAutomatico
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_RolAutomatico,
+}
+
+option LosNuestros.DuracionTregua
+{
+    type = integer, min = 30, max = 300, default = 90,
+    page = LosNuestros, translation = LosNuestros_DuracionTregua,
+}
+
+option LosNuestros.Traiciones
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_Traiciones,
+}
+
+option LosNuestros.MostrarPosibilidades
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_MostrarPosibilidades,
+}
+
+option LosNuestros.AvisoEncuentro
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AvisoEncuentro,
+}
+
 option LosNuestros.OcultarRuedas
 {
     type = boolean, default = false,

@@ -7,11 +7,15 @@ local Estado = {}
 LN.Estado = Estado
 
 local ETIQUETA = "LosNuestros"
-Estado.ESQUEMA = 1
+Estado.ESQUEMA = 2
 
 -- Paso N: lleva los datos del esquema N-1 al N.
 Estado.MIGRACIONES = {
     [1] = function(d) d.ajustes = d.ajustes or {} end,
+    [2] = function(d)
+        d.roles = d.roles or {}           -- [id] = { rol, aplicadas = { categoria = prioridad } }
+        d.traiciones = d.traiciones or {} -- horas de juego en las que rompiste una tregua
+    end,
 }
 
 function Estado.datos()

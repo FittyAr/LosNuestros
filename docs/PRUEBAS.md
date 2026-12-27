@@ -16,6 +16,23 @@
 8. En Ajustes cambia la opacidad y oculta las ruedas. Guarda, sal, vuelve y comprueba que sigue igual.
 9. Mueve y cambia de tamaño la ventana; prueba con la letra del juego en grande.
 
+## Roles
+
+1. Recluta a alguien: sobre tu personaje debe aparecer su nuevo rol, que también sale en el panel.
+2. Cámbialo en «Rol en la comunidad» y dale «Cuida de la base»: debe empezar por lo propio del rol.
+3. Cambia a mano una prioridad en la ventana de Enhanced y luego el rol: tu cambio debe seguir ahí.
+
+## Encuentros
+
+1. Acércate a un desconocido: aparece el botón. Pulsa **Bloq Mayús** y el número de «Únete a mí».
+2. Con la ventana abierta, los números no deben cambiar el arma y debes poder moverte.
+3. Con hostiles, pide el alto el fuego sin apuntar. Si aceptan, nadie dispara en ningún sentido.
+4. Apúntales durante la tregua: primero avisan y a los pocos segundos se rompe.
+5. En otra tregua, propón la paz y «Cada uno por su lado»: deben marcharse andando.
+6. Con el juego en pausa, el tiempo de la tregua no corre.
+
+## Registro
+
 Los fallos quedan en `Zomboid/console.txt`, en las líneas que empiezan por `[LN]`.
 
 Avisos de dependencias: repite el paso 2 sin NeatUI o con Bandits activo; debe explicar qué ocurre.

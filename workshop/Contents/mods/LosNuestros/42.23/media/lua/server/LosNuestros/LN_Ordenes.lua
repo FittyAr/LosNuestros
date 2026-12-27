@@ -4,6 +4,7 @@ require "LosNuestros/LN_Nucleo"
 require "LosNuestros/LN_Catalogo"
 require "LosNuestros/LN_Config"
 require "LosNuestros/LN_Puente"
+require "LosNuestros/LN_Comunidad"
 
 local Ordenes = {}
 LN.Ordenes = Ordenes
@@ -58,6 +59,10 @@ function VIAS.radio(_, ids, jugador)
     return unoPorUno(ids, function(id) return LN.Puente.darRadio(id, jugador) end)
 end
 
+function VIAS.rol(o, ids)
+    return unoPorUno(ids, function(id) return LN.Comunidad.asignar(id, o.kind, true) end)
+end
+
 function VIAS.ventana(o, ids, _, vias)
     return unoPorUno(ids, function(id) return LN.Puente.abrir(o.id, id, vias[id]) end)
 end
@@ -76,6 +81,7 @@ local function porCantidad(o, n, total)
 end
 
 local function porPersona(o, p, exigir)
+    if o.via == "rol" then return nil end
     if p.perdido then return "perdido" end
     if o.cerca and p.via ~= "voz" then return "lejos" end
     if not p.via then
@@ -141,6 +147,7 @@ function Ordenes.panel(ids, jugador)
     for _, id in ipairs(LN.Puente.miembros()) do
         local ok, p = LN.intentar("Leer integrante", LN.Puente.integrante, id, jugador)
         if ok and p then
+            p.rol = LN.Comunidad.rolDe(id)
             integrantes[#integrantes + 1] = p
             if elegido[id] then seleccion[#seleccion + 1] = p end
         end
@@ -152,6 +159,8 @@ function Ordenes.panel(ids, jugador)
         local actual, anotada = 0, o.resulta or o.kind
         if o.via == "orden" or o.via == "ventana" then
             for _, p in ipairs(seleccion) do if p.orden == anotada then actual = actual + 1 end end
+        elseif o.via == "rol" then
+            for _, p in ipairs(seleccion) do if p.rol == o.kind then actual = actual + 1 end end
         end
         ordenes[o.id] = { ok = e.ok, motivo = e.motivo, pueden = #e.pueden, de = #seleccion, actual = actual }
     end

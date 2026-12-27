@@ -13,7 +13,7 @@
     "Sandbox_LosNuestros_HoraRegreso_option5": "20:00",
     "Sandbox_LosNuestros_HoraRegreso_option6": "21:00",
     "Sandbox_LosNuestros_OcultarRuedas": "Ocultar las ruedas de órdenes",
-    "Sandbox_LosNuestros_OcultarRuedas_tooltip": "Quita el botón de hablar y la rueda de órdenes de Last Ones Standing. La tecla para hablar sigue activa: hace falta para reclutar.",
+    "Sandbox_LosNuestros_OcultarRuedas_tooltip": "Quita el botón de hablar y la rueda de órdenes de Last Ones Standing. La tecla para hablar sigue activa.",
     "Sandbox_LosNuestros_BotonPantalla": "Botón en pantalla",
     "Sandbox_LosNuestros_BotonPantalla_tooltip": "Muestra un botón que abre el panel. Puedes arrastrarlo.",
     "Sandbox_LosNuestros_Opacidad": "Opacidad del panel",
@@ -21,5 +21,15 @@
     "Sandbox_LosNuestros_Refresco": "Actualizaciones por segundo",
     "Sandbox_LosNuestros_Refresco_tooltip": "Veces por segundo que se actualiza el panel. Baja el valor si notas tirones con grupos grandes.",
     "Sandbox_LosNuestros_AvisarDependencias": "Avisar de problemas con los mods",
-    "Sandbox_LosNuestros_AvisarDependencias_tooltip": "Al empezar, avisa si falta un mod, está desactualizado o es incompatible."
+    "Sandbox_LosNuestros_AvisarDependencias_tooltip": "Al empezar, avisa si falta un mod, está desactualizado o es incompatible.",
+    "Sandbox_LosNuestros_RolAutomatico": "Asignar roles automáticamente",
+    "Sandbox_LosNuestros_RolAutomatico_tooltip": "Al unirse alguien, recibe el rol que mejor encaja con su oficio y habilidades. Puedes cambiarlo en el panel.",
+    "Sandbox_LosNuestros_DuracionTregua": "Duración de la tregua",
+    "Sandbox_LosNuestros_DuracionTregua_tooltip": "Segundos que dura un alto el fuego aceptado, de 30 a 300. Con el juego en pausa no corre.",
+    "Sandbox_LosNuestros_Traiciones": "Treguas falsas",
+    "Sandbox_LosNuestros_Traiciones_tooltip": "Los grupos más agresivos pueden aceptar un alto el fuego y atacar por sorpresa.",
+    "Sandbox_LosNuestros_MostrarPosibilidades": "Mostrar las posibilidades",
+    "Sandbox_LosNuestros_MostrarPosibilidades_tooltip": "Indica lo probable que es que acepten un alto el fuego o unirse a ti.",
+    "Sandbox_LosNuestros_AvisoEncuentro": "Botón de encuentros",
+    "Sandbox_LosNuestros_AvisoEncuentro_tooltip": "Muestra un botón cuando hay otros supervivientes cerca. Se pone rojo si son hostiles."
 }

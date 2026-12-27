@@ -3,6 +3,7 @@
 require "LosNuestros/LN_Canal"
 require "LosNuestros/LN_Dependencias"
 require "LosNuestros/LN_Ordenes"
+require "LosNuestros/LN_Encuentros"
 
 local revision = nil
 
@@ -40,10 +41,32 @@ C.atender("orden", function(d, jugador)
     return LN.Ordenes.dar(d.orden, d.ids, jugador)
 end)
 
+C.atender("resumen", function(_, jugador)
+    if not jugador or not listo() then return nil end
+    return LN.Encuentros.resumen(jugador)
+end)
+C.atender("encuentro", function(d, jugador)
+    if not jugador or not listo() then return nil end
+    return LN.Encuentros.ver(d.contacto, jugador)
+end)
+C.atender("trato", function(d, jugador)
+    if not jugador or not listo() then return { ok = false, motivo = "noDisponible" } end
+    return LN.Encuentros.hacer(d.accion, d.contacto, jugador)
+end)
+
+local enMarcha = false
+local function ponerEnMarcha()
+    LN.Puente.ruedas(function() return LN.Config.valor("OcultarRuedas") end)
+    LN.intentar("Roles", LN.Comunidad.empezar)
+    LN.intentar("Treguas", LN.Tregua.empezar)
+    if enMarcha then return end
+    enMarcha = true
+    Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)
+    Events.OnTick.Add(function() LN.intentar("Treguas", LN.Tregua.paso, getSpecificPlayer(0), getTimestampMs()) end)
+end
+
 Events.OnGameStart.Add(function()
     LN.info("Los Nuestros %s", LN.VERSION)
     LN.intentar("Revisar dependencias", revisar)
-    if listo() then
-        LN.Puente.ruedas(function() return LN.Config.valor("OcultarRuedas") end)
-    end
+    if listo() then ponerEnMarcha() end
 end)

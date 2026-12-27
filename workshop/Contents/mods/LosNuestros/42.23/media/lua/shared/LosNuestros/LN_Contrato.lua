@@ -23,6 +23,25 @@ LN.CONTRATO = {
     intercambiar = { "Share.open" },
     oficio = { "Background.tradeOf" },
     actividad = { "OrderKinds.doing", "StateNames.of", "T" },
+    roles = { "Auto.setPriority", "Auto.prioritiesTable", "Auto.categoryAllowedFor", "Background.tradeOf" },
+    -- Trato con gente ajena al grupo.
+    encuentros = {
+        "Relations.hostileToPlayer", "Standing.ownerOf", "Standing.keyOf", "Standing.nameOf", "Standing.level",
+        "Standing.isFaction", "Background.personalityOf", "canSee", "idOf", "weaponOf", "sayRaw",
+    },
+    tregua = { "Hooks.onWeigh", "Hooks.on", "Robbery.spares", "Standing.addFor", "Ways.remember" },
+    paz = { "Standing.askTruce" },
+    rendicion = { "Surrender.heard", "Surrender.isHeld", "Surrender.letGo" },
+    rendirme = { "Emotes.on", "Robbery.anyoneToGiveUpTo" },
+    saludo = { "Emotes.on" },
+    reclutar = { "Orders.askToJoin", "Orders.askAllToJoin", "Orders.canAskAll", "Orders.joinChance", "Orders.groupJoinChance", "Meet.hold" },
+    obligar = { "Yours.canPress", "Yours.press" },
+    comercio = { "Trade.canTrade", "Trade.askNeeds", "TradeWindow.barterWith" },
+    presentarse = { "Factions.introduce" },
+    frecuencia = { "Hail.tellFrequency" },
+    suGrupo = { "Member.canAsk", "Member.ask" },
+    marchar = { "Trespass.shoo", "Trespass.canShoo" },
+    radioAjena = { "Hail.listening", "Hail.call", "Hail.ask", "Radio.playerRadio" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 

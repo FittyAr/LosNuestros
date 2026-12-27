@@ -40,7 +40,7 @@ end
 
 local L = J.mods()
 -- Orden del juego: shared, client y, al entrar en la partida, server.
-for _, m in ipairs({ "Nucleo", "Version", "Estado", "Config", "Canal", "Contrato", "Dependencias", "Catalogo", "Entrada", "Arranque" }) do require("LosNuestros/LN_" .. m) end
+for _, m in ipairs({ "Nucleo", "Version", "Estado", "Config", "Canal", "Contrato", "Dependencias", "Catalogo", "Roles", "Tratos", "Entrada", "Arranque" }) do require("LosNuestros/LN_" .. m) end
 
 local function grupo()
     L = J.mods()
@@ -182,7 +182,7 @@ prueba("todas las ordenes se pueden ejecutar", function()
         assert(not o.parte or LN.CONTRATO[o.parte], o.id .. ": parte desconocida")
         local r = dar(o.id, { 1 })
         igual(r.ok, true, o.id .. " (" .. tostring(r.motivo) .. ")")
-        assert(#J.llamadas > 0, o.id .. " no llamo a LOS")
+        assert(#J.llamadas > 0 or (o.id == "rolayudante" and LN.Comunidad.rolDe(1) == "ayudante"), o.id .. " no llamo a LOS")
     end
 end)
 
@@ -202,6 +202,197 @@ prueba("ruedas de LOS", function()
     igual(L.Keys.talkButton(), true) igual(L.Keys.commands(), 37)
     LN.Config.fijar("OcultarRuedas", true)
     igual(L.Keys.talkButton(), false) igual(L.Keys.commands(), -1)
+end)
+
+-- Roles ------------------------------------------------------------------------------
+
+local function prioridad(id, cat) return (L.prioridades[tostring(id)] or {})[cat] end
+
+prueba("rol segun oficio, habilidad y reparto", function()
+    local e = LN.Roles.elegir
+    igual(e({ oficio = "medic", habilidades = {} }, {}), "medico")
+    igual(e({ oficio = "welder", habilidades = {} }, {}), "carpintero")
+    igual(e({ militar = true, habilidades = {} }, {}), "guardia")
+    igual(e({ habilidades = { Farming = 5 } }, {}), "granjero")
+    igual(e({ habilidades = { Farming = 1 } }, {}), "ayudante")
+    igual(e({ oficio = "medic", habilidades = { Cooking = 4 } }, { medico = 1 }), "cocinero", "si ya hay medico pesa lo otro")
+    igual(e({ oficio = "medic", habilidades = {} }, { medico = 1 }), "medico")
+    for _, r in ipairs(LN.Roles.LISTA) do assert(LN.TO("Orden_rol" .. r.id) and LN.Catalogo.porId["rol" .. r.id], r.id) end
+end)
+
+prueba("roles automaticos", function()
+    grupo()
+    LN.Comunidad.repasar()
+    igual(LN.Comunidad.rolDe(1), "medico") igual(prioridad(1, "medical"), 1) igual(prioridad(1, "food"), 3) igual(prioridad(1, "crafts"), 4)
+    igual(prioridad(1, "scavenge"), nil, "salir a saquear no se activa solo")
+    igual(LN.Comunidad.rolDe(2), "ayudante") igual(prioridad(2, "food"), nil)
+    igual(LN.Canal.pedir("panel", { ids = { 1 } }).integrantes[1].rol, "medico")
+    J.llamadas = {} LN.Comunidad.repasar() igual(#J.llamadas, 0, "no se repite")
+    table.remove(L.grupo, 1) LN.Comunidad.repasar() igual(LN.Comunidad.rolDe(1), nil) igual(prioridad(1, "medical"), nil)
+    grupo() LN.Config.fijar("RolAutomatico", false) LN.Comunidad.repasar() igual(LN.Comunidad.rolDe(1), nil)
+end)
+
+prueba("cambiar de rol respeta lo hecho a mano", function()
+    grupo()
+    L.prioridades["1"] = { cleanup = false, food = 1 }
+    LN.Comunidad.repasar()
+    igual(prioridad(1, "cleanup"), false) igual(prioridad(1, "food"), 1) igual(prioridad(1, "medical"), 1)
+    igual(dar("rolcarpintero", { 1, 3 }).enviados, 2, "sin contacto tambien")
+    igual(prioridad(1, "woodwork"), 1) igual(prioridad(1, "medical"), nil) igual(prioridad(1, "cleanup"), false) igual(prioridad(1, "food"), 1)
+    L.prioridades["1"].woodwork = 3
+    dar("rolcarpintero", { 1 }) igual(prioridad(1, "woodwork"), 1, "la tarea principal del rol elegido manda")
+    dar("rolayudante", { 1 }) igual(prioridad(1, "woodwork"), nil) igual(prioridad(1, "food"), 1)
+    L.fichas[2].menor = true dar("rolguardia", { 2 }) igual(prioridad(2, "patrol"), nil) igual(prioridad(2, "defense"), 2)
+end)
+
+prueba("partidas de la version anterior", function()
+    J.guardado = {}
+    LN.Estado.datos().ajustes.Opacidad = 60
+    local d = LN.Estado.datos()
+    d.esquema, d.roles, d.traiciones = 1, nil, nil
+    d = LN.Estado.datos()
+    igual(d.esquema, LN.Estado.ESQUEMA) assert(d.roles and d.traiciones) igual(d.ajustes.Opacidad, 60)
+end)
+
+-- Encuentros --------------------------------------------------------------------------
+
+local function avanzar(ms) for _ = 1, math.ceil(ms / 100) do J.reloj = J.reloj + 100 J.emitir("OnTick") end end
+local function encuentro()
+    if LN.Tregua then for _, k in ipairs({ "fbanda", "fgrupo", "s20" }) do LN.Tregua.terminar(k) end end
+    grupo()
+    J.azar, J.arma, J.apunta, J.ciego, J.zombis = 0, {}, nil, nil, nil
+    J.ajeno(10, "Rita", 12, "banda") J.ajeno(11, "Saul", 14, "banda") L.grupos.banda.hostilePlayer = true
+    J.ajeno(20, "Tito", 3, nil)
+    LN.Config.fijar("BotonPantalla", false)
+    LN.Puente.treguaLista = nil
+    J.emitir("OnGameStart") J.emitir("OnTick")
+    J.llamadas = {}
+end
+local function ver(c) return LN.Canal.pedir("encuentro", { contacto = c }) end
+local function trato(a, c) return LN.Canal.pedir("trato", { accion = a, contacto = c }) end
+local function accion(v, id) for _, a in ipairs(v.acciones) do if a.id == id then return a end end end
+local function perdona(id, blanco) return J.pesos.spares(false, { id = id, target = blanco and L.Bodies.byId[blanco] or J.jugador }) end
+
+prueba("contactos: enemigos primero y agrupados", function()
+    encuentro()
+    local v = ver()
+    igual(#v.contactos, 2) igual(v.contactos[1].clave, "fbanda") igual(v.contactos[1].cuantos, 2) igual(v.contactos[1].situacion, "hostil")
+    igual(v.elegido, "fbanda") igual(v.contactos[2].situacion, "calma") assert(accion(v, "alto").ok) igual(accion(v, "paz"), nil)
+    v = ver("s20") igual(v.elegido, "s20") assert(accion(v, "unirse").ok) igual(accion(v, "unirse").posible, 55) igual(accion(v, "obligar"), nil)
+    assert(LN.Canal.esSimple(v))
+    local r = LN.Canal.pedir("resumen") igual(r.hay, 2) igual(r.enemigos, true)
+    J.ciego = true J.reloj = J.reloj + 60000 v = ver() igual(#v.contactos, 2, "a un enemigo cercano se le puede gritar")
+    L.grupos.banda.hostilePlayer = nil J.reloj = J.reloj + 60000 igual(#ver().contactos, 1)
+end)
+
+prueba("posibilidad con sentido comun", function()
+    local function p(c, f, i)
+        local d = { agresividad = 0.5, valor = 0.5, trato = 0.5, salud = 1, ellos = 2, nosotros = 2, muertos = 0, temor = 0, mando = 0, zombis = 0 }
+        for k, v in pairs(c or {}) do d[k] = v end
+        return LN.Tregua.posibilidad(d, f or 0, i or 0)
+    end
+    igual(p(), 50)
+    assert(p({ agresividad = 0.9 }) < 50 and p({ trato = 0.9 }) > 50 and p({ salud = 0.2 }) > 50 and p({ zombis = 6 }) > 50)
+    assert(p({ nosotros = 5 }) > 50 and p({ ellos = 6 }) < 50 and p({ muertos = 2 }) < 50 and p({ saqueadores = true }) < 50)
+    assert(p(nil, 1) < 50 and p(nil, 0, 2) < 50)
+    igual(p({ agresividad = 1, valor = 1, trato = 0, muertos = 9, saqueadores = true }, 5, 5), 5) igual(p({ agresividad = 0, valor = 0, trato = 1, zombis = 9, salud = 0.1, nosotros = 9 }), 90)
+end)
+
+prueba("alto el fuego aceptado", function()
+    encuentro()
+    igual(perdona(10), false)
+    local r = trato("alto", "fbanda") igual(r.ok, true) igual(r.aviso, "alto") igual(llamadas("ruido")[1][2], 25)
+    igual(perdona(1, 10), true, "los nuestros se contienen") igual(perdona(10), false, "ellos aun no")
+    igual(ver().contactos[1].situacion, "pidiendo") igual(trato("alto", "fbanda").motivo, "cambio")
+    avanzar(4000)
+    igual(ver().contactos[1].situacion, "tregua") igual(perdona(10), true) igual(perdona(11, 1), true) igual(perdona(1, 11), true)
+    igual(perdona(10, 20), false, "la tregua es con nosotros, no con terceros") igual(perdona(20, 10), false)
+    igual(LN.Canal.pedir("resumen").enemigos, false)
+    avanzar(95000) igual(perdona(10), false, "vence") igual(ver().contactos[1].situacion, "hostil")
+    igual(accion(ver(), "alto").motivo, "acabanDeDecirNo") igual(#LN.Estado.datos().traiciones, 0)
+    avanzar(46000) igual(accion(ver(), "alto").ok, true)
+end)
+
+prueba("alto el fuego rechazado", function()
+    encuentro() J.azar = 99
+    trato("alto", "fbanda") avanzar(4000)
+    igual(perdona(10), false) igual(perdona(1, 10), false, "los nuestros vuelven a defenderse") igual(accion(ver(), "alto").ok, false)
+end)
+
+prueba("apuntar o golpear rompe la tregua", function()
+    encuentro()
+    trato("alto", "fbanda") J.apunta = true avanzar(4500) igual(ver().contactos[1].situacion, "hostil", "apuntar mientras piensan es un no")
+    igual(#llamadas("recuerda"), 0)
+    encuentro() trato("alto", "fbanda") avanzar(4000)
+    J.apunta = true avanzar(1000) igual(perdona(10), true, "primero avisan") J.apunta = nil avanzar(3000) igual(perdona(10), true)
+    J.oyentes.hitByPlayer({ id = 11 }) igual(perdona(10), false) igual(#llamadas("recuerda"), 2) igual(llamadas("relacion")[1][3], -15)
+    igual(LN.Tregua.faltas(), 1) J.hora = 400 igual(LN.Tregua.faltas(), 0) J.hora = nil
+end)
+
+prueba("la pausa no gasta la tregua y mentir es posible", function()
+    encuentro()
+    L.fichas[10].caracter = { aggression = 0.9, courage = 0.5, sociability = 0.5 }
+    trato("alto", "fbanda") avanzar(4000) assert(ver().contactos[1].quedan > 60, "se ve el tiempo prometido")
+    J.reloj = J.reloj + 600000 J.emitir("OnTick") igual(perdona(10), true)
+    avanzar(9000) igual(perdona(10), false, "traicion")
+    encuentro() LN.Config.fijar("Traiciones", false) L.fichas[10].caracter = { aggression = 0.9, courage = 0.5, sociability = 0.5 }
+    trato("alto", "fbanda") avanzar(14000) igual(perdona(10), true)
+end)
+
+prueba("paz, marcharse y romper", function()
+    encuentro()
+    trato("alto", "fbanda") avanzar(4000)
+    igual(trato("separarse", "fbanda").aviso, "separarseSi") assert(L.fichas[10].shooed.walking and L.fichas[11].shooed) igual(#llamadas("cancela"), 1)
+    L.niegaPaz = "soon" igual(trato("paz", "fbanda").aviso, "pazNo") igual(perdona(10), true)
+    L.niegaPaz = nil igual(trato("paz", "fbanda").aviso, "pazSi") igual(ver("fbanda").contactos[1].situacion, "calma") igual(perdona(10), false)
+    encuentro() trato("alto", "fbanda") avanzar(4000) igual(trato("romper", "fbanda").aviso, "romper") igual(perdona(10), false) igual(LN.Tregua.faltas(), 1)
+    -- Alguien sin grupo tambien puede hacer las paces.
+    encuentro() L.fichas[20].hostilePlayer = true trato("alto", "s20") avanzar(4000)
+    igual(trato("paz", "s20").aviso, "pazSi") igual(L.fichas[20].hostilePlayer, nil)
+    -- Los saqueadores no firman, pero si paran un momento.
+    encuentro() L.grupos.banda.hostile = true trato("alto", "fbanda") avanzar(4000) igual(accion(ver("fbanda"), "paz").motivo, "saqueadores")
+end)
+
+prueba("rendiciones", function()
+    encuentro()
+    J.arma, L.grupo = nil, {} igual(trato("manosarriba", "fbanda").motivo, "sinArma") J.arma = {}
+    igual(trato("manosarriba", "fbanda").ok, true) igual(llamadas("exige")[1][3], 2)
+    igual(accion(ver(), "dejarir"), nil) L.rendidos[10] = true igual(accion(ver(), "dejarir").ok, true)
+    igual(trato("dejarir", "fbanda").ok, true) igual(perdona(10), true, "no ataca al irse") igual(perdona(11), false)
+    LN.Tregua.terminar("l10")
+    igual(trato("rendirme", "fbanda").aviso, "rendirme") igual(llamadas("emote")[1][2], "surrender")
+    J.ciego = true igual(trato("rendirme", "fbanda").motivo, "nadieTeVe")
+end)
+
+prueba("todos los tratos se pueden ejecutar", function()
+    for _, a in ipairs(LN.Tratos.LISTA) do
+        assert(LN.CONTRATO[a.parte], a.id .. ": parte desconocida")
+        encuentro()
+        L.admite, L.obligable = true, true
+        L.oyen = { { owner = { id = "lejos", known = true, hostilePlayer = true }, key = "fz", dist = 90 } }
+        local c = "s20"
+        if a.en.radio then c = "rfz" elseif a.en.hostil or a.en.tregua then c = "fbanda" end
+        if a.id == "unirsetodos" then J.ajeno(30, "Uma", 2, "grupo") c = "fgrupo" end
+        if a.id == "dejarir" then L.rendidos[10] = true end
+        if a.en.tregua and not a.en.hostil then trato("alto", c) avanzar(4000) J.llamadas = {} end
+        local r = trato(a.id, c)
+        igual(r.ok, true, a.id .. " (" .. tostring(r.motivo) .. ")")
+        assert(#J.llamadas > 0, a.id .. " no hizo nada")
+    end
+    igual(trato("inventado", "s20").ok, false) igual(trato("saludar", "nadie").motivo, "ausente") igual(trato("alto", "s20").motivo, "cambio")
+    for _, s in ipairs({ "hostil", "tregua", "calma", "radio" }) do
+        local n = 0
+        for _, a in ipairs(LN.Tratos.LISTA) do if a.en[s] and not a.aparece then n = n + 1 end end
+        assert(n >= 3 and n <= LN.Tratos.MAXIMO, s .. ": " .. n)
+    end
+end)
+
+prueba("Knox Dominion: fanaticos y guerra", function()
+    encuentro()
+    FactionWar = { isCult = function(f) return f == "culto" end, hostileToPlayer = function() return true end }
+    L.fichas[10].fwFaction = "culto" igual(trato("alto", "fbanda").motivo, "fanaticos")
+    L.fichas[10].fwFaction = "ejercito" trato("alto", "fbanda") avanzar(4000) igual(trato("paz", "fbanda").motivo, "enGuerra")
+    FactionWar = nil
 end)
 
 -- Interfaz -------------------------------------------------------------------------
@@ -260,6 +451,27 @@ prueba("panel sin nadie y boton en pantalla", function()
     assert(b, "aparece el boton") LN.Config.fijar("BotonPantalla", false) J.reloj = J.reloj + 2000 J.emitir("OnTick") igual(b.visible, false)
 end)
 
+prueba("ventana de trato: teclas, raton y boton", function()
+    encuentro()
+    avanzar(600)
+    local b
+    for _, v in ipairs(J.ventanas) do if v.Type == "LN_Flotante" and v.alPulsar == LN.VentanaTrato.alternar then b = v end end
+    assert(b and b.visible and b.isActive, "aviso rojo con enemigos cerca")
+    J.emitir("OnKeyPressed", 58)
+    local v = LN.VentanaTrato.instancia
+    assert(v.visible and v.quiereTeclas) J.pintar(v)
+    igual(v:isKeyConsumed(2), true) igual(v:isKeyConsumed(30), false, "moverse sigue funcionando")
+    v:onKeyRelease(2) igual(ver().contactos[1].situacion, "pidiendo") J.pintar(v)
+    v:onKeyRelease(15) igual(v.elegido, "s20") J.pintar(v)
+    local n for i, a in ipairs(v.datos.acciones) do if a.id == "unirse" then n = i end end
+    J.mx, J.my = v.x + 40, v.y + v.filasY + (n - 0.5) * LN.Tema.filaOrden J.pintar(v)
+    v:onMouseDown(40, J.my - v.y) v:onMouseUp(40, J.my - v.y) igual(llamadas("unirse")[1][2], 20)
+    v:onMouseDown(5, 5) v:onMouseUp(5, 5) igual(v.elegido, "fbanda", "flecha")
+    v:onKeyRelease(1) igual(v.visible, false) igual(v:isKeyConsumed(2), false)
+    L.Bodies.byId = {} avanzar(600) igual(b.visible, false) LN.VentanaTrato.alternar() J.pintar(v) igual(#v.datos.acciones, 0) igual(v:isKeyConsumed(2), false)
+    LN.VentanaTrato.alternar() J.mx, J.my = 0, 0
+end)
+
 prueba("multijugador", function()
     J.mp = true igual(LN.Puente.listo(), false) J.mp = nil
 end)
@@ -279,6 +491,7 @@ if arg[5] then
     grupo()
     L.fichas[1].order.kind = "cook" L.Brain.state[2] = { state = "medic", asleep = true } L.almacen = false
     L.fichas[3].health = { overall = 40, stats = { HUNGER = 0.6, THIRST = 0.8 } }
+    LN.Comunidad.repasar()
     LN.Panel.instancia = nil
     LN.Panel.alternar()
     local p = LN.Panel.instancia
@@ -291,7 +504,17 @@ if arg[5] then
         f:write(table.concat(t, "\t"), "\n")
     end
     if arg[6] == "ajustes" then p:irA("ajustes") end
-    J.mx, J.my = p.x + p.width * 0.7, p.y + 190
+    if arg[6] == "rol" then p.abiertas = { rol = true } p:actualizar() end
+    if arg[6] == "hostil" or arg[6] == "tregua" or arg[6] == "calma" or arg[6] == "radio" then
+        encuentro()
+        L.oyen = { { owner = { id = "Los del puente", known = true }, key = "fz", dist = 90 } }
+        LN.VentanaTrato.alternar()
+        p = LN.VentanaTrato.instancia
+        if arg[6] == "tregua" then p:hacer(1) avanzar(4000) p.mensaje = nil end
+        if arg[6] == "calma" then p.elegido = "s20" elseif arg[6] == "radio" then p.elegido = "rfz" end
+        p:actualizar()
+    end
+    J.mx, J.my = p.x + p.width * 0.7, p.y + (p.filasY and p.filasY + 10 or 190)
     J.pintar(p) J.pintar(p)
     f:close()
 end

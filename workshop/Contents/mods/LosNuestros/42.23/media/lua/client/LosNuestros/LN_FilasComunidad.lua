@@ -41,7 +41,8 @@ local function dibujarPersona(f, d, encima)
         cx = cx - Tema.textoDerecha(f, LN.T("Panel_Distancia", tostring(p.distancia)), cx, m, ancho / 3, C.apagado) - 6
     end
     local w = Tema.texto(f, p.nombre, x, m, (cx - x) * 0.65, C.texto)
-    Tema.texto(f, LN.TO("Oficio_" .. tostring(p.oficio)) or LN.T("Oficio_ninguno"), x + w + 8, m, cx - x - w - 8, C.acento)
+    local rol = p.rol and LN.T("Orden_rol" .. p.rol) or LN.TO("Oficio_" .. tostring(p.oficio)) or LN.T("Oficio_ninguno")
+    Tema.texto(f, rol, x + w + 8, m, cx - x - w - 8, C.acento)
     Tema.texto(f, p.actividad, x, m + FH + 1, ancho, p.perdido and C.mal or C.tenue)
     local y, cuarto = m * 2 + FH * 2, math.floor(ancho / 4)
     Tema.medidor(f, "salud", x, y, cuarto - 8, p.salud)
@@ -86,7 +87,7 @@ local function dibujarOrden(f, d, encima)
     local queda, nota = f.width - x - w - m * 3, nil
     if not e.ok then nota = Filas.motivo(e.motivo)
     elseif e.pueden < e.de then nota = LN.T("Panel_Parcial", tostring(e.pueden), tostring(e.de))
-    elseif actual then nota = LN.T("Panel_Actual") end
+    elseif actual then nota = LN.T(d.esRol and "Panel_SuRol" or "Panel_Actual") end
     if nota and queda > Tema.FH * 2 then Tema.textoDerecha(f, nota, f.width - m, y, queda, e.ok and C.regular or C.apagado) end
 end
 
@@ -104,7 +105,7 @@ function Filas.ordenes(estados, abiertas, alAbrir, alOrdenar)
                     local ayuda = LN.T("Ayuda_" .. o.id)
                     if e.motivo then ayuda = ayuda .. " " .. Filas.motivo(e.motivo) .. "." end
                     t[#t + 1] = {
-                        dibujar = dibujarOrden, icono = o.icono, nombre = LN.T("Orden_" .. o.id), estado = e, ayuda = ayuda,
+                        dibujar = dibujarOrden, icono = o.icono, nombre = LN.T("Orden_" .. o.id), estado = e, ayuda = ayuda, esRol = o.via == "rol",
                         pulsar = function() alOrdenar(o.id, e) end,
                     }
                 end

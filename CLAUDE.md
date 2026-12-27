@@ -14,7 +14,7 @@ búsqueda por tipo, las misiones y los vehículos.
 | `python3 tools/ln.py build` | Copia los textos ES a los idiomas sin traducir. Tras tocar `Translate/ES` |
 | `python3 tools/ln.py install` | Copia el mod a `Zomboid/Workshop/LosNuestros` para probarlo |
 | `python3 tools/art.py` | Regenera iconos y póster (Pillow, fontTools y una Nerd Font) |
-| `python3 tools/captura.py salida.png [ajustes]` | Dibuja el panel sin abrir el juego |
+| `python3 tools/captura.py salida.png [vista]` | Dibuja el panel sin abrir el juego |
 | `python3 tools/publish.py` | Ensayo de publicación en el Workshop. Solo publica con `--confirmar` |
 
 ## Reglas de trabajo
@@ -32,17 +32,24 @@ búsqueda por tipo, las misiones y los vehículos.
 ```
 workshop/Contents/mods/LosNuestros/42.23/media/lua/
   shared/LosNuestros/  LN_Nucleo (registro, LN.intentar, LN.T)   LN_Version   LN_Estado (datos guardados)
-                       LN_Config (ajustes)   LN_Dependencias   LN_Contrato   LN_Catalogo   LN_Canal
-  server/LosNuestros/  LN_Puente (adaptador)   LN_Ordenes (validar y ejecutar)   LN_Arranque (servicios)
-  client/LosNuestros/  LN_Tema   LN_Componentes   LN_FilasComunidad   LN_FilasAjustes   LN_Panel   LN_Aviso   LN_Entrada
+                       LN_Config (ajustes)   LN_Dependencias   LN_Contrato   LN_Canal
+                       datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)
+  server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato (adaptador)   LN_Arranque (servicios)
+                       LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
+  client/LosNuestros/  LN_Tema   LN_Componentes   LN_FilasComunidad   LN_FilasAjustes   LN_Panel
+                       LN_VentanaTrato   LN_Aviso   LN_Entrada (teclas y botones)
 ```
 
-- **Adaptador.** Solo `LN_Puente.lua` toca LOS, Enhanced o Knox Dominion. Toda función suya que
+- **Adaptador.** Solo los `LN_Puente*.lua` tocan LOS, Enhanced o Knox Dominion. Toda función suya que
   se use va también en `LN_Contrato.lua`; si falta, se desactiva solo esa parte.
 - **Comando.** La interfaz pide por `LN.Canal.pedir(nombre, datos simples)` y recibe copias. No lee
   ni escribe estado. Es lo que permitiría un multijugador: `tests/run.py` falla si se incumple.
 - **Catálogo como datos.** Añadir una orden es añadir una fila en `LN_Catalogo.lua`, su icono en
   `art/iconos.json` y sus textos `Orden_` y `Ayuda_`.
+- **Trato.** `LN_Tratos.lua` dice en qué situación aparece cada acción; `LN_Encuentros` la valida y ejecuta.
+  Máximo 10 por situación, una por tecla. Textos `Trato_` y `TratoAyuda_`, icono en `art/iconos.json`.
+- **Tregua.** Máquina de estados propia. El alto el fuego real lo da el punto de extensión `spares` de LOS,
+  que se consulta antes de cada disparo: tiene que ser rápido y, si falla una vez, LOS deja de llamarlo.
 - **Estado.** Solo `LN_Estado.lua` toca `ModData`. Un cambio de formato sube `ESQUEMA` y añade su migración.
 - **Ajustes.** `LN_Config.lua`, `sandbox-options.txt` y `Sandbox.json` declaran lo mismo. Prioridad:
   partida, sandbox, valor por defecto.
@@ -71,7 +78,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | Versión | Contenido |
 |---|---|
 | 0.2.0 | Base del proyecto, panel, órdenes, voz y radio |
-| 0.3.0 | Roles al reclutar, reasignables, traducidos a prioridades de Enhanced (`A.setPriority`) |
+| 0.3.0 | Roles reasignables sobre las prioridades de Enhanced (`A.setPriority`) y trato con otros supervivientes |
 | 0.4.0 | Búsqueda por categorías, objetos concretos y cantidades |
 | 0.5.0 | Base autónoma: asignación, turnos y reservas mínimas |
 | 0.6.0 | Misiones de grupo desde el mapa |

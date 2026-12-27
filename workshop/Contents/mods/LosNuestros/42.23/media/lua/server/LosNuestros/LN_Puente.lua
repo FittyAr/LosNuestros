@@ -1,6 +1,7 @@
--- Adaptador: el único archivo que toca Last Ones Standing, Enhanced o Knox Dominion.
+-- Adaptador: solo los archivos LN_Puente* tocan Last Ones Standing, Enhanced o Knox Dominion.
 -- Hacia fuera solo devuelve datos simples con nombres nuestros. Si un mod base
--- cambia, se corrige aquí y en LN_Contrato.lua.
+-- cambia, se corrige aquí y en LN_Contrato.lua. Continúa en LN_PuenteRoles.lua y
+-- LN_PuenteTrato.lua.
 
 require "LosNuestros/LN_Nucleo"
 require "LosNuestros/LN_Contrato"
@@ -138,6 +139,11 @@ local function actividad(rec, br, kind)
     return suyo and los().T(suyo) or kind
 end
 
+function Puente.nombre(id)
+    local rec = ficha(id)
+    return rec and tostring(rec.forename or "?") .. " " .. tostring(rec.surname or "") or "?"
+end
+
 --- Copia simple de cómo está una persona, o nil si ya no existe.
 function Puente.integrante(id, jugador)
     local rec = ficha(id)
@@ -147,7 +153,7 @@ function Puente.integrante(id, jugador)
     local x, y = npc and npc:getX() or rec.x, npc and npc:getY() or rec.y
     local t = {
         id = id,
-        nombre = tostring(rec.forename or "?") .. " " .. tostring(rec.surname or ""),
+        nombre = Puente.nombre(id),
         oficio = Puente.tiene("oficio") and los().Background.tradeOf(rec) or nil,
         orden = los().Orders.of(rec).kind,
         presente = npc ~= nil,

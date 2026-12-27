@@ -52,14 +52,25 @@ function getTexture(r) return { ruta = r } end
 ModData = { getOrCreate = function(k) J.guardado[k] = J.guardado[k] or {} return J.guardado[k] end }
 SandboxVars = { LosNuestros = {} }
 UIFont = { Small = 1, Medium = 2 }
-Keyboard = { KEY_F7 = 65 }
+Keyboard = { KEY_F7 = 65, KEY_CAPITAL = 58, KEY_ESCAPE = 1, KEY_1 = 2, KEY_TAB = 15 }
+Perks = setmetatable({}, { __index = function(_, k) return k end })
+function ZombRand(n) return math.min(n - 1, J.azar or 0) end
+function instanceof(o) return o ~= nil and o ~= false end
+function getGameTime() return { getWorldAgeHours = function() return J.hora or 100 end } end
+function getCell() return { getZombieList = function() return J.lista(J.zombis or {}) end } end
+function addSound(_, _, _, _, r) J.llamadas[#J.llamadas + 1] = { "ruido", r } end
+HaloTextHelper = { addText = function(_, s, color) assert(color, "falta el color") J.llamadas[#J.llamadas + 1] = { "halo", s } end }
 CharacterStat = { HUNGER = "h", THIRST = "s", FATIGUE = "c" }
 IsoUtils = { DistanceTo = function(a, b, c, d) return math.sqrt((a - c) ^ 2 + (b - d) ^ 2) end }
-local nucleo = { getVersion = function() return J.version or "42.23.0 abc" end, getScreenWidth = function() return J.tamano[1] end, getScreenHeight = function() return J.tamano[2] end }
+local nucleo = { getGoodHighlitedColor = function() return {} end, getVersion = function() return J.version or "42.23.0 abc" end, getScreenWidth = function() return J.tamano[1] end, getScreenHeight = function() return J.tamano[2] end }
 function getCore() return nucleo end
 local letras = { getFontHeight = function(_, f) return f == 2 and 24 or 18 end, MeasureStringX = function(_, _, s) return #s * 8 end }
 function getTextManager() return letras end
-J.jugador = { getX = function() return 0 end, getY = function() return 0 end, isDead = function() return J.muerto == true end, isAsleep = function() return false end }
+J.jugador = {
+    getZ = function() return 0 end, isAiming = function() return J.apunta == true end, getDotWithForwardDirection = function() return 1 end,
+    getPrimaryHandItem = function() return J.arma end, Say = function(_, s) J.llamadas[#J.llamadas + 1] = { "digo", s } end,
+    playEmote = function(_, g) J.llamadas[#J.llamadas + 1] = { "gesto", g } end,
+    getX = function() return 0 end, getY = function() return 0 end, isDead = function() return J.muerto == true end, isAsleep = function() return false end }
 function getSpecificPlayer() return J.jugador end
 
 -- LOS y Enhanced -----------------------------------------------------------------
@@ -73,7 +84,8 @@ function J.persona(id, nombre, x, datos)
     table.insert(LastOnesStanding.grupo, id)
     if datos.lejos then return rec end
     LastOnesStanding.Bodies.byId[id] = {
-        isDead = function() return false end, getX = function() return x end, getY = function() return 0 end,
+        id = id, isDead = function() return datos.muerto == true end, getX = function() return x end, getY = function() return 0 end,
+        DistTo = function(_, o) return math.abs(o:getX() - x) end, getPerkLevel = function(_, h) return datos.habilidades and datos.habilidades[h] or 0 end,
         getStats = function() return { get = function(_, k) return ({ h = 0.2, s = 0.1, c = 0.5 })[k] end } end,
         getBodyDamage = function() return { getBodyParts = function() return J.lista({ {
             bleeding = function() return datos.sangra == true end, bandaged = function() return false end, bitten = function() return false end,
@@ -83,18 +95,68 @@ function J.persona(id, nombre, x, datos)
     return rec
 end
 
+--- Alguien ajeno al grupo. clave: su grupo en la simulación.
+function J.ajeno(id, nombre, x, clave, rec)
+    local L = LastOnesStanding
+    local datos = { rec = rec or {} }
+    datos.rec.role = datos.rec.role or "survivor"
+    local r = J.persona(id, nombre, x, datos)
+    table.remove(L.grupo)
+    if clave then
+        L.grupos[clave] = L.grupos[clave] or { id = clave, members = {} }
+        table.insert(L.grupos[clave].members, id)
+        r.dueno = L.grupos[clave]
+    end
+    return r
+end
+
 function J.mods()
     J.activos = { "NeatUI_Framework", "LastOnesStanding1993", "LastOnesStandingEnhancedAddon" }
     J.versiones = { NeatUI_Framework = "1.0.12", LastOnesStanding1993 = "1.0", LastOnesStandingEnhancedAddon = "1.13.0" }
-    local L = { VERSION = "1.5", fichas = {}, grupo = {}, radios = {}, base = true, almacen = true }
+    local L = { VERSION = "1.5", fichas = {}, grupo = {}, radios = {}, grupos = {}, prioridades = {}, oyen = {}, rendidos = {}, base = true, almacen = true }
     LastOnesStanding = L
     L.T = function(s) return s .. " [t]" end
     L.hp = function() return 0.8 end
     L.say = function(_, s) anota("say", s) end
     L.Bodies = { byId = {} }
     L.Brain = { state = {} }
-    L.Records = { get = function(id) return L.fichas[id] end }
-    L.Background = { tradeOf = function(r) return r.trade end }
+    L.Records = { get = function(id) return L.fichas[id] end, data = function() return {} end }
+    L.canSee = function() return J.ciego ~= true end
+    L.idOf = function(c) return c.id end
+    L.weaponOf = function() return {} end
+    L.sayRaw = function(c, s) anota("dice", c.id, s) end
+    J.pesos, J.oyentes = {}, {}
+    L.Hooks = {
+        on = function(n, f) J.oyentes[n] = f end,
+        onWeigh = function(n, f) J.pesos[n] = f end,
+    }
+    L.Relations = { hostileToPlayer = function(r) return r.role == "raider" or r.hostilePlayer == true or (r.dueno ~= nil and r.dueno.hostilePlayer == true) end }
+    L.Standing = {
+        ownerOf = function(r) return r.dueno end, keyOf = function(o) return o and "f" .. o.id or nil end, nameOf = function(o) return o.id end,
+        level = function(o) return o and (o.hostile and "raiders" or o.hostilePlayer and "hostile") or "neutral" end, isFaction = function() return true end,
+        addFor = function(r, n) anota("relacion", r.id, n) end,
+        askTruce = function(o) anota("paz", o.id) if L.niegaPaz then return false, L.niegaPaz end o.hostilePlayer = nil return true end,
+    }
+    L.Ways = { remember = function(r, k) anota("recuerda", r.id, k) end }
+    L.Robbery = { spares = function() end, anyoneToGiveUpTo = function() return J.ciego ~= true end }
+    L.Raids = { callOffFor = function(o) anota("cancela", o.id) end }
+    L.Surrender = {
+        heard = function(s, e, t) anota("exige", e.id, #t) end, isHeld = function(id) return L.rendidos[id] == true end,
+        letGo = function(id) anota("suelta", id) L.rendidos[id] = nil return true end,
+    }
+    L.Emotes = { on = function(g) anota("emote", g) end }
+    L.Meet = { hold = function(id) anota("para", id) end }
+    L.Trade = { canTrade = function() return true end, askNeeds = function(id) anota("necesidades", id) end }
+    L.TradeWindow = { barterWith = function(id) anota("comercia", id) end }
+    L.Factions = { introduce = function(id) anota("quienes", id) end }
+    L.Member = { canAsk = function() return L.admite == true end, ask = function(id) anota("suyo", id) end }
+    L.Yours = { canPress = function() return L.obligable == true end, press = function(id) anota("obliga", id) end }
+    L.Trespass = { canShoo = function() return true end, shoo = function(id) anota("fuera", id) end }
+    L.Hail = {
+        listening = function() return L.oyen end, tellFrequency = function(id) anota("frecuencia", id) end,
+        call = function(_, k) anota("llama", k) end, ask = function(_, k, q) anota("pregunta", k, q) end,
+    }
+    L.Background = { tradeOf = function(r) return r.trade or false end, personalityOf = function(r) return r.caracter or { aggression = 0.5, courage = 0.5, sociability = 0.5 } end }
     L.OrderKinds = { doing = function() return "Doing" end }
     L.StateNames = { of = function(s) return s == "raro" and "being odd" or nil end }
     L.Ages = { canDo = function(r, k) return not (r.menor and k ~= "follow") end }
@@ -114,11 +176,14 @@ function J.mods()
         end,
         houseHere = function() return L.edificio end,
         status = function(id) anota("status", id) return true end,
+        askToJoin = function(id) anota("unirse", id) end, askAllToJoin = function(id) anota("unirsetodos", id) end,
+        canAskAll = function(id) return L.fichas[id].dueno ~= nil end, joinChance = function() return 55 end, groupJoinChance = function() return 12 end,
         defaultBack = function() return nil end, backAtFor = function(h) return h end,
     }
     L.Radio = {
         order = function(_, id, k, hora) anota("radio", id, k, hora) L.fichas[id].order = { kind = k } end,
         hear = function(_, id, s) anota("hear", id, s) end,
+        playerRadio = function() end,
         radioToGive = function() return L.sobra end, giveRadio = function(_, id) anota("giveRadio", id) end,
     }
     L.Commands = { give = function(_, k, _, solo) anota("grito", k, solo) return 1, 0 end }
@@ -130,6 +195,15 @@ function J.mods()
     L.Keys = { talkButton = function() return true end, commands = function() return 37 end }
     L.Auto = {
         VERSION = "1.13.0",
+        CATEGORY_ORDER = { "medical", "logistics", "cleanup", "food", "farming", "woodwork", "defense", "utilities", "crafts", "outdoors", "forage", "scavenge", "patrol" },
+        setPriority = function(id, c, v)
+            anota("prioridad", id, c, v)
+            local k = tostring(id)
+            L.prioridades[k] = L.prioridades[k] or {}
+            L.prioridades[k][c] = v
+        end,
+        prioritiesTable = function() return L.prioridades end,
+        categoryAllowedFor = function(r, c) return not (r.menor and c == "patrol") end,
         canContact = function(_, id)
             if L.fichas[id].lost then return false, nil, "no answer" end
             local d = math.abs(L.fichas[id].x)
@@ -183,6 +257,7 @@ function Base:setVisible(v) self.visible = v end
 function Base:getIsVisible() return self.visible end
 Base.isReallyVisible = Base.getIsVisible
 function Base:bringToTop() end
+function Base:setWantKeyEvents(v) self.quiereTeclas = v end
 function Base:setAlwaysOnTop() end
 local function traza(...) if J.trazo then J.trazo(...) end end
 function Base:setStencilRect(x, y, w, h)
@@ -219,6 +294,8 @@ function ISCollapsableWindow:resizeWidgetHeight() return 14 end
 ISButton = Base:derive("ISButton")
 NI_SquareButton = ISButton:derive("NI_SquareButton")
 function NI_SquareButton:new(x, y, s) return Base.new(self, x, y, s, s) end
+function NI_SquareButton:setActive(v) self.isActive = v end
+function NI_SquareButton:setActiveColor() end
 ISModalRichText = { new = function(_, x, y, w, h, texto) J.modal = texto return Base.new(Base, x, y, w, h) end }
 ISLayoutManager = { RegisterWindow = function() end }
 NeatTool = { truncateText = function(s, w) assert(type(s) == "string") return #s * 8 <= w and s or string.sub(s, 1, math.max(0, math.floor(w / 8))) end }

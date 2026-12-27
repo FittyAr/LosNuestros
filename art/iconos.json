@@ -19,5 +19,16 @@
     "retirada": "run_fast", "conmigo": "flag", "fuego": "pistol", "altofuego": "cancel", "objetivo": "target",
     "despejar": "arrow_expand_horizontal", "retaguardia": "shield_account", "agacharse": "arrow_down_bold", "levantarse": "arrow_up_bold",
     "formar": "account_multiple", "linea": "dots_horizontal", "alerta": "alarm_light", "sigilo": "volume_off", "relajarse": "emoticon_happy",
-    "informe": "clipboard_text", "intercambiar": "swap_horizontal", "darradio": "radio_tower"
+    "informe": "clipboard_text", "intercambiar": "swap_horizontal", "darradio": "radio_tower",
+
+    "rol": "badge_account", "rolmedico": "medical_bag", "rolcocinero": "chef_hat", "rolcarpintero": "hammer_screwdriver",
+    "rolmecanico": "wrench", "rolgranjero": "tractor", "rolsastre": "scissors_cutting", "roltrampero": "paw", "rolguardia": "shield_sword",
+    "rolsaqueador": "bag_personal", "rolayudante": "hand_heart",
+
+    "encuentro": "account_question", "hostil": "account_alert", "traicion": "drama_masks", "posibilidad": "dice_5", "anterior": "chevron_left",
+    "alto": "hand_front_right", "manosarriba": "human_handsup", "rendirme": "flag_variant", "paz": "peace", "separarse": "exit_run",
+    "dejarir": "lock_open", "romper": "link_off", "saludar": "hand_wave", "unirse": "account_plus", "unirsetodos": "account_multiple_plus",
+    "obligar": "gavel", "comerciar": "arrow_left_right", "necesidades": "comment_question", "quienes": "account_group_outline",
+    "frecuencia": "radio_tower", "suyo": "account_arrow_right", "marchar": "door_open",
+    "llamar": "phone", "radionoticias": "newspaper", "radiodonde": "map_marker_question", "radioayuda": "lifebuoy"
 }
