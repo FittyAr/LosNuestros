@@ -9,7 +9,7 @@ require "LosNuestros/LN_Config"
 require "LosNuestros/LN_Categorias"
 require "LosNuestros/LN_PuenteSalidas"
 
-local Salidas = {}
+local Salidas = { alCerrar = {} } -- alCerrar[nombre](salida, informe)
 LN.Salidas = Salidas
 
 local PASO_MS = 2000
@@ -146,7 +146,7 @@ local function cerrar(s)
     if #informe.nombres + #informe.perdidos > 0 and LN.Config.valor("AvisarSalidas") then
         LN.Puente.anunciar(LN.T(informe.completa and "Salida_Completa" or "Salida_Terminada", tostring(s.total)))
     end
-    if Salidas.alCerrar then Salidas.alCerrar(s, informe) end
+    for nombre, fn in pairs(Salidas.alCerrar) do LN.intentar("Al cerrar: " .. nombre, fn, s, informe) end
 end
 
 local function terminar(s, persona, donde)
@@ -162,6 +162,7 @@ local function revisar(s, jugador)
     for _, p in ipairs(gente) do
         local como = LN.Puente.salidaDe(p.id)
         if not como then terminar(s, p, "perdidos")
+        elseif p.viajando then revisarCarga(s, p, como) -- En el coche: de eso se ocupa LN.Viajes.
         elseif not como.fuera then
             revisarCarga(s, p, como)
             terminar(s, p, "volvieron")
@@ -170,6 +171,7 @@ local function revisar(s, jugador)
         else
             LN.Puente.alVolver(p.id, p.antes)
             revisarCarga(s, p, como)
+            if Salidas.alCargar then LN.cada("Maletero", Salidas.alCargar, s, p.id) end -- Después de contarlo.
             local completa = Salidas.completa(s)
             if not como.volviendo and (completa or s.volver or LN.Puente.cargaLlena(p.id)) then LN.Puente.regresar(p.id, completa) end
         end
@@ -197,6 +199,7 @@ function Salidas.paso(ahora)
     revisarEsperas(ahora)
     local copia = {}
     for _, s in ipairs(datos().abiertas) do copia[#copia + 1] = s end
+    if Salidas.alPaso then LN.cada("Coches", Salidas.alPaso) end
     for _, s in ipairs(copia) do LN.cada("Salida " .. s.n, revisar, s, getSpecificPlayer(0)) end
 end
 
@@ -210,11 +213,11 @@ function Salidas.ver(s)
     local gente = {}
     for _, p in pairs(s.gente) do
         local como = LN.Puente.salidaDe(p.id) or {}
-        local fase = como.perdido and "perdido" or como.refugiado and "refugiado" or como.volviendo and "volviendo" or como.enCamino and "yendo" or "buscando"
+        local fase = como.perdido and "perdido" or como.refugiado and "refugiado" or p.viajando and "encoche" or como.volviendo and "volviendo" or como.enCamino and "yendo" or "buscando"
         gente[#gente + 1] = { id = p.id, nombre = p.nombre, fase = fase }
     end
     table.sort(gente, function(a, b) return tostring(a.id) < tostring(b.id) end)
-    return { n = s.n, origen = s.origen, lista = LN.copiar(s.lista), total = s.total, gente = gente, hora = s.hora, volver = s.volver == true }
+    return { n = s.n, origen = s.origen, lista = LN.copiar(s.lista), total = s.total, gente = gente, hora = s.hora, volver = s.volver == true, coche = s.viaje and s.viaje.fase ~= "apie" and s.viaje.nombre or nil }
 end
 
 return Salidas

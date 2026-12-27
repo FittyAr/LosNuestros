@@ -9,7 +9,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 > **En desarrollo.** Ya están el panel, las órdenes, la radio, los roles, la conducta ante los
 > zombis, el trato con otros supervivientes, la búsqueda de objetos, la base
-> autónoma y las misiones de grupo. Los vehículos llegan después ([hoja de ruta](CLAUDE.md#hoja-de-ruta)). Todavía no está en el Workshop.
+> autónoma y las misiones de grupo, a pie o en coche. Falta la integración con Knox Dominion ([hoja de ruta](CLAUDE.md#hoja-de-ruta)). Todavía no está en el Workshop.
 
 ## Requisitos
 
@@ -64,7 +64,12 @@ menos de 60 casillas; lejos vale la última cuenta más lo que hayan traído.
 
 Elige a quién enviar y pulsa «Misión: marcar zona en el mapa». Arrastra un rectángulo, elige la hora de
 regreso y confirma. Buscan lo que haya en la lista de «Búsqueda». «Ante el peligro» decide si vuelven
-todos al primer problema, solo quien esté malherido o nadie hasta la hora. Van a pie.
+todos al primer problema, solo quien esté malherido o nadie hasta la hora.
+
+En «Vehículo» eliges si van a pie o en un coche que funcione y esté cerca de ti. Hace falta que alguien
+tenga la llave, sepa puentearlo o que la lleves tú: en ese caso se la queda quien conduce. Al volver, lo
+que no puedan cargar viene en el maletero; si has marcado el coche como almacén en Last Ones Standing,
+Enhanced puede descargarlo solo.
 
 En «Grupos guardados», un clic en el nombre elige a su gente y el icono de la derecha mete o saca a los
 elegidos. La zona de cada misión se dibuja en el mapa. Lejos de ti la búsqueda se calcula, como arriba.

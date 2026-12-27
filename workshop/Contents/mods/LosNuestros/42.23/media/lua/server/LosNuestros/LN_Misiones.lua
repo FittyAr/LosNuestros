@@ -5,6 +5,7 @@
 require "LosNuestros/LN_Salidas"
 require "LosNuestros/LN_Busqueda"
 require "LosNuestros/LN_PuenteMisiones"
+require "LosNuestros/LN_Viajes"
 
 local Misiones = {}
 LN.Misiones = Misiones
@@ -25,12 +26,59 @@ function Misiones.marcar(ids, enviar)
     })
 end
 
+-- Coche ----------------------------------------------------------------------------------
+
+local elegido -- Id del vehículo para la próxima misión. nil: a pie.
+
+local function coches()
+    if not LN.Puente.tiene("coches") then return {} end
+    return LN.Puente.coches(getSpecificPlayer(0), LN.Config.valor("RadioCoche"))
+end
+
+--- Pasa al coche siguiente o anterior; entre el último y el primero, a pie.
+function Misiones.rotarCoche(sentido)
+    local lista, i = coches(), 0
+    for n, c in ipairs(lista) do if c.id == elegido then i = n end end
+    i = (i + sentido) % (#lista + 1)
+    elegido = i > 0 and lista[i].id or nil
+    return true
+end
+
+--- El coche elegido para estas personas: { nombre, plazas, gasolina, conduce, suben } o { motivo }.
+local function verCoche(ids)
+    local lista = coches()
+    local t = { hay = #lista }
+    for _, c in ipairs(lista) do
+        if c.id == elegido then
+            t.nombre, t.plazas, t.gasolina = c.nombre, c.plazas, c.gasolina
+            if #ids > 0 then
+                local r, motivo = LN.Puente.repartir(c.id, ids, getSpecificPlayer(0))
+                t.motivo = motivo
+                if r then t.conduce, t.suben = LN.Puente.nombre(r.conductor), #r.ids end
+            end
+        end
+    end
+    if not t.nombre then elegido = nil end
+    return t
+end
+
 --- Sale el grupo. Devuelve cuántos.
 function Misiones.salir(ids, zona, hora)
+    local viaje
+    if elegido and #ids > 0 then
+        local motivo
+        viaje, motivo = LN.Puente.nuevoViaje(elegido, ids, math.floor((zona.x1 + zona.x2) / 2), math.floor((zona.y1 + zona.y2) / 2), getSpecificPlayer(0))
+        if not viaje then
+            LN.Puente.anunciar(LN.T("Viaje_NoSale", LN.T("Motivo_" .. motivo)))
+            return 0
+        end
+        elegido = nil
+    end
     local claves = {}
     for _, p in ipairs(LN.Busqueda.lista()) do claves[#claves + 1] = p.clave end
     LN.Puente.reabrirLugares(claves)
     local s = LN.Salidas.nueva("mision", LN.Busqueda.lista(), { zona = zona, hora = hora or nil, peligro = LN.Config.valor("PeligroMision") })
+    if viaje then LN.Viajes.asignar(s, viaje) end
     local n = 0
     for _, id in ipairs(ids) do
         local ok, fue = LN.intentar("Enviar a " .. tostring(id), LN.Salidas.enviar, s, id, function() return LN.Puente.enviarZona(id, zona, hora) end)
@@ -59,6 +107,7 @@ end
 --- Se llama en cada revisión de una salida, antes de mirar si está completa.
 local function alRevisar(s, jugador)
     if s.origen ~= "mision" then return end
+    if s.viaje then LN.cada("Coche de la mision", LN.Viajes.paso, s) end
     for _, p in pairs(s.gente) do
         local como, quien = LN.Puente.salidaDe(p.id), LN.Puente.integrante(p.id, jugador)
         if como and quien then
@@ -69,7 +118,14 @@ local function alRevisar(s, jugador)
     if s.peligro == PRUDENTE and s.perdidos then s.volver = true end
 end
 
-function Misiones.empezar() LN.Salidas.alRevisar = alRevisar end
+function Misiones.empezar()
+    elegido = nil
+    LN.Salidas.alRevisar = alRevisar
+    if LN.Puente.tiene("coches") then
+        LN.Viajes.empezar()
+        LN.Salidas.alPaso = LN.Viajes.reponer
+    end
+end
 
 -- Grupos ------------------------------------------------------------------------------
 
@@ -92,9 +148,9 @@ function Misiones.nuevoGrupo(ids)
     return LN.Puente.crearGrupo(nombre) and (#ids == 0 or Misiones.agrupar(nombre, ids))
 end
 
---- Lo que muestra la página de misiones.
-function Misiones.ver()
-    local t = { grupos = LN.Puente.tiene("grupos") and LN.Puente.grupos() or {}, lista = #LN.Busqueda.lista(), salidas = {}, informes = LN.copiar(LN.Salidas.informes()) }
+--- Lo que muestra la página de misiones para las personas elegidas.
+function Misiones.ver(ids)
+    local t = { coche = verCoche(ids or {}), grupos = LN.Puente.tiene("grupos") and LN.Puente.grupos() or {}, lista = #LN.Busqueda.lista(), salidas = {}, informes = LN.copiar(LN.Salidas.informes()) }
     for _, s in ipairs(LN.Salidas.abiertas()) do t.salidas[#t.salidas + 1] = LN.Salidas.ver(s) end
     return t
 end

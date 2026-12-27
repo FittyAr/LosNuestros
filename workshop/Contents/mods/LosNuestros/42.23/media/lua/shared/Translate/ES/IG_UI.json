@@ -636,5 +636,22 @@
     "IGUI_LosNuestros_Mision_GrupoVacio": "vacío",
     "IGUI_LosNuestros_Mision_Grupo_ayuda": "Pulsa para elegir al grupo. El icono de la derecha mete o saca a los elegidos.",
     "IGUI_LosNuestros_Mision_NuevoGrupo": "Nuevo grupo con los elegidos",
-    "IGUI_LosNuestros_Mision_NuevoGrupo_ayuda": "Son las escuadras de Enhanced: cada persona está en una como mucho."
+    "IGUI_LosNuestros_Mision_NuevoGrupo_ayuda": "Son las escuadras de Enhanced: cada persona está en una como mucho.",
+    "IGUI_LosNuestros_Mision_Coche": "Vehículo",
+    "IGUI_LosNuestros_Mision_APie": "A pie",
+    "IGUI_LosNuestros_Mision_Conduce": "Conduce %1. Suben %2; plazas: %3. El resto va a pie.",
+    "IGUI_LosNuestros_Mision_Plazas": "Plazas: %1. Elige a quién enviar.",
+    "IGUI_LosNuestros_Mision_HayCoches": "Vehículos que funcionan cerca de ti: %1. Cambia con − y +.",
+    "IGUI_LosNuestros_Mision_SinCoches": "No hay ningún vehículo vacío que funcione cerca de ti.",
+    "IGUI_LosNuestros_Mision_Deposito": "Depósito",
+    "IGUI_LosNuestros_Mision_PorCiento": "%1 %",
+    "IGUI_LosNuestros_Viaje_APie": "No pueden seguir en coche: van a pie",
+    "IGUI_LosNuestros_Viaje_NoSale": "Nadie sale: %1",
+    "IGUI_LosNuestros_Motivo_cocheLejos": "Nadie está cerca del vehículo",
+    "IGUI_LosNuestros_Motivo_sinLlave": "Nadie tiene la llave ni sabe puentearlo",
+    "IGUI_LosNuestros_Motivo_sinCoche": "El vehículo ya no está",
+    "IGUI_LosNuestros_Motivo_sinGasolina": "No hay gasolina para ir y volver",
+    "IGUI_LosNuestros_Fase_encoche": "en coche",
+    "IGUI_LosNuestros_FaseAyuda_encoche": "Va en el vehículo de la misión.",
+    "IGUI_LosNuestros_Salida_Maletero": "en el maletero: %1"
 }

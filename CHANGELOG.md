@@ -2,6 +2,20 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 0.8.0 (2026-12-27)
+
+Vehículos en las misiones. Probado solo con simulaciones.
+
+- En «Misiones» se elige un **vehículo** que funcione y esté cerca de ti. Conduce quien pueda arrancarlo;
+  si la llave la llevas tú, se la das. Suben los que quepan y el resto va a pie.
+- Nadie sale si no hay **gasolina** para ir y volver.
+- Cerca de ti conducen de verdad. Al alejarse, el coche se guarda con sus piezas y su carga, viaja más
+  rápido que a pie, gasta gasolina y vuelve a aparecer con ellos o donde estaba aparcado.
+- Lejos de ti, lo encontrado va al **maletero** y pueden traer más.
+- Si el conductor cae, otro se queda con el coche. Si caen todos, el coche espera en la zona.
+- Si no consiguen arrancar o pasar, siguen a pie.
+- Tres ajustes: distancia a la que se ofrecen vehículos, espera al subir y uso del maletero.
+
 ## 0.7.0 (2026-12-27)
 
 Misiones de grupo desde el mapa. Probado solo con simulaciones.

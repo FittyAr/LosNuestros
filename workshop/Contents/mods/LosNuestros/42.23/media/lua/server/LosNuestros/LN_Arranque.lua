@@ -57,9 +57,10 @@ end, true)
 C.atender("reserva", function(d) return listaBase() and LN.Base.fijarReserva(d.id, d.cantidad) end)
 C.atender("automatico", function(d, jugador) return listaBase() and LN.Puente.fijarAutomatico(d.valor == true, jugador) end)
 
-C.atender("misiones", function()
+C.atender("coche", function(d) return listo() and LN.Misiones.rotarCoche(d.sentido) end)
+C.atender("misiones", function(d)
     if not listo() or not LN.Puente.tiene("salidas") then return nil end
-    return LN.Misiones.ver()
+    return LN.Misiones.ver(d and d.ids)
 end, true)
 C.atender("zonas", function()
     if not listo() or not LN.Config.valor("MisionesEnMapa") then return nil end

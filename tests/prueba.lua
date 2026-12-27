@@ -680,6 +680,78 @@ prueba("mision: conducta ante el peligro", function()
     mision({ 1, 2 }) LN.Config.fijar("PeligroMision", 1) L.capa:onSend() J.llamadas = {} table.remove(L.grupo, 1) L.fichas[1] = nil paso() paso() igual(#llamadas("endRun"), 1, "una baja tambien cuenta")
 end)
 
+-- Coches ------------------------------------------------------------------------------
+
+local function enCoche(ids, datos)
+    empezar() LN.Misiones.empezar() L.mapa = true
+    local v = J.coche(7, 10, datos)
+    igual(LN.Canal.pedir("coche", { sentido = 1 }), true)
+    dar("mision", ids) L.capa.rect = ZONA J.llamadas = {} L.capa:onSend()
+    return v, LN.Salidas.abiertas()[1]
+end
+
+prueba("coche: elegir y repartir", function()
+    empezar() LN.Misiones.empezar()
+    J.coche(7, 10, { plazas = 2 }) J.coche(8, 25, { roto = true }) J.coche(9, 28, { litros = 0 }) J.coche(10, 45)
+    local function ver(ids) return LN.Canal.pedir("misiones", { ids = ids }).coche end
+    igual(ver({ 1 }).hay, 1, "solo el que funciona y esta cerca") igual(ver({ 1 }).nombre, nil)
+    LN.Canal.pedir("coche", { sentido = 1 }) local c = ver({ 1, 2, 3 }) igual(c.conduce, "Ana Perez") igual(c.suben, 2) igual(c.gasolina, 0.5)
+    igual(ver({ 3 }).motivo, "cocheLejos") LN.Canal.pedir("coche", { sentido = 1 }) igual(ver({ 1 }).nombre, nil, "vuelta a pie")
+    L.fichas[1].menor = true LN.Canal.pedir("coche", { sentido = -1 }) igual(ver({ 1, 2 }).conduce, "Beto Perez") igual(ver({ 1 }).motivo, "sinLlave")
+end)
+
+prueba("coche: la llave", function()
+    empezar() LN.Misiones.empezar() local v = J.coche(7, 10, { sinLlave = true }) LN.Canal.pedir("coche", { sentido = 1 })
+    igual(LN.Canal.pedir("misiones", { ids = { 1 } }).coche.motivo, "sinLlave")
+    local llave = { llave = v:getKeyId() } llave.getContainer = function() return { Remove = function() J.misCosas.t[1] = nil end } end J.misCosas:AddItem(llave)
+    igual(LN.Canal.pedir("misiones", { ids = { 1 } }).coche.conduce, "Ana Perez")
+    dar("mision", { 1 }) L.capa.rect = ZONA L.capa:onSend() igual(#J.misCosas.t, 0) igual(L.Bodies.byId[1]:getInventory().t[1], llave)
+end)
+
+prueba("coche: sin gasolina no sale nadie", function()
+    local _, s = enCoche({ 1, 2 }, { litros = 1 }) igual(s, nil) igual(#llamadas("send"), 0) igual(#llamadas("halo"), 1)
+end)
+
+prueba("coche: ida y vuelta lejos de ti", function()
+    local v, s = enCoche({ 1, 2 }, { litros = 20 })
+    paso() igual(s.viaje.fase, "subiendo") igual(L.fichas[2].order.kind, "follow") igual(L.Convoy.rideFor(2), v) igual(#llamadas("volante"), 1) igual(#llamadas("conduce"), 0, "espera a que suban")
+    igual(LN.Canal.pedir("misiones").salidas[1].gente[1].fase, "encoche") igual(LN.Canal.pedir("misiones").salidas[1].coche, "Van")
+    J.sentar(1, v, 0) paso() igual(#llamadas("conduce"), 0) J.sentar(2, v, 1) paso() igual(#llamadas("conduce"), 1) igual(llamadas("conduce")[1][3], 530)
+    J.alejar(1, 70) J.alejar(2, 70) J.finTrayecto(1, false, "the driver is gone")
+    igual(#J.coches, 0, "se guarda") igual(L.fichas[1].order.kind, "expedition") igual(L.fichas[2].convoyCar, 1) igual(L.fichas[1].convoyAway, s.viaje.datos)
+    assert(s.viaje.datos.fuel < 19.2 and s.viaje.datos.fuel > 18, "gasta la ida") s.viaje.datos.modelo = nil
+    for i = 1, 2 do L.fichas[i].order.phase = "search" L.fichas[i].order.found = 3 end
+    L.fichas[1].carried = { { type = "Base.Nails", md = { LOS_Haul = true } }, { type = "Base.Hammer" } }
+    paso() igual(L.fichas[2].convoyCar, nil, "buscando no viajan") igual(#L.fichas[1].carried, 1, "lo suyo no va al maletero") igual(#s.viaje.datos.parts[2].items, 1) igual(L.fichas[1].order.found, 2) igual(s.total, 1)
+    assert(LN.Canal.esSimple(LN.Canal.pedir("misiones")))
+    local litros = s.viaje.datos.fuel s.viaje.datos.modelo = v
+    s.volver = true paso() paso() igual(L.fichas[2].convoyCar, 1) assert(s.viaje.datos.fuel < litros, "gasta la vuelta") litros = s.viaje.datos.fuel paso() igual(s.viaje.datos.fuel, litros, "una sola vez")
+    L.fichas[1].order, L.fichas[2].order = { kind = "chores" }, { kind = "chores" } J.aLaVista = true paso()
+    igual(#LN.Salidas.abiertas(), 0) local i = LN.Salidas.informes()[1] igual(i.coche, "Van") igual(i.maletero, 1) igual(#J.coches, 0, "no aparece ante tus ojos")
+    J.aLaVista = nil paso() igual(#J.coches, 1) igual(J.coches[1].x, 10, "en su sitio") igual(L.fichas[1].convoyAway, nil)
+    paso() igual(#J.coches, 1)
+end)
+
+prueba("coche: el conductor muere y otro lo trae", function()
+    local v, s = enCoche({ 1, 2 }) paso() J.sentar(1, v, 0) J.sentar(2, v, 1) paso() J.alejar(1, 70) J.alejar(2, 70) J.finTrayecto(1, false, "the driver is gone")
+    table.remove(L.grupo, 1) L.fichas[1] = nil paso() paso() igual(s.viaje.conductor, 2) igual(L.fichas[2].convoyAway, s.viaje.datos)
+    table.remove(L.grupo, 1) L.fichas[2] = nil paso() igual(#LN.Salidas.abiertas(), 0) igual(#LN.Estado.datos().coches, 1, "queda donde cayeron") igual(LN.Estado.datos().coches[1].x, 530)
+end)
+
+prueba("coche: si no hay manera, a pie", function()
+    local v, s = enCoche({ 1, 2 }) paso() J.sentar(1, v, 0) paso(60000) igual(#llamadas("conduce"), 1, "no espera mas") igual(L.fichas[2].order.kind, "expedition") igual(L.Convoy.rideFor(2), nil)
+    J.finTrayecto(1, false, "gave up") igual(s.viaje.fase, "apie") igual(L.fichas[1].order.kind, "expedition") paso() paso() igual(#llamadas("volante"), 1)
+    igual(#J.coches, 1)
+    v, s = enCoche({ 1 }) L.niega = nil paso() L.volantes[1] = nil paso() paso() igual(s.viaje.fase, "subiendo", "tras cargar la partida vuelve a subir")
+end)
+
+prueba("coche: llegar y volver a la vista", function()
+    local v, s = enCoche({ 1, 2 }) paso() J.sentar(1, v, 0) J.sentar(2, v, 1) paso() v.x = 530 v.asientos = {} J.finTrayecto(1, true, "there")
+    igual(s.viaje.fase, "fuera") igual(L.fichas[1].order.kind, "expedition") for i = 1, 2 do L.fichas[i].order = { kind = "scavenge" } L.Bodies.byId[i].coche = nil L.Bodies.byId[i].getX = function() return 525 end end
+    paso() igual(#llamadas("volante"), 1) dar("regresar", { 1 }) paso() paso() igual(s.viaje.meta, "casa") igual(L.fichas[2].order.kind, "follow")
+    J.sentar(1, v, 0) J.sentar(2, v, 1) paso() igual(llamadas("conduce")[1][3], 10) v.x = 12 J.finTrayecto(1, true, "there") igual(L.fichas[2].order.endWhy, "found", "sigue de vuelta a guardar")
+end)
+
 prueba("grupos guardados", function()
     empezar()
     igual(LN.Canal.pedir("agrupar", { nombre = "Alpha", ids = { 1, 2 } }), true) igual(#LN.Canal.pedir("misiones").grupos[1].ids, 2)
@@ -812,6 +884,7 @@ prueba("panel: pagina de misiones", function()
     f = filaCon(p.listaOrdenes, "Ante el peligro") clic(f, f.width - 10) igual(LN.Config.valor("PeligroMision"), 3) clic(filaCon(p.listaOrdenes, "Ante el peligro"), f.width - 10) igual(LN.Config.valor("PeligroMision"), 1)
     clic(filaCon(p.listaOrdenes, "Misión: marcar zona en el mapa")) L.capa.rect = ZONA L.capa:onSend() p:elegirA({ 4 }) J.pintar(p)
     clic(filaCon(p.listaOrdenes, "Que vuelvan ya")) igual(LN.Salidas.abiertas()[1].volver, true, "va a la mision, no a los elegidos")
+    J.coche(7, 10) p:actualizar() f = filaCon(p.listaOrdenes, "Vehículo") clic(f, f.width - 10) assert(filaCon(p.listaOrdenes, "Depósito"))
     clic(filaCon(p.listaOrdenes, "Qué buscan")) igual(p.pagina.id, "busqueda") clic(boton(p, "ordenes")) igual(J.recortes, 0)
 end)
 
@@ -940,9 +1013,10 @@ if arg[5] then
     if arg[6] == "misiones" then
         LN.Busqueda.poner("c:medicina", 10) LN.Busqueda.poner("t:Base.Nails", 50)
         LN.Misiones.agrupar("Alpha", { 1, 2 }) LN.Misiones.agrupar("Base", { 3 })
+        J.coche(7, 10) LN.Misiones.empezar() LN.Canal.pedir("coche", { sentido = 1 })
         LN.Misiones.salir({ 2, 4 }, { x1 = 500, y1 = 500, x2 = 560, y2 = 540 }, 18)
         L.fichas[2].order.phase = "search" LN.Salidas.abiertas()[1].lista[1].hechos = 6
-        p:elegirA({ 1 }) p:irA("misiones")
+        J.coche(8, 12) LN.Canal.pedir("coche", { sentido = 1 }) p:elegirA({ 1 }) p:irA("misiones")
     end
     if arg[6] == "busqueda" or arg[6] == "buscador" then
         LN.Busqueda.poner("c:comida", 10) LN.Busqueda.poner("t:Base.Nails", 50) LN.Busqueda.poner("c:mochilas", 0)

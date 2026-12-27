@@ -89,5 +89,11 @@
     "Sandbox_LosNuestros_PeligroMision_option2": "Volver heridos",
     "Sandbox_LosNuestros_PeligroMision_option3": "Aguantar",
     "Sandbox_LosNuestros_MisionesEnMapa": "Misiones en el mapa",
-    "Sandbox_LosNuestros_MisionesEnMapa_tooltip": "Dibuja en el mapa la zona de cada misión en curso."
+    "Sandbox_LosNuestros_MisionesEnMapa_tooltip": "Dibuja en el mapa la zona de cada misión en curso.",
+    "Sandbox_LosNuestros_RadioCoche": "Buscar vehículos a",
+    "Sandbox_LosNuestros_RadioCoche_tooltip": "Casillas a tu alrededor en las que se ofrecen vehículos para una misión.",
+    "Sandbox_LosNuestros_EsperaSubir": "Espera al subir",
+    "Sandbox_LosNuestros_EsperaSubir_tooltip": "Segundos que espera el conductor a que suban todos. Quien no llegue va a pie.",
+    "Sandbox_LosNuestros_CargarMaletero": "Usar el maletero",
+    "Sandbox_LosNuestros_CargarMaletero_tooltip": "En las misiones lejanas, lo encontrado va al maletero y pueden traer más."
 }

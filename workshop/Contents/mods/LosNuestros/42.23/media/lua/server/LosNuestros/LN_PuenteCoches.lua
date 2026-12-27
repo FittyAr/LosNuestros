@@ -1,0 +1,293 @@
+-- Adaptador, parte de los vehículos: cuáles sirven, subir, conducir, guardarlos cuando se alejan y
+-- volver a ponerlos. Un coche lejos de ti es una tabla (la de LOS.Cars); LOS la conserva en
+-- la ficha del conductor (convoyAway) y mueve más deprisa a quien lleva convoyCar.
+
+require "LosNuestros/LN_PuenteSalidas"
+
+local Puente = LN.Puente
+local function los() return LastOnesStanding end
+
+local CERCA_COCHE = 40
+local LITROS_CASILLA = 0.0018 -- El consumo de LOS.Cars si no lo publica.
+local embarcados = {}
+
+local function cuerpo(id)
+    local L = los()
+    local npc = L.Bodies and L.Bodies.byId[id]
+    return npc and not npc:isDead() and npc or nil
+end
+
+local function distancia(a, b) return IsoUtils.DistanceTo(a:getX(), a:getY(), b:getX(), b:getY()) end
+
+local function gasolina(v)
+    local t = v:getPartById("GasTank")
+    return t and t:getContainerContentAmount() or 0, t and t:getContainerCapacity() or 0
+end
+
+local function arranca(v)
+    local motor, bateria = v:getPartById("Engine"), v:getPartById("Battery")
+    local carga = bateria and bateria:getInventoryItem()
+    return motor ~= nil and motor:getCondition() > 0 and v:getEngineQuality() > 0 and carga ~= nil and carga:getCurrentUsesFloat() > 0.1 and gasolina(v) > 0
+end
+
+local function vacio(v)
+    for a = 0, v:getMaxPassengers() - 1 do if v:isSeatOccupied(a) then return false end end
+    return true
+end
+
+local function plazas(v)
+    local n = 0
+    for a = 0, v:getMaxPassengers() - 1 do if v:isSeatInstalled(a) then n = n + 1 end end
+    return n
+end
+
+local function nombre(v)
+    local clave = "IGUI_VehicleName" .. tostring(v:getScript():getName())
+    return getTextOrNull(clave) or tostring(v:getScript():getName())
+end
+
+local function buscar(prueba)
+    local lista = los().vehicles()
+    for i = 0, lista:size() - 1 do
+        local v = lista:get(i)
+        if prueba(v) then return v end
+    end
+    return nil
+end
+
+--- El coche de un viaje, si está cargado en el mundo.
+local function real(viaje) return buscar(function(v) return v:getKeyId() == viaje.clave and v:getScriptName() == viaje.modelo end) end
+
+--- Coches vacíos y que funcionan cerca del jugador, del más cercano al más lejano.
+function Puente.coches(jugador, radio)
+    local t, lista = {}, los().vehicles()
+    for i = 0, lista:size() - 1 do
+        local v = lista:get(i)
+        local d = distancia(jugador, v)
+        if d <= radio and v:isSeatInstalled(0) and vacio(v) and arranca(v) and not v:getVehicleTowing() and not v:getVehicleTowedBy() then
+            local hay, cabe = gasolina(v)
+            t[#t + 1] = { id = v:getId(), nombre = nombre(v), plazas = plazas(v), gasolina = cabe > 0 and hay / cabe or 0, distancia = d }
+        end
+    end
+    table.sort(t, function(a, b) return a.distancia < b.distancia end)
+    return t
+end
+
+local function llaveDe(quien, v) return quien:getInventory():haveThisKeyId(v:getKeyId()) end
+
+--- Cómo podría arrancarlo: "propio", "tuya" (con la llave que llevas tú) o nil.
+local function comoArranca(npc, v, jugador)
+    if SandboxVars.VehicleEasyUse == true or v:isKeysInIgnition() or v:isHotwired() or llaveDe(npc, v) then return "propio" end
+    if not v:isHotwiredBroken() and npc:getPerkLevel(Perks.Electricity) >= 1 and npc:getPerkLevel(Perks.Mechanics) >= 2 then return "propio" end
+    return jugador and llaveDe(jugador, v) and "tuya" or nil
+end
+
+--- Reparte los asientos. Devuelve { conductor, ids, conTuLlave } o nil y el motivo.
+local function repartir(v, ids, jugador)
+    local cerca, conductor, como = {}, nil, nil
+    for _, id in ipairs(ids) do
+        local npc = cuerpo(id)
+        if npc and distancia(npc, v) <= CERCA_COCHE then
+            cerca[#cerca + 1] = id
+            local c = los().Ages.mayDrive(los().Records.get(id)) and comoArranca(npc, v, jugador)
+            if c and (not conductor or (como == "tuya" and c == "propio")) then conductor, como = id, c end
+        end
+    end
+    if #cerca == 0 then return nil, "cocheLejos" end
+    if not conductor then return nil, "sinLlave" end
+    local van, caben = { conductor }, plazas(v)
+    for _, id in ipairs(cerca) do if id ~= conductor and #van < caben then van[#van + 1] = id end end
+    return { conductor = conductor, ids = van, conTuLlave = como == "tuya" }
+end
+
+function Puente.repartir(cocheId, ids, jugador)
+    local v = buscar(function(x) return x:getId() == cocheId end)
+    if not v then return nil, "sinCoche" end
+    return repartir(v, ids, jugador)
+end
+
+--- Prepara el viaje de una misión. Devuelve el viaje, que se guarda con la salida, o nil y el motivo.
+function Puente.nuevoViaje(cocheId, ids, x, y, jugador)
+    local v = buscar(function(o) return o:getId() == cocheId end)
+    if not v then return nil, "sinCoche" end
+    local r, motivo = repartir(v, ids, jugador)
+    if not r then return nil, motivo end
+    local lejos = IsoUtils.DistanceTo(v:getX(), v:getY(), x, y)
+    if gasolina(v) < Puente.consumo(lejos) * 2 + 1 then return nil, "sinGasolina" end
+    if r.conTuLlave then
+        local llave = llaveDe(jugador, v)
+        local de = llave:getContainer()
+        if de then de:Remove(llave) end
+        cuerpo(r.conductor):getInventory():AddItem(llave)
+    end
+    return {
+        clave = v:getKeyId(), modelo = v:getScriptName(), nombre = nombre(v), conductor = r.conductor, ids = r.ids,
+        casa = { x = math.floor(v:getX()), y = math.floor(v:getY()) }, zona = { x = x, y = y },
+    }
+end
+
+function Puente.consumo(casillas) return casillas * (los().Cars.FUEL_TILE or LITROS_CASILLA) end
+
+--- Elige a quien puede llevar ahora el coche del viaje, entre estos. nil si nadie.
+function Puente.quienVa(viaje, ids)
+    local v = real(viaje)
+    return v and repartir(v, ids, nil) or nil
+end
+
+-- Subir y conducir --------------------------------------------------------------------
+
+--- LOS deja subir y seguir sentado a quien va en un convoy: los nuestros cuentan como tal.
+function Puente.vigilarViajes()
+    embarcados = {}
+    local C = los().Convoy
+    if C.lnViajes then return end
+    C.lnViajes = true
+    local antes = C.rideFor
+    function C.rideFor(id) return antes(id) or embarcados[id] end
+end
+
+--- El conductor va al volante y el resto a sus asientos. alTerminar(ok, motivo).
+function Puente.subir(viaje, ids, alTerminar)
+    local v = real(viaje)
+    if not v then return false end
+    for _, id in ipairs(ids) do
+        los().Records.get(id).order = { kind = "follow" }
+        if id ~= viaje.conductor then embarcados[id] = v end
+    end
+    return los().Drive.takeWheel(viaje.conductor, v, { solo = true, park = true, getOut = true, onDone = function(_, ok, motivo)
+        LN.intentar("Fin del trayecto", alTerminar, ok, motivo)
+    end }) == true
+end
+
+--- ¿Está sentado en el coche del viaje?
+function Puente.sentado(viaje, id)
+    local npc = cuerpo(id)
+    local v = npc and npc:getVehicle()
+    return v ~= nil and v:getKeyId() == viaje.clave
+end
+
+function Puente.conducir(viaje, x, y) return los().Drive.go(viaje.conductor, x, y) == true end
+function Puente.alVolante(viaje) return los().Drive.isDriver(viaje.conductor) == true end
+
+function Puente.bajar(viaje, ids)
+    for _, id in ipairs(ids) do embarcados[id] = nil end
+    if los().Drive.isDriver(viaje.conductor) then los().Drive.endNow(viaje.conductor, "mission over") end
+end
+
+function Puente.bajarA(id) embarcados[id] = nil end
+
+--- La orden de alguien, para reponerla al bajar.
+function Puente.ordenDe(id)
+    local rec = los().Records.get(id)
+    return rec and LN.copiar(rec.order) or nil
+end
+
+function Puente.reponerOrden(id, orden)
+    local rec = los().Records.get(id)
+    if rec and orden then rec.order, rec.objective = LN.copiar(orden), { kind = "none" } end
+end
+
+-- Lejos de ti --------------------------------------------------------------------------
+
+--- El coche cargado: { x, y } o nil.
+function Puente.cocheEn(viaje)
+    local v = real(viaje)
+    return v and { x = v:getX(), y = v:getY() } or nil
+end
+
+function Puente.tieneCuerpo(id) return cuerpo(id) ~= nil end
+
+local function esMaletero(p)
+    local id = string.lower(tostring(p:getId()))
+    return string.find(id, "truckbed", 1, true) ~= nil or string.find(id, "trunk", 1, true) ~= nil
+end
+
+local function pesa(tipo)
+    local o = getScriptManager():FindItem(tipo)
+    return o and o:getActualWeight() or 0.1
+end
+
+--- Quita el coche del mundo y lo guarda en el viaje con sus piezas y su carga.
+function Puente.guardarCoche(viaje)
+    local v = real(viaje)
+    if not v then return false end
+    for a = 0, v:getMaxPassengers() - 1 do
+        local quien = v:getCharacter(a)
+        if quien and quien == getSpecificPlayer(0) then return false end
+    end
+    local datos = {}
+    los().Cars.capture(datos, v)
+    for i = 0, v:getPartCount() - 1 do
+        local p = v:getPartByIndex(i)
+        local caja = p:getItemContainer()
+        if caja and esMaletero(p) and not viaje.maletero then viaje.maletero = { parte = p:getId(), cabe = caja:getCapacity(), cosas = 0 } end
+    end
+    if not v:isRemovedFromWorld() and v:isEngineRunning() then v:shutOff() end
+    v:permanentlyRemove()
+    viaje.datos = datos
+    LN.info("%s guardado en %d,%d", viaje.modelo, math.floor(datos.x), math.floor(datos.y))
+    return true
+end
+
+--- Quién viaja en el coche guardado: van más deprisa y LOS lo repone cuando aparecen.
+function Puente.viajan(viaje, ids, van)
+    local jefe = los().Records.get(viaje.conductor)
+    if jefe then jefe.convoyAway = viaje.datos end
+    for _, id in ipairs(ids) do
+        local rec = los().Records.get(id)
+        if rec then rec.convoyCar = van and van[id] and viaje.conductor or nil end
+    end
+end
+
+--- LOS ya lo ha vuelto a poner.
+function Puente.repuesto(viaje)
+    local jefe = los().Records.get(viaje.conductor)
+    return viaje.datos ~= nil and jefe ~= nil and jefe.convoyAway == nil and real(viaje) ~= nil
+end
+
+function Puente.olvidarCoche(viaje, ids)
+    local jefe = los().Records.get(viaje.conductor)
+    if jefe then jefe.convoyAway = nil end
+    for _, id in ipairs(ids) do
+        local rec = los().Records.get(id)
+        if rec then rec.convoyCar = nil end
+    end
+end
+
+--- Pone un coche guardado cerca de un punto, si está cargado y no lo ves aparecer.
+function Puente.ponerCoche(datos, x, y)
+    x, y = math.floor(x), math.floor(y)
+    if not getCell():getGridSquare(x, y, 0) then return false end
+    local sitio = los().Cars.spotNear(x, y, true)
+    if not sitio or los().inView(sitio) then return false end
+    return los().Cars.makeCar(datos, sitio, x, y, true) ~= nil
+end
+
+--- Pasa al maletero guardado lo que alguien lleva para el grupo, hasta llenarlo. Devuelve cuántas cosas.
+function Puente.cargarMaletero(viaje, id)
+    local m, rec = viaje.maletero, los().Records.get(id)
+    if not (m and viaje.datos and rec) or cuerpo(id) then return 0 end
+    local parte
+    for _, p in ipairs(viaje.datos.parts or {}) do if p.id == m.parte and not p.none then parte = p end end
+    if not parte then return 0 end
+    parte.items = parte.items or {}
+    local peso, quedan, n = 0, {}, 0
+    for _, e in ipairs(parte.items) do peso = peso + pesa(e.type) end
+    for _, e in ipairs(rec.carried or {}) do
+        local w = e.type and e.md and e.md.LOS_Haul and pesa(e.type)
+        if w and peso + w <= m.cabe then
+            peso, n = peso + w, n + 1
+            table.insert(parte.items, e)
+        else
+            quedan[#quedan + 1] = e
+        end
+    end
+    if n == 0 then return 0 end
+    rec.carried = quedan
+    -- LOS cuenta lo encontrado para saber cuándo no pueden con más.
+    if rec.order and rec.order.found then rec.order.found = math.max(0, rec.order.found - n) end
+    m.cosas = m.cosas + n
+    return n
+end
+
+return Puente

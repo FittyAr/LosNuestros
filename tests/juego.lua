@@ -57,13 +57,45 @@ Perks = setmetatable({}, { __index = function(_, k) return k end })
 function ZombRand(n) return math.min(n - 1, J.azar or 0) end
 function instanceof(o, que) return o ~= nil and o ~= false and que ~= "Food" and (que ~= "HandWeapon" or not o.clase or o.clase == "melee") end
 function getGameTime() return { getWorldAgeHours = function() return J.hora or 100 end, getHour = function() return (J.hora or 100) % 24 end } end
-function getCell() return { getZombieList = function() return J.lista(J.zombis or {}) end } end
+function getCell() return { getZombieList = function() return J.lista(J.zombis or {}) end, getGridSquare = function(_, x) return math.abs(x) <= 70 and {} or nil end } end
+--- Un vehículo aparcado. Se conduce "solo": la prueba dice cuándo llega o se pierde de vista.
+function J.coche(id, x, datos)
+    datos = datos or {}
+    local v = { id = id, x = x, datos = datos, asientos = {}, litros = datos.litros or 20, maletero = {} }
+    local function parte(nombre, extra)
+        local p = { getId = function() return nombre end, getCondition = function() return datos.roto and 0 or 80 end, getItemContainer = function() return nil end }
+        for k, f in pairs(extra or {}) do p[k] = f end
+        return p
+    end
+    local partes = {
+        GasTank = parte("GasTank", { getContainerContentAmount = function() return v.litros end, getContainerCapacity = function() return 40 end }), Engine = parte("Engine"),
+        Battery = parte("Battery", { getInventoryItem = function() return { getCurrentUsesFloat = function() return 0.8 end } end }),
+        TruckBed = parte("TruckBed", { getItemContainer = function() return { getCapacity = function() return datos.cabe or 50 end } end }),
+    }
+    local orden = { partes.GasTank, partes.Engine, partes.Battery, partes.TruckBed }
+    local m = {
+        getId = function() return v.id end, getX = function() return v.x end, getY = function() return 0 end, getKeyId = function() return 1000 + id end, getScriptName = function() return "Base.Van" end,
+        getScript = function() return { getName = function() return "Van" end } end, getMaxPassengers = function() return datos.plazas or 4 end, isSeatInstalled = function() return true end,
+        isSeatOccupied = function(_, a) return v.asientos[a] ~= nil end, getCharacter = function(_, a) return v.asientos[a] end, getPartById = function(_, n) return partes[n] end,
+        getPartCount = function() return #orden end, getPartByIndex = function(_, i) return orden[i + 1] end, getEngineQuality = function() return 50 end, getVehicleTowing = function() end,
+        getVehicleTowedBy = function() end, isKeysInIgnition = function() return datos.sinLlave ~= true end, isHotwired = function() return false end, isHotwiredBroken = function() return false end,
+        isRemovedFromWorld = function() return false end, isEngineRunning = function() return false end,
+        permanentlyRemove = function() for i, o in ipairs(J.coches) do if o == v then table.remove(J.coches, i) end end end,
+    }
+    for k, f in pairs(m) do v[k] = f end
+    table.insert(J.coches, v)
+    return v
+end
 --- Objetos: { clase, etiqueta, nombre }.
 J.objetos = {
     ["Base.Nails"] = { "materials", "Material", "Clavos" }, ["Base.NailsBox"] = { "materials", "Material", "Caja de clavos" }, ["Base.TinnedBeans"] = { "dryfood", "Food", "Frijoles en lata" },
     ["Base.Bandage"] = { "medical", "FirstAid", "Venda" }, ["Base.Hammer"] = { "tools", "Tool", "Martillo" }, ["Base.Bag_Schoolbag"] = { "clothing", "Bag", "Mochila escolar" },
     ["Base.Cana"] = { "outdoors", "Fishing", "Caña de pescar" }, ["Base.Oculto"] = { "misc", "Hidden", "Clavos ocultos" },
 }
+function J.bolsa()
+    local t = {}
+    return { t = t, AddItem = function(_, it) t[#t + 1] = it end, haveThisKeyId = function(_, k) for _, it in ipairs(t) do if it.llave == k then return it end end end }
+end
 function J.objeto(tipo)
     local o, md = J.objetos[tipo], {}
     return o and { tipo = tipo, clase = o[1], getFullType = function() return tipo end, getDisplayCategory = function() return o[2] end, getCondition = function() return 1 end,
@@ -76,7 +108,7 @@ function J.contenedor(...)
     return { getItems = function() return J.lista(t) end, t = t }
 end
 local guion = {
-    FindItem = function(_, tipo) return J.objetos[tipo] end,
+    FindItem = function(_, tipo) return J.objetos[tipo] and { getActualWeight = function() return 1 end } end,
     getAllItems = function()
         local t = {}
         for tipo, o in pairs(J.objetos) do t[#t + 1] = {
@@ -102,6 +134,7 @@ function getCore() return nucleo end
 local letras = { getFontHeight = function(_, f) return f == 2 and 24 or 18 end, MeasureStringX = function(_, _, s) return #s * 8 end }
 function getTextManager() return letras end
 J.jugador = {
+    getInventory = function() return J.misCosas end,
     getZ = function() return 0 end, isAiming = function() return J.apunta == true end, getDotWithForwardDirection = function() return 1 end,
     getStats = function() return { getNumChasingZombies = function() return J.persiguen or 0 end, getNumVeryCloseZombies = function() return J.encima or 0 end } end,
     getPrimaryHandItem = function() return J.arma end, Say = function(_, s) J.llamadas[#J.llamadas + 1] = { "digo", s } end,
@@ -119,8 +152,9 @@ function J.persona(id, nombre, x, datos)
     LastOnesStanding.fichas[id] = rec
     table.insert(LastOnesStanding.grupo, id)
     if datos.lejos then return rec end
+    local cosas = J.bolsa()
     LastOnesStanding.Bodies.byId[id] = {
-        id = id, isDead = function() return datos.muerto == true end, getX = function() return x end, getY = function() return 0 end,
+        id = id, getInventory = function() return cosas end, getVehicle = function(yo) return yo.coche end, isDead = function() return datos.muerto == true end, getX = function() return x end, getY = function() return 0 end,
         DistTo = function(_, o) return math.abs(o:getX() - x) end, getPerkLevel = function(_, h) return datos.habilidades and datos.habilidades[h] or 0 end,
         isSneaking = function() return false end, isSpeaking = function() return datos.habla == true end, getZ = function() return 0 end,
         getStats = function() return { get = function(_, k) return ({ h = 0.2, s = 0.1, c = 0.5 })[k] end } end,
@@ -157,6 +191,24 @@ function J.mods()
     L.say = function(_, s) anota("say", s) end
     L.Bodies = { byId = {} }
     L.Brain = { state = {} }
+    J.coches, J.misCosas = {}, J.bolsa()
+    L.vehicles = function() return J.lista(J.coches) end
+    L.inView = function() return J.aLaVista == true end
+    local volantes = {}
+    L.volantes = volantes
+    L.Drive = {
+        takeWheel = function(id, v, o) anota("volante", id) if L.niega == id then return false, "no" end volantes[id] = { v = v, o = o } return true end,
+        go = function(id, x, y) anota("conduce", id, x, y) return true end, isDriver = function(id) return volantes[id] ~= nil end, endNow = function(id) volantes[id] = nil return true end,
+    }
+    --- El trayecto termina.
+    function J.finTrayecto(id, ok, motivo) local d = volantes[id] volantes[id] = nil d.o.onDone(id, ok, motivo) end
+    function J.sentar(id, v, a) v.asientos[a], L.Bodies.byId[id].coche = L.Bodies.byId[id], v end
+    function J.alejar(id, x) L.Bodies.byId[id], L.fichas[id].x = nil, x end
+    L.Convoy = { rideFor = function() end }
+    L.Cars = {
+        FUEL_TILE = 0.0018, capture = function(d, v) d.script, d.keyId, d.fuel, d.x, d.y, d.modelo, d.parts = "Base.Van", v:getKeyId(), v.litros, v.x, 0, v, { { id = "GasTank" }, { id = "TruckBed" } } end,
+        spotNear = function(x) return { x = x } end, makeCar = function(d, s) d.modelo.x, d.modelo.litros, d.modelo.asientos = s.x, d.fuel, {} table.insert(J.coches, d.modelo) return d.modelo end,
+    }
     L.Records = { get = function(id) return L.fichas[id] end, data = function() return L.datos end }
     L.datos = { searched = { player = {} }, searchedPlaces = { player = {} } }
     L.Storage = { typeOf = function(it) return it.clase end, hauling = function() return L.almacen end, anyStore = function() return L.almacen end,
@@ -247,7 +299,7 @@ function J.mods()
     L.Background = { tradeOf = function(r) return r.trade or false end, personalityOf = function(r) return r.caracter or { aggression = 0.5, courage = 0.5, sociability = 0.5 } end }
     L.OrderKinds = { doing = function() return "Doing" end }
     L.StateNames = { of = function(s) return s == "raro" and "being odd" or nil end }
-    L.Ages = { canDo = function(r, k) return not (r.menor and k ~= "follow") end }
+    L.Ages = { canDo = function(r, k) return not (r.menor and k ~= "follow") end, mayDrive = function(r) return not r.menor end }
     L.Orders = {
         playerFaction = function() return { members = L.grupo } end,
         of = function(r) return r.order or { kind = "follow" } end,

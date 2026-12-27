@@ -66,7 +66,7 @@ for f, s in lua.items():
         pide(linea.isascii(), f"{f.name}:{n}: carácter no ASCII fuera de un comentario")
     # La interfaz solo habla por LN.Canal: es lo que permitiría un multijugador.
     if "client" in f.parts:
-        pide(not re.search(r"LastOnesStanding|FactionWar|LN\.(Puente|Ordenes|Estado|Comunidad|Tregua|Encuentros|Salidas|Busqueda|Base|Misiones)\b|ModData|LN\.Config\.(fijar|restablecer)", codigo), f"{f.name}: la interfaz toca la lógica directamente")
+        pide(not re.search(r"LastOnesStanding|FactionWar|LN\.(Puente|Ordenes|Estado|Comunidad|Tregua|Encuentros|Salidas|Busqueda|Base|Misiones|Viajes)\b|ModData|LN\.Config\.(fijar|restablecer)", codigo), f"{f.name}: la interfaz toca la lógica directamente")
     elif not f.name.startswith("LN_Puente") and f.name not in ("LN_Dependencias.lua", "LN_Contrato.lua"):
         pide(not re.search("LastOnesStanding|FactionWar", codigo), f"{f.name}: solo LN_Puente*.lua puede tocar los mods base")
 

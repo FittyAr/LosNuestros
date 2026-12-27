@@ -38,7 +38,7 @@ local PAGINAS = {
             or { { dibujar = UI.Filas.nota, nombre = LN.T("Motivo_noDisponible") } }
     end },
     { id = "misiones", icono = "mision", filas = function(p, r)
-        local datos = LN.Canal.pedir("misiones")
+        local datos = LN.Canal.pedir("misiones", { ids = p:idsElegidos() })
         return datos and UI.FilasMisiones.crear(datos, r, p:idsElegidos(), p.valores, {
             ordenar = function(o, estado, ids) p:ordenar(o, estado, ids) end, irA = function(pagina) p:irA(pagina) end,
             actualizar = function() p:actualizar() end, elegir = function(ids) p:elegirA(ids) end,

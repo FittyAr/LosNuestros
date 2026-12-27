@@ -76,3 +76,16 @@ Avisos de dependencias: repite el paso 2 sin NeatUI o con Bandits activo; debe e
 5. Con «Volver todos», si uno resulta herido deben regresar los dos.
 6. Guarda un grupo con el icono de la derecha, elige a otra persona y pulsa el nombre: se elige al grupo.
 7. Guarda la partida con una misión en curso, sal y vuelve: debe continuar.
+
+## Vehículos
+
+Haz una copia de la partida antes: si algo falla aquí, se puede perder un coche.
+
+1. Aparca un coche con gasolina en un sitio despejado, a menos de 30 casillas. En «Misiones» elige a dos
+   personas cercanas y pulsa + en «Vehículo»: debe decir quién conduce.
+2. Marca una zona lejana. Deben subir los dos, arrancar y alejarse. Si la llave era tuya, la tiene el conductor.
+3. Al perderlos de vista, la misión sigue en el panel y el coche ya no está en su sitio.
+4. Al volver, el coche debe aparecer cerca de ellos o donde estaba, una sola vez, con menos gasolina y con
+   lo encontrado en el maletero.
+5. Repite guardando y cargando la partida con el grupo fuera.
+6. Con el coche encerrado o sin salida, deben rendirse y seguir a pie.

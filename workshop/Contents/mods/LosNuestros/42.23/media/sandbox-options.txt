@@ -56,6 +56,24 @@ option LosNuestros.MisionesEnMapa
     page = LosNuestros, translation = LosNuestros_MisionesEnMapa,
 }
 
+option LosNuestros.RadioCoche
+{
+    type = integer, min = 10, max = 60, default = 30,
+    page = LosNuestros, translation = LosNuestros_RadioCoche,
+}
+
+option LosNuestros.EsperaSubir
+{
+    type = integer, min = 15, max = 120, default = 45,
+    page = LosNuestros, translation = LosNuestros_EsperaSubir,
+}
+
+option LosNuestros.CargarMaletero
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_CargarMaletero,
+}
+
 option LosNuestros.ReservasAuto
 {
     type = boolean, default = true,

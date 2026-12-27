@@ -39,5 +39,7 @@
 
     "asignar": "home_account", "liberar": "home_minus", "turnolibre": "clock_outline", "turnodia": "white_balance_sunny", "turnonoche": "moon_waning_crescent", "automatico": "cogs", "reserva": "warehouse",
 
-    "mision": "map_search", "regresar": "keyboard_return", "grupo": "account_multiple", "asignargrupo": "account_multiple_plus", "peligro": "shield_alert"
+    "mision": "map_search", "regresar": "keyboard_return", "grupo": "account_multiple", "asignargrupo": "account_multiple_plus", "peligro": "shield_alert",
+
+    "coche": "car", "gasolina": "gas_station", "maletero": "car_back"
 }

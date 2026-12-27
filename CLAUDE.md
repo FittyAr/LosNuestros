@@ -36,11 +36,11 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
-                       LN_PuenteBase, LN_PuenteMisiones (adaptador)
+                       LN_PuenteBase, LN_PuenteMisiones, LN_PuenteCoches (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
                        LN_Busqueda (lista)   LN_Salidas (quién está fuera y qué lleva)   LN_Base (reservas)
-                       LN_Misiones (zona, peligro y grupos)
+                       LN_Misiones (zona, peligro y grupos)   LN_Viajes (coche de la misión)
   client/LosNuestros/  LN_Tema   LN_Componentes   LN_Panel (páginas)   LN_Filas (comunes)
                        LN_FilasComunidad   LN_FilasBusqueda   LN_FilasBase   LN_FilasMisiones   LN_FilasAjustes
                        LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)
@@ -69,6 +69,10 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Misiones.** Una misión es una salida con `zona`, `hora` y `peligro`; `Salidas.alRevisar` aplica la
   conducta en cada repaso. La zona se marca con una capa que deriva de `LOSMapPick`. Para hacer volver a
   alguien, el motivo de `endRun` tiene que estar en el `NO_RESTART` de LOS o saldrá solo al día siguiente.
+- **Coches.** Cerca de ti conduce LOS (`Drive.takeWheel/go`); mientras van sentados su orden es «sígueme» y
+  la de verdad espera en `persona.orden`. Al perderse de vista, el coche es una tabla de `Cars.capture` en
+  `viaje.datos`; `convoyAway` y `convoyCar` hacen que LOS los mueva deprisa y lo reponga. Un coche está en
+  el mundo o guardado, nunca en los dos sitios: cualquier cambio aquí tiene que respetarlo.
 - **Estado.** Solo `LN_Estado.lua` toca `ModData`. Un cambio de formato sube `ESQUEMA` y añade su migración.
 - **Ajustes.** `LN_Config.lua`, `sandbox-options.txt` y `Sandbox.json` declaran lo mismo. Prioridad:
   partida, sandbox, valor por defecto.

@@ -151,7 +151,7 @@ end
 
 function Base.empezar()
     proximaCuenta = 0
-    LN.Salidas.alCerrar = alCerrar
+    LN.Salidas.alCerrar.base = alCerrar
 end
 
 --- Lo que muestra la página de la base.

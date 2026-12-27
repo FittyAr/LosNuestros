@@ -18,7 +18,7 @@ function Filas.paso(cantidad, sentido)
     return PASOS[math.max(1, math.min(#PASOS, i + sentido))]
 end
 
-local FASE = { yendo = "patrullar", buscando = "buscar", volviendo = "volver", refugiado = "hora", perdido = "perdido" }
+local FASE = { yendo = "patrullar", buscando = "buscar", volviendo = "volver", encoche = "coche", refugiado = "hora", perdido = "perdido" }
 
 local function pedir(clave, cantidad) LN.Canal.pedir("pedir", { clave = clave, cantidad = cantidad }) end
 
@@ -62,6 +62,9 @@ function Filas.informe(t, informes, origen)
                 dibujar = Comun.detalle, icono = i.completa and "marcada" or "integrantes", color = i.completa and C.bien or C.tenue,
                 nombre = #i.nombres > 0 and table.concat(i.nombres, ", ") or LN.T("Salida_Nadie"), detalle = LN.T("Salida_Total", tostring(i.total)), parte = 0.7,
             }
+            if i.coche then
+                t[#t + 1] = { dibujar = Comun.detalle, icono = "coche", nombre = i.coche, detalle = LN.T("Salida_Maletero", tostring(i.maletero or 0)), parte = 0.7 }
+            end
             if #i.perdidos > 0 then
                 t[#t + 1] = { dibujar = Comun.detalle, icono = "perdido", color = C.mal, nombre = table.concat(i.perdidos, ", "), detalle = LN.T("Salida_Perdidos"), parte = 0.7 }
             end

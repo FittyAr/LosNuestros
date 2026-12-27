@@ -46,9 +46,25 @@ function Filas.crear(datos, r, elegidos, valores, p)
             p.actualizar()
         end,
     }
+    local coche = datos.coche
+    t[4] = {
+        dibujar = Comun.numero, icono = "coche", nombre = LN.T("Mision_Coche"), textoValor = coche.nombre or LN.T("Mision_APie"),
+        ayuda = coche.nombre and (coche.motivo and LN.T("Motivo_" .. coche.motivo) or coche.conduce and LN.T("Mision_Conduce", coche.conduce, tostring(coche.suben), tostring(coche.plazas))
+            or LN.T("Mision_Plazas", tostring(coche.plazas))) or LN.T(coche.hay > 0 and "Mision_HayCoches" or "Mision_SinCoches", tostring(coche.hay)),
+        pulsar = function(fila, x, ancho)
+            local sentido = Comun.parteNumero(fila, x, ancho)
+            if not sentido then return end
+            LN.Canal.pedir("coche", { sentido = sentido })
+            p.actualizar()
+        end,
+    }
+    if coche.nombre then
+        t[5] = { dibujar = Comun.detalle, icono = "gasolina", nombre = LN.T("Mision_Deposito"), detalle = LN.T("Mision_PorCiento", tostring(math.floor(coche.gasolina * 100 + 0.5))) }
+    end
     for _, s in ipairs(datos.salidas) do
         if s.origen == "mision" then
             t[#t + 1] = { dibujar = Comun.titulo, icono = "mision", nombre = LN.T(s.hora and "Mision_Hasta" or "Mision_EnCurso", tostring(s.n), tostring(s.hora or "")) }
+            if s.coche then t[#t + 1] = { dibujar = Comun.detalle, icono = "coche", nombre = s.coche, detalle = "" } end
             Busqueda.salidas(t, { s }, "mision")
             local ids = {}
             for _, g in ipairs(s.gente) do ids[#ids + 1] = g.id end
