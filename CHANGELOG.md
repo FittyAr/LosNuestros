@@ -2,6 +2,19 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.0.0 (2026-12-27)
+
+Primera versión completa. Probada solo con simulaciones; falta recorrerla dentro del juego.
+
+- Página **Ayuda** en el panel: una lista de primeros pasos que se marca sola y la explicación de cada
+  parte, con las teclas que tengas puestas. Se abre sola la primera vez si aún no tienes a nadie.
+- **Objetos raros**: lejos de ti, un objeto concreto cuesta más o menos de encontrar según cuánto
+  aparece en el botín del juego y de tus mods. Antes una katana costaba lo mismo que un martillo. La
+  página «Búsqueda» colorea los raros.
+- El panel solo evalúa las órdenes que se ven y Knox Dominion se consulta una vez por segundo.
+- Las pruebas fijan un límite de coste con doce personas a lo que se repite sin parar.
+- Ficha del Workshop preparada. No está publicada.
+
 ## 0.9.0 (2026-12-27)
 
 Integración opcional con Knox Dominion. Probado solo con simulaciones.

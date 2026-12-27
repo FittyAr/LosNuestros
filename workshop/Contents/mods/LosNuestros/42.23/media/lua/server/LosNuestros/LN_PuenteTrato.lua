@@ -84,6 +84,11 @@ function Puente.contactos(jugador)
     return lista
 end
 
+--- Si llevas una radio que sirva para hablar.
+function Puente.radioLista(jugador)
+    return Puente.tiene("radioAjena") and los().Radio.playerRadio(jugador) ~= nil
+end
+
 --- Grupos que escuchan tu canal de radio.
 function Puente.contactosRadio(jugador)
     local lista = {}

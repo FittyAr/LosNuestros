@@ -53,6 +53,7 @@ ModData = { getOrCreate = function(k) J.guardado[k] = J.guardado[k] or {} return
 SandboxVars = { LosNuestros = {} }
 UIFont = { Small = 1, Medium = 2 }
 Keyboard = { KEY_F7 = 65, KEY_F9 = 67, KEY_CAPITAL = 58, KEY_ESCAPE = 1, KEY_1 = 2, KEY_TAB = 15 }
+function getKeyName(k) return ({ [65] = "F7", [67] = "F9", [58] = "CAPITAL" })[k] or tostring(k) end
 Perks = setmetatable({}, { __index = function(_, k) return k end })
 function ZombRand(n) return math.min(n - 1, J.azar or 0) end
 function instanceof(o, que) return o ~= nil and o ~= false and que ~= "Food" and (que ~= "HandWeapon" or not o.clase or o.clase == "melee") end

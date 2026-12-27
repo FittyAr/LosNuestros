@@ -44,6 +44,12 @@ pide(len(png) < 1024000 and png[16:24] in (b"\0\0\1\0" * 2, b"\0\0\2\0" * 2), "p
 for f in (info["poster"], info["icon"]):
     pide((L.MOD / f).is_file(), f"falta {f}")
 
+ficha = lee(L.ITEM / "workshop.txt")
+texto_ficha = "\n".join(l[12:] for l in ficha.splitlines() if l.startswith("description="))
+pide(all(re.search(rf"(?m)^{k}=.+", ficha) for k in ("version", "title", "tags", "visibility")), "workshop.txt: falta un campo")
+pide(len(texto_ficha.encode()) < 7900, "workshop.txt: Steam admite 8000 bytes de descripción")
+pide(all(texto_ficha.count(f"[{t}]") == texto_ficha.count(f"[/{t}]") for t in ("h1", "h2", "b", "list")), "workshop.txt: etiqueta sin cerrar")
+
 # Textos
 textos = {}
 for f in (L.TR / "ES").glob("*.json"):

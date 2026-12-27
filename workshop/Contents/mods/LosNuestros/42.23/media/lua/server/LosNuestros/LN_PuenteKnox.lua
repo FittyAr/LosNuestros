@@ -43,6 +43,22 @@ local function nombreRegion(F, zid)
     return z and F.zoneName(z.name) or tostring(zid)
 end
 
+-- Quién guarda cada región. Son 175 regiones: se recorren como mucho una vez por segundo.
+local guardias, de, hasta = {}, nil, 0
+local function guardiaEn(F, id)
+    local ahora = getTimestampMs()
+    if de ~= F or ahora >= hasta then
+        guardias, de, hasta = {}, F, ahora + 1000
+        local estado = F.state()
+        for zs, dueno in pairs(estado.owners) do
+            if dueno == F.PLAYER then
+                for _, x in ipairs((estado.desks[zs] or {}).stationed or {}) do guardias[x] = tonumber(zs) end
+            end
+        end
+    end
+    return guardias[id]
+end
+
 --- El puesto de uno de los tuyos: "lider", "guardia", "viaje" o "espia", y su región. nil si no tiene.
 function Puente.puestoDe(id)
     local F = knox()
@@ -51,14 +67,8 @@ function Puente.puestoDe(id)
     if rec.fwSpy then return "espia", nombreRegion(F, rec.fwSpy.zid) end
     if rec.fwTravel then return "viaje", nombreRegion(F, rec.fwTravel.to) end
     if rec.fwLeaderOf and F.ownerOf(rec.fwLeaderOf) == F.PLAYER then return "lider", nombreRegion(F, rec.fwLeaderOf) end
-    local estado = F.state()
-    for zs, de in pairs(estado.owners) do
-        if de == F.PLAYER then
-            for _, x in ipairs((estado.desks[zs] or {}).stationed or {}) do
-                if x == id then return "guardia", nombreRegion(F, tonumber(zs)) end
-            end
-        end
-    end
+    local zid = guardiaEn(F, id)
+    if zid then return "guardia", nombreRegion(F, zid) end
     return nil
 end
 
@@ -66,7 +76,9 @@ end
 function Puente.dejarPuesto(id)
     local F = knox()
     local rec = F and LastOnesStanding.Records.get(id)
-    if rec then F.releasePerson(id, rec) end
+    if not rec then return end
+    F.releasePerson(id, rec)
+    hasta = 0
 end
 
 return Puente

@@ -3,7 +3,7 @@
 Mod de Project Zomboid (solo Build 42.23 o posterior, un jugador). Una comunidad de aliados que se
 dirige desde un panel. Se apoya en *Last Ones Standing* (LOS) y *Last Ones Standing: Enhanced*,
 que ponen la inteligencia de los personajes. Aquí van el panel, las órdenes, los roles, la
-búsqueda por tipo, las misiones y los vehículos.
+búsqueda por tipo, las misiones, los vehículos y la guía dentro del juego.
 
 ## Comandos
 
@@ -43,6 +43,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        LN_Misiones (zona, peligro y grupos)   LN_Viajes (coche de la misión)
   client/LosNuestros/  LN_Tema   LN_Componentes   LN_Panel (páginas)   LN_Filas (comunes)
                        LN_FilasComunidad   LN_FilasBusqueda   LN_FilasBase   LN_FilasMisiones   LN_FilasAjustes
+                       LN_FilasGuia (página Ayuda: temas y primeros pasos, como datos)
                        LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)
                        LN_VentanaTrato   LN_Pestana (riesgo, en un borde)   LN_Marcas (iconos sobre ellos)
                        LN_Aviso   LN_Entrada (teclas y vigilancia)
@@ -75,6 +76,10 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   el mundo o guardado, nunca en los dos sitios: cualquier cambio aquí tiene que respetarlo.
 - **Knox Dominion.** Opcional: `LN_PuenteKnox` responde nil si falta, si le falta una función de
   `LN.CONTRATO_KNOX` o si la partida no usa su comienzo (`FactionWar.on()`). Nada más debe depender de él.
+- **Rareza.** `Puente.medirRareza` suma al entrar los pesos de `ProceduralDistributions.list`, mods incluidos.
+  Solo afecta a los objetos concretos que se buscan lejos; las categorías traen cosas corrientes.
+- **Rendimiento.** La prueba «coste con doce personas» cuenta instrucciones de Lua. Si salta, abarata el
+  código; sube el límite solo con una razón. Lo que se dibuja en cada fotograma no crea textos ni recorre mapas.
 - **Estado.** Solo `LN_Estado.lua` toca `ModData`. Un cambio de formato sube `ESQUEMA` y añade su migración.
 - **Ajustes.** `LN_Config.lua`, `sandbox-options.txt` y `Sandbox.json` declaran lo mismo. Prioridad:
   partida, sandbox, valor por defecto.

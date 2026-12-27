@@ -50,6 +50,11 @@ end
 --- Lo que muestra la página de búsqueda.
 function Busqueda.ver()
     local t = { lista = LN.copiar(Busqueda.lista()), salidas = {}, informes = LN.copiar(LN.Salidas.informes()) }
+    for _, p in ipairs(t.lista) do
+        local objeto = LN.Categorias.objetoDe(p.clave)
+        local f = objeto and LN.Puente.frecuencia(objeto) or 1
+        p.rareza = f < 0.05 and "rarisimo" or f < 0.25 and "raro" or nil
+    end
     for _, s in ipairs(LN.Salidas.abiertas()) do t.salidas[#t.salidas + 1] = LN.Salidas.ver(s) end
     return t
 end

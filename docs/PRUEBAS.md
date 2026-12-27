@@ -99,3 +99,10 @@ Solo en una partida creada con su comienzo.
 2. Dale la orden «Esperar»: debe estar apagada y decir que tiene un puesto. El rol sí se puede cambiar.
 3. Apaga «Respetar los puestos» y repite: obedece y Knox Dominion deja de contarlo en esa región.
 4. En «Misiones» debe leerse la región en la que estás. Marca una zona de una facción en guerra: el mapa avisa.
+
+## Ayuda
+
+1. En una partida nueva, sin nadie en el grupo, F7 debe abrir la página «Ayuda».
+2. Los primeros pasos se marcan solos al cumplirlos: compañero, radio, base, almacén y alguien asignado.
+3. Cambia la tecla del panel en Opciones de mods: la guía debe nombrar la nueva.
+4. En «Búsqueda», añade una katana: su cantidad debe verse en rojo o ámbar, con la explicación al pie.

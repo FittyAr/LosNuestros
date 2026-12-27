@@ -3,6 +3,7 @@
 require "LosNuestros/LN_Tema"
 require "LosNuestros/LN_Catalogo"
 require "LosNuestros/LN_Pestana"
+require "LosNuestros/LN_Filas"
 
 local Tema = LN.Tema
 local C = Tema.COLOR
@@ -84,15 +85,6 @@ end
 
 -- Órdenes -----------------------------------------------------------------------
 
-local function dibujarSeccion(f, d, encima)
-    local m, y = Tema.margen, (f.height - Tema.FH) / 2
-    Tema.panel(f, Tema.TEX.tarjeta, 0, 0, f.width, f.height, encima and C.encima or C.tarjeta, 1)
-    Tema.dibujarIcono(f, d.icono, m, (f.height - Tema.icono) / 2, Tema.icono, C.acento)
-    local lado = Tema.iconoMini
-    Tema.dibujarIcono(f, d.abierta and "abierta" or "cerrada", f.width - m - lado, (f.height - lado) / 2, lado, C.tenue)
-    Tema.texto(f, d.nombre, m * 2 + Tema.icono, y, f.width - Tema.icono - lado - m * 4, C.texto)
-end
-
 local function dibujarOrden(f, d, encima)
     local m, e, y = Tema.margen, d.estado, (f.height - Tema.FH) / 2
     local actual = e.actual > 0
@@ -125,7 +117,7 @@ function Filas.ordenes(estados, abiertas, alAbrir, alOrdenar)
     local t = {}
     for _, s in ipairs(LN.Catalogo.SECCIONES) do
         t[#t + 1] = {
-            dibujar = dibujarSeccion, icono = s.icono, nombre = LN.T("Seccion_" .. s.id), abierta = abiertas[s.id] == true,
+            dibujar = LN.UI.Filas.seccion, icono = s.icono, nombre = LN.T("Seccion_" .. s.id), abierta = abiertas[s.id] == true,
             pulsar = function() alAbrir(s.id) end,
         }
         if abiertas[s.id] then

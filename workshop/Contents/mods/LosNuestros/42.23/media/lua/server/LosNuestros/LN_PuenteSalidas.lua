@@ -33,6 +33,43 @@ end
 
 function Puente.existeObjeto(tipo) return getScriptManager():FindItem(tipo) ~= nil end
 
+-- Rareza: cuánto aparece un objeto en las tablas de botín del juego (y de otros mods).
+-- Solo importa lejos de ti, donde lo encontrado se calcula.
+local FRECUENTE, TOPE, MINIMA = 300, 50, 0.02
+local pesos = nil
+
+local function sumarTabla(t, tiradas)
+    local cosas = t and t.items
+    if type(cosas) ~= "table" then return end
+    for i = 1, #cosas - 1, 2 do
+        local nombre, peso = tostring(cosas[i]), tonumber(cosas[i + 1]) or 0
+        if not string.find(nombre, ".", 1, true) then nombre = "Base." .. nombre end
+        -- El tope evita que una sola sala especial haga común a un generador.
+        pesos[nombre] = (pesos[nombre] or 0) + math.min(TOPE, peso * tiradas)
+    end
+end
+
+--- Se llama al entrar en la partida: recorre más de mil listas.
+function Puente.medirRareza()
+    pesos = nil
+    local listas = ProceduralDistributions and ProceduralDistributions.list
+    if type(listas) ~= "table" then return end
+    pesos = {}
+    for _, t in pairs(listas) do
+        if type(t) == "table" then
+            sumarTabla(t, tonumber(t.rolls) or 1)
+            if type(t.junk) == "table" then sumarTabla(t.junk, tonumber(t.junk.rolls) or 1) end
+        end
+    end
+end
+
+--- De 0,02 (casi imposible) a 1 (corriente). Lo suelto cuenta también por su caja: clavos, munición.
+function Puente.frecuencia(tipo)
+    if not pesos then return 1 end
+    local peso = math.max(pesos[tipo] or 0, pesos[tipo .. "Box"] or 0)
+    return math.max(MINIMA, math.min(1, peso / FRECUENTE))
+end
+
 -- Clases de almacén que puede contener un pedido.
 local function clasesDe(clave)
     local c = LN.Categorias.de(clave)

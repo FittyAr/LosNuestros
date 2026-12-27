@@ -113,7 +113,8 @@ local function cambiar(s, habitaciones)
             local objeto, c = LN.Categorias.objetoDe(p.clave), LN.Categorias.de(p.clave)
             c = c or LN.Categorias.buscar(LN.Puente.queEs(objeto))
             local enSuSitio = c ~= nil and LN.Categorias.sala(c, habitaciones)
-            if ZombRand(100) < 100 * suerte * (enSuSitio and 1 or SUERTE_SIN_SALA) then
+            local rareza = objeto and LN.Puente.frecuencia(objeto) or 1
+            if ZombRand(1000) < 1000 * suerte * rareza * (enSuSitio and 1 or SUERTE_SIN_SALA) then
                 p.hechos = p.hechos + 1
                 return objeto or c.muestra[ZombRand(#c.muestra) + 1]
             end

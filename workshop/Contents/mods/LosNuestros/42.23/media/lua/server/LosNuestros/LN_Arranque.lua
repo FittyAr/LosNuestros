@@ -35,12 +35,21 @@ C.atender("ajuste", function(d) return LN.Config.fijar(d.id, d.valor) end)
 C.atender("restablecer", function() return LN.Config.restablecer() end)
 C.atender("panel", function(d, jugador)
     if not jugador or not listo() then return nil end
-    return LN.Ordenes.panel(d.ids, jugador)
+    return LN.Ordenes.panel(d.ids, jugador, d.secciones)
 end, true)
 C.atender("orden", function(d, jugador)
     if not listo() then return { ok = false, motivo = "noDisponible" } end
     return LN.Ordenes.dar(d.orden, d.ids, jugador)
 end)
+
+-- Lo que hace falta para empezar, para la guía del panel.
+C.atender("guia", function(_, jugador)
+    if not jugador or not listo() then return nil end
+    local base, almacen = LN.Puente.hayBase()
+    local asignados = false
+    for _, id in ipairs(LN.Puente.miembros()) do asignados = asignados or LN.Base.asignada(id) end
+    return { gente = #LN.Puente.miembros() > 0, radio = LN.Puente.radioLista(jugador), base = base, almacen = almacen, asignados = asignados }
+end, true)
 
 C.atender("busqueda", function()
     if not listo() then return nil end
@@ -97,6 +106,7 @@ end)
 local enMarcha = false
 local function ponerEnMarcha()
     LN.Puente.ruedas(function() return LN.Config.valor("OcultarRuedas") end)
+    LN.intentar("Rareza de los objetos", LN.Puente.medirRareza)
     LN.intentar("Roles", LN.Comunidad.empezar)
     LN.intentar("Treguas", LN.Tregua.empezar)
     LN.intentar("Conductas", LN.Conducta.empezar)

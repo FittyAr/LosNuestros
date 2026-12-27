@@ -18,6 +18,16 @@ local teclaTrato = opciones:addKeyBind("encuentro", LN.T("Tecla_Encuentro"), Key
 
 local teclaConducta = opciones:addKeyBind("conducta", LN.T("Tecla_Conducta"), Keyboard.KEY_F9, LN.T("Tecla_Conducta_ayuda"))
 
+-- Para que la guía nombre las teclas que de verdad están puestas.
+local BLOQ_MAYUS = 58 -- El juego la llama CAPITAL.
+local function nombreDe(t)
+    return function()
+        local k = t:getValue()
+        return k == BLOQ_MAYUS and LN.T("Tecla_BloqMayus") or getKeyName(k)
+    end
+end
+LN.UI.teclas = { panel = nombreDe(tecla), encuentro = nombreDe(teclaTrato), conducta = nombreDe(teclaConducta) }
+
 local function alPulsarTecla(k)
     if k == 0 then return end
     local j = getSpecificPlayer(0)

@@ -43,5 +43,7 @@
 
     "coche": "car", "gasolina": "gas_station", "maletero": "car_back",
 
-    "region": "flag"
+    "region": "flag",
+
+    "ayuda": "help_circle"
 }

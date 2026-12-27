@@ -7,10 +7,9 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **En desarrollo.** Ya están el panel, las órdenes, la radio, los roles, la conducta ante los
-> zombis, el trato con otros supervivientes, la búsqueda de objetos, la base
-> autónoma, las misiones de grupo, a pie o en coche, y la integración con Knox Dominion. Falta la guía
-> dentro del juego ([hoja de ruta](CLAUDE.md#hoja-de-ruta)). Todavía no está en el Workshop.
+> **Versión 1.0.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
+> Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
 ## Requisitos
 
@@ -37,7 +36,10 @@ con **F7** o con el botón de la pantalla. La [guía de pruebas](docs/PRUEBAS.md
 - Pulsa un nombre para elegir a esa persona. La casilla o Ctrl suman más; «Todos» elige al grupo.
 - Pulsa una orden para darla. Si está apagada, al pie se explica por qué.
 - «Rol en la comunidad» decide de qué trabaja cada uno en la base.
+- «Ayuda» dice qué te falta para empezar y cómo se usa cada parte.
 - «Ajustes» cambia las opciones de la partida y muestra las versiones de los mods.
+
+![Página de ayuda](docs/img/ayuda.png)
 
 ### Búsqueda
 
@@ -47,7 +49,8 @@ En «Búsqueda» marcas lo que falta por tipo o escribes el nombre de un objeto,
 quien tengas elegido. Varias personas suman para las mismas cantidades y vuelven al completarlas.
 
 Cerca de ti registran contenedores de verdad. Lejos el juego no carga los edificios, así que lo que
-encuentran se calcula según las habitaciones de cada uno. Hace falta un almacén de Last Ones Standing
+encuentran se calcula según las habitaciones de cada uno y, si es un objeto concreto, según lo raro que
+sea: el color de la cantidad avisa. Hace falta un almacén de Last Ones Standing
 en la base para que guarden lo que traen; sin él, vuelven cuando no pueden cargar más.
 
 ### Base y reservas

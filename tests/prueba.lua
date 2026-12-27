@@ -4,7 +4,7 @@ local J = dofile(aqui .. "/juego.lua")
 J.textos = dofile(textos)
 
 -- El código del mod se carga y se ejecuta solo con lo que tiene el Lua del juego.
-local io, os, dofile, next = io, os, dofile, next
+local io, os, dofile, next, alContar = io, os, dofile, next, debug.sethook
 J.soloKahlua()
 
 local cargados = {}
@@ -556,7 +556,7 @@ prueba("lejos se calcula segun el edificio", function()
     poner("t:Base.Hammer", 2)
     dar("buscarlista", { 4 }) L.Bodies.byId[4] = nil paso()
     local r = L.fichas[4] local s = LN.Salidas.abiertas()[1]
-    J.salas, J.azar = { "garage" }, 60
+    J.salas, J.azar = { "garage" }, 600
     r.order.searched, r.carried = 1, { { type = "Base.TinnedBeans", md = { LOS_Haul = true } }, { type = "Base.TinnedBeans", md = { LOS_Haul = true } }, { type = "Base.Bandage", md = {} } }
     paso() igual(s.lista[1].hechos, 2) igual(r.carried[1].type, "Base.Hammer") igual(r.carried[3].type, "Base.Bandage", "lo suyo no se toca")
     J.salas = { "kitchen" } s.lista[1].cantidad = 5 r.order.searched = 2 table.insert(r.carried, { type = "Base.TinnedBeans", md = { LOS_Haul = true } })
@@ -750,6 +750,64 @@ prueba("coche: llegar y volver a la vista", function()
     igual(s.viaje.fase, "fuera") igual(L.fichas[1].order.kind, "expedition") for i = 1, 2 do L.fichas[i].order = { kind = "scavenge" } L.Bodies.byId[i].coche = nil L.Bodies.byId[i].getX = function() return 525 end end
     paso() igual(#llamadas("volante"), 1) dar("regresar", { 1 }) paso() paso() igual(s.viaje.meta, "casa") igual(L.fichas[2].order.kind, "follow")
     J.sentar(1, v, 0) J.sentar(2, v, 1) paso() igual(llamadas("conduce")[1][3], 10) v.x = 12 J.finTrayecto(1, true, "there") igual(L.fichas[2].order.endWhy, "found", "sigue de vuelta a guardar")
+end)
+
+-- Rendimiento ---------------------------------------------------------------------------
+
+-- Instrucciones de Lua de fn(), en cientos. No depende del equipo, así que sirve de límite.
+local function coste(fn)
+    local n = 0
+    alContar(function() n = n + 1 end, "", 100)
+    fn()
+    alContar()
+    return n
+end
+
+prueba("coste con doce personas", function()
+    grupo() for id = 5, 12 do J.persona(id, "P" .. id, id * 2, { sangra = true }) end
+    LN.Misiones.empezar()
+    LN.Marcas.vigilar(LN.Canal.pedir("ajustes")) LN.Marcas.dibujar()
+    local todos, panel = {}, LN.Panel:new() for id = 1, 12 do todos[id] = id end
+    -- Límites con holgura: al superarlos, algo que se repite sin parar se ha encarecido.
+    local function limite(que, maximo, fn)
+        fn()
+        local n = coste(fn)
+        if n > maximo then error(que .. ": " .. n .. " cientos de instrucciones, el limite es " .. maximo) end
+    end
+    local function pide(nombre, maximo, d) limite(nombre, maximo, function() LN.Canal.pedir(nombre, d) end) end
+    limite("iconos, en cada fotograma", 120, LN.Marcas.dibujar) limite("conducta, en cada pensamiento", 3, function() LN.Conducta.activa(1, { orden = "follow", distancia = 3 }) end)
+    pide("estados", 170) pide("resumen", 45) pide("ajustes", 45) pide("panel", 420, { ids = todos, secciones = panel.abiertas })
+    pide("misiones", 25, { ids = todos }) pide("base", 30) pide("busqueda", 10)
+end)
+
+prueba("solo se evaluan las secciones abiertas", function()
+    grupo() local r = LN.Canal.pedir("panel", { ids = { 1 }, secciones = { mover = true } })
+    igual(r.ordenes.seguir.ok, true) igual(r.ordenes.rolmedico.ok, false) igual(LN.Canal.pedir("panel", { ids = { 1 } }).ordenes.rolmedico.ok, true)
+end)
+
+prueba("rareza", function()
+    grupo() ProceduralDistributions = { list = { a = { rolls = 4, items = { "NailsBox", 50, "Katana", 0.5, "Base.Hammer", 100, "Mod.Cosa", 40 }, junk = { rolls = 1, items = { "Katana", 1 } } }, b = { items = { "Hammer", 300 } }, vacia = {} } }
+    for i = 1, 6 do ProceduralDistributions.list["n" .. i] = { rolls = 1, items = { "NailsBox", 50 } } end
+    local P = LN.Puente P.medirRareza() igual(P.frecuencia("Base.Nails"), 1, "por su caja") igual(P.frecuencia("Base.Katana"), 0.02) igual(P.frecuencia("Base.NoSale"), 0.02)
+    igual(P.frecuencia("Base.Hammer"), 100 / 300, "con tope por lista") igual(P.frecuencia("Mod.Cosa"), 50 / 300)
+    J.objetos["Base.Katana"] = J.objetos["Base.Hammer"] LN.Busqueda.vaciar() LN.Busqueda.poner("t:Base.Katana", 1) LN.Busqueda.poner("t:Base.Nails", 1) LN.Busqueda.poner("c:comida", 1)
+    local l = LN.Busqueda.ver().lista igual(l[1].rareza, "rarisimo") igual(l[2].rareza, nil) igual(l[3].rareza, nil) igual(LN.Busqueda.lista()[1].rareza, nil, "no se guarda")
+    J.objetos["Base.Katana"], ProceduralDistributions = nil, nil P.medirRareza() igual(P.frecuencia("Base.Katana"), 1, "sin tablas no se inventa")
+end)
+
+prueba("guia", function()
+    grupo() local g = LN.Canal.pedir("guia") igual(g.gente, true) igual(g.radio, false) igual(g.asignados, false)
+    LN.Base.asignar(1, true) igual(LN.Canal.pedir("guia").asignados, true)
+    local F, todo = LN.UI.FilasGuia, {}
+    for _, m in ipairs(F.TEMAS) do
+        todo[m.id] = true
+        assert(LN.TO("Guia_" .. m.id), m.id) assert(not LN.TO("Guia_" .. m.id .. "_" .. (m.frases + 1)), "sobra una frase en " .. m.id)
+        for n = 1, m.frases do assert(LN.TO("Guia_" .. m.id .. "_" .. n), m.id .. n) end
+    end
+    for _, p in ipairs(F.PASOS) do assert(LN.TO("GuiaPaso_" .. p.id), p.id) assert(g[p.id] ~= nil, p.id) end
+    local abierto, ido local t = F.crear({}, function(m) abierto = m end, function(p) ido = p end) local n = #t
+    t[6].pulsar() igual(ido, "base") t[8].pulsar() igual(abierto, "panel") assert(#F.crear(todo, function() end) > n + 30)
+    assert(string.find(F.crear({ panel = true }, function() end)[9].nombre, "F7", 1, true), "nombra la tecla") assert(string.find(t[2].nombre, "Bloq", 1, true))
 end)
 
 -- Knox Dominion -------------------------------------------------------------------------
@@ -1040,6 +1098,7 @@ if arg[5] then
         L.fichas[2].shift = "night" LN.Base.fijarReserva("comida", 20) LN.Base.fijarReserva("medicina", 2) LN.Base.fijarReserva("herramientas", 2)
         p:irA("base")
     end
+    if arg[6] == "ayuda" then p.temas = { panel = true, conducta = true } p:irA("ayuda") end
     if arg[6] == "misiones" then
         LN.Busqueda.poner("c:medicina", 10) LN.Busqueda.poner("t:Base.Nails", 50)
         LN.Misiones.agrupar("Alpha", { 1, 2 }) LN.Misiones.agrupar("Base", { 3 })

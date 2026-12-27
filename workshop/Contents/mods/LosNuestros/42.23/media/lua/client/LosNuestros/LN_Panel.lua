@@ -10,6 +10,7 @@ require "LosNuestros/LN_FilasBusqueda"
 require "LosNuestros/LN_FilasBase"
 require "LosNuestros/LN_FilasMisiones"
 require "LosNuestros/LN_FilasAjustes"
+require "LosNuestros/LN_FilasGuia"
 
 local Tema, UI = LN.Tema, LN.UI
 local C = Tema.COLOR
@@ -44,6 +45,12 @@ local PAGINAS = {
             actualizar = function() p:actualizar() end, elegir = function(ids) p:elegirA(ids) end,
         }) or { { dibujar = UI.Filas.nota, nombre = LN.T("Motivo_noDisponible") } }
     end },
+    { id = "ayuda", icono = "ayuda", sola = true, filas = function(p)
+        return UI.FilasGuia.crear(p.temas, function(tema)
+            p.temas[tema] = not p.temas[tema]
+            p:actualizar()
+        end, function(pagina) p:irA(pagina) end)
+    end },
     { id = "ajustes", icono = "ajustes", sola = true, filas = function(p) return UI.FilasAjustes.crear(function() p:actualizar() end) end },
 }
 Panel.PAGINAS = PAGINAS
@@ -59,6 +66,7 @@ function Panel:new()
     o.pagina = PAGINAS[1]
     o.elegidos = nil
     o.abiertas = { mover = true, buscar = true }
+    o.temas = { panel = true }
     o.integrantes, o.ordenes = {}, {}
     o.proxima = 0
     return o
@@ -207,7 +215,8 @@ function Panel:actualizar(desdeArriba)
     end
     local ids = {}
     for id in pairs(self.elegidos) do ids[#ids + 1] = id end
-    local r = LN.Canal.pedir("panel", { ids = ids })
+    -- En la página de órdenes solo hace falta evaluar las secciones abiertas.
+    local r = LN.Canal.pedir("panel", { ids = ids, secciones = self.pagina.id == "ordenes" and self.abiertas or nil })
     self.sinDatos = r == nil
     self.integrantes = r and r.integrantes or {}
     self.lista:setDataSource(UI.FilasComunidad.personas(self.integrantes, self.elegidos, function(id, sumar) self:elegir(id, sumar) end), true)
@@ -302,6 +311,7 @@ function Panel.alternar()
         Panel.instancia = p
         ISLayoutManager.RegisterWindow("LosNuestros_Panel", Panel, p)
         p:setVisible(true)
+        if #p.integrantes == 0 then p:irA("ayuda") end -- Quien empieza ve antes qué tiene que hacer.
     else
         p:setVisible(not p:getIsVisible())
         p:soltarTeclado()

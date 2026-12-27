@@ -1,8 +1,8 @@
 name=Los Nuestros
 id=LosNuestros
-description=Dirige a tu comunidad desde un panel: quién es cada uno, cómo está y qué hace. Órdenes a uno, a varios o a todos, de viva voz o por radio. <LINE> <LINE> Se apoya en Last Ones Standing y en su complemento Enhanced. Solo para un jugador.
+description=Dirige a tu comunidad desde un panel: quién es cada uno, cómo está y qué hace. Órdenes de viva voz o por radio, roles, búsqueda de objetos, base autónoma y misiones de grupo a pie o en coche. <LINE> <LINE> Se apoya en Last Ones Standing y en su complemento Enhanced. Solo para un jugador.
 author=FittyAr
-modversion=0.9.0
+modversion=1.0.0
 versionMin=42.23
 category=features
 poster=poster.png

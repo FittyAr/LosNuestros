@@ -23,6 +23,16 @@ function Filas.titulo(f, d)
     Tema.texto(f, d.nombre, Tema.margen * 2 + Tema.icono, y, f.width - Tema.icono - Tema.margen * 3, C.acento)
 end
 
+--- Cabecera que se abre y se cierra.
+function Filas.seccion(f, d, encima)
+    local m, y = Tema.margen, (f.height - Tema.FH) / 2
+    Tema.panel(f, Tema.TEX.tarjeta, 0, 0, f.width, f.height, encima and C.encima or C.tarjeta, 1)
+    Tema.dibujarIcono(f, d.icono, m, (f.height - Tema.icono) / 2, Tema.icono, C.acento)
+    local lado = Tema.iconoMini
+    Tema.dibujarIcono(f, d.abierta and "abierta" or "cerrada", f.width - m - lado, (f.height - lado) / 2, lado, C.tenue)
+    Tema.texto(f, d.nombre, m * 2 + Tema.icono, y, f.width - Tema.icono - lado - m * 4, C.texto)
+end
+
 --- Texto suelto, sin tarjeta.
 function Filas.nota(f, d)
     Tema.parrafo(f, d.nombre, Tema.margen * 2, 2, f.width - Tema.margen * 4, C.tenue, 2)

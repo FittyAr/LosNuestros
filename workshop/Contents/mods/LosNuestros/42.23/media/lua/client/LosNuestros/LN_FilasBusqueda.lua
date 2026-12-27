@@ -108,7 +108,9 @@ function Filas.crear(datos, estado, texto, motivo, alCambiar, alOrdenar)
         local nombre, textura, icono = Buscador.pedido(p.clave)
         t[#t + 1] = {
             dibujar = Comun.numero, icono = icono, textura = textura, nombre = nombre, quitar = true,
-            textoValor = p.cantidad == 0 and LN.T("Busqueda_Todo") or tostring(p.cantidad), ayuda = LN.T("Busqueda_Cantidad"),
+            textoValor = p.cantidad == 0 and LN.T("Busqueda_Todo") or tostring(p.cantidad),
+            colorValor = p.rareza and (p.rareza == "raro" and C.regular or C.mal) or nil,
+            ayuda = p.rareza and LN.T("Busqueda_" .. p.rareza) or LN.T("Busqueda_Cantidad"),
             pulsar = function(d, x, ancho)
                 local que = Comun.parteNumero(d, x, ancho)
                 if not que then return end

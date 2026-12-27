@@ -233,7 +233,7 @@ function Ordenes.rotarConducta(jugador)
 end
 
 --- Lo que muestra el panel: integrantes y estado de cada orden para la selección.
-function Ordenes.panel(ids, jugador)
+function Ordenes.panel(ids, jugador, secciones)
     local elegido, integrantes, seleccion = {}, {}, {}
     for _, id in ipairs(ids or {}) do elegido[id] = true end
     for _, id in ipairs(LN.Puente.miembros()) do
@@ -247,7 +247,8 @@ function Ordenes.panel(ids, jugador)
     end
     local exigir, ordenes = LN.Config.valor("ExigirContacto"), {}
     for _, o in ipairs(LN.Catalogo.ORDENES) do
-        local ok, e = LN.intentar("Evaluar " .. o.id, Ordenes.evaluar, o, seleccion, #integrantes, exigir)
+        local ok, e = false, nil
+        if not secciones or secciones[o.seccion] then ok, e = LN.intentar("Evaluar " .. o.id, Ordenes.evaluar, o, seleccion, #integrantes, exigir) end
         e = ok and e or { ok = false, motivo = "noDisponible", pueden = {} }
         local actual, anotada = 0, o.resulta or o.kind
         if o.via == "orden" or o.via == "ventana" then
