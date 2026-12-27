@@ -43,6 +43,19 @@ option LosNuestros.AvisarSalidas
     page = LosNuestros, translation = LosNuestros_AvisarSalidas,
 }
 
+option LosNuestros.PeligroMision
+{
+    type = enum, numValues = 3, default = 2,
+    page = LosNuestros, translation = LosNuestros_PeligroMision,
+    valueTranslation = LosNuestros_PeligroMision,
+}
+
+option LosNuestros.MisionesEnMapa
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_MisionesEnMapa,
+}
+
 option LosNuestros.ReservasAuto
 {
     type = boolean, default = true,

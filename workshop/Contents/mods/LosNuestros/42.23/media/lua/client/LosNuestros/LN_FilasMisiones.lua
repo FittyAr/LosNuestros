@@ -1,0 +1,88 @@
+-- Página de misiones: preparar una, grupos guardados, seguimiento e informe.
+
+require "LosNuestros/LN_Filas"
+require "LosNuestros/LN_FilasBusqueda"
+require "LosNuestros/LN_FilasComunidad"
+require "LosNuestros/LN_Config"
+
+local Tema = LN.Tema
+local C = Tema.COLOR
+local Comun, Busqueda, Comunidad = LN.UI.Filas, LN.UI.FilasBusqueda, LN.UI.FilasComunidad
+local Filas = {}
+LN.UI.FilasMisiones = Filas
+
+local PELIGRO = "PeligroMision"
+
+local function dibujarGrupo(f, d, encima)
+    local x, y = Comun.base(f, d, encima)
+    local lado = Tema.icono
+    Tema.dibujarIcono(f, "asignargrupo", f.width - Tema.margen - lado, (f.height - lado) / 2, lado, encima and C.acento or C.tenue)
+    local w = Tema.texto(f, d.nombre, x, y, (f.width - x) * 0.45, C.texto)
+    Tema.texto(f, d.detalle, x + w + Tema.margen * 2, y, f.width - x - w - lado - Tema.margen * 4, C.tenue)
+end
+
+--- p: acciones del panel { ordenar(orden, estado, ids), elegir(ids), irA(pagina), actualizar() }.
+-- r: respuesta de "panel". elegidos: ids elegidos.
+function Filas.crear(datos, r, elegidos, valores, p)
+    local t, nombres = {}, {}
+    for _, i in ipairs(r.integrantes) do nombres[i.id] = i.nombre end
+    local estado = r.ordenes.mision
+    t[1] = {
+        dibujar = Comun.accion, icono = "mision", nombre = LN.T("Orden_mision"), apagada = not estado.ok, ayuda = LN.T("Ayuda_mision"),
+        detalle = not estado.ok and Comunidad.motivo(estado.motivo) or nil, pulsar = function() p.ordenar("mision", estado) end,
+    }
+    t[2] = {
+        dibujar = Comun.detalle, icono = "buscarlista", nombre = LN.T("Mision_Buscan"), ayuda = LN.T("Mision_Buscan_ayuda"),
+        detalle = datos.lista > 0 and LN.T("Mision_DeLaLista", tostring(datos.lista)) or LN.T("Mision_SinLista"), pulsar = function() p.irA("busqueda") end,
+    }
+    local d, v = LN.Config.porId[PELIGRO], valores[PELIGRO]
+    t[3] = {
+        dibujar = Comun.numero, icono = d.icono, nombre = LN.T("Mision_Peligro"), textoValor = getText("Sandbox_LosNuestros_PeligroMision_option" .. v),
+        ayuda = LN.T("Mision_Peligro" .. v),
+        pulsar = function(fila, x, ancho)
+            local sentido = Comun.parteNumero(fila, x, ancho)
+            if not sentido then return end
+            LN.Canal.pedir("ajuste", { id = PELIGRO, valor = (v - 1 + sentido + d.opciones) % d.opciones + 1 })
+            p.actualizar()
+        end,
+    }
+    for _, s in ipairs(datos.salidas) do
+        if s.origen == "mision" then
+            t[#t + 1] = { dibujar = Comun.titulo, icono = "mision", nombre = LN.T(s.hora and "Mision_Hasta" or "Mision_EnCurso", tostring(s.n), tostring(s.hora or "")) }
+            Busqueda.salidas(t, { s }, "mision")
+            local ids = {}
+            for _, g in ipairs(s.gente) do ids[#ids + 1] = g.id end
+            t[#t + 1] = {
+                dibujar = Comun.accion, icono = "regresar", nombre = LN.T(s.volver and "Mision_Volviendo" or "Mision_QueVuelvan"), apagada = s.volver,
+                ayuda = LN.T("Mision_QueVuelvan_ayuda"), pulsar = function() if not s.volver then p.ordenar("regresar", { ok = true }, ids) end end,
+            }
+        end
+    end
+    t[#t + 1] = { dibujar = Comun.titulo, icono = "integrantes", nombre = LN.T("Mision_Grupos") }
+    for _, g in ipairs(datos.grupos) do
+        local gente = {}
+        for _, id in ipairs(g.ids) do gente[#gente + 1] = nombres[id] end
+        t[#t + 1] = {
+            dibujar = dibujarGrupo, icono = "grupo", nombre = g.nombre, detalle = #gente > 0 and table.concat(gente, ", ") or LN.T("Mision_GrupoVacio"), ayuda = LN.T("Mision_Grupo_ayuda"),
+            pulsar = function(_, x, ancho)
+                if x >= ancho - Tema.icono - Tema.margen * 2 then
+                    LN.Canal.pedir("agrupar", { nombre = g.nombre, ids = elegidos })
+                    p.actualizar()
+                elseif #g.ids > 0 then
+                    p.elegir(g.ids)
+                end
+            end,
+        }
+    end
+    t[#t + 1] = {
+        dibujar = Comun.detalle, icono = "mas", nombre = LN.T("Mision_NuevoGrupo"), detalle = "", ayuda = LN.T("Mision_NuevoGrupo_ayuda"),
+        pulsar = function()
+            LN.Canal.pedir("nuevogrupo", { ids = elegidos })
+            p.actualizar()
+        end,
+    }
+    Busqueda.informe(t, datos.informes, "mision")
+    return t
+end
+
+return Filas

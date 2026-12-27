@@ -2,6 +2,19 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 0.7.0 (2026-12-27)
+
+Misiones de grupo desde el mapa. Probado solo con simulaciones.
+
+- Página **Misiones** en el panel: marcas la zona y la hora de regreso en el mapa y salen todos los
+  elegidos que tengan contacto. Buscan lo de la lista o, si está vacía, lo de siempre.
+- **Conducta ante el peligro**: vuelven todos al primer problema, vuelve solo quien esté malherido o
+  aguantan hasta la hora.
+- Seguimiento por persona, botón «Que vuelvan ya», informe final y la zona dibujada en el mapa.
+- **Grupos guardados** para elegir a varios de un clic. Son las escuadras de Enhanced.
+- Orden **«Que vuelva ya»** para cualquiera que haya salido a buscar.
+- Dos ajustes: conducta ante el peligro y dibujar las misiones en el mapa.
+
 ## 0.6.0 (2026-12-27)
 
 Base autónoma. Probado solo con simulaciones.

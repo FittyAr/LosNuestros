@@ -57,6 +57,17 @@ end, true)
 C.atender("reserva", function(d) return listaBase() and LN.Base.fijarReserva(d.id, d.cantidad) end)
 C.atender("automatico", function(d, jugador) return listaBase() and LN.Puente.fijarAutomatico(d.valor == true, jugador) end)
 
+C.atender("misiones", function()
+    if not listo() or not LN.Puente.tiene("salidas") then return nil end
+    return LN.Misiones.ver()
+end, true)
+C.atender("zonas", function()
+    if not listo() or not LN.Config.valor("MisionesEnMapa") then return nil end
+    return LN.Misiones.zonas()
+end, true)
+C.atender("agrupar", function(d) return listo() and LN.Puente.tiene("grupos") and LN.Misiones.agrupar(d.nombre, d.ids) end)
+C.atender("nuevogrupo", function(d) return listo() and LN.Puente.tiene("grupos") and LN.Misiones.nuevoGrupo(d.ids) end)
+
 C.atender("resumen", function(_, jugador)
     if not jugador or not listo() then return nil end
     return LN.Encuentros.resumen(jugador)
@@ -90,6 +101,7 @@ local function ponerEnMarcha()
     LN.intentar("Conductas", LN.Conducta.empezar)
     LN.intentar("Salidas", LN.Salidas.empezar)
     LN.intentar("Base", LN.Base.empezar)
+    LN.intentar("Misiones", LN.Misiones.empezar)
     if enMarcha then return end
     enMarcha = true
     Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)

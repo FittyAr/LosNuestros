@@ -8,8 +8,8 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
 > **En desarrollo.** Ya están el panel, las órdenes, la radio, los roles, la conducta ante los
-> zombis, el trato con otros supervivientes, la búsqueda de objetos y la base
-> autónoma. Las misiones de grupo y los vehículos llegan después ([hoja de ruta](CLAUDE.md#hoja-de-ruta)). Todavía no está en el Workshop.
+> zombis, el trato con otros supervivientes, la búsqueda de objetos, la base
+> autónoma y las misiones de grupo. Los vehículos llegan después ([hoja de ruta](CLAUDE.md#hoja-de-ruta)). Todavía no está en el Workshop.
 
 ## Requisitos
 
@@ -57,6 +57,17 @@ Marca la base y el almacén con el menú de Last Ones Standing. Después, en «B
 ella, su turno y el mínimo que quieres de cada cosa. Cuando falte algo saldrá alguien a buscarlo, con el
 horario, la salud y la gente que se queda que fijes en «Ajustes». Lo guardado se cuenta cuando estás a
 menos de 60 casillas; lejos vale la última cuenta más lo que hayan traído.
+
+### Misiones
+
+![Página de misiones](docs/img/misiones.png)
+
+Elige a quién enviar y pulsa «Misión: marcar zona en el mapa». Arrastra un rectángulo, elige la hora de
+regreso y confirma. Buscan lo que haya en la lista de «Búsqueda». «Ante el peligro» decide si vuelven
+todos al primer problema, solo quien esté malherido o nadie hasta la hora. Van a pie.
+
+En «Grupos guardados», un clic en el nombre elige a su gente y el icono de la derecha mete o saca a los
+elegidos. La zona de cada misión se dibuja en el mapa. Lejos de ti la búsqueda se calcula, como arriba.
 
 ### Conducta ante los zombis
 

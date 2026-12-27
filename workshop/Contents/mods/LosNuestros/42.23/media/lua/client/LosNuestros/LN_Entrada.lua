@@ -3,6 +3,7 @@
 require "PZAPI/ModOptions"
 require "ISUI/ISLayoutManager"
 require "LosNuestros/LN_Panel"
+require "LosNuestros/LN_Mapa"
 require "LosNuestros/LN_VentanaTrato"
 require "LosNuestros/LN_Pestana"
 require "LosNuestros/LN_Marcas"

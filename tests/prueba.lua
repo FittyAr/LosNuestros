@@ -183,6 +183,7 @@ prueba("todas las ordenes se pueden ejecutar", function()
         L.edificio, L.sobra = {}, {}
         L.grupo = { 1 }
         LN.Busqueda.poner("c:comida", 0)
+        if o.via == "regresar" then L.fichas[1].order = { kind = "scavenge" } end
         assert(LN.Ordenes.VIAS[o.via], o.id .. ": via desconocida")
         assert(not o.parte or LN.CONTRATO[o.parte], o.id .. ": parte desconocida")
         local r = dar(o.id, { 1 })
@@ -636,6 +637,68 @@ prueba("reservas: motivos para no salir", function()
     fueraBase()
 end)
 
+-- Misiones -----------------------------------------------------------------------------
+
+local ZONA = { x1 = 500, y1 = 500, x2 = 560, y2 = 540 }
+local function mision(ids)
+    empezar() LN.Misiones.empezar()
+    local r = dar("mision", ids)
+    if r.ok then L.capa.rect = ZONA J.llamadas = {} end
+    return r
+end
+
+prueba("mision: se marca en el mapa y sale el grupo", function()
+    local r = mision({ 1, 2, 3, 4 }) igual(r.enviados, 3) igual(r.motivo, "sinRadio") igual(#LN.Salidas.abiertas(), 0, "nadie sale hasta marcar")
+    igual(L.capa.who, "el grupo") igual(L.capa.whoFull, "Ana Perez, Beto Perez, Dani Perez") igual(L.capa.hour, 19)
+    L.radios[4] = nil L.capa:onSend() igual(L.capa.cerrado, true) igual(#llamadas("send"), 2, "quien perdio el contacto no va") igual(llamadas("send")[1][4], 19)
+    local s = LN.Salidas.abiertas()[1] igual(s.origen, "mision") igual(#s.lista, 0) paso()
+    local d = LN.Canal.pedir("misiones") igual(d.salidas[1].gente[1].fase, "yendo") igual(d.salidas[1].hora, 19) assert(LN.Canal.esSimple(d))
+    igual(LN.Canal.pedir("zonas")[1].zona.x2, 560) igual(LN.Canal.pedir("panel", { ids = { 1 } }).ordenes.mision.actual, 1)
+    L.fichas[1].order.phase = "search" igual(LN.Canal.pedir("misiones").salidas[1].gente[1].fase, "buscando")
+    igual(L.fichas[1].order.before.order.kind, "follow", "al volver retoma lo suyo")
+    igual(mision({ 1 }).ok, true) igual(L.capa.who, "Ana Perez") L.niega = 1 L.capa:onSend() igual(#LN.Salidas.abiertas(), 0)
+    L.fichas[1].order = { kind = "expedition" } paso() igual(LN.Salidas.deQuien(1).origen, "mision", "se lo penso y fue")
+    L.mapa = false igual(mision({ 1 }).ok, true) L.mapa = false igual(dar("mision", { 1 }).motivo, "sinMapa")
+end)
+
+prueba("mision: volver ya", function()
+    mision({ 1, 2 }) L.capa:onSend()
+    igual(dar("regresar", { 4 }).motivo, "noEstaFuera")
+    igual(dar("regresar", { 1 }).ok, true) L.fichas[2].order.hunker = {} paso() igual(#llamadas("endRun"), 1, "a quien esta a cubierto no se le saca") igual(llamadas("endRun")[1][3], "found", "no sale otra vez al dia siguiente")
+    L.fichas[2].order.hunker = nil paso() igual(#llamadas("endRun"), 2, "y vuelve cuando puede")
+    L.fichas[4].order = { kind = "scavenge" } igual(dar("regresar", { 4 }).ok, true, "sirve para cualquier salida") igual(dar("regresar", { 4 }).ok, true, "y no falla si ya volvia")
+    L.fichas[1].order, L.fichas[2].order = { kind = "follow" }, { kind = "follow" } paso() igual(LN.Canal.pedir("misiones").informes[1].origen, "mision")
+end)
+
+prueba("mision: conducta ante el peligro", function()
+    local function con(opcion)
+        mision({ 1, 2 }) LN.Config.fijar("PeligroMision", opcion) L.capa:onSend() J.llamadas = {}
+        L.hp = function(npc) return npc.id == 1 and 0.4 or 0.9 end
+        paso() paso() return llamadas("endRun")
+    end
+    igual(#con(1), 2, "vuelven todos") local e = con(2) igual(#e, 1, "vuelve el herido") igual(e[1][2], 1) igual(#con(3), 0)
+    mision({ 1, 2 }) LN.Config.fijar("PeligroMision", 1) L.capa:onSend() J.llamadas = {} table.remove(L.grupo, 1) L.fichas[1] = nil paso() paso() igual(#llamadas("endRun"), 1, "una baja tambien cuenta")
+end)
+
+prueba("grupos guardados", function()
+    empezar()
+    igual(LN.Canal.pedir("agrupar", { nombre = "Alpha", ids = { 1, 2 } }), true) igual(#LN.Canal.pedir("misiones").grupos[1].ids, 2)
+    LN.Canal.pedir("agrupar", { nombre = "Alpha", ids = { 1 } }) igual(#LN.Canal.pedir("misiones").grupos[1].ids, 1, "si ya estaba, sale")
+    igual(LN.Canal.pedir("agrupar", { nombre = "Alpha", ids = {} }), false)
+    LN.Canal.pedir("nuevogrupo", { ids = { 3, 4 } }) LN.Canal.pedir("nuevogrupo", { ids = {} }) local g = LN.Canal.pedir("misiones").grupos
+    igual(g[3].nombre, "Grupo 1") igual(#g[3].ids, 2) igual(g[4].nombre, "Grupo 2")
+end)
+
+prueba("zona en el mapa del juego", function()
+    mision({ 1 }) L.capa:onSend() LN.Mapa.empezar() LN.Mapa.empezar()
+    local lineas = 0
+    local m = ISWorldMap:new(0, 0, 800, 600)
+    m.mapAPI = { worldToUIX = function(_, x) return x end, worldToUIY = function(_, _, y) return y end }
+    m.javaObject = { DrawLine = function() lineas = lineas + 1 end }
+    J.reloj = J.reloj + 2000 m:render() igual(lineas, 4)
+    LN.Config.fijar("MisionesEnMapa", false) J.reloj = J.reloj + 2000 m:render() igual(lineas, 4)
+end)
+
 prueba("riesgo de la pestana", function()
     encuentro()
     local function r() return LN.Canal.pedir("resumen") end
@@ -737,6 +800,19 @@ prueba("panel: pagina de la base", function()
     clic(filaCon(p.listaOrdenes, "Trabajo automático")) igual(L.automatico, true)
     L.base, L.almacen = false, false p:actualizar() J.pintar(p) igual(J.recortes, 0) clic(boton(p, "ordenes"))
     fueraBase()
+end)
+
+prueba("panel: pagina de misiones", function()
+    empezar() LN.Misiones.empezar()
+    local p = LN.Panel.instancia
+    p.elegidos = nil p:setHeight(3000) clic(boton(p, "misiones")) J.pintar(p)
+    p:elegirA({ 1, 2 })
+    local f = filaCon(p.listaOrdenes, "Alpha") clic(f, f.width - 10) igual(#LN.Puente.grupos()[1].ids, 2)
+    p:elegirA({ 4 }) clic(filaCon(p.listaOrdenes, "Nuevo grupo con los elegidos")) clic(filaCon(p.listaOrdenes, "Alpha"), 60) igual(#p:idsElegidos(), 2) igual(p:idsElegidos()[1], 1)
+    f = filaCon(p.listaOrdenes, "Ante el peligro") clic(f, f.width - 10) igual(LN.Config.valor("PeligroMision"), 3) clic(filaCon(p.listaOrdenes, "Ante el peligro"), f.width - 10) igual(LN.Config.valor("PeligroMision"), 1)
+    clic(filaCon(p.listaOrdenes, "Misión: marcar zona en el mapa")) L.capa.rect = ZONA L.capa:onSend() p:elegirA({ 4 }) J.pintar(p)
+    clic(filaCon(p.listaOrdenes, "Que vuelvan ya")) igual(LN.Salidas.abiertas()[1].volver, true, "va a la mision, no a los elegidos")
+    clic(filaCon(p.listaOrdenes, "Qué buscan")) igual(p.pagina.id, "busqueda") clic(boton(p, "ordenes")) igual(J.recortes, 0)
 end)
 
 prueba("panel sin nadie y boton en pantalla", function()
@@ -860,6 +936,13 @@ if arg[5] then
         for _, id in ipairs({ 1, 2 }) do L.fichas[id].order = { kind = "chores" } LN.Base.asignar(id, true) end
         L.fichas[2].shift = "night" LN.Base.fijarReserva("comida", 20) LN.Base.fijarReserva("medicina", 2) LN.Base.fijarReserva("herramientas", 2)
         p:irA("base")
+    end
+    if arg[6] == "misiones" then
+        LN.Busqueda.poner("c:medicina", 10) LN.Busqueda.poner("t:Base.Nails", 50)
+        LN.Misiones.agrupar("Alpha", { 1, 2 }) LN.Misiones.agrupar("Base", { 3 })
+        LN.Misiones.salir({ 2, 4 }, { x1 = 500, y1 = 500, x2 = 560, y2 = 540 }, 18)
+        L.fichas[2].order.phase = "search" LN.Salidas.abiertas()[1].lista[1].hechos = 6
+        p:elegirA({ 1 }) p:irA("misiones")
     end
     if arg[6] == "busqueda" or arg[6] == "buscador" then
         LN.Busqueda.poner("c:comida", 10) LN.Busqueda.poner("t:Base.Nails", 50) LN.Busqueda.poner("c:mochilas", 0)

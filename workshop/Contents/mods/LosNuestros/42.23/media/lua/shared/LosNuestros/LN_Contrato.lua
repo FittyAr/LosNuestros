@@ -22,6 +22,8 @@ LN.CONTRATO = {
         "Auto.isEnabled", "Auto.setEnabled", "Auto.hasBase", "Auto.baseAnchor", "Storage.anyStore", "Storage.eachStore", "Storage.typeOf",
         "Expedition.explore", "Mind.quitWhy",
     },
+    misiones = { "Expedition.send", "MapPick.open", "MapPick.can" },
+    grupos = { "Auto.Squad.listSquads", "Auto.Squad.squadOf", "Auto.Squad.setSquadOf", "Auto.Squad.createSquad" },
     casa = { "Orders.houseHere" },
     combate = { "Commands.give" },
     conducta = { "Behaviours.of", "Commands.stayBack", "targetOf", "idOf", "Orders.of" },

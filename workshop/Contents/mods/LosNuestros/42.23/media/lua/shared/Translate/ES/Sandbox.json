@@ -82,5 +82,12 @@
     "Sandbox_LosNuestros_SaludSalida": "Salud para salir",
     "Sandbox_LosNuestros_SaludSalida_tooltip": "Salud mínima, en porcentaje, para salir a por las reservas.",
     "Sandbox_LosNuestros_DescansoSalida": "Descanso entre salidas",
-    "Sandbox_LosNuestros_DescansoSalida_tooltip": "Horas que descansa cada persona antes de volver a salir por su cuenta."
+    "Sandbox_LosNuestros_DescansoSalida_tooltip": "Horas que descansa cada persona antes de volver a salir por su cuenta.",
+    "Sandbox_LosNuestros_PeligroMision": "Misiones: ante el peligro",
+    "Sandbox_LosNuestros_PeligroMision_tooltip": "Qué hace un grupo en misión cuando alguien resulta herido, se pierde o queda rodeado.",
+    "Sandbox_LosNuestros_PeligroMision_option1": "Volver todos",
+    "Sandbox_LosNuestros_PeligroMision_option2": "Volver heridos",
+    "Sandbox_LosNuestros_PeligroMision_option3": "Aguantar",
+    "Sandbox_LosNuestros_MisionesEnMapa": "Misiones en el mapa",
+    "Sandbox_LosNuestros_MisionesEnMapa_tooltip": "Dibuja en el mapa la zona de cada misión en curso."
 }

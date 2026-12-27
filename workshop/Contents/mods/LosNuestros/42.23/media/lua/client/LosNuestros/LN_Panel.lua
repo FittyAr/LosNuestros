@@ -8,6 +8,7 @@ require "LosNuestros/LN_Componentes"
 require "LosNuestros/LN_FilasComunidad"
 require "LosNuestros/LN_FilasBusqueda"
 require "LosNuestros/LN_FilasBase"
+require "LosNuestros/LN_FilasMisiones"
 require "LosNuestros/LN_FilasAjustes"
 
 local Tema, UI = LN.Tema, LN.UI
@@ -35,6 +36,13 @@ local PAGINAS = {
         local datos = LN.Canal.pedir("base")
         return datos and UI.FilasBase.crear(datos, r.ordenes, function() p:actualizar() end, function(o, estado) p:ordenar(o, estado) end)
             or { { dibujar = UI.Filas.nota, nombre = LN.T("Motivo_noDisponible") } }
+    end },
+    { id = "misiones", icono = "mision", filas = function(p, r)
+        local datos = LN.Canal.pedir("misiones")
+        return datos and UI.FilasMisiones.crear(datos, r, p:idsElegidos(), p.valores, {
+            ordenar = function(o, estado, ids) p:ordenar(o, estado, ids) end, irA = function(pagina) p:irA(pagina) end,
+            actualizar = function() p:actualizar() end, elegir = function(ids) p:elegirA(ids) end,
+        }) or { { dibujar = UI.Filas.nota, nombre = LN.T("Motivo_noDisponible") } }
     end },
     { id = "ajustes", icono = "ajustes", sola = true, filas = function(p) return UI.FilasAjustes.crear(function() p:actualizar() end) end },
 }
@@ -163,6 +171,12 @@ function Panel:elegir(id, sumar)
     self:actualizar()
 end
 
+function Panel:elegirA(ids)
+    self.elegidos = {}
+    for _, id in ipairs(ids) do self.elegidos[id] = true end
+    self:actualizar()
+end
+
 --- Elige a todos o, si ya lo estaban, a nadie.
 function Panel:elegirTodos()
     local todos = #self:idsElegidos() == #self.integrantes
@@ -204,15 +218,17 @@ function Panel:decir(texto, color)
     self.mensaje, self.mensajeColor, self.mensajeHasta = texto, color, getTimestampMs() + MENSAJE_MS
 end
 
-function Panel:ordenar(orden, estado)
+--- ids: a quién; por defecto, a los elegidos.
+function Panel:ordenar(orden, estado, ids)
     local motivo = UI.FilasComunidad.motivo
     if not estado.ok then return self:decir(LN.T("Resultado_No", LN.T("Orden_" .. orden), motivo(estado.motivo)), C.mal) end
-    local r = LN.Canal.pedir("orden", { orden = orden, ids = self:idsElegidos() })
+    local r = LN.Canal.pedir("orden", { orden = orden, ids = ids or self:idsElegidos() })
     if not r then return self:decir(LN.T("Resultado_Fallo"), C.mal) end
     local nombre = LN.T("Orden_" .. orden)
     local porque = r.texto or (r.motivo and motivo(r.motivo)) or nil
     if not r.ok then self:decir(LN.T("Resultado_No", nombre, porque or motivo("rechazada")), C.mal)
     elseif r.enviados < r.pedidos then self:decir(LN.T("Resultado_Parcial", nombre, tostring(r.enviados), tostring(r.pedidos)) .. (porque and " " .. porque or ""), C.regular)
+    elseif orden == "mision" then self:decir(LN.T("Mision_Marca"), C.bien)
     else self:decir(LN.T("Resultado_Si", nombre, tostring(r.enviados)), C.bien) end
     self:actualizar()
 end

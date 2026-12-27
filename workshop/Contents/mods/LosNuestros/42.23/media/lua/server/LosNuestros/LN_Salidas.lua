@@ -155,7 +155,8 @@ local function terminar(s, persona, donde)
     table.insert(s[donde], persona.nombre)
 end
 
-local function revisar(s)
+local function revisar(s, jugador)
+    if Salidas.alRevisar then LN.cada("Mision", Salidas.alRevisar, s, jugador) end
     local gente = {}
     for _, p in pairs(s.gente) do gente[#gente + 1] = p end
     for _, p in ipairs(gente) do
@@ -169,7 +170,8 @@ local function revisar(s)
         else
             LN.Puente.alVolver(p.id, p.antes)
             revisarCarga(s, p, como)
-            if not como.volviendo and (Salidas.completa(s) or LN.Puente.cargaLlena(p.id)) then LN.Puente.regresar(p.id) end
+            local completa = Salidas.completa(s)
+            if not como.volviendo and (completa or s.volver or LN.Puente.cargaLlena(p.id)) then LN.Puente.regresar(p.id, completa) end
         end
     end
     if vacia(s.gente) then cerrar(s) end
@@ -195,7 +197,7 @@ function Salidas.paso(ahora)
     revisarEsperas(ahora)
     local copia = {}
     for _, s in ipairs(datos().abiertas) do copia[#copia + 1] = s end
-    for _, s in ipairs(copia) do LN.cada("Salida " .. s.n, revisar, s) end
+    for _, s in ipairs(copia) do LN.cada("Salida " .. s.n, revisar, s, getSpecificPlayer(0)) end
 end
 
 function Salidas.empezar()
@@ -212,7 +214,7 @@ function Salidas.ver(s)
         gente[#gente + 1] = { id = p.id, nombre = p.nombre, fase = fase }
     end
     table.sort(gente, function(a, b) return tostring(a.id) < tostring(b.id) end)
-    return { n = s.n, origen = s.origen, lista = LN.copiar(s.lista), total = s.total, gente = gente }
+    return { n = s.n, origen = s.origen, lista = LN.copiar(s.lista), total = s.total, gente = gente, hora = s.hora, volver = s.volver == true }
 end
 
 return Salidas

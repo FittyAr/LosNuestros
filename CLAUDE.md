@@ -36,12 +36,14 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
-                       LN_PuenteBase (adaptador)
+                       LN_PuenteBase, LN_PuenteMisiones (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
                        LN_Busqueda (lista)   LN_Salidas (quién está fuera y qué lleva)   LN_Base (reservas)
+                       LN_Misiones (zona, peligro y grupos)
   client/LosNuestros/  LN_Tema   LN_Componentes   LN_Panel (páginas)   LN_Filas (comunes)
-                       LN_FilasComunidad   LN_FilasBusqueda   LN_FilasBase   LN_FilasAjustes   LN_Buscador (objetos)
+                       LN_FilasComunidad   LN_FilasBusqueda   LN_FilasBase   LN_FilasMisiones   LN_FilasAjustes
+                       LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)
                        LN_VentanaTrato   LN_Pestana (riesgo, en un borde)   LN_Marcas (iconos sobre ellos)
                        LN_Aviso   LN_Entrada (teclas y vigilancia)
 ```
@@ -64,6 +66,9 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   nuestra lista. Lo contado se marca en el `modData` del objeto (`lnSalida`), que LOS conserva.
 - **Base.** El trabajo diario es de LOS y Enhanced. `LN_Base` solo decide quién sale por las reservas; cada
   motivo para no salir tiene su texto `Reserva_`. El almacén solo se puede contar si está cargado.
+- **Misiones.** Una misión es una salida con `zona`, `hora` y `peligro`; `Salidas.alRevisar` aplica la
+  conducta en cada repaso. La zona se marca con una capa que deriva de `LOSMapPick`. Para hacer volver a
+  alguien, el motivo de `endRun` tiene que estar en el `NO_RESTART` de LOS o saldrá solo al día siguiente.
 - **Estado.** Solo `LN_Estado.lua` toca `ModData`. Un cambio de formato sube `ESQUEMA` y añade su migración.
 - **Ajustes.** `LN_Config.lua`, `sandbox-options.txt` y `Sandbox.json` declaran lo mismo. Prioridad:
   partida, sandbox, valor por defecto.

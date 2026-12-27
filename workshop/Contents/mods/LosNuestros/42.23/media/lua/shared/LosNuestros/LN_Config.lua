@@ -16,6 +16,8 @@ Config.LISTA = {
     { id = "SoloLista", tipo = "boolean", defecto = true, icono = "buscarlista", grupo = "Salidas" },
     { id = "SuerteLejana", tipo = "integer", min = 0, max = 100, paso = 10, defecto = 70, icono = "posibilidad", grupo = "Salidas" },
     { id = "AvisarSalidas", tipo = "boolean", defecto = true, icono = "informe", grupo = "Salidas" },
+    { id = "PeligroMision", tipo = "enum", opciones = 3, defecto = 2, icono = "peligro", grupo = "Salidas" },
+    { id = "MisionesEnMapa", tipo = "boolean", defecto = true, icono = "mision", grupo = "Salidas" },
     { id = "ReservasAuto", tipo = "boolean", defecto = true, icono = "reserva", grupo = "Base" },
     { id = "SalidaDesde", tipo = "integer", min = 5, max = 12, paso = 1, defecto = 7, icono = "turnodia", grupo = "Base" },
     { id = "SalidaHasta", tipo = "integer", min = 12, max = 20, paso = 1, defecto = 15, icono = "turnonoche", grupo = "Base" },

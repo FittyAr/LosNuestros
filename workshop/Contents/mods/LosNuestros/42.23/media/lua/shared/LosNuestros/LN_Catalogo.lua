@@ -52,6 +52,8 @@ Catalogo.ORDENES = {
     { id = "registrar", seccion = "buscar", via = "orden", kind = "house", parte = "casa", cerca = true },
     { id = "buscarlista", seccion = "buscar", via = "salida", kind = "explore", parte = "salidas" },
     { id = "explorar", seccion = "buscar", via = "orden", kind = "explore", resulta = "scavenge" },
+    { id = "mision", seccion = "buscar", via = "mapa", kind = "area", parte = "misiones" },
+    { id = "regresar", seccion = "buscar", via = "regresar", parte = "salidas" },
     { id = "zona", seccion = "buscar", via = "ventana", kind = "area", resulta = "expedition", parte = "zona", cuantos = "uno" },
     { id = "distraer", seccion = "buscar", via = "ventana", kind = "distract", parte = "distraer", cuantos = "uno" },
 

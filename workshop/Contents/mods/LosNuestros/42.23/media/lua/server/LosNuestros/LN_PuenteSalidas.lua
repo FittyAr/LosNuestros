@@ -169,10 +169,13 @@ function Puente.alVolver(id, antes)
     if o and FUERA[o.kind] and type(o.before) ~= "table" then o.before = LN.copiar(antes) end
 end
 
---- Da por terminada la salida y vuelve a casa.
-function Puente.regresar(id)
+--- Da por terminada la salida y vuelve a casa. completa: porque ya tienen lo que buscaban.
+-- A quien espera en un refugio se le deja allí hasta que pueda salir. El motivo es siempre "found":
+-- con uno que LOS no conozca, volvería a salir solo a la mañana siguiente.
+function Puente.regresar(id, completa)
     local rec = los().Records.get(id)
-    return rec ~= nil and los().Orders.endRun(rec, "found") == true
+    if not rec or (rec.order and rec.order.hunker) then return false end
+    return los().Orders.endRun(rec, "found", { said = not completa }) == true
 end
 
 --- Si ya no puede cargar más y no hay almacén donde dejarlo.

@@ -150,7 +150,7 @@ end
 function J.mods()
     J.activos = { "NeatUI_Framework", "LastOnesStanding1993", "LastOnesStandingEnhancedAddon" }
     J.versiones = { NeatUI_Framework = "1.0.12", LastOnesStanding1993 = "1.0", LastOnesStandingEnhancedAddon = "1.13.0" }
-    local L = { VERSION = "1.5", fichas = {}, armas = {}, grupo = {}, radios = {}, grupos = {}, prioridades = {}, oyen = {}, rendidos = {}, base = true, almacen = true }
+    local L = { VERSION = "1.5", fichas = {}, armas = {}, grupo = {}, radios = {}, grupos = {}, prioridades = {}, oyen = {}, rendidos = {}, escuadras = { "Alpha", "Base" }, base = true, almacen = true }
     LastOnesStanding = L
     L.T = function(s) return s .. " [t]" end
     L.hp = function() return 0.8 end
@@ -162,7 +162,11 @@ function J.mods()
     L.Storage = { typeOf = function(it) return it.clase end, hauling = function() return L.almacen end, anyStore = function() return L.almacen end,
         eachStore = function(f) if L.guardado then f(L.guardado) return 1 end return 0 end }
     L.Mind = { quitWhy = function(npc) return npc.desanimo end }
-    L.Expedition = { explore = function(id) anota("explore", id) if L.sinEdificios then return false end L.fichas[id].order = { kind = "expedition", phase = "out" } return true end }
+    L.Expedition = { send = function(id, zona, hora)
+        anota("send", id, zona.x1, hora)
+        if L.niega == id then return false, "held back: trust" end
+        L.fichas[id].order = { kind = "expedition", phase = "out", area = zona } return true
+    end, explore = function(id) anota("explore", id) if L.sinEdificios then return false end L.fichas[id].order = { kind = "expedition", phase = "out" } return true end }
     L.groupWants = function() return { "want" } end
     L.Scavenge = {
         SEARCH_AGAIN_HOURS = 168,
@@ -274,7 +278,11 @@ function J.mods()
     }
     L.Commands = { give = function(_, k, _, solo) anota("grito", k, solo) return 1, 0 end, stayBack = function() end }
     L.Leisure = { giveBreak = function(id) anota("break", id) end }
-    L.MapPick = { can = function() return L.mapa ~= false end, open = function(id) anota("mapa", id) end }
+    L.MapPick = { can = function() return L.mapa ~= false end, layers = {}, open = function(id, capa)
+        anota("mapa", id)
+        if capa then L.capa = L.MapPick.layers[capa]:new({ getWidth = function() return 800 end, getHeight = function() return 600 end }, id) end
+        return true
+    end }
     L.DistractMenu = { open = function(id) anota("distraer", id) end }
     L.CraftMenu = { open = function(id, r) anota("fabricar", id, r) end }
     L.Share = { open = function(id) anota("share", id) end }
@@ -298,7 +306,8 @@ function J.mods()
             return false, nil, L.radios[id] or "no working radio on them"
         end,
         isEnabled = function() return L.automatico == true end, setEnabled = function(v) anota("automatico", v) L.automatico = v return true end,
-        Squad = { getShift = function(r) return r.shift or "any" end, setShift = function(id, s) anota("turno", id, s) L.fichas[id].shift = s ~= "any" and s or nil return true end },
+        Squad = { listSquads = function() return L.escuadras end, squadOf = function(r) return r.escuadra end, setSquadOf = function(id, n) L.fichas[id].escuadra = n return true end,
+            createSquad = function(n) table.insert(L.escuadras, n) return true, n end, getShift = function(r) return r.shift or "any" end, setShift = function(id, s) anota("turno", id, s) L.fichas[id].shift = s ~= "any" and s or nil return true end },
         hasBase = function() return L.base end, baseAnchor = function() return { x = 50, y = 60, z = 0 } end,
         sendAllToBase = function(_, ids) anota("base", #ids) for _, id in ipairs(ids) do L.fichas[id].order = { kind = "chores", auto = true } end return true end,
     }
@@ -393,6 +402,11 @@ function ISTextEntryBox:isFocused() return self.foco == true end
 function ISTextEntryBox:unfocus() self.foco = false end
 function ISTextEntryBox:prerender() self:drawRect(0, 0, self.width, self.height, 1, 0.04, 0.04, 0.04) end
 ISModalRichText = { new = function(_, x, y, w, h, texto) J.modal = texto return Base.new(Base, x, y, w, h) end }
+ISWorldMap = Base:derive("ISWorldMap")
+function ISWorldMap:render() end
+LOSMapPick = ISPanel:derive("LOSMapPick")
+function LOSMapPick:new(_, id) local o = Base.new(self, 0, 0, 800, 600) o.id, o.hour = id, 19 return o end
+function LOSMapPick:closeMap() self.cerrado = true end
 ISLayoutManager = { RegisterWindow = function() end }
 NeatTool = { truncateText = function(s, w) assert(type(s) == "string") return #s * 8 <= w and s or string.sub(s, 1, math.max(0, math.floor(w / 8))) end }
 UIManager = { getMillisSinceLastRender = function() return 33 end }
