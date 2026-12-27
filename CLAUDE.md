@@ -12,7 +12,7 @@ búsqueda por tipo, las misiones, los vehículos y la guía dentro del juego.
 | `python3 tests/run.py` | Todas las pruebas. Obligatorio antes de cada commit |
 | `python3 tools/ln.py contrato` | Comprueba que los mods instalados conservan las funciones que usamos |
 | `python3 tools/ln.py build` | Copia los textos ES a los idiomas sin traducir. Tras tocar `Translate/ES` |
-| `python3 tools/ln.py install` | Copia el mod a `Zomboid/Workshop/LosNuestros` para probarlo |
+| `python3 tools/ln.py install` | Copia el mod a `Zomboid/Workshop/LosNuestros` para probarlo. Con el juego cerrado |
 | `python3 tools/art.py` | Regenera iconos y póster (Pillow, fontTools y una Nerd Font) |
 | `python3 tools/captura.py salida.png [vista]` | Dibuja el panel sin abrir el juego |
 | `python3 tools/publish.py` | Ensayo de publicación en el Workshop. Solo publica con `--confirmar` |

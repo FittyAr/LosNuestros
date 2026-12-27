@@ -123,7 +123,20 @@ def cmd_contrato():
     return bool(faltan)
 
 
+def juego_abierto():
+    """El juego lee la lista de archivos al arrancar: cambiarlos entonces mezcla dos versiones."""
+    for p in Path("/proc").glob("[0-9]*/cmdline"):
+        try:
+            if re.search(rb"ProjectZomboid(64|32)?(\.exe)?\0", p.read_bytes()):
+                return True
+        except OSError:
+            pass
+    return False
+
+
 def cmd_install():
+    if juego_abierto():
+        sys.exit("Project Zomboid está abierto: ciérralo antes de instalar")
     destino = user_dir() / "Workshop" / MOD_ID
     contenido = destino / "Contents"
     if contenido.exists():
