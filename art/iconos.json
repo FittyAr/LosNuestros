@@ -33,5 +33,7 @@
     "llamar": "phone", "radionoticias": "newspaper", "radiodonde": "map_marker_question", "radioayuda": "lifebuoy",
 
     "conducta": "shield_half_full", "conductapasiva": "volume_off", "conductadefender": "shield", "conductalibre": "sword",
-    "zombi": "emoticon_dead", "mordida": "biohazard", "sinarma": "hand_back_right_off", "sinmunicion": "ammunition"
+    "zombi": "emoticon_dead", "mordida": "biohazard", "sinarma": "hand_back_right_off", "sinmunicion": "ammunition",
+
+    "buscarlista": "clipboard_search", "objeto": "cube_outline", "quitar": "close_circle", "catcomida": "food_apple", "catmedicina": "medical_bag", "catarmas": "knife_military", "catmunicion": "ammunition", "catherramientas": "tools", "catmateriales": "screw_machine_flat_top", "catropa": "hanger", "catmochilas": "bag_personal", "catelectronica": "radio_tower", "catlibros": "book_open_page_variant", "catcocina": "silverware_fork_knife", "cathuerto": "seed", "catcoche": "car_battery", "catacampar": "campfire", "cathogar": "broom"
 }

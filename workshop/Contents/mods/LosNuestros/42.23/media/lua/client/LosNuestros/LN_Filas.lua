@@ -1,0 +1,83 @@
+-- Filas de lista que comparten las páginas del panel. Cada una es { dibujar, pulsar, ... }.
+
+require "LosNuestros/LN_Tema"
+
+local Tema = LN.Tema
+local C = Tema.COLOR
+local Filas = {}
+LN.UI = LN.UI or {}
+LN.UI.Filas = Filas
+
+--- Fondo e icono de una fila. Devuelve dónde empieza el texto.
+function Filas.base(f, d, encima)
+    local m, lado = Tema.margen, Tema.icono
+    Tema.panel(f, Tema.TEX.tarjeta, 0, 0, f.width, f.height, encima and d.pulsar and not d.apagada and C.encima or C.tarjeta, 0.95)
+    if d.textura then f:drawTextureScaled(d.textura, m, math.floor((f.height - lado) / 2), lado, lado, 1, 1, 1, 1)
+    else Tema.dibujarIcono(f, d.icono, m, (f.height - lado) / 2, lado, d.apagada and C.apagado or d.color or C.tenue) end
+    return m * 2 + lado, (f.height - Tema.FH) / 2
+end
+
+function Filas.titulo(f, d)
+    local y = f.height - Tema.FH - 4
+    Tema.dibujarIcono(f, d.icono, Tema.margen, y - (Tema.icono - Tema.FH) / 2, Tema.icono, C.acento)
+    Tema.texto(f, d.nombre, Tema.margen * 2 + Tema.icono, y, f.width - Tema.icono - Tema.margen * 3, C.acento)
+end
+
+--- Texto suelto, sin tarjeta.
+function Filas.nota(f, d)
+    Tema.parrafo(f, d.nombre, Tema.margen * 2, 2, f.width - Tema.margen * 4, C.tenue, 2)
+end
+
+function Filas.casilla(f, d, encima)
+    local x, y = Filas.base(f, d, encima)
+    local lado = Tema.icono
+    Tema.dibujarIcono(f, d.valor and "marcada" or "sinmarcar", f.width - Tema.margen - lado, (f.height - lado) / 2, lado, d.valor and C.acento or C.apagado)
+    Tema.texto(f, d.nombre, x, y, f.width - x - lado - Tema.margen * 2, C.texto)
+end
+
+-- Zona del valor, compartida por el dibujo y el clic.
+local function zonaValor(ancho)
+    local w = math.floor(ancho * 0.42)
+    return ancho - w - Tema.margen, w
+end
+
+--- Valor con - y +. d.quitar: el icono de la izquierda sirve para quitar la fila.
+function Filas.numero(f, d, encima)
+    local quitando = d.quitar and encima
+    local x, y = Filas.base(f, quitando and { icono = "quitar", color = C.mal, pulsar = d.pulsar } or d, encima)
+    local vx, vw = zonaValor(f.width)
+    local lado = Tema.iconoMini
+    Tema.dibujarIcono(f, "menos", vx, (f.height - lado) / 2, lado, C.texto)
+    Tema.dibujarIcono(f, "mas", vx + vw - lado, (f.height - lado) / 2, lado, C.texto)
+    local s = NeatTool.truncateText(d.textoValor, vw - lado * 2 - 8, UIFont.Small)
+    local c = d.colorValor or C.acento
+    f:drawTextCentre(s, vx + vw / 2, y, c.r, c.g, c.b, 1, UIFont.Small)
+    Tema.texto(f, d.nombre, x, y, vx - x - Tema.margen, C.texto)
+end
+
+--- Qué se pulsó en una fila de valor: -1, 1, "quitar" o nil.
+function Filas.parteNumero(d, x, ancho)
+    if d.quitar and x < Tema.margen * 2 + Tema.icono then return "quitar" end
+    local vx, vw = zonaValor(ancho)
+    if x < vx then return nil end
+    return x < vx + vw / 2 and -1 or 1
+end
+
+--- Nombre a la izquierda y detalle a la derecha.
+function Filas.detalle(f, d, encima)
+    local x, y = Filas.base(f, d, encima)
+    local w = Tema.texto(f, d.nombre, x, y, (f.width - x) * (d.parte or 0.6), d.apagada and C.apagado or d.colorNombre or C.texto)
+    Tema.textoDerecha(f, d.detalle or "", f.width - Tema.margen, y, f.width - x - w - Tema.margen * 3, d.colorDetalle or d.color or C.tenue)
+end
+
+--- Botón que ocupa toda la fila.
+function Filas.accion(f, d, encima)
+    local viva = not d.apagada
+    Tema.panel(f, Tema.TEX.tarjeta, 0, 0, f.width, f.height, viva and (encima and C.encima or C.elegida) or C.tarjeta, 1)
+    local x = Tema.margen * 2 + Tema.icono
+    Tema.dibujarIcono(f, d.icono, Tema.margen, (f.height - Tema.icono) / 2, Tema.icono, viva and C.acento or C.apagado)
+    local w = Tema.texto(f, d.nombre, x, (f.height - Tema.FH) / 2, f.width - x - Tema.margen, viva and C.texto or C.apagado)
+    if d.detalle then Tema.textoDerecha(f, d.detalle, f.width - Tema.margen, (f.height - Tema.FH) / 2, f.width - x - w - Tema.margen * 2, viva and C.regular or C.apagado) end
+end
+
+return Filas

@@ -66,7 +66,7 @@ for f, s in lua.items():
         pide(linea.isascii(), f"{f.name}:{n}: carácter no ASCII fuera de un comentario")
     # La interfaz solo habla por LN.Canal: es lo que permitiría un multijugador.
     if "client" in f.parts:
-        pide(not re.search(r"LastOnesStanding|FactionWar|LN\.(Puente|Ordenes|Estado|Comunidad|Tregua|Encuentros)\b|ModData|LN\.Config\.(fijar|restablecer)", codigo), f"{f.name}: la interfaz toca la lógica directamente")
+        pide(not re.search(r"LastOnesStanding|FactionWar|LN\.(Puente|Ordenes|Estado|Comunidad|Tregua|Encuentros|Salidas|Busqueda)\b|ModData|LN\.Config\.(fijar|restablecer)", codigo), f"{f.name}: la interfaz toca la lógica directamente")
     elif not f.name.startswith("LN_Puente") and f.name not in ("LN_Dependencias.lua", "LN_Contrato.lua"):
         pide(not re.search("LastOnesStanding|FactionWar", codigo), f"{f.name}: solo LN_Puente*.lua puede tocar los mods base")
 
@@ -100,6 +100,12 @@ for v in re.findall(r'voz\(t\.portavoz, (.*?)\)', logica):
 config = lua[L.LUA / "shared/LosNuestros/LN_Config.lua"]
 usados = {o for o, _ in ordenes} | {i for _, i in secciones} | set(re.findall(r'icono = "(\w+)"', config))
 usados |= {(re.search(r'(?:icono|orden) = "(\w+)"', r) or [None, t])[1] for t, r in tratos}
+categorias = re.findall(r'\{ id = "(\w+)", icono = "(\w+)", (?:clases|etiqueta)', lua[L.LUA / "shared/LosNuestros/LN_Categorias.lua"])
+pide(len(categorias) > 12, "no se pudo leer LN_Categorias.lua")
+usados |= {i for _, i in categorias}
+for c, _ in categorias:
+    for p in ("Categoria_", "CategoriaAyuda_"):
+        pide(f"IGUI_LosNuestros_{p}{c}" in textos, f"categoría {c}: falta el texto {p}")
 interfaz = "\n".join(sin_comentarios(s) for f, s in lua.items() if "client" in f.parts)
 hay = {f.stem for f in (L.MOD / "media/ui/LosNuestros").glob("*.png")}
 pide(usados <= hay, f"faltan iconos: {sorted(usados - hay)}")

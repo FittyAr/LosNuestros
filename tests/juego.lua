@@ -55,9 +55,42 @@ UIFont = { Small = 1, Medium = 2 }
 Keyboard = { KEY_F7 = 65, KEY_F9 = 67, KEY_CAPITAL = 58, KEY_ESCAPE = 1, KEY_1 = 2, KEY_TAB = 15 }
 Perks = setmetatable({}, { __index = function(_, k) return k end })
 function ZombRand(n) return math.min(n - 1, J.azar or 0) end
-function instanceof(o) return o ~= nil and o ~= false end
+function instanceof(o, que) return o ~= nil and o ~= false and (que ~= "HandWeapon" or not o.clase or o.clase == "melee") end
 function getGameTime() return { getWorldAgeHours = function() return J.hora or 100 end } end
 function getCell() return { getZombieList = function() return J.lista(J.zombis or {}) end } end
+--- Objetos: { clase, etiqueta, nombre }.
+J.objetos = {
+    ["Base.Nails"] = { "materials", "Material", "Clavos" }, ["Base.NailsBox"] = { "materials", "Material", "Caja de clavos" }, ["Base.TinnedBeans"] = { "dryfood", "Food", "Frijoles en lata" },
+    ["Base.Bandage"] = { "medical", "FirstAid", "Venda" }, ["Base.Hammer"] = { "tools", "Tool", "Martillo" }, ["Base.Bag_Schoolbag"] = { "clothing", "Bag", "Mochila escolar" },
+    ["Base.Cana"] = { "outdoors", "Fishing", "Caña de pescar" }, ["Base.Oculto"] = { "misc", "Hidden", "Clavos ocultos" },
+}
+function J.objeto(tipo)
+    local o, md = J.objetos[tipo], {}
+    return o and { tipo = tipo, clase = o[1], getFullType = function() return tipo end, getDisplayCategory = function() return o[2] end, getCondition = function() return 1 end,
+        isCanBandage = function() return o[1] == "medical" end, getModData = function() return md end } or nil
+end
+instanceItem = J.objeto
+function J.contenedor(...)
+    local t = {}
+    for _, tipo in ipairs({ ... }) do t[#t + 1] = J.objeto(tipo) end
+    return { getItems = function() return J.lista(t) end, t = t }
+end
+local guion = {
+    FindItem = function(_, tipo) return J.objetos[tipo] end,
+    getAllItems = function()
+        local t = {}
+        for tipo, o in pairs(J.objetos) do t[#t + 1] = {
+            getObsolete = function() return false end, isHidden = function() return false end, getDisplayCategory = function() return o[2] end,
+            getFullName = function() return tipo end, getDisplayName = function() return o[3] end, getNormalTexture = function() return { ruta = tipo } end,
+        } end
+        return J.lista(t)
+    end,
+}
+function getScriptManager() return guion end
+function getWorld() return { getMetaGrid = function() return { getBuildingAt = function(_, x, y)
+    return { getX = function() return math.floor(x / 10) * 10 end, getY = function() return math.floor(y / 10) * 10 end,
+        getRooms = function() local t = {} for _, n in ipairs(J.salas or {}) do t[#t + 1] = { getName = function() return n end } end return J.lista(t) end }
+end } end } end
 function addSound(_, _, _, _, r) J.llamadas[#J.llamadas + 1] = { "ruido", r } end
 function isoToScreenX(_, x) return 960 + x * 64 end
 function isoToScreenY(_, _, y, z) return 540 + y * 32 - z * 96 end
@@ -124,7 +157,26 @@ function J.mods()
     L.say = function(_, s) anota("say", s) end
     L.Bodies = { byId = {} }
     L.Brain = { state = {} }
-    L.Records = { get = function(id) return L.fichas[id] end, data = function() return {} end }
+    L.Records = { get = function(id) return L.fichas[id] end, data = function() return L.datos end }
+    L.datos = { searched = { player = {} }, searchedPlaces = { player = {} } }
+    L.Storage = { typeOf = function(it) return it.clase end, hauling = function() return L.almacen end }
+    L.groupWants = function() return { "want" } end
+    L.Scavenge = {
+        SEARCH_AGAIN_HOURS = 168,
+        haulKind = function(it) return it.clase end, focusHaul = function(it) if it.clase == "dryfood" then return "food", 1 end end,
+        pick = function(_, c, _, haul)
+            local t = {}
+            for i = 0, c:getItems():size() - 1 do
+                local it = c:getItems():get(i)
+                local kind = type(haul) == "table" and haul.kind(it) or haul == true and it.clase
+                if kind and (haul == true or haul.want(kind)) then t[#t + 1] = it end
+            end
+            return t, {}
+        end,
+        find = function(npc, _, haul) return L.Scavenge.pick(npc, L.contenedor, nil, haul) end,
+        remember = function(_, k) L.datos.searched.player[k] = { at = J.hora or 100, left = {} } end,
+        haulItems = function(npc) return npc.carga or {} end, haulWeight = function(npc) return #(npc.carga or {}) end, haulLoad = function() return 10 end,
+    }
     L.canSee = function() return J.ciego ~= true end
     L.idOf = function(c) return c.id end
     L.weaponOf = function(c) return L.armas[c.id] or {} end
@@ -200,9 +252,11 @@ function J.mods()
         give = function(id, k, hora, callado)
             anota("give", id, k, hora, callado)
             if L.niega == id then return false, "No way." end
-            L.fichas[id].order = { kind = k }
+            L.fichas[id].order = { kind = k == "explore" and "scavenge" or k }
             return true
         end,
+        kept = function(r) if r.order.kind ~= "follow" then return { order = LN.copiar(r.order), objective = { kind = "none" } } end end,
+        endRun = function(r, porque) anota("endRun", r.id, porque) r.order.endWhy, r.order.kind = porque, "scavenge" return true end,
         houseHere = function() return L.edificio end,
         status = function(id) anota("status", id) return true end,
         askToJoin = function(id) anota("unirse", id) end, askAllToJoin = function(id) anota("unirsetodos", id) end,
@@ -210,7 +264,7 @@ function J.mods()
         defaultBack = function() return nil end, backAtFor = function(h) return h end,
     }
     L.Radio = {
-        order = function(_, id, k, hora) anota("radio", id, k, hora) L.fichas[id].order = { kind = k } end,
+        order = function(_, id, k, hora) anota("radio", id, k, hora) L.fichas[id].order = { kind = k == "explore" and "expedition" or k } end,
         hear = function(_, id, s) anota("hear", id, s) end,
         playerRadio = function() end,
         radioToGive = function() return L.sobra end, giveRadio = function(_, id) anota("giveRadio", id) end,
@@ -325,6 +379,14 @@ NI_SquareButton = ISButton:derive("NI_SquareButton")
 function NI_SquareButton:new(x, y, s) return Base.new(self, x, y, s, s) end
 function NI_SquareButton:setActive(v) self.isActive = v end
 function NI_SquareButton:setActiveColor() end
+ISTextEntryBox = Base:derive("ISTextEntryBox")
+function ISTextEntryBox:new(s, ...) local o = Base.new(self, ...) o.escrito = s return o end
+function ISTextEntryBox:setPlaceholderText() end
+function ISTextEntryBox:setClearButton() end
+function ISTextEntryBox:getInternalText() assert(self.java) return self.escrito end
+function ISTextEntryBox:isFocused() return self.foco == true end
+function ISTextEntryBox:unfocus() self.foco = false end
+function ISTextEntryBox:prerender() self:drawRect(0, 0, self.width, self.height, 1, 0.04, 0.04, 0.04) end
 ISModalRichText = { new = function(_, x, y, w, h, texto) J.modal = texto return Base.new(Base, x, y, w, h) end }
 ISLayoutManager = { RegisterWindow = function() end }
 NeatTool = { truncateText = function(s, w) assert(type(s) == "string") return #s * 8 <= w and s or string.sub(s, 1, math.max(0, math.floor(w / 8))) end }

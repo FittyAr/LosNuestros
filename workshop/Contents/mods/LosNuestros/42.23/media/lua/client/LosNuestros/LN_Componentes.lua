@@ -75,8 +75,14 @@ LN.UI.Boton = Boton
 function Boton:new(icono, texto, alPulsar)
     local ancho = getTextManager():MeasureStringX(UIFont.Small, texto) + Tema.icono + Tema.margen * 3
     local o = ISUIElement.new(self, 0, 0, ancho, Tema.filaOrden)
-    o.icono, o.texto, o.alPulsar = icono, texto, alPulsar
+    o.icono, o.texto, o.alPulsar, o.anchoEntero = icono, texto, alPulsar, ancho
     return o
+end
+
+--- Sin sitio para todos los botones se deja solo el icono; el texto pasa a la ayuda.
+function Boton:compactar(si)
+    self.compacto = si
+    self:setWidth(si and Tema.icono + Tema.margen * 2 or self.anchoEntero)
 end
 
 function Boton:render()
@@ -85,6 +91,8 @@ function Boton:render()
     Tema.panel(self, Tema.TEX.tarjeta, 0, 0, self.width, self.height, self.activo and C.elegida or (encima and C.encima or C.tarjeta), 1)
     local color = (self.activo or encima) and C.texto or C.tenue
     Tema.dibujarIcono(self, self.icono, Tema.margen, (self.height - Tema.icono) / 2, Tema.icono, self.activo and C.acento or color)
+    if encima and self.compacto and self.alPasar then self.alPasar({ ayuda = self.texto }) end
+    if self.compacto then return end
     Tema.texto(self, self.texto, Tema.margen * 2 + Tema.icono, (self.height - Tema.FH) / 2, self.width - Tema.icono - Tema.margen * 3 + 2, color)
 end
 

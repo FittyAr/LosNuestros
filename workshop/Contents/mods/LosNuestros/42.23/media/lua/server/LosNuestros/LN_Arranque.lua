@@ -42,6 +42,13 @@ C.atender("orden", function(d, jugador)
     return LN.Ordenes.dar(d.orden, d.ids, jugador)
 end)
 
+C.atender("busqueda", function()
+    if not listo() then return nil end
+    return LN.Busqueda.ver()
+end, true)
+C.atender("pedir", function(d) return listo() and LN.Busqueda.poner(d.clave, d.cantidad) end)
+C.atender("vaciarlista", function() return listo() and LN.Busqueda.vaciar() end)
+
 C.atender("resumen", function(_, jugador)
     if not jugador or not listo() then return nil end
     return LN.Encuentros.resumen(jugador)
@@ -73,10 +80,12 @@ local function ponerEnMarcha()
     LN.intentar("Roles", LN.Comunidad.empezar)
     LN.intentar("Treguas", LN.Tregua.empezar)
     LN.intentar("Conductas", LN.Conducta.empezar)
+    LN.intentar("Salidas", LN.Salidas.empezar)
     if enMarcha then return end
     enMarcha = true
     Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)
     Events.OnTick.Add(function() LN.cada("Treguas", LN.Tregua.paso, getSpecificPlayer(0), getTimestampMs()) end)
+    if LN.Puente.tiene("salidas") then Events.OnTick.Add(function() LN.cada("Salidas", LN.Salidas.paso, getTimestampMs()) end) end
 end
 
 Events.OnGameStart.Add(function()

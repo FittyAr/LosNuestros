@@ -7,7 +7,7 @@ local Estado = {}
 LN.Estado = Estado
 
 local ETIQUETA = "LosNuestros"
-Estado.ESQUEMA = 3
+Estado.ESQUEMA = 4
 
 -- Paso N: lleva los datos del esquema N-1 al N.
 Estado.MIGRACIONES = {
@@ -21,6 +21,10 @@ Estado.MIGRACIONES = {
         -- La pestaña sustituye al botón de encuentros.
         if d.ajustes.AvisoEncuentro == false then d.ajustes.Pestana = false end
         d.ajustes.AvisoEncuentro = nil
+    end,
+    [4] = function(d)
+        d.busqueda = d.busqueda or { lista = {} }                       -- ver LN_Busqueda
+        d.salidas = d.salidas or { numero = 0, abiertas = {}, informes = {} } -- ver LN_Salidas
     end,
 }
 

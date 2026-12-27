@@ -62,5 +62,11 @@
     "Sandbox_LosNuestros_IconosConducta": "Mostrar conducta",
     "Sandbox_LosNuestros_IconosConducta_tooltip": "Su conducta ante los zombis: no provocar, defender o atacar.",
     "Sandbox_LosNuestros_IconosTamano": "Tamaño de los iconos",
-    "Sandbox_LosNuestros_IconosTamano_tooltip": "En porcentaje."
+    "Sandbox_LosNuestros_IconosTamano_tooltip": "En porcentaje.",
+    "Sandbox_LosNuestros_SoloLista": "Traer solo lo de la lista",
+    "Sandbox_LosNuestros_SoloLista_tooltip": "Quien sale con una lista de búsqueda ignora el resto. Si lo desactivas, llena el espacio libre con lo de siempre: comida, medicinas, armas y munición.",
+    "Sandbox_LosNuestros_SuerteLejana": "Suerte al buscar lejos",
+    "Sandbox_LosNuestros_SuerteLejana_tooltip": "Lejos de ti el juego no carga los edificios y lo encontrado se calcula. Es la probabilidad, en cada edificio adecuado, de encontrar algo de la lista.",
+    "Sandbox_LosNuestros_AvisarSalidas": "Avisar al volver",
+    "Sandbox_LosNuestros_AvisarSalidas_tooltip": "Muestra un aviso cuando termina una salida."
 }

@@ -48,3 +48,11 @@
 Los fallos quedan en `Zomboid/console.txt`, en las líneas que empiezan por `[LN]`.
 
 Avisos de dependencias: repite el paso 2 sin NeatUI o con Bandits activo; debe explicar qué ocurre.
+
+## Búsqueda
+
+1. En «Búsqueda», marca «Comida», escribe «clavos» y añade el objeto. Cambia las cantidades con − y +.
+2. Elige a una persona cercana y pulsa «Busca lo de la lista». Entra con ella en un edificio: solo debe
+   recoger lo pedido (y lo que necesite para sí). El recuento aparece en «Buscando ahora».
+3. Envía a otra lejos, por radio. Al completar la lista vuelven, guardan en el almacén y retoman su tarea.
+4. Mientras buscas por nombre, el personaje no debe moverse con las teclas; al cambiar de página, sí.

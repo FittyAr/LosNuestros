@@ -34,10 +34,13 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   shared/LosNuestros/  LN_Nucleo (registro, LN.intentar, LN.T)   LN_Version   LN_Estado (datos guardados)
                        LN_Config (ajustes)   LN_Dependencias   LN_Contrato   LN_Canal
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
-  server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate (adaptador)
+                              LN_Categorias (tipos de objeto)
+  server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
-  client/LosNuestros/  LN_Tema   LN_Componentes   LN_FilasComunidad   LN_FilasAjustes   LN_Panel
+                       LN_Busqueda (lista)   LN_Salidas (quién está fuera y qué lleva)
+  client/LosNuestros/  LN_Tema   LN_Componentes   LN_Panel (páginas)   LN_Filas (comunes)
+                       LN_FilasComunidad   LN_FilasBusqueda   LN_FilasAjustes   LN_Buscador (objetos)
                        LN_VentanaTrato   LN_Pestana (riesgo, en un borde)   LN_Marcas (iconos sobre ellos)
                        LN_Aviso   LN_Entrada (teclas y vigilancia)
 ```
@@ -55,6 +58,9 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Conducta.** LOS decide en una lista ordenada (`Behaviours.of("danger")`). `LN_PuenteCombate` envuelve
   `target` para descartar zombis y `stayBack` para que no se alejen; huir o curarse van antes y no se
   tocan. Corre en cada pensamiento de cada integrante: rápido y sin crear más tablas de las necesarias.
+- **Salidas.** Todo el que busca algo pertenece a una salida (`LN_Salidas`), sea por la lista, la base o
+  una misión. LOS mueve y registra; `LN_PuenteSalidas` cambia el `haul` de `Scavenge.pick/find` por
+  nuestra lista. Lo contado se marca en el `modData` del objeto (`lnSalida`), que LOS conserva.
 - **Estado.** Solo `LN_Estado.lua` toca `ModData`. Un cambio de formato sube `ESQUEMA` y añade su migración.
 - **Ajustes.** `LN_Config.lua`, `sandbox-options.txt` y `Sandbox.json` declaran lo mismo. Prioridad:
   partida, sandbox, valor por defecto.

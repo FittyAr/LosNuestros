@@ -1,0 +1,144 @@
+-- Página de búsqueda: la lista de lo que hace falta, quién está fuera y qué se puede pedir.
+
+require "LosNuestros/LN_Filas"
+require "LosNuestros/LN_Buscador"
+require "LosNuestros/LN_Categorias"
+
+local C = LN.Tema.COLOR
+local Comun, Buscador = LN.UI.Filas, LN.UI.Buscador
+local Filas = {}
+LN.UI.FilasBusqueda = Filas
+
+-- Cantidades que recorre el - y el +. 0 es "todo lo que puedan".
+local PASOS = { 0, 1, 2, 3, 5, 10, 15, 20, 30, 50, 100, 200, 500 }
+
+function Filas.paso(cantidad, sentido)
+    local i = 1
+    for n, v in ipairs(PASOS) do if v <= cantidad then i = n end end
+    return PASOS[math.max(1, math.min(#PASOS, i + sentido))]
+end
+
+local FASE = { yendo = "patrullar", buscando = "buscar", volviendo = "volver", refugiado = "hora", perdido = "perdido" }
+
+local function pedir(clave, cantidad) LN.Canal.pedir("pedir", { clave = clave, cantidad = cantidad }) end
+
+--- "3 de 10" o "3", con color según lo que falte.
+function Filas.progreso(p)
+    if p.cantidad == 0 then return tostring(p.hechos), p.hechos > 0 and C.bien or C.tenue end
+    return LN.T("Salida_Progreso", tostring(p.hechos), tostring(p.cantidad)), p.hechos >= p.cantidad and C.bien or C.regular
+end
+
+--- Filas con el contenido de una salida o de un informe.
+function Filas.contenido(t, lista)
+    for _, p in ipairs(lista) do
+        local nombre, textura, icono = Buscador.pedido(p.clave)
+        local texto, color = Filas.progreso(p)
+        t[#t + 1] = { dibujar = Comun.detalle, icono = icono, textura = textura, nombre = nombre, detalle = texto, colorDetalle = color }
+    end
+end
+
+function Filas.salidas(t, salidas, origen)
+    for _, s in ipairs(salidas) do
+        if s.origen == origen then
+            for _, p in ipairs(s.gente) do
+                t[#t + 1] = {
+                    dibujar = Comun.detalle, icono = FASE[p.fase], color = p.fase == "perdido" and C.mal or C.radio,
+                    nombre = p.nombre, detalle = LN.T("Fase_" .. p.fase), ayuda = LN.T("FaseAyuda_" .. p.fase),
+                }
+            end
+            Filas.contenido(t, s.lista)
+            if #s.lista == 0 then
+                t[#t + 1] = { dibujar = Comun.detalle, icono = "objeto", nombre = LN.T("Salida_Cosas"), detalle = tostring(s.total), colorDetalle = C.bien }
+            end
+        end
+    end
+end
+
+function Filas.informe(t, informes, origen)
+    for _, i in ipairs(informes) do
+        if i.origen == origen then
+            t[#t + 1] = { dibujar = Comun.titulo, icono = "informe", nombre = LN.T("Salida_Ultima", tostring(math.max(1, math.floor(i.horas + 0.5)))) }
+            t[#t + 1] = {
+                dibujar = Comun.detalle, icono = i.completa and "marcada" or "integrantes", color = i.completa and C.bien or C.tenue,
+                nombre = #i.nombres > 0 and table.concat(i.nombres, ", ") or LN.T("Salida_Nadie"), detalle = LN.T("Salida_Total", tostring(i.total)), parte = 0.7,
+            }
+            if #i.perdidos > 0 then
+                t[#t + 1] = { dibujar = Comun.detalle, icono = "perdido", color = C.mal, nombre = table.concat(i.perdidos, ", "), detalle = LN.T("Salida_Perdidos"), parte = 0.7 }
+            end
+            Filas.contenido(t, i.lista)
+            return
+        end
+    end
+end
+
+local function objetos(texto, enLista, alCambiar)
+    local t = {}
+    for _, e in ipairs(Buscador.buscar(texto)) do
+        local clave = "t:" .. e.tipo
+        local _, textura = Buscador.objeto(e.tipo)
+        t[#t + 1] = {
+            dibujar = Comun.casilla, icono = "objeto", textura = textura, nombre = e.nombre, valor = enLista[clave] ~= nil,
+            ayuda = LN.T("Busqueda_Anadir", e.nombre),
+            pulsar = function()
+                pedir(clave, enLista[clave] == nil and 1 or nil)
+                alCambiar()
+            end,
+        }
+    end
+    if #t == 0 then t[1] = { dibujar = Comun.nota, nombre = LN.T("Busqueda_SinResultados") } end
+    return t
+end
+
+--- datos: respuesta de "busqueda". estado: el de la orden buscarlista. alOrdenar(orden, estado).
+function Filas.crear(datos, estado, texto, motivo, alCambiar, alOrdenar)
+    local t, enLista = {}, {}
+    for _, p in ipairs(datos.lista) do enLista[p.clave] = p end
+    if string.find(texto, "%S") then return objetos(texto, enLista, alCambiar) end
+    t[#t + 1] = {
+        dibujar = Comun.accion, icono = "buscarlista", nombre = LN.T("Orden_buscarlista"), apagada = not estado.ok,
+        detalle = not estado.ok and motivo(estado.motivo) or nil, ayuda = LN.T("Ayuda_buscarlista"),
+        pulsar = function() alOrdenar("buscarlista", estado) end,
+    }
+    t[#t + 1] = { dibujar = Comun.titulo, icono = "informe", nombre = LN.T("Busqueda_Lista") }
+    if #datos.lista == 0 then t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Busqueda_Vacia") } end
+    for _, p in ipairs(datos.lista) do
+        local nombre, textura, icono = Buscador.pedido(p.clave)
+        t[#t + 1] = {
+            dibujar = Comun.numero, icono = icono, textura = textura, nombre = nombre, quitar = true,
+            textoValor = p.cantidad == 0 and LN.T("Busqueda_Todo") or tostring(p.cantidad), ayuda = LN.T("Busqueda_Cantidad"),
+            pulsar = function(d, x, ancho)
+                local que = Comun.parteNumero(d, x, ancho)
+                if not que then return end
+                pedir(p.clave, que ~= "quitar" and Filas.paso(p.cantidad, que) or nil)
+                alCambiar()
+            end,
+        }
+    end
+    if #datos.lista > 1 then
+        t[#t + 1] = {
+            dibujar = Comun.detalle, icono = "quitar", nombre = LN.T("Busqueda_Vaciar"), detalle = "", ayuda = LN.T("Busqueda_Vaciar_ayuda"),
+            pulsar = function()
+                LN.Canal.pedir("vaciarlista")
+                alCambiar()
+            end,
+        }
+    end
+    local antes = #t
+    t[#t + 1] = { dibujar = Comun.titulo, icono = "explorar", nombre = LN.T("Salida_Fuera") }
+    Filas.salidas(t, datos.salidas, "lista")
+    if #t == antes + 1 then t[#t] = nil end
+    t[#t + 1] = { dibujar = Comun.titulo, icono = "mas", nombre = LN.T("Busqueda_Categorias") }
+    for _, c in ipairs(LN.Categorias.LISTA) do
+        t[#t + 1] = {
+            dibujar = Comun.casilla, icono = c.icono, nombre = LN.T("Categoria_" .. c.id), valor = enLista[c.clave] ~= nil, ayuda = LN.T("CategoriaAyuda_" .. c.id),
+            pulsar = function()
+                pedir(c.clave, enLista[c.clave] == nil and 0 or nil)
+                alCambiar()
+            end,
+        }
+    end
+    Filas.informe(t, datos.informes, "lista")
+    return t
+end
+
+return Filas

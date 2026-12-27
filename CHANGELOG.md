@@ -2,6 +2,19 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 0.5.0 (2026-12-27)
+
+Búsqueda de lo que hace falta. Probado solo con simulaciones.
+
+- Página **Búsqueda** en el panel: lista del grupo con dieciséis tipos de objeto o cualquier objeto
+  concreto del juego y de otros mods, buscado por su nombre, y la cantidad de cada uno.
+- Quienes salen con la lista comparten las cantidades. Al completarla vuelven, guardan en la base y
+  retoman lo que hacían. La orden pide contacto, de viva voz o por radio, como las demás.
+- Seguimiento de quién está fuera, qué lleva encontrado el grupo e informe de la última salida.
+- Lejos de ti el juego no carga los edificios: lo encontrado se calcula según sus habitaciones.
+- Tres ajustes: traer solo lo de la lista, suerte al buscar lejos y aviso al volver.
+- El panel se organiza en páginas; si la ventana es estrecha, los botones muestran solo su icono.
+
 ## 0.4.1 (2026-12-27)
 
 - Corregido un error que se repetía en cada fotograma e impedía dibujar los iconos de estado.

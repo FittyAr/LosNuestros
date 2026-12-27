@@ -13,6 +13,10 @@ LN.CONTRATO = {
     radio = { "Radio.order", "Radio.hear" },
     darRadio = { "Radio.radioToGive", "Radio.giveRadio" },
     base = { "Auto.sendAllToBase", "Auto.hasBase", "Auto.baseAnchor" },
+    salidas = {
+        "Scavenge.pick", "Scavenge.find", "Scavenge.remember", "Scavenge.haulItems", "Scavenge.haulKind", "Scavenge.focusHaul",
+        "Scavenge.haulWeight", "Scavenge.haulLoad", "Storage.typeOf", "Storage.hauling", "Orders.endRun", "Orders.kept", "Records.data", "idOf",
+    },
     casa = { "Orders.houseHere" },
     combate = { "Commands.give" },
     conducta = { "Behaviours.of", "Commands.stayBack", "targetOf", "idOf", "Orders.of" },

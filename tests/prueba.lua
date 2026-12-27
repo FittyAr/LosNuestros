@@ -182,6 +182,7 @@ prueba("todas las ordenes se pueden ejecutar", function()
         grupo()
         L.edificio, L.sobra = {}, {}
         L.grupo = { 1 }
+        LN.Busqueda.poner("c:comida", 0)
         assert(LN.Ordenes.VIAS[o.via], o.id .. ": via desconocida")
         assert(not o.parte or LN.CONTRATO[o.parte], o.id .. ": parte desconocida")
         local r = dar(o.id, { 1 })
@@ -494,6 +495,90 @@ prueba("un fallo repetido se espacia y se recupera", function()
     LN.cada("espaciado", f) LN.cada("espaciado", f) igual(n, 2, "sin pausa cuando va bien")
 end)
 
+-- Búsqueda ---------------------------------------------------------------------------
+
+local function empezar() grupo() LN.Puente.revisarContrato() LN.Salidas.empezar() end
+local function paso(ms) J.reloj = J.reloj + (ms or 2500) LN.Salidas.paso(J.reloj) end
+local function poner(clave, n) return LN.Canal.pedir("pedir", { clave = clave, cantidad = n }) end
+
+prueba("lista de busqueda", function()
+    empezar()
+    igual(dar("buscarlista", { 1 }).motivo, "listaVacia")
+    igual(poner("c:comida", 0), true) igual(poner("t:Base.Nails", 5), true) igual(poner("t:Base.NoExiste", 5), false) igual(poner("c:nada", 1), false)
+    igual(poner("t:Base.Nails", 1.5), false) igual(poner("t:Base.Nails", -1), false) igual(poner(7, 1), false) igual(poner("t:Base.Nails", 8), true)
+    local d = LN.Canal.pedir("busqueda") igual(#d.lista, 2) igual(d.lista[2].cantidad, 8)
+    igual(poner("c:comida", nil), true) igual(#LN.Busqueda.lista(), 1) igual(LN.Canal.pedir("vaciarlista"), true) igual(#LN.Busqueda.lista(), 0)
+end)
+
+prueba("categorias", function()
+    empezar()
+    local C = LN.Categorias
+    local function encaja(clave, tipo) return C.encaja(clave, LN.Puente.queEs(tipo)) end
+    igual(encaja("c:comida", "Base.TinnedBeans"), true) igual(encaja("c:mochilas", "Base.Bag_Schoolbag"), true) igual(encaja("c:mochilas", "Base.Hammer"), false)
+    igual(encaja("t:Base.Nails", "Base.Nails"), true) igual(encaja("t:Base.Nails", "Base.NailsBox"), false) igual(C.encaja("c:comida", { clase = "dryfood", inservible = true }), false)
+    igual(C.sala(C.porId.comida, { "motelkitchen" }), true) igual(C.sala(C.porId.comida, { "garage" }), false)
+end)
+
+prueba("recoge solo lo pedido y no se pasa", function()
+    empezar()
+    poner("t:Base.Nails", 2) poner("c:medicina", 0)
+    local S, npc = L.Scavenge, L.Bodies.byId[1]
+    local caja = J.contenedor("Base.Nails", "Base.TinnedBeans", "Base.Nails", "Base.Nails", "Base.Bandage", "Base.Bandage")
+    igual(#S.pick(npc, caja, nil, true), 6, "sin lista, como siempre")
+    igual(dar("buscarlista", { 1 }).ok, true)
+    igual(#S.pick(npc, caja, nil, true), 4) igual(#S.pick(npc, caja, nil, true), 4, "la cuenta es por contenedor")
+    L.contenedor = caja igual(#S.find(npc, {}, true), 4, "find no envuelve dos veces")
+    igual(#S.pick(L.Bodies.byId[2], caja, nil, true), 6, "los demas no cambian")
+    LN.Config.fijar("SoloLista", false) igual(#S.pick(npc, caja, nil, true), 5, "y ademas la comida")
+    S.remember(npc, "1,2,0:x", caja, { caja.t[1] })
+    igual(L.datos.searched.player["1,2,0:x"].left["ln:materials"], 2) igual(L.datos.searched.player["1,2,0:x"].left["ln:medical"], 2)
+end)
+
+prueba("una salida compartida: cuenta, vuelve y retoma", function()
+    empezar()
+    poner("t:Base.Nails", 3)
+    L.fichas[2].order = { kind = "cook" }
+    local viejo = J.objeto("Base.Nails") L.Bodies.byId[1].carga = { viejo }
+    igual(dar("buscarlista", { 1, 2 }).enviados, 2) igual(#LN.Salidas.abiertas(), 1)
+    paso() local s = LN.Salidas.abiertas()[1]
+    igual(s.lista[1].hechos, 0, "lo que ya llevaba no cuenta") igual(L.fichas[2].order.before.order.kind, "cook") igual(L.fichas[1].order.before.order.kind, "follow")
+    igual(LN.Canal.pedir("panel", { ids = { 1, 2 } }).ordenes.buscarlista.actual, 2)
+    L.Bodies.byId[1].carga = { viejo, J.objeto("Base.Nails"), J.objeto("Base.Hammer") } paso() paso() igual(s.lista[1].hechos, 1, "cada cosa una vez") igual(s.total, 2)
+    igual(#llamadas("endRun"), 0) L.Bodies.byId[2].carga = { J.objeto("Base.Nails"), J.objeto("Base.Nails") } paso() paso()
+    igual(#llamadas("endRun"), 2, "vuelven todos una vez") igual(LN.Canal.pedir("busqueda").salidas[1].gente[1].fase, "volviendo")
+    L.fichas[1].order, L.fichas[2].order = { kind = "follow" }, { kind = "cook" } paso()
+    igual(#LN.Salidas.abiertas(), 0) local i = LN.Canal.pedir("busqueda").informes[1] igual(i.completa, true) igual(#i.nombres, 2) igual(i.total, 4) igual(#llamadas("halo"), 1)
+end)
+
+prueba("lejos se calcula segun el edificio", function()
+    empezar()
+    poner("t:Base.Hammer", 2)
+    dar("buscarlista", { 4 }) L.Bodies.byId[4] = nil paso()
+    local r = L.fichas[4] local s = LN.Salidas.abiertas()[1]
+    J.salas, J.azar = { "garage" }, 60
+    r.order.searched, r.carried = 1, { { type = "Base.TinnedBeans", md = { LOS_Haul = true } }, { type = "Base.TinnedBeans", md = { LOS_Haul = true } }, { type = "Base.Bandage", md = {} } }
+    paso() igual(s.lista[1].hechos, 2) igual(r.carried[1].type, "Base.Hammer") igual(r.carried[3].type, "Base.Bandage", "lo suyo no se toca")
+    J.salas = { "kitchen" } s.lista[1].cantidad = 5 r.order.searched = 2 table.insert(r.carried, { type = "Base.TinnedBeans", md = { LOS_Haul = true } })
+    paso() igual(s.lista[1].hechos, 2, "en una cocina es raro") igual(r.carried[4].type, "Base.TinnedBeans")
+    L.fichas[4] = nil table.remove(L.grupo) paso() igual(LN.Salidas.informes()[1].perdidos[1], "Dani Perez")
+    J.salas, J.azar = nil, nil
+end)
+
+prueba("quien se lo piensa sale con la misma lista", function()
+    empezar()
+    poner("c:comida", 0) L.niega = 1
+    igual(dar("buscarlista", { 1 }).ok, false) paso() igual(#LN.Salidas.abiertas(), 0)
+    L.fichas[1].order = { kind = "scavenge" } paso() igual(LN.Salidas.deQuien(1) ~= nil, true)
+    L.niega = 2 dar("buscarlista", { 2 }) paso(130000) L.fichas[2].order = { kind = "scavenge" } paso() igual(LN.Salidas.deQuien(2), nil, "la espera caduca")
+end)
+
+prueba("sin almacen vuelve al llenarse", function()
+    empezar()
+    poner("c:comida", 0) L.almacen = false dar("buscarlista", { 1 })
+    local t = {} for i = 1, 9 do t[i] = J.objeto("Base.TinnedBeans") end
+    paso() igual(#llamadas("endRun"), 0) L.Bodies.byId[1].carga = t paso() igual(#llamadas("endRun"), 1)
+end)
+
 prueba("riesgo de la pestana", function()
     encuentro()
     local function r() return LN.Canal.pedir("resumen") end
@@ -531,6 +616,8 @@ local function filaCon(lista, texto)
 end
 local function clic(f, x) f:onMouseDown(x or f.width / 2, 5) f:onMouseUp(x or f.width / 2, 5) end
 
+local function boton(p, id) for _, b in ipairs(p.botones) do if b.pagina.id == id then return b end end end
+
 prueba("panel: abrir, elegir y ordenar", function()
     grupo()
     J.emitir("OnGameStart") J.emitir("OnTick")
@@ -552,18 +639,34 @@ prueba("panel: secciones, ajustes y tamano", function()
     local p = LN.Panel.instancia
     local antes = #p.listaOrdenes.dataSource
     clic(filaCon(p.listaOrdenes, "Moverse y descansar")) assert(#p.listaOrdenes.dataSource < antes)
-    clic(p.botonAjustes) igual(p.pagina, "ajustes") igual(p.lista.visible, false) p:setHeight(3000) J.pintar(p)
-    local f = filaCon(p.listaAjustes, "Opacidad del panel")
+    clic(boton(p, "ajustes")) igual(p.pagina.id, "ajustes") igual(p.lista.visible, false) p:setHeight(3000) J.pintar(p)
+    local f = filaCon(p.listaOrdenes, "Opacidad del panel")
     clic(f, f.width - 10) igual(LN.Config.valor("Opacidad"), 95) J.pintar(p)
-    clic(filaCon(p.listaAjustes, "Que conteste solo uno")) igual(LN.Config.valor("UnaVoz"), false)
+    clic(filaCon(p.listaOrdenes, "Que conteste solo uno")) igual(LN.Config.valor("UnaVoz"), false)
     p:setWidth(700) p:setHeight(1000) J.pintar(p) igual(p.anchoVisto, 700)
-    clic(p.botonComunidad) p:setWidth(p.minimumWidth) p:setHeight(p.minimumHeight) J.pintar(p)
+    clic(boton(p, "ordenes")) p:setWidth(p.minimumWidth) p:setHeight(p.minimumHeight) J.pintar(p)
     p.isCollapsed = true J.pintar(p) p.isCollapsed = nil
     for _, t in ipairs(J.lista and { true } or {}) do J.reloj = J.reloj + 5000 J.pintar(p) end
     for _, s in ipairs(LN.Catalogo.SECCIONES) do p.abiertas[s.id] = true end
     p:setHeight(3000) p:actualizar() J.pintar(p)
     igual(J.recortes, 0)
     LN.Panel.alternar() igual(p.visible, false) LN.Panel.alternar() igual(p.visible, true)
+end)
+
+prueba("panel: pagina de busqueda", function()
+    grupo()
+    local p = LN.Panel.instancia
+    p.elegidos = nil p:setHeight(3000) clic(boton(p, "busqueda")) J.pintar(p)
+    clic(filaCon(p.listaOrdenes, "Comida")) igual(LN.Busqueda.lista()[1].clave, "c:comida")
+    local f = filaCon(p.listaOrdenes, "Comida") clic(f, f.width - 10) igual(LN.Busqueda.lista()[1].cantidad, 1)
+    p.buscador.escrito = "CAÑA" J.pintar(p) igual(#p.listaOrdenes.dataSource, 1)
+    clic(filaCon(p.listaOrdenes, "Caña de pescar")) igual(LN.Busqueda.lista()[2].clave, "t:Base.Cana")
+    igual(#LN.UI.Buscador.buscar("clavos"), 2, "los ocultos no salen") igual(LN.UI.Buscador.buscar("clavos")[1].tipo, "Base.Nails")
+    p.buscador.escrito = "zzz" J.pintar(p) p.buscador.escrito = "" J.pintar(p)
+    clic(filaCon(p.listaOrdenes, "Comida"), 5) igual(#LN.Busqueda.lista(), 1)
+    p.buscador.foco = true clic(filaCon(p.listaOrdenes, "Busca lo de la lista")) igual(LN.Salidas.deQuien(1) ~= nil, true) J.pintar(p)
+    p:setWidth(p.minimumWidth) J.pintar(p) clic(boton(p, "ordenes")) igual(p.buscador.foco, false) igual(p.buscador.visible, false)
+    igual(J.recortes, 0) local pasos = LN.UI.FilasBusqueda.paso igual(pasos(0, -1), 0) igual(pasos(8, 1), 10) igual(pasos(500, 1), 500)
 end)
 
 prueba("panel sin nadie y boton en pantalla", function()
@@ -680,6 +783,13 @@ if arg[5] then
         f:close() os.exit(0)
     end
     if arg[6] == "ajustes" then p:irA("ajustes") end
+    if arg[6] == "busqueda" or arg[6] == "buscador" then
+        LN.Busqueda.poner("c:comida", 10) LN.Busqueda.poner("t:Base.Nails", 50) LN.Busqueda.poner("c:mochilas", 0)
+        dar("buscarlista", { 1, 4 }) LN.Salidas.abiertas()[1].lista[1].hechos = 4
+        p:irA("busqueda")
+        if arg[6] == "buscador" then p.buscador.escrito = "cla" end
+        p:actualizar()
+    end
     if arg[6] == "rol" then p.abiertas = { rol = true } p:actualizar() end
     if arg[6] == "hostil" or arg[6] == "tregua" or arg[6] == "calma" or arg[6] == "radio" or arg[6] == "mios" then
         encuentro()

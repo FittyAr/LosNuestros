@@ -25,6 +25,24 @@ option LosNuestros.RolAutomatico
     page = LosNuestros, translation = LosNuestros_RolAutomatico,
 }
 
+option LosNuestros.SoloLista
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_SoloLista,
+}
+
+option LosNuestros.SuerteLejana
+{
+    type = integer, min = 0, max = 100, default = 70,
+    page = LosNuestros, translation = LosNuestros_SuerteLejana,
+}
+
+option LosNuestros.AvisarSalidas
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AvisarSalidas,
+}
+
 option LosNuestros.ConductaInicial
 {
     type = enum, numValues = 3, default = 2,

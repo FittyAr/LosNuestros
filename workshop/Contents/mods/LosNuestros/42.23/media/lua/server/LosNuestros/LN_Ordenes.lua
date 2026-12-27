@@ -6,6 +6,7 @@ require "LosNuestros/LN_Config"
 require "LosNuestros/LN_Puente"
 require "LosNuestros/LN_Comunidad"
 require "LosNuestros/LN_Conducta"
+require "LosNuestros/LN_Busqueda"
 
 local Ordenes = {}
 LN.Ordenes = Ordenes
@@ -67,6 +68,13 @@ function VIAS.rol(o, ids)
     return unoPorUno(ids, function(id) return LN.Comunidad.asignar(id, o.kind, true) end)
 end
 
+function VIAS.salida(o, ids, jugador, vias)
+    local s, hora = LN.Busqueda.preparar(), LN.Config.horaRegreso()
+    return unoPorUno(ids, function(id, callado)
+        return LN.Salidas.enviar(s, id, function() return LN.Puente.ordenar(id, jugador, vias[id], o.kind, callado, hora) end)
+    end)
+end
+
 function VIAS.conducta(o, ids)
     return unoPorUno(ids, function(id) return LN.Conducta.fijar(id, o.kind) end)
 end
@@ -78,7 +86,7 @@ end
 Ordenes.VIAS = VIAS
 
 -- Vías que valen para alguien lejano (sin cuerpo en el mundo) si no se exige contacto.
-local SIN_CUERPO = { orden = true, base = true, conducta = true }
+local SIN_CUERPO = { orden = true, base = true, conducta = true, salida = true }
 
 local function porCantidad(o, n, total)
     if n == 0 then return "sinSeleccion" end
@@ -97,7 +105,7 @@ local function porPersona(o, p, exigir)
         if not p.presente and not (SIN_CUERPO[o.via] and o.kind ~= "house") then return "lejos" end
     end
     if o.via == "descanso" and not p.presente then return "lejos" end
-    if (o.via == "orden" or o.via == "ventana") and LN.Puente.esMenorPara(p.id, o.kind) then return "menor" end
+    if (o.via == "orden" or o.via == "ventana" or o.via == "salida") and LN.Puente.esMenorPara(p.id, o.kind) then return "menor" end
     return nil
 end
 
@@ -107,6 +115,7 @@ end
 function Ordenes.evaluar(o, personas, total, exigir)
     if not LN.Puente.tiene(o.parte) then return { ok = false, motivo = "noDisponible", pueden = {} } end
     local motivo = porCantidad(o, #personas, total) or LN.Puente.falta(o)
+    if not motivo and o.via == "salida" and #LN.Busqueda.lista() == 0 then motivo = "listaVacia" end
     if motivo then return { ok = false, motivo = motivo, pueden = {} } end
     local pueden = {}
     for _, p in ipairs(personas) do
@@ -163,7 +172,7 @@ function Ordenes.panel(ids, jugador)
     for _, id in ipairs(LN.Puente.miembros()) do
         local ok, p = LN.intentar("Leer integrante", LN.Puente.integrante, id, jugador)
         if ok and p then
-            p.rol, p.conducta = LN.Comunidad.rolDe(id), LN.Conducta.de(id)
+            p.rol, p.conducta, p.salida = LN.Comunidad.rolDe(id), LN.Conducta.de(id), LN.Salidas.deQuien(id) ~= nil
             integrantes[#integrantes + 1] = p
             if elegido[id] then seleccion[#seleccion + 1] = p end
         end
@@ -177,6 +186,8 @@ function Ordenes.panel(ids, jugador)
             for _, p in ipairs(seleccion) do if p.orden == anotada then actual = actual + 1 end end
         elseif o.via == "rol" then
             for _, p in ipairs(seleccion) do if p.rol == o.kind then actual = actual + 1 end end
+        elseif o.via == "salida" then
+            for _, p in ipairs(seleccion) do if p.salida then actual = actual + 1 end end
         elseif o.via == "conducta" then
             for _, p in ipairs(seleccion) do if p.conducta == o.kind then actual = actual + 1 end end
         end
