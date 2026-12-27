@@ -57,13 +57,13 @@ function Marcas.dibujar()
         proxima = ahora + REFRESCO_MS
         estados = LN.Canal.pedir("estados") or {}
     end
-    if next(estados) == nil then return end
-    local ui = preparar()
+    local ui = nil
     local lado = math.max(8, math.floor(Tema.icono * 0.75 * Marcas.escala))
     local hueco = math.max(2, math.floor(lado * 0.18))
     for _, p in ipairs(LN.Canal.pedir("posiciones") or {}) do
         local iconos = estados[tostring(p.id)] or {}
         if #iconos > 0 then
+            ui = ui or preparar()
             local cx, cy = sitio(p, ahora)
             local ancho = #iconos * (lado + hueco) + hueco
             local x, y = math.floor(cx - ancho / 2), math.floor(cy - (Tema.FH + 4) / 2 - lado - hueco * 2 - 2)

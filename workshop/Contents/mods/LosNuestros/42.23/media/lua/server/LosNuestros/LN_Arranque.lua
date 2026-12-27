@@ -29,14 +29,14 @@ local function listo() return (revision or revisar()).listo end
 
 local C = LN.Canal
 C.atender("dependencias", function() return revision or revisar() end)
-C.atender("listo", listo)
-C.atender("ajustes", function() return LN.Config.todos() end)
+C.atender("listo", listo, true)
+C.atender("ajustes", function() return LN.Config.todos() end, true)
 C.atender("ajuste", function(d) return LN.Config.fijar(d.id, d.valor) end)
 C.atender("restablecer", function() return LN.Config.restablecer() end)
 C.atender("panel", function(d, jugador)
     if not jugador or not listo() then return nil end
     return LN.Ordenes.panel(d.ids, jugador)
-end)
+end, true)
 C.atender("orden", function(d, jugador)
     if not listo() then return { ok = false, motivo = "noDisponible" } end
     return LN.Ordenes.dar(d.orden, d.ids, jugador)
@@ -45,7 +45,7 @@ end)
 C.atender("resumen", function(_, jugador)
     if not jugador or not listo() then return nil end
     return LN.Encuentros.resumen(jugador)
-end)
+end, true)
 C.atender("conducta", function(_, jugador)
     if not jugador or not listo() then return { ok = false, motivo = "noDisponible" } end
     return LN.Ordenes.rotarConducta(jugador)
@@ -53,15 +53,15 @@ end)
 C.atender("estados", function(_, jugador)
     if not jugador or not listo() then return nil end
     return LN.Vigilancia.estados(jugador)
-end)
+end, true)
 C.atender("posiciones", function(_, jugador)
     if not jugador or not listo() then return nil end
     return LN.Vigilancia.posiciones(jugador)
-end)
+end, true)
 C.atender("encuentro", function(d, jugador)
     if not jugador or not listo() then return nil end
     return LN.Encuentros.ver(d.contacto, jugador)
-end)
+end, true)
 C.atender("trato", function(d, jugador)
     if not jugador or not listo() then return { ok = false, motivo = "noDisponible" } end
     return LN.Encuentros.hacer(d.accion, d.contacto, jugador)
@@ -76,7 +76,7 @@ local function ponerEnMarcha()
     if enMarcha then return end
     enMarcha = true
     Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)
-    Events.OnTick.Add(function() LN.intentar("Treguas", LN.Tregua.paso, getSpecificPlayer(0), getTimestampMs()) end)
+    Events.OnTick.Add(function() LN.cada("Treguas", LN.Tregua.paso, getSpecificPlayer(0), getTimestampMs()) end)
 end
 
 Events.OnGameStart.Add(function()

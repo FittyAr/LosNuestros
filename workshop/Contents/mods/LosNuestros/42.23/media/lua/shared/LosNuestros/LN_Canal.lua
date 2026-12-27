@@ -7,7 +7,7 @@ require "LosNuestros/LN_Nucleo"
 local Canal = {}
 LN.Canal = Canal
 
-local servicios = {}
+local servicios, lecturas = {}, {}
 
 local function simple(v)
     local t = type(v)
@@ -22,8 +22,9 @@ end
 Canal.esSimple = simple
 
 --- Registra quién atiende un pedido. fn(datos, jugador) -> datos simples.
-function Canal.atender(nombre, fn)
-    servicios[nombre] = fn
+-- lectura: la interfaz lo pide continuamente; si falla, se espacia (ver LN.cada).
+function Canal.atender(nombre, fn, lectura)
+    servicios[nombre], lecturas[nombre] = fn, lectura == true
 end
 
 --- Envía un pedido y devuelve la respuesta, o nil si no se pudo atender.
@@ -34,7 +35,8 @@ function Canal.pedir(nombre, datos)
         LN.unaVez("canal" .. nombre, "Pedido %s con datos que no son simples", nombre)
         return nil
     end
-    local ok, r = LN.intentar("Pedido " .. nombre, fn, LN.copiar(datos) or {}, getSpecificPlayer(0))
+    local proteger = lecturas[nombre] and LN.cada or LN.intentar
+    local ok, r = proteger("Pedido " .. nombre, fn, LN.copiar(datos) or {}, getSpecificPlayer(0))
     if not ok then return nil end
     return LN.copiar(r)
 end

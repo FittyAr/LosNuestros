@@ -3,7 +3,11 @@ local raiz, textos, aqui, neat = arg[1], arg[2], arg[3], arg[4]
 local J = dofile(aqui .. "/juego.lua")
 J.textos = dofile(textos)
 
-local cargados, original = {}, require
+-- El código del mod se carga y se ejecuta solo con lo que tiene el Lua del juego.
+local io, os, dofile, next = io, os, dofile, next
+J.soloKahlua()
+
+local cargados = {}
 function require(m)
     if not string.find(m, "^LosNuestros/") then return end
     if cargados[m] then return end
@@ -478,6 +482,16 @@ prueba("conducta: un fallo nuestro deja a LOS como siempre", function()
     LN.Conducta.de = function() error("aviso de prueba") end
     igual(J.pensar(1, zombi(12, 14)), "ataca")
     LN.Conducta.de = original
+end)
+
+prueba("un fallo repetido se espacia y se recupera", function()
+    local n, falla = 0, true
+    local function f() n = n + 1 if falla then error("aviso de prueba") end return "bien" end
+    for _ = 1, 600 do J.reloj = J.reloj + 16 LN.cada("espaciado", f) end
+    assert(n >= 3 and n <= 5, "intentos en 10 s: " .. n)
+    falla = false J.reloj = J.reloj + 60000
+    local ok, r = LN.cada("espaciado", f) igual(ok, true) igual(r, "bien") n = 0
+    LN.cada("espaciado", f) LN.cada("espaciado", f) igual(n, 2, "sin pausa cuando va bien")
 end)
 
 prueba("riesgo de la pestana", function()

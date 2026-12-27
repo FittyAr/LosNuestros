@@ -4,7 +4,7 @@
 
 LN = LN or {}
 LN.ID = "LosNuestros"
-LN.VERSION = "0.4.0"
+LN.VERSION = "0.4.1"
 
 local ARCHIVO = "LosNuestros.log"
 -- El almacén pertenece al mod que lo pide: hay que pedirlo al cargar este archivo.
@@ -54,6 +54,22 @@ function LN.intentar(que, fn, ...)
         return false, nil
     end
     return true, a, b, c
+end
+
+local pausas = {}
+--- Como LN.intentar, para lo que corre a cada instante. El juego escribe en su registro cada
+-- fallo aunque se capture: tras uno se espera un segundo, y el doble cada vez que se repite.
+function LN.cada(que, fn, ...)
+    local p, ahora = pausas[que], getTimestampMs()
+    if p and ahora < p.hasta then return false, nil end
+    local ok, a, b, c = LN.intentar(que, fn, ...)
+    if ok then
+        if p then pausas[que] = nil end
+        return true, a, b, c
+    end
+    local espera = p and math.min(p.espera * 2, 60000) or 1000
+    pausas[que] = { espera = espera, hasta = ahora + espera }
+    return false, nil
 end
 
 --- Texto traducido por clave corta: LN.T("Panel_Titulo") -> IGUI_LosNuestros_Panel_Titulo.

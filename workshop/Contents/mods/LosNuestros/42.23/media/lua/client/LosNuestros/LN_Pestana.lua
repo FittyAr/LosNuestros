@@ -189,7 +189,9 @@ function Pestana:nota(lineas)
     for i, l in ipairs(lineas) do Tema.texto(self, l[1], x + m * 1.5, y + m + (i - 1) * Tema.FH, w, l[2]) end
 end
 
-function Pestana:render()
+function Pestana:render() LN.cada("Dibujar la pestana", self.dibujar, self) end
+
+function Pestana:dibujar()
     if not self.piezas then return end
     local riesgo = RIESGO[self.r.riesgo]
     local encima = self:isMouseOver() or self.pulsada

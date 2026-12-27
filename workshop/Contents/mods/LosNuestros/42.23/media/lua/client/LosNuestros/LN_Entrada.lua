@@ -94,7 +94,7 @@ local function vigilar()
         boton = nuevoBoton("Boton", math.floor(LN.Tema.FH * 6), "integrantes", LN.Panel.alternar)
     end
     mostrar(boton, conBoton)
-    LN.intentar("Pestana", LN.Pestana.vigilar, ajustes)
+    LN.cada("Pestana", LN.Pestana.vigilar, ajustes)
     LN.Marcas.vigilar(ajustes)
     local v = LN.VentanaTrato.instancia
     if v and ajustes then v.opacidad = ajustes.OpacidadRapida / 100 end
@@ -110,9 +110,9 @@ Events.OnGameStart.Add(function()
         LN.intentar("Aviso de dependencias", LN.Aviso.mostrar)
         if not vigilando and LN.Canal.pedir("listo") == true then
             vigilando = true
-            Events.OnTick.Add(function() LN.intentar("Interfaz en pantalla", vigilar) end)
+            Events.OnTick.Add(function() LN.cada("Interfaz en pantalla", vigilar) end)
             -- Antes que las ventanas: los iconos quedan sobre el mundo y debajo de ellas.
-            Events.OnPreUIDraw.Add(function() LN.intentar("Iconos de estado", LN.Marcas.dibujar) end)
+            Events.OnPreUIDraw.Add(function() LN.cada("Iconos de estado", LN.Marcas.dibujar) end)
         end
     end
     Events.OnTick.Add(primerTick)

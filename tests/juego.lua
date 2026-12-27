@@ -372,4 +372,21 @@ function J.pintar(e)
     if e.render then e:render() end
 end
 
+--- Deja solo lo que ofrece el Lua del juego (stdlib.lua y las clases de Kahlua de projectzomboid.jar).
+function J.soloKahlua()
+    local hay = {
+        math = "pi huge abs acos asin atan atan2 ceil cos cosh deg exp floor fmod frexp ldexp log log10 modf pow rad sin sinh sqrt tan tanh max min",
+        string = "sub char byte lower upper reverse format find match gsub len rep gmatch",
+        table = "concat insert remove sort",
+        os = "time date difftime",
+    }
+    for nombre, lista in pairs(hay) do
+        local t = {}
+        for k in string.gmatch(lista, "%w+") do t[k] = _G[nombre][k] end
+        hay[nombre] = t
+    end
+    for nombre, t in pairs(hay) do _G[nombre] = t end
+    for _, k in ipairs({ "next", "io", "debug", "package", "module", "xpcall", "load", "loadfile", "loadstring", "dofile", "gcinfo", "newproxy", "jit", "bit" }) do _G[k] = nil end
+end
+
 return J

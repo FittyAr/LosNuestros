@@ -68,7 +68,7 @@ function Puente.vigilarConducta(activa, ataca)
     envolver("target", function(c, original)
         c.lnConducta, c.lnDejar = nil, nil
         local r = original(c)
-        LN.intentar("Conducta", decidir, c)
+        LN.cada("Conducta", decidir, c)
         return r
     end)
     envolver("stayBack", function(c, original)

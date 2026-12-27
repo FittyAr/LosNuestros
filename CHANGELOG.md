@@ -2,6 +2,11 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 0.4.1 (2026-12-27)
+
+- Corregido un error que se repetía en cada fotograma e impedía dibujar los iconos de estado.
+- Un fallo repetido ya no puede llenar el registro del juego: se reintenta cada vez más espaciado.
+
 ## 0.4.0 (2026-12-27)
 
 Conducta ante los zombis, pestaña en el borde e iconos de estado. Probado solo con simulaciones.

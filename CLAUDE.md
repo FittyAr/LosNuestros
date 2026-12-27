@@ -63,7 +63,10 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 
 - **Nada que no sea ASCII en un literal `.lua`**: el compilador del juego lo daña. Los textos van en
   `Translate/ES/*.json`. En los comentarios sí se puede.
-- Lua es Kahlua (5.1 recortado): sin `io`, `os.execute` ni `debug`.
+- Lua es Kahlua (5.1 recortado): sin `next`, `io`, `os.execute`, `debug`, `xpcall` ni `load*`. La
+  simulación quita todo lo que no está en el juego; la lista sale de `projectzomboid.jar`.
+- Un error capturado con `pcall` también se escribe en `console.txt`. Lo que corre a cada instante va
+  con `LN.cada`, que se espacia al fallar; lo demás, con `LN.intentar`.
 - Al copiar un uso de una función del juego, que sea de una línea activa: hay ejemplos comentados y
   obsoletos, y la simulación de `tests/juego.lua` no conoce las firmas de Java.
 - `getModStorage()` se pide al cargar el archivo, no después.
