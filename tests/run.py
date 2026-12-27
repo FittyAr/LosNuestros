@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Todas las pruebas: metadatos, textos, iconos, arquitectura y Lua 5.1."""
+import json, re, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import ln as L
+
+errores = []
+
+
+def pide(ok, que):
+    if not ok:
+        errores.append(que)
+
+
+def lee(p):
+    return p.read_text(encoding="utf-8")
+
+
+def sin_repetir(pares):
+    claves = [k for k, _ in pares]
+    pide(len(claves) == len(set(claves)), f"claves repetidas: {[k for k in claves if claves.count(k) > 1][:3]}")
+    return dict(pares)
+
+
+# Metadatos y versiones
+info = dict(l.split("=", 1) for l in lee(L.MOD / "mod.info").splitlines() if "=" in l)
+version = info["modversion"]
+deps = L.dependencias()
+pide(info["id"] == L.MOD_ID, "mod.info: id incorrecto")
+pide(re.fullmatch(r"\d+\.\d+\.\d+", version), "mod.info: la versión debe ser X.Y.Z")
+pide(f'LN.VERSION = "{version}"' in lee(L.LUA / "shared/LosNuestros/LN_Nucleo.lua"), "LN.VERSION no coincide con mod.info")
+primera = re.search(r"(?m)^## \[?(\d+\.\d+\.\d+)", lee(ROOT / "CHANGELOG.md"))
+pide(primera and primera[1] == version, "CHANGELOG.md no empieza por la versión de mod.info")
+pide(set(info["require"].split(",")) == {"\\" + i for i, d in deps.items() if d["obligatorio"]}, "mod.info: require no coincide con LN_Dependencias.lua")
+for i in deps:
+    pide("\\" + i in info["loadModAfter"].split(","), f"mod.info: falta {i} en loadModAfter")
+pide("\\Bandits2" in info.get("incompatible", ""), "mod.info: falta la incompatibilidad con Bandits2")
+pide(any((L.MOD.parent / "common").iterdir()), "common/ vacía: git y Steam la perderían")
+png = (L.ITEM / "preview.png").read_bytes()
+pide(len(png) < 1024000 and png[16:24] in (b"\0\0\1\0" * 2, b"\0\0\2\0" * 2), "preview.png: debe medir 256 o 512 px y pesar menos de 1 MB")
+for f in (info["poster"], info["icon"]):
+    pide((L.MOD / f).is_file(), f"falta {f}")
+
+# Textos
+textos = {}
+for f in (L.TR / "ES").glob("*.json"):
+    datos = json.loads(lee(f), object_pairs_hook=sin_repetir)
+    textos.update(datos)
+    for lang in L.COPIAS:
+        copia = L.TR / lang / f.name
+        pide(copia.is_file() and copia.read_bytes() == f.read_bytes(), f"{lang}/{f.name} no está al día: ejecuta tools/ln.py build")
+REGIONAL = re.compile(r"\b(coge[rs]?|vosotros|vuestr[oa]s?|vos|ordenador|tenés|podés)\b", re.I)
+for k, v in textos.items():
+    pide(v.strip() and "\ufffd" not in v and not REGIONAL.search(v), f"texto por revisar: {k} = {v!r}")
+
+# Código
+lua = {f: lee(f) for f in sorted(L.LUA.rglob("*.lua"))}
+todo = "\n".join(lua.values())
+sin_comentarios = lambda s: "\n".join(re.sub(r"--.*", "", l) for l in s.splitlines())
+for f, s in lua.items():
+    codigo = sin_comentarios(s)
+    for n, linea in enumerate(codigo.splitlines(), 1):
+        pide(linea.isascii(), f"{f.name}:{n}: carácter no ASCII fuera de un comentario")
+    # La interfaz solo habla por LN.Canal: es lo que permitiría un multijugador.
+    if "client" in f.parts:
+        pide(not re.search(r"LastOnesStanding|FactionWar|LN\.(Puente|Ordenes|Estado)\b|ModData|LN\.Config\.(fijar|restablecer)", codigo), f"{f.name}: la interfaz toca la lógica directamente")
+    elif f.name not in ("LN_Puente.lua", "LN_Dependencias.lua", "LN_Contrato.lua"):
+        pide("LastOnesStanding" not in codigo, f"{f.name}: solo LN_Puente.lua puede tocar LOS")
+
+ordenes = re.findall(r'\{ id = "(\w+)", seccion = "(\w+)"', lua[L.LUA / "shared/LosNuestros/LN_Catalogo.lua"])
+secciones = re.findall(r'\{ id = "(\w+)", icono = "(\w+)" \}', lua[L.LUA / "shared/LosNuestros/LN_Catalogo.lua"])
+pide(len(ordenes) > 40 and len(secciones) == 6, "no se pudo leer el catálogo")
+for o, s in ordenes:
+    pide(s in dict(secciones), f"orden {o}: sección {s} desconocida")
+    for p in ("Orden_", "Ayuda_"):
+        pide(f"IGUI_LosNuestros_{p}{o}" in textos, f"orden {o}: falta el texto {p}")
+
+# Iconos: todo lo que se dibuja tiene el suyo y no sobra ninguno.
+config = lua[L.LUA / "shared/LosNuestros/LN_Config.lua"]
+usados = {o for o, _ in ordenes} | {i for _, i in secciones} | set(re.findall(r'icono = "(\w+)"', config))
+interfaz = "\n".join(sin_comentarios(s) for f, s in lua.items() if "client" in f.parts)
+hay = {f.stem for f in (L.MOD / "media/ui/LosNuestros").glob("*.png")}
+pide(usados <= hay, f"faltan iconos: {sorted(usados - hay)}")
+usados |= {i for i in hay if f'"{i}"' in interfaz}
+pide(hay <= usados, f"iconos sin uso: {sorted(hay - usados)}")
+for nombre in re.findall(r'(?:dibujarIcono|medidor)\(\w+, "(\w+)"|crearBoton\("(\w+)"|icono = "(\w+)"', interfaz):
+    pide(next(filter(None, nombre)) in hay, f"icono inexistente: {nombre}")
+
+# Sandbox: igual que LN_Config.lua
+sandbox = lee(L.MOD / "media/sandbox-options.txt")
+decl = {m[1]: m[2] for m in re.finditer(r"option LosNuestros\.(\w+)\s*\{(.*?)\}", sandbox, re.S)}
+filas = re.findall(r'\{ id = "(\w+)", tipo = "(\w+)",(.*?)\}', config)
+pide(set(decl) == {f[0] for f in filas}, "sandbox-options.txt y LN_Config.lua no declaran lo mismo")
+for i, tipo, resto in filas:
+    d = decl.get(i, "")
+    valor = lambda k, t: (re.search(rf"\b{k} = (\w+)", t) or [None, None])[1]
+    pide(valor("type", d) == tipo and valor("default", d) == valor("defecto", resto), f"sandbox {i}: tipo o valor por defecto distinto")
+    pide((valor("min", d), valor("max", d), valor("numValues", d)) == (valor("min", resto), valor("max", resto), valor("opciones", resto)), f"sandbox {i}: límites distintos")
+    claves = [f"Sandbox_LosNuestros_{i}", f"Sandbox_LosNuestros_{i}_tooltip"]
+    claves += [f"Sandbox_LosNuestros_{i}_option{n}" for n in range(1, int(valor("opciones", resto) or 0) + 1)]
+    for k in claves:
+        pide(k in textos, f"falta el texto {k}")
+
+# Lua
+motor = shutil.which("lua5.1") or shutil.which("luajit")
+pide(motor, "falta lua5.1")
+if motor:
+    for f in lua:
+        r = subprocess.run([motor, "-e", f"assert(loadfile([[{f}]]))"], capture_output=True, text=True)
+        pide(r.returncode == 0, r.stderr.strip())
+    with tempfile.TemporaryDirectory() as tmp:
+        tabla = Path(tmp) / "textos.lua"
+        cadena = lambda s: '"' + s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
+        tabla.write_text("return {\n" + "".join(f"[{cadena(k)}]={cadena(v)},\n" for k, v in textos.items()) + "}", encoding="utf-8")
+        args = [motor, str(ROOT / "tests/prueba.lua"), str(L.LUA), str(tabla), str(ROOT / "tests")]
+        try:  # Con Steam se usa la lista real de NeatUI; en GitHub Actions, una simulada.
+            neat = L.carpeta_mod(deps["NeatUI_Framework"]["taller"], "NeatUI_Framework")
+            if neat:
+                args.append(str(neat / "media/lua/client/neatui_framework"))
+        except SystemExit:
+            pass
+        if len(sys.argv) > 1:  # tools/captura.py: archivo de trazos y página
+            args += ([""] if len(args) == 5 else []) + sys.argv[1:]
+        pide(subprocess.run(args).returncode == 0, "fallaron las pruebas de Lua")
+
+print("\n".join(errores) or "Todo correcto")
+sys.exit(1 if errores else 0)

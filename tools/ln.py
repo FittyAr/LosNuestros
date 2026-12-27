@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Herramienta de mantenimiento de Los Nuestros.
+
+  build      copia los textos en español a los idiomas aún sin traducir
+  contrato   comprueba que los mods base instalados conservan lo que usamos
+  install    copia el mod a la carpeta Zomboid/Workshop para probarlo
+
+Solo usa la biblioteca estándar.
+"""
+import argparse, os, re, shutil, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ITEM = ROOT / "workshop"
+MOD_ID = "LosNuestros"
+MOD = ITEM / "Contents/mods" / MOD_ID / "42.23"
+LUA = MOD / "media/lua"
+TR = LUA / "shared/Translate"
+GAME = "108600"
+# EN es el idioma de reserva del juego. Hasta que haya traducciones, lleva el español:
+# mejor eso que mostrar claves.
+COPIAS = ("EN",)
+
+
+def steam_libraries():
+    roots = [Path.home() / ".local/share/Steam", Path.home() / ".steam/steam", Path("C:/Program Files (x86)/Steam")]
+    found = []
+    for r in roots:
+        vdf = r / "steamapps/libraryfolders.vdf"
+        if vdf.is_file():
+            found += [Path(p.replace("\\\\", "/")) for p in re.findall(r'"path"\s+"([^"]+)"', vdf.read_text(errors="replace"))]
+    return list(dict.fromkeys(found))
+
+
+def workshop_dir():
+    if os.environ.get("PZ_WORKSHOP"):
+        return Path(os.environ["PZ_WORKSHOP"])
+    for lib in steam_libraries():
+        d = lib / "steamapps/workshop/content" / GAME
+        if d.is_dir() and any(d.iterdir()):
+            return d
+    sys.exit("No encuentro el contenido del Workshop. Define PZ_WORKSHOP.")
+
+
+def user_dir():
+    if os.environ.get("PZ_USER_DIR"):
+        return Path(os.environ["PZ_USER_DIR"])
+    cands = [Path.home() / "Zomboid"]
+    cands += [l / f"steamapps/compatdata/{GAME}/pfx/drive_c/users/steamuser/Zomboid" for l in steam_libraries()]
+    cands = [c for c in cands if (c / "console.txt").is_file()]
+    if not cands:
+        sys.exit("No encuentro la carpeta Zomboid. Define PZ_USER_DIR.")
+    return max(cands, key=lambda c: (c / "console.txt").stat().st_mtime)
+
+
+def dependencias():
+    """Lee LN_Dependencias.lua: {id: taller, minimo, obligatorio}."""
+    texto = (LUA / "shared/LosNuestros/LN_Dependencias.lua").read_text(encoding="utf-8")
+    fila = r'\{ id = "([^"]+)", taller = "(\d+)", nombre = "([^"]+)", minimo = "([^"]+)", probado = "([^"]+)", obligatorio = (true|false)'
+    return {m[1]: dict(taller=m[2], nombre=m[3], minimo=m[4], probado=m[5], obligatorio=m[6] == "true") for m in re.finditer(fila, texto)}
+
+
+def carpeta_mod(taller, mod_id):
+    """Carpeta de versión del mod original, buscada por id."""
+    for info in sorted((workshop_dir() / taller / "mods").glob("*/42*/mod.info"), reverse=True):
+        if re.search(rf"(?m)^id=\s*{re.escape(mod_id)}\s*$", info.read_text(encoding="utf-8", errors="replace")):
+            return info.parent
+    return None
+
+
+def rutas_contrato():
+    texto = (LUA / "shared/LosNuestros/LN_Contrato.lua").read_text(encoding="utf-8")
+    cuerpo = texto[texto.index("LN.CONTRATO"):]
+    return sorted(set(re.findall(r'"([A-Za-z.]+)"', cuerpo)))
+
+
+def definida(ruta, codigo):
+    """¿Algún archivo define LastOnesStanding.<ruta>? Resuelve los alias locales de cada archivo."""
+    *tabla, funcion = ruta.split(".")
+    for texto in codigo:
+        alias = {"LOS", "LastOnesStanding"}
+        for paso in tabla:
+            nuevos = set()
+            for a in alias:
+                nuevos.add(f"{a}.{paso}")
+                nuevos.update(re.findall(rf"(?m)^\s*{re.escape(a)}\.{paso}\s*=\s*([A-Za-z_]\w*)\s*$", texto))
+                nuevos.update(re.findall(rf"(?m)^\s*{re.escape(a)}\.{paso}\s*=\s*{re.escape(a)}\.{paso}\s+or\s+([A-Za-z_]\w*)", texto))
+                nuevos.update(re.findall(rf"(?m)^\s*local\s+(\w+)\s*=\s*{re.escape(a)}\.{paso}\b", texto))
+            alias = nuevos
+        for a in alias:
+            e = re.escape(a)
+            if re.search(rf"(?m)^\s*function\s+{e}\.{funcion}\s*\(|^\s*{e}\.{funcion}\s*=\s*\S", texto):
+                return True
+    return False
+
+
+def cmd_build():
+    for origen in sorted((TR / "ES").glob("*.json")):
+        for lang in COPIAS:
+            (TR / lang).mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(origen, TR / lang / origen.name)
+    print("Textos copiados a", ", ".join(COPIAS))
+
+
+def cmd_contrato():
+    codigo = []
+    for mod_id, d in dependencias().items():
+        carpeta = carpeta_mod(d["taller"], mod_id)
+        if not carpeta:
+            print(f"[{'!!' if d['obligatorio'] else '--'}] {d['nombre']}: no instalado")
+            continue
+        version = re.search(r"(?m)^modversion=(.*)$", (carpeta / "mod.info").read_text(encoding="utf-8", errors="replace"))
+        print(f"[OK] {d['nombre']}: {version[1].strip() if version else '?'} (probado {d['probado']})")
+        if mod_id.startswith("LastOnesStanding"):
+            codigo += [f.read_text(encoding="utf-8", errors="replace") for f in (carpeta / "media/lua").rglob("*.lua")]
+    rutas = rutas_contrato()
+    faltan = [r for r in rutas if not definida(r, codigo)]
+    for r in faltan:
+        print(f"[!!] Falta {r}")
+    print(f"{len(rutas) - len(faltan)} de {len(rutas)} funciones encontradas")
+    return bool(faltan)
+
+
+def cmd_install():
+    destino = user_dir() / "Workshop" / MOD_ID
+    contenido = destino / "Contents"
+    if contenido.exists():
+        # Solo se reemplaza lo que instaló esta herramienta.
+        if not (contenido / "mods" / MOD_ID).is_dir() or len(list((contenido / "mods").iterdir())) != 1:
+            sys.exit(f"{contenido} contiene otra cosa; no la toco")
+        shutil.rmtree(contenido)
+    destino.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(ITEM / "Contents", contenido)
+    for f in ("workshop.txt", "preview.png"):
+        if (ITEM / f).is_file():
+            shutil.copyfile(ITEM / f, destino / f)
+    print("Instalado en", destino)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("orden", choices=["build", "contrato", "install"])
+    sys.exit(globals()["cmd_" + ap.parse_args().orden]() or 0)

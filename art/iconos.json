@@ -1,0 +1,23 @@
+{
+    "integrantes": "account_group", "ajustes": "cog", "todos": "account_multiple_check",
+    "radio": "radio_handheld", "voz": "bullhorn", "sincontacto": "signal_off", "perdido": "help_circle",
+    "duerme": "sleep", "herida": "bandage", "sangra": "water_alert", "salud": "heart", "hambre": "food_drumstick",
+    "sed": "cup_water", "cansancio": "battery_low", "marcada": "checkbox_marked", "sinmarcar": "checkbox_blank_outline",
+    "abierta": "chevron_down", "cerrada": "chevron_right", "hora": "clock_outline", "rueda": "chart_donut",
+    "opacidad": "opacity", "refresco": "refresh", "aviso": "alert", "mods": "puzzle", "menos": "minus", "mas": "plus",
+
+    "mover": "walk", "buscar": "magnify", "base": "home", "oficio": "hammer_wrench", "combate": "sword_cross", "trato": "handshake",
+
+    "seguir": "shoe_print", "esperar": "hand_back_right", "vigilar": "eye", "patrullar": "map_marker_path",
+    "volver": "home_import_outline", "descansar": "sofa",
+    "registrar": "home_search", "explorar": "compass", "zona": "map_marker_radius", "distraer": "volume_high",
+    "tareas": "home_heart", "ordenar": "package_variant", "cocinar": "pot_steam", "agua": "water", "lena": "axe",
+    "tablas": "hand_saw", "tapiar": "window_shutter", "limpiar": "spray_bottle", "cuerpos": "skull", "enterrar": "shovel",
+    "cesped": "grass", "generador": "engine", "fregaderos": "water_pump",
+    "cultivar": "sprout", "animales": "cow", "vehiculos": "car_wrench", "coser": "tshirt_crew", "trampas": "rabbit",
+    "pescar": "fish", "fabricar": "hammer",
+    "retirada": "run_fast", "conmigo": "flag", "fuego": "pistol", "altofuego": "cancel", "objetivo": "target",
+    "despejar": "arrow_expand_horizontal", "retaguardia": "shield_account", "agacharse": "arrow_down_bold", "levantarse": "arrow_up_bold",
+    "formar": "account_multiple", "linea": "dots_horizontal", "alerta": "alarm_light", "sigilo": "volume_off", "relajarse": "emoticon_happy",
+    "informe": "clipboard_text", "intercambiar": "swap_horizontal", "darradio": "radio_tower"
+}

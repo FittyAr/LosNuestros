@@ -1,0 +1,13 @@
+name=Los Nuestros
+id=LosNuestros
+description=Dirige a tu comunidad desde un panel: quién es cada uno, cómo está y qué hace. Órdenes a uno, a varios o a todos, de viva voz o por radio. <LINE> <LINE> Se apoya en Last Ones Standing y en su complemento Enhanced. Solo para un jugador.
+author=FittyAr
+modversion=0.2.0
+versionMin=42.23
+category=features
+poster=poster.png
+icon=icon.png
+url=https://github.com/FittyAr/LosNuestros
+require=\NeatUI_Framework,\LastOnesStanding1993,\LastOnesStandingEnhancedAddon
+loadModAfter=\NeatUI_Framework,\LastOnesStanding1993,\LastOnesStandingEnhancedAddon,\KnoxDominion,\LastOnesStandingKnoxDominion,\LastOnesStandingES
+incompatible=\Bandits2

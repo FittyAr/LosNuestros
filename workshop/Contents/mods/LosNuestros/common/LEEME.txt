@@ -1,0 +1,1 @@
+Esta carpeta debe existir para que el juego reconozca el mod. No la borres.

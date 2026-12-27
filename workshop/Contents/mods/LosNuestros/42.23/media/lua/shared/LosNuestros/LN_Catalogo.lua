@@ -1,0 +1,86 @@
+-- Catálogo de órdenes: solo datos. El panel las lista y LN.Ordenes las ejecuta.
+-- Añadir una orden es añadir una fila, su icono y su texto.
+--   via      cómo se ejecuta (ver LN.Ordenes)
+--   kind     nombre de la orden en LOS
+--   resulta  nombre con el que queda anotada, si es distinto
+--   parte    grupo de LN.CONTRATO que necesita
+--   cuantos  "varios" (por defecto), "uno", "unoOTodos" o "todos"
+--   cerca    exige que la persona esté presente
+
+require "LosNuestros/LN_Nucleo"
+
+local Catalogo = {}
+LN.Catalogo = Catalogo
+
+Catalogo.SECCIONES = {
+    { id = "mover", icono = "mover" },
+    { id = "buscar", icono = "buscar" },
+    { id = "base", icono = "base" },
+    { id = "oficio", icono = "oficio" },
+    { id = "combate", icono = "combate" },
+    { id = "trato", icono = "trato" },
+}
+
+Catalogo.ORDENES = {
+    { id = "seguir", seccion = "mover", via = "orden", kind = "follow" },
+    { id = "esperar", seccion = "mover", via = "orden", kind = "wait" },
+    { id = "vigilar", seccion = "mover", via = "orden", kind = "keep" },
+    { id = "patrullar", seccion = "mover", via = "orden", kind = "patrol" },
+    { id = "volver", seccion = "mover", via = "base", kind = "chores", parte = "base" },
+    { id = "descansar", seccion = "mover", via = "descanso", parte = "descanso" },
+
+    { id = "registrar", seccion = "buscar", via = "orden", kind = "house", parte = "casa", cerca = true },
+    { id = "explorar", seccion = "buscar", via = "orden", kind = "explore", resulta = "scavenge" },
+    { id = "zona", seccion = "buscar", via = "ventana", kind = "area", resulta = "expedition", parte = "zona", cuantos = "uno" },
+    { id = "distraer", seccion = "buscar", via = "ventana", kind = "distract", parte = "distraer", cuantos = "uno" },
+
+    { id = "tareas", seccion = "base", via = "orden", kind = "chores" },
+    { id = "ordenar", seccion = "base", via = "orden", kind = "tidy" },
+    { id = "cocinar", seccion = "base", via = "orden", kind = "cook" },
+    { id = "agua", seccion = "base", via = "orden", kind = "water" },
+    { id = "lena", seccion = "base", via = "orden", kind = "wood" },
+    { id = "tablas", seccion = "base", via = "orden", kind = "planks" },
+    { id = "tapiar", seccion = "base", via = "orden", kind = "barricade" },
+    { id = "limpiar", seccion = "base", via = "orden", kind = "clean" },
+    { id = "cuerpos", seccion = "base", via = "orden", kind = "bodies" },
+    { id = "enterrar", seccion = "base", via = "orden", kind = "bury" },
+    { id = "cesped", seccion = "base", via = "orden", kind = "grass" },
+    { id = "generador", seccion = "base", via = "orden", kind = "upkeep" },
+    { id = "fregaderos", seccion = "base", via = "orden", kind = "plumb" },
+
+    { id = "cultivar", seccion = "oficio", via = "orden", kind = "farm" },
+    { id = "animales", seccion = "oficio", via = "orden", kind = "animals" },
+    { id = "vehiculos", seccion = "oficio", via = "orden", kind = "mechanic" },
+    { id = "coser", seccion = "oficio", via = "orden", kind = "tailor" },
+    { id = "trampas", seccion = "oficio", via = "orden", kind = "trapper" },
+    { id = "pescar", seccion = "oficio", via = "orden", kind = "fish" },
+    { id = "fabricar", seccion = "oficio", via = "ventana", kind = "craft", parte = "fabricar", cuantos = "uno" },
+
+    { id = "retirada", seccion = "combate", via = "grito", kind = "fallback", parte = "combate", cuantos = "unoOTodos" },
+    { id = "conmigo", seccion = "combate", via = "grito", kind = "onme", parte = "combate", cuantos = "unoOTodos" },
+    { id = "fuego", seccion = "combate", via = "grito", kind = "fire", parte = "combate", cuantos = "unoOTodos" },
+    { id = "altofuego", seccion = "combate", via = "grito", kind = "hold", parte = "combate", cuantos = "unoOTodos" },
+    { id = "objetivo", seccion = "combate", via = "grito", kind = "help", parte = "combate", cuantos = "unoOTodos" },
+    { id = "despejar", seccion = "combate", via = "grito", kind = "clear", parte = "combate", cuantos = "unoOTodos" },
+    { id = "retaguardia", seccion = "combate", via = "grito", kind = "backs", parte = "combate", cuantos = "unoOTodos" },
+    { id = "agacharse", seccion = "combate", via = "grito", kind = "down", parte = "combate", cuantos = "unoOTodos" },
+    { id = "levantarse", seccion = "combate", via = "grito", kind = "up", parte = "combate", cuantos = "unoOTodos" },
+    { id = "formar", seccion = "combate", via = "grito", kind = "formup", parte = "combate", cuantos = "todos" },
+    { id = "linea", seccion = "combate", via = "grito", kind = "line", parte = "combate", cuantos = "todos" },
+    { id = "alerta", seccion = "combate", via = "grito", kind = "ready", parte = "combate", cuantos = "todos" },
+    { id = "sigilo", seccion = "combate", via = "grito", kind = "quiet", parte = "combate", cuantos = "todos" },
+    { id = "relajarse", seccion = "combate", via = "grito", kind = "ease", parte = "combate", cuantos = "todos" },
+
+    { id = "informe", seccion = "trato", via = "informe", parte = "informe" },
+    { id = "intercambiar", seccion = "trato", via = "ventana", parte = "intercambiar", cuantos = "uno", cerca = true },
+    { id = "darradio", seccion = "trato", via = "radio", parte = "darRadio", cuantos = "uno", cerca = true },
+}
+
+Catalogo.porId = {}
+for _, o in ipairs(Catalogo.ORDENES) do
+    o.cuantos = o.cuantos or "varios"
+    o.icono = o.icono or o.id
+    Catalogo.porId[o.id] = o
+end
+
+return Catalogo

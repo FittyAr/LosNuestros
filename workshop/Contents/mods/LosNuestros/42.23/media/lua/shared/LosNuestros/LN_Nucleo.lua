@@ -1,0 +1,77 @@
+-- Los Nuestros: espacio de nombres, registro y ejecución protegida.
+-- Los literales van sin acentos: el compilador Lua del juego daña los caracteres
+-- que no son ASCII. Todo texto visible vive en Translate/ES/*.json.
+
+LN = LN or {}
+LN.ID = "LosNuestros"
+LN.VERSION = "0.2.0"
+
+local ARCHIVO = "LosNuestros.log"
+-- El almacén pertenece al mod que lo pide: hay que pedirlo al cargar este archivo.
+local almacen = getModStorage and getModStorage() or nil
+local iniciado = false
+
+local function escribir(linea)
+    if not almacen then return end
+    local ok = pcall(function()
+        local w = iniciado and almacen:appender(ARCHIVO) or almacen:writer(ARCHIVO)
+        iniciado = true
+        w:write(linea .. "\r\n")
+        w:close()
+    end)
+    if not ok then
+        almacen = nil
+        print("[LN] WARN  No se puede escribir " .. ARCHIVO .. "; sigo solo en console.txt")
+    end
+end
+
+local function registrar(nivel, fmt, ...)
+    local ok, msg = pcall(string.format, fmt, ...)
+    if not ok then msg = tostring(fmt) end
+    local linea = "[LN] " .. nivel .. (nivel == "ERROR" and " " or "  ") .. msg
+    print(linea)
+    escribir(linea)
+end
+
+function LN.info(fmt, ...) registrar("INFO", fmt, ...) end
+function LN.aviso(fmt, ...) registrar("WARN", fmt, ...) end
+function LN.error(fmt, ...) registrar("ERROR", fmt, ...) end
+
+local vistos = {}
+--- Registra un fallo una sola vez por clave (para código que corre a cada instante).
+function LN.unaVez(clave, fmt, ...)
+    if vistos[clave] then return end
+    vistos[clave] = true
+    registrar("ERROR", fmt, ...)
+end
+
+--- Ejecuta fn sin que un fallo nuestro afecte al juego ni a los mods base.
+-- Devuelve ok y hasta tres resultados. Cada fallo distinto se registra una vez.
+function LN.intentar(que, fn, ...)
+    local ok, a, b, c = pcall(fn, ...)
+    if not ok then
+        LN.unaVez(que .. tostring(a), "%s: %s", que, tostring(a))
+        return false, nil
+    end
+    return true, a, b, c
+end
+
+--- Texto traducido por clave corta: LN.T("Panel_Titulo") -> IGUI_LosNuestros_Panel_Titulo.
+function LN.T(clave, ...)
+    return getText("IGUI_LosNuestros_" .. clave, ...)
+end
+
+--- Como LN.T, pero devuelve nil si la clave no existe.
+function LN.TO(clave)
+    return getTextOrNull("IGUI_LosNuestros_" .. clave)
+end
+
+--- Copia profunda de datos simples.
+function LN.copiar(v)
+    if type(v) ~= "table" then return v end
+    local t = {}
+    for k, x in pairs(v) do t[k] = LN.copiar(x) end
+    return t
+end
+
+return LN

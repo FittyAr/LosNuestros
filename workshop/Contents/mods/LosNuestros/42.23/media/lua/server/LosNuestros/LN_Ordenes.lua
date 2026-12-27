@@ -1,0 +1,161 @@
+-- Decide qué órdenes se pueden dar a la selección y las ejecuta.
+
+require "LosNuestros/LN_Nucleo"
+require "LosNuestros/LN_Catalogo"
+require "LosNuestros/LN_Config"
+require "LosNuestros/LN_Puente"
+
+local Ordenes = {}
+LN.Ordenes = Ordenes
+
+-- Cada vía recibe (orden, ids, jugador, vias) y devuelve
+-- cuántos la recibieron y el texto del primer rechazo.
+local VIAS = {}
+
+local function unoPorUno(ids, fn)
+    local n, rechazo = 0, nil
+    for _, id in ipairs(ids) do
+        -- Con UnaVoz solo contesta el primero que la acepta.
+        local callado = n > 0 and LN.Config.valor("UnaVoz")
+        local ok, hecho, linea = LN.intentar("Orden a " .. tostring(id), fn, id, callado)
+        if ok and hecho then n = n + 1 else rechazo = rechazo or linea end
+    end
+    return n, rechazo
+end
+
+function VIAS.orden(o, ids, jugador, vias)
+    local hora = LN.Config.horaRegreso()
+    return unoPorUno(ids, function(id, callado)
+        return LN.Puente.ordenar(id, jugador, vias[id], o.kind, callado, hora)
+    end)
+end
+
+function VIAS.base(o, ids, jugador, vias)
+    local conContacto, sin = {}, {}
+    for _, id in ipairs(ids) do table.insert(vias[id] and conContacto or sin, id) end
+    local n = 0
+    if #conContacto > 0 and LN.Puente.aLaBase(conContacto, jugador) then n = #conContacto end
+    local m, rechazo = unoPorUno(sin, function(id, callado)
+        return LN.Puente.ordenar(id, jugador, nil, o.kind, callado)
+    end)
+    return n + m, rechazo
+end
+
+function VIAS.grito(o, ids, jugador)
+    local uno = #ids == 1 and o.cuantos ~= "todos" and ids[1] or nil
+    return LN.Puente.gritar(jugador, o.kind, uno) and #ids or 0
+end
+
+function VIAS.descanso(_, ids, jugador, vias)
+    return unoPorUno(ids, function(id, callado) return LN.Puente.descansar(id, jugador, vias[id], callado) end)
+end
+
+function VIAS.informe(_, ids, jugador, vias)
+    return unoPorUno(ids, function(id) return LN.Puente.informe(id, jugador, vias[id]) end)
+end
+
+function VIAS.radio(_, ids, jugador)
+    return unoPorUno(ids, function(id) return LN.Puente.darRadio(id, jugador) end)
+end
+
+function VIAS.ventana(o, ids, _, vias)
+    return unoPorUno(ids, function(id) return LN.Puente.abrir(o.id, id, vias[id]) end)
+end
+
+Ordenes.VIAS = VIAS
+
+-- Vías que valen para alguien lejano (sin cuerpo en el mundo) si no se exige contacto.
+local SIN_CUERPO = { orden = true, base = true }
+
+local function porCantidad(o, n, total)
+    if n == 0 then return "sinSeleccion" end
+    if o.cuantos == "uno" and n ~= 1 then return "soloUno" end
+    if o.cuantos == "todos" and n ~= total then return "soloTodos" end
+    if o.cuantos == "unoOTodos" and n ~= 1 and n ~= total then return "unoOTodos" end
+    return nil
+end
+
+local function porPersona(o, p, exigir)
+    if p.perdido then return "perdido" end
+    if o.cerca and p.via ~= "voz" then return "lejos" end
+    if not p.via then
+        if exigir or o.via == "grito" then return p.motivo or "lejos" end
+        if not p.presente and not (SIN_CUERPO[o.via] and o.kind ~= "house") then return "lejos" end
+    end
+    if o.via == "descanso" and not p.presente then return "lejos" end
+    if (o.via == "orden" or o.via == "ventana") and LN.Puente.esMenorPara(p.id, o.kind) then return "menor" end
+    return nil
+end
+
+--- Qué pasa si se da la orden a estas personas (copias de Puente.integrante).
+-- Devuelve { ok, motivo, pueden = { ids } }. motivo: el que bloquea, o el del
+-- primero que se queda fuera cuando solo pueden algunos.
+function Ordenes.evaluar(o, personas, total, exigir)
+    if not LN.Puente.tiene(o.parte) then return { ok = false, motivo = "noDisponible", pueden = {} } end
+    local motivo = porCantidad(o, #personas, total) or LN.Puente.falta(o)
+    if motivo then return { ok = false, motivo = motivo, pueden = {} } end
+    local pueden = {}
+    for _, p in ipairs(personas) do
+        local no = porPersona(o, p, exigir)
+        if no then motivo = motivo or no else pueden[#pueden + 1] = p.id end
+    end
+    return { ok = #pueden > 0, motivo = motivo, pueden = pueden }
+end
+
+--- Da la orden. Devuelve { ok, enviados, pedidos, motivo, texto }.
+function Ordenes.dar(idOrden, ids, jugador)
+    local o = LN.Catalogo.porId[idOrden]
+    if not o or type(ids) ~= "table" then return { ok = false, motivo = "noDisponible" } end
+    if not jugador or jugador:isDead() or jugador:isAsleep() then return { ok = false, motivo = "noPuedes" } end
+    local miembros, pedido = LN.Puente.miembros(), {}
+    for _, id in ipairs(ids) do pedido[id] = true end
+    local personas, vias = {}, {}
+    -- Se recorre el grupo, no lo recibido: así nadie ajeno puede colarse.
+    for _, id in ipairs(miembros) do
+        local p = pedido[id] and LN.Puente.integrante(id, jugador)
+        if p then
+            personas[#personas + 1] = p
+            vias[id] = p.via
+        end
+    end
+    -- Contesta el más cercano.
+    table.sort(personas, function(a, b)
+        local x, y = a.distancia or 1e9, b.distancia or 1e9
+        if x ~= y then return x < y end
+        return tostring(a.id) < tostring(b.id)
+    end)
+    local e = Ordenes.evaluar(o, personas, #miembros, LN.Config.valor("ExigirContacto"))
+    if not e.ok then return { ok = false, motivo = e.motivo, enviados = 0, pedidos = #personas } end
+    local n, rechazo = VIAS[o.via](o, e.pueden, jugador, vias)
+    LN.info("Orden %s: %d de %d", o.id, n, #personas)
+    return {
+        ok = n > 0, enviados = n, pedidos = #personas, texto = rechazo,
+        motivo = n < #personas and (e.motivo or "rechazada") or nil,
+    }
+end
+
+--- Lo que muestra el panel: integrantes y estado de cada orden para la selección.
+function Ordenes.panel(ids, jugador)
+    local elegido, integrantes, seleccion = {}, {}, {}
+    for _, id in ipairs(ids or {}) do elegido[id] = true end
+    for _, id in ipairs(LN.Puente.miembros()) do
+        local ok, p = LN.intentar("Leer integrante", LN.Puente.integrante, id, jugador)
+        if ok and p then
+            integrantes[#integrantes + 1] = p
+            if elegido[id] then seleccion[#seleccion + 1] = p end
+        end
+    end
+    local exigir, ordenes = LN.Config.valor("ExigirContacto"), {}
+    for _, o in ipairs(LN.Catalogo.ORDENES) do
+        local ok, e = LN.intentar("Evaluar " .. o.id, Ordenes.evaluar, o, seleccion, #integrantes, exigir)
+        e = ok and e or { ok = false, motivo = "noDisponible", pueden = {} }
+        local actual, anotada = 0, o.resulta or o.kind
+        if o.via == "orden" or o.via == "ventana" then
+            for _, p in ipairs(seleccion) do if p.orden == anotada then actual = actual + 1 end end
+        end
+        ordenes[o.id] = { ok = e.ok, motivo = e.motivo, pueden = #e.pueden, de = #seleccion, actual = actual }
+    end
+    return { integrantes = integrantes, ordenes = ordenes }
+end
+
+return Ordenes

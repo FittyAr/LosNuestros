@@ -1,0 +1,42 @@
+-- Frontera entre la interfaz y la lógica (patrón Comando).
+-- La interfaz pide por nombre y con datos simples; la lógica valida, ejecuta y
+-- devuelve una copia. Con multijugador, solo cambiaría este archivo.
+
+require "LosNuestros/LN_Nucleo"
+
+local Canal = {}
+LN.Canal = Canal
+
+local servicios = {}
+
+local function simple(v)
+    local t = type(v)
+    if t == "table" then
+        for k, x in pairs(v) do
+            if not (simple(k) and simple(x)) then return false end
+        end
+        return true
+    end
+    return t == "nil" or t == "string" or t == "number" or t == "boolean"
+end
+Canal.esSimple = simple
+
+--- Registra quién atiende un pedido. fn(datos, jugador) -> datos simples.
+function Canal.atender(nombre, fn)
+    servicios[nombre] = fn
+end
+
+--- Envía un pedido y devuelve la respuesta, o nil si no se pudo atender.
+function Canal.pedir(nombre, datos)
+    local fn = servicios[nombre]
+    if not fn then return nil end
+    if not simple(datos) then
+        LN.unaVez("canal" .. nombre, "Pedido %s con datos que no son simples", nombre)
+        return nil
+    end
+    local ok, r = LN.intentar("Pedido " .. nombre, fn, LN.copiar(datos) or {}, getSpecificPlayer(0))
+    if not ok then return nil end
+    return LN.copiar(r)
+end
+
+return Canal

@@ -1,0 +1,50 @@
+VERSION = 1,
+
+option LosNuestros.ExigirContacto
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_ExigirContacto,
+}
+
+option LosNuestros.UnaVoz
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_UnaVoz,
+}
+
+option LosNuestros.HoraRegreso
+{
+    type = enum, numValues = 6, default = 1,
+    page = LosNuestros, translation = LosNuestros_HoraRegreso,
+    valueTranslation = LosNuestros_HoraRegreso,
+}
+
+option LosNuestros.OcultarRuedas
+{
+    type = boolean, default = false,
+    page = LosNuestros, translation = LosNuestros_OcultarRuedas,
+}
+
+option LosNuestros.BotonPantalla
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_BotonPantalla,
+}
+
+option LosNuestros.Opacidad
+{
+    type = integer, min = 40, max = 100, default = 90,
+    page = LosNuestros, translation = LosNuestros_Opacidad,
+}
+
+option LosNuestros.Refresco
+{
+    type = integer, min = 1, max = 10, default = 2,
+    page = LosNuestros, translation = LosNuestros_Refresco,
+}
+
+option LosNuestros.AvisarDependencias
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AvisarDependencias,
+}

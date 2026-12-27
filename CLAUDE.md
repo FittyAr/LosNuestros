@@ -1,0 +1,83 @@
+# Los Nuestros
+
+Mod de Project Zomboid (solo Build 42.23 o posterior, un jugador). Una comunidad de aliados que se
+dirige desde un panel. Se apoya en *Last Ones Standing* (LOS) y *Last Ones Standing: Enhanced*,
+que ponen la inteligencia de los personajes. Aquí van el panel, las órdenes, los roles, la
+búsqueda por tipo, las misiones y los vehículos.
+
+## Comandos
+
+| Comando | Para qué |
+|---|---|
+| `python3 tests/run.py` | Todas las pruebas. Obligatorio antes de cada commit |
+| `python3 tools/ln.py contrato` | Comprueba que los mods instalados conservan las funciones que usamos |
+| `python3 tools/ln.py build` | Copia los textos ES a los idiomas sin traducir. Tras tocar `Translate/ES` |
+| `python3 tools/ln.py install` | Copia el mod a `Zomboid/Workshop/LosNuestros` para probarlo |
+| `python3 tools/art.py` | Regenera iconos y póster (Pillow, fontTools y una Nerd Font) |
+| `python3 tools/captura.py salida.png [ajustes]` | Dibuja el panel sin abrir el juego |
+| `python3 tools/publish.py` | Ensayo de publicación en el Workshop. Solo publica con `--confirmar` |
+
+## Reglas de trabajo
+
+- Todo en español: interfaz, documentación, comentarios, commits e identificadores propios. Español
+  neutro; nada de «vosotros», «vos» ni «coger».
+- Commit y push a `main` con cada cambio terminado y probado.
+- **No publicar en el Workshop** salvo petición expresa.
+- No copiar código ni texturas de otros mods. Se usan sus funciones con el mod instalado.
+- No tocar las partidas ni la lista de mods del usuario.
+- Decir con claridad qué no se ha probado dentro del juego.
+
+## Arquitectura
+
+```
+workshop/Contents/mods/LosNuestros/42.23/media/lua/
+  shared/LosNuestros/  LN_Nucleo (registro, LN.intentar, LN.T)   LN_Version   LN_Estado (datos guardados)
+                       LN_Config (ajustes)   LN_Dependencias   LN_Contrato   LN_Catalogo   LN_Canal
+  server/LosNuestros/  LN_Puente (adaptador)   LN_Ordenes (validar y ejecutar)   LN_Arranque (servicios)
+  client/LosNuestros/  LN_Tema   LN_Componentes   LN_FilasComunidad   LN_FilasAjustes   LN_Panel   LN_Aviso   LN_Entrada
+```
+
+- **Adaptador.** Solo `LN_Puente.lua` toca LOS, Enhanced o Knox Dominion. Toda función suya que
+  se use va también en `LN_Contrato.lua`; si falta, se desactiva solo esa parte.
+- **Comando.** La interfaz pide por `LN.Canal.pedir(nombre, datos simples)` y recibe copias. No lee
+  ni escribe estado. Es lo que permitiría un multijugador: `tests/run.py` falla si se incumple.
+- **Catálogo como datos.** Añadir una orden es añadir una fila en `LN_Catalogo.lua`, su icono en
+  `art/iconos.json` y sus textos `Orden_` y `Ayuda_`.
+- **Estado.** Solo `LN_Estado.lua` toca `ModData`. Un cambio de formato sube `ESQUEMA` y añade su migración.
+- **Ajustes.** `LN_Config.lua`, `sandbox-options.txt` y `Sandbox.json` declaran lo mismo. Prioridad:
+  partida, sandbox, valor por defecto.
+
+## Trampas del juego
+
+- **Nada que no sea ASCII en un literal `.lua`**: el compilador del juego lo daña. Los textos van en
+  `Translate/ES/*.json`. En los comentarios sí se puede.
+- Lua es Kahlua (5.1 recortado): sin `io`, `os.execute` ni `debug`.
+- `getModStorage()` se pide al cargar el archivo, no después.
+- Orden de carga: `shared`, `client` y, al entrar en la partida, `server`. Un archivo de `client` no
+  puede usar NeatUI ni `LN.Puente` mientras se carga, solo dentro de funciones.
+- `common/` no puede estar vacía.
+- LOS apenas cambia su `modversion`: la versión real es `LastOnesStanding.VERSION`.
+- LOS se apaga en multijugador (`LOS.mpOff`); este mod también.
+- `Bandits2` es incompatible: LOS usa otro sistema de personajes.
+
+## Versiones
+
+Semántico: MAYOR rompe partidas, MENOR añade, PARCHE corrige. Al cambiarla: `mod.info`,
+`LN.VERSION`, `CHANGELOG.md` y etiqueta `vX.Y.Z`. De los mods base se exige un mínimo, nunca un
+máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.lua`.
+
+## Hoja de ruta
+
+| Versión | Contenido |
+|---|---|
+| 0.2.0 | Base del proyecto, panel, órdenes, voz y radio |
+| 0.3.0 | Roles al reclutar, reasignables, traducidos a prioridades de Enhanced (`A.setPriority`) |
+| 0.4.0 | Búsqueda por categorías, objetos concretos y cantidades |
+| 0.5.0 | Base autónoma: asignación, turnos y reservas mínimas |
+| 0.6.0 | Misiones de grupo desde el mapa |
+| 0.7.0 | Vehículos en las misiones. Empieza con una prueba técnica |
+| 0.8.0 | Integración opcional con Knox Dominion |
+| 1.0.0 | Equilibrio, rendimiento, guía en el juego y ficha del Workshop |
+| 1.1.0 | Otros idiomas |
+
+Para trabajar en la interfaz, usa la skill `pz-neatui`.

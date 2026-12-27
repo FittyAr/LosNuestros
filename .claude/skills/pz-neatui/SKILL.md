@@ -1,0 +1,51 @@
+---
+name: pz-neatui
+description: Crear o cambiar la interfaz de Los Nuestros dentro de Project Zomboid (paneles, filas, botones, iconos, ajustes) con NeatUI Framework. Úsala antes de tocar media/lua/client o los iconos.
+---
+
+# Interfaz con NeatUI en Project Zomboid 42.23
+
+## Antes de escribir
+
+1. Mira si basta con una fila nueva: `LN_FilasComunidad.lua`, `LN_FilasAjustes.lua`.
+2. Los datos se piden con `LN.Canal.pedir`. Si falta un dato, se añade en `LN_Ordenes.lua` o
+   `LN_Puente.lua`, nunca en el cliente.
+3. Al terminar: `python3 tests/run.py` y `python3 tools/captura.py salida.png`, y mira la imagen.
+
+## Piezas
+
+| Pieza | Uso |
+|---|---|
+| `LN.UI.Lista.crear(padre, altoFila)` | Lista con desplazamiento sobre `NIVirtualScrollView` |
+| `LN.UI.Lista.colocar(l, x, y, w, h)` | Mover o cambiar de tamaño; crea las filas que falten |
+| `l:setDataSource(filas, true)` | Datos. El `true` es necesario: sin él no se repintan las filas visibles |
+| Fila `{ dibujar, pulsar, ayuda }` | `dibujar(f, dato, encima)`, `pulsar(dato, x, ancho)`; `ayuda` sale al pie |
+| `LN.UI.Boton:new(icono, texto, fn)` | Botón con icono y texto |
+| `NI_SquareButton:new(x, y, lado, textura, destino, fn)` | Botón cuadrado de NeatUI |
+| `LN.Tema.panel(ui, LN.Tema.TEX.x, x, y, w, h, color, alfa)` | Fondo redondeado |
+| `LN.Tema.texto` / `textoDerecha` | Texto recortado al ancho; devuelven lo que ocupa |
+| `LN.Tema.dibujarIcono(ui, nombre, x, y, lado, color)` | Icono propio, teñido |
+| `LN.Tema.medidor(ui, icono, x, y, ancho, 0..1)` | Barra con icono |
+
+## Reglas
+
+- Medidas siempre a partir de `Tema.FH` (alto de letra): el jugador puede cambiar el tamaño.
+- Colores de `Tema.COLOR`. Verde es acción o bien, amarillo parcial, rojo problema, azul radio.
+- El color nunca va solo: acompáñalo de icono o texto.
+- **Todo elemento lleva icono.** Se añade en `art/iconos.json` (nombre de Material Design Icons) y
+  se genera con `tools/art.py`. Son blancos de 64 px y se tiñen al dibujar.
+- Una orden que no se puede dar se muestra apagada y con el motivo; no se esconde.
+- Órdenes en imperativo y breves («Trae agua»); la explicación, en la ayuda.
+
+## Trampas
+
+- `drawRect` y `drawTextureScaled` reciben **alfa, r, g, b**; `drawText`, **r, g, b, alfa**.
+- El fondo se pinta en `prerender` (debajo de los hijos) y lo de encima en `render`.
+- Cada `setStencilRect` necesita su `clearStencilRect`, también con la ventana plegada.
+- `NinePatchTexture:render` usa coordenadas de pantalla: suma `getAbsoluteX/Y`.
+- Instancia la lista (`initialise`, `instantiate`) antes de configurarla o duplicará filas.
+- `initialise()` vacía los hijos: llámalo antes de `addChild`.
+- Los archivos de `LosNuestros` cargan antes que los de `neatui_framework`: usa `NI*` y `NeatTool`
+  solo dentro de funciones.
+- No guardes una textura que salió `nil`: puede no estar lista al arrancar.
+- `getText` interpreta `%`: evita el signo suelto en los textos.
