@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.0.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.1.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -57,7 +57,11 @@ en la base para que guarden lo que traen; sin él, vuelven cuando no pueden carg
 
 ![Página de la base](docs/img/base.png)
 
-Marca la base y el almacén con el menú de Last Ones Standing. Después, en «Base», asigna quién vive en
+Marca la base y el almacén con el menú de Last Ones Standing. Nadie trabaja mientras te siga: en «Quién
+trabaja» ves qué hace cada uno y, con un clic, lo pones a ello. Ahí mismo marcas el vehículo que deben
+vaciar y ves si la cocina está lista. En «Ajustes» decides si pueden tocar las luces.
+
+En «Base» asigna también quién vive en
 ella, su turno y el mínimo que quieres de cada cosa. Cuando falte algo saldrá alguien a buscarlo, con el
 horario, la salud y la gente que se queda que fijes en «Ajustes». Lo guardado se cuenta cuando estás a
 menos de 60 casillas; lejos vale la última cuenta más lo que hayan traído.

@@ -80,6 +80,19 @@ option LosNuestros.CargarMaletero
     page = LosNuestros, translation = LosNuestros_CargarMaletero,
 }
 
+option LosNuestros.LucesBase
+{
+    type = enum, numValues = 3, default = 1,
+    page = LosNuestros, translation = LosNuestros_LucesBase,
+    valueTranslation = LosNuestros_LucesBase,
+}
+
+option LosNuestros.RolAlTrabajo
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_RolAlTrabajo,
+}
+
 option LosNuestros.ReservasAuto
 {
     type = boolean, default = true,

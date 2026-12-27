@@ -55,6 +55,8 @@ local function buscar(prueba)
     return nil
 end
 
+Puente.buscarCoche, Puente.nombreCoche = buscar, nombre
+
 --- El coche de un viaje, si está cargado en el mundo.
 local function real(viaje) return buscar(function(v) return v:getKeyId() == viaje.clave and v:getScriptName() == viaje.modelo end) end
 

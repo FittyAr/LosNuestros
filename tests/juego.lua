@@ -56,7 +56,7 @@ Keyboard = { KEY_F7 = 65, KEY_F9 = 67, KEY_CAPITAL = 58, KEY_ESCAPE = 1, KEY_1 =
 function getKeyName(k) return ({ [65] = "F7", [67] = "F9", [58] = "CAPITAL" })[k] or tostring(k) end
 Perks = setmetatable({}, { __index = function(_, k) return k end })
 function ZombRand(n) return math.min(n - 1, J.azar or 0) end
-function instanceof(o, que) return o ~= nil and o ~= false and que ~= "Food" and (que ~= "HandWeapon" or not o.clase or o.clase == "melee") end
+function instanceof(o, que) if o and o.es then return o.es == que end return o ~= nil and o ~= false and que ~= "Food" and que ~= "IsoStove" and (que ~= "HandWeapon" or not o.clase or o.clase == "melee") end
 function getGameTime() return { getWorldAgeHours = function() return J.hora or 100 end, getHour = function() return (J.hora or 100) % 24 end } end
 function getCell() return { getZombieList = function() return J.lista(J.zombis or {}) end, getGridSquare = function(_, x) return math.abs(x) <= 70 and {} or nil end } end
 --- Un vehículo aparcado. Se conduce "solo": la prueba dice cuándo llega o se pierde de vista.
@@ -71,7 +71,7 @@ function J.coche(id, x, datos)
     local partes = {
         GasTank = parte("GasTank", { getContainerContentAmount = function() return v.litros end, getContainerCapacity = function() return 40 end }), Engine = parte("Engine"),
         Battery = parte("Battery", { getInventoryItem = function() return { getCurrentUsesFloat = function() return 0.8 end } end }),
-        TruckBed = parte("TruckBed", { getItemContainer = function() return { getCapacity = function() return datos.cabe or 50 end } end }),
+        TruckBed = parte("TruckBed", { getItemContainer = function() return { getCapacity = function() return datos.cabe or 50 end, getItems = function() return J.lista(v.maletero) end } end }),
     }
     local orden = { partes.GasTank, partes.Engine, partes.Battery, partes.TruckBed }
     local m = {
@@ -214,6 +214,14 @@ function J.mods()
     L.datos = { searched = { player = {} }, searchedPlaces = { player = {} } }
     L.Storage = { typeOf = function(it) return it.clase end, hauling = function() return L.almacen end, anyStore = function() return L.almacen end,
         eachStore = function(f) if L.guardado then f(L.guardado) return 1 end return 0 end }
+    L.partes, L.marcados, L.ocio, L.ajustes = { { x1 = 0, y1 = 0, x2 = 20, y2 = 20 } }, {}, {}, { autoRoomLights = true, autoLightsOff = true }
+    L.Storage.base = function() return L.base and { parts = L.partes } or nil end
+    L.Storage.containers = function() return L.crudos and { { c = { getFirstEvalRecurse = function(_, f) for _, it in ipairs(L.crudos) do if f(it) then return it end end end } } } or {} end
+    L.Storage.trunkPart = function(v) return v:getPartById("TruckBed") end
+    L.Storage.isCar = function(v) return L.marcados[v:getId()] == true end
+    L.Storage.setCar = function(v) if L.marcados[v:getId()] then return false end L.marcados[v:getId()] = true return true end
+    L.Storage.clearCar = function(v) L.marcados[v:getId()] = nil end
+    L.eachSquare = function(_, f) if L.cocinas then f({ getObjects = function() return J.lista(L.cocinas) end }) end end
     L.Mind = { quitWhy = function(npc) return npc.desanimo end }
     L.Expedition = { send = function(id, zona, hora)
         anota("send", id, zona.x1, hora)
@@ -361,9 +369,26 @@ function J.mods()
         isEnabled = function() return L.automatico == true end, setEnabled = function(v) anota("automatico", v) L.automatico = v return true end,
         Squad = { listSquads = function() return L.escuadras end, squadOf = function(r) return r.escuadra end, setSquadOf = function(id, n) L.fichas[id].escuadra = n return true end,
             createSquad = function(n) table.insert(L.escuadras, n) return true, n end, getShift = function(r) return r.shift or "any" end, setShift = function(id, s) anota("turno", id, s) L.fichas[id].shift = s ~= "any" and s or nil return true end },
+        cfg = function() return L.ajustes end, getIdleReason = function(id) return L.ocio[id] end,
+        isNearBase = function(x, _, mas) return L.base and x >= -mas and x <= 20 + mas end,
+        Alert = {
+            isRallied = function() return L.datos.losAutoRally ~= nil end,
+            allClear = function()
+                for _, r in pairs(L.fichas) do if r.losAutoPreRally then r.order, r.losAutoPreRally = r.losAutoPreRally.order, nil end end
+                L.datos.losAutoRally = nil
+            end,
+        },
         hasBase = function() return L.base end, baseAnchor = function() return { x = 50, y = 60, z = 0 } end,
         sendAllToBase = function(_, ids) anota("base", #ids) for _, id in ipairs(ids) do L.fichas[id].order = { kind = "chores", auto = true } end return true end,
     }
+    --- La alarma de la base: todos de guardia hasta que alguien la termine.
+    function J.alarma()
+        L.datos.losAutoRally = { active = true }
+        for _, id in ipairs(L.grupo) do
+            local r = L.fichas[id]
+            r.losAutoPreRally, r.order = { order = r.order }, { kind = "guard", losAutoRally = true }
+        end
+    end
     J.llamadas = {}
     return L
 end

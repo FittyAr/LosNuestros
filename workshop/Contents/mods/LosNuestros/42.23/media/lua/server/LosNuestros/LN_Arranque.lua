@@ -31,8 +31,13 @@ local C = LN.Canal
 C.atender("dependencias", function() return revision or revisar() end)
 C.atender("listo", listo, true)
 C.atender("ajustes", function() return LN.Config.todos() end, true)
-C.atender("ajuste", function(d) return LN.Config.fijar(d.id, d.valor) end)
-C.atender("restablecer", function() return LN.Config.restablecer() end)
+-- Las luces las gobierna Enhanced: hay que pasarle el ajuste.
+local function alAjustar(ok)
+    if ok and listo() then LN.intentar("Luces", LN.Base.luces) end
+    return ok
+end
+C.atender("ajuste", function(d) return alAjustar(LN.Config.fijar(d.id, d.valor)) end)
+C.atender("restablecer", function() return alAjustar(LN.Config.restablecer()) end)
 C.atender("panel", function(d, jugador)
     if not jugador or not listo() then return nil end
     return LN.Ordenes.panel(d.ids, jugador, d.secciones)
@@ -65,6 +70,9 @@ C.atender("base", function(_, jugador)
 end, true)
 C.atender("reserva", function(d) return listaBase() and LN.Base.fijarReserva(d.id, d.cantidad) end)
 C.atender("automatico", function(d, jugador) return listaBase() and LN.Puente.fijarAutomatico(d.valor == true, jugador) end)
+
+C.atender("finalarma", function(_, jugador) return listo() and LN.Puente.terminarAlarma(jugador) end)
+C.atender("cochebase", function(d) return listo() and LN.Puente.marcarCoche(d.id, d.si == true) end)
 
 C.atender("coche", function(d) return listo() and LN.Misiones.rotarCoche(d.sentido) end)
 C.atender("misiones", function(d)

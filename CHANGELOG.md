@@ -2,6 +2,23 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.1.0 (2026-12-27)
+
+La base, más clara. Sale de la primera prueba real de una base. Lo nuevo está probado con simulaciones;
+falta comprobarlo dentro del juego.
+
+- **Quién trabaja**: la página «Base» dice qué hace cada uno y por qué no trabaja: te sigue, duerme, tiene
+  hambre, le falta material o está de guardia por la alarma. Con un clic queda asignado a la base.
+- **Rol y a trabajar**: al elegir un rol para alguien que está en la base sin nada que hacer, empieza a
+  trabajar. Antes el rol se guardaba, pero seguía contigo. Si aún no puede, el panel dice por qué. Se
+  puede desactivar en Ajustes.
+- **Luces de la base**: nuevo ajuste, «No tocarlas» (de serie), «Solo encender» o «Encender y apagar».
+  Sustituye a la opción de Enhanced en la partida.
+- **Alarma de la base**: aviso y botón para terminarla. Una orden dada durante la alarma ya no se pierde al
+  acabar.
+- **Vehículos que se vacían**: se marcan en la página «Base», sin buscar el menú del vehículo.
+- **Cocina**: dice si falta un horno que funcione o comida cruda.
+
 ## 1.0.0 (2026-12-27)
 
 Primera versión completa. Probada solo con simulaciones; falta recorrerla dentro del juego.

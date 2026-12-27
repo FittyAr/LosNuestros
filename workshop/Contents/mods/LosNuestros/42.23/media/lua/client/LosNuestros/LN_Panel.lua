@@ -35,7 +35,7 @@ local PAGINAS = {
     end },
     { id = "base", icono = "base", filas = function(p, r)
         local datos = LN.Canal.pedir("base")
-        return datos and UI.FilasBase.crear(datos, r.ordenes, function() p:actualizar() end, function(o, estado) p:ordenar(o, estado) end)
+        return datos and UI.FilasBase.crear(datos, r, function() p:actualizar() end, function(o, estado, ids) p:ordenar(o, estado, ids) end)
             or { { dibujar = UI.Filas.nota, nombre = LN.T("Motivo_noDisponible") } }
     end },
     { id = "misiones", icono = "mision", filas = function(p, r)
@@ -238,7 +238,7 @@ function Panel:ordenar(orden, estado, ids)
     if not r.ok then self:decir(LN.T("Resultado_No", nombre, porque or motivo("rechazada")), C.mal)
     elseif r.enviados < r.pedidos then self:decir(LN.T("Resultado_Parcial", nombre, tostring(r.enviados), tostring(r.pedidos)) .. (porque and " " .. porque or ""), C.regular)
     elseif orden == "mision" then self:decir(LN.T("Mision_Marca"), C.bien)
-    else self:decir(LN.T("Resultado_Si", nombre, tostring(r.enviados)), C.bien) end
+    else self:decir(LN.T("Resultado_Si", nombre, tostring(r.enviados)) .. (r.nota and " " .. LN.T("RolNota_" .. r.nota) or ""), (r.nota == nil or r.nota == "aTrabajar") and C.bien or C.regular) end
     self:actualizar()
 end
 

@@ -637,6 +637,65 @@ prueba("reservas: motivos para no salir", function()
     fueraBase()
 end)
 
+local function estado(id) for _, q in ipairs(LN.Canal.pedir("base").trabajo) do if q.id == id then return q.estado end end end
+
+prueba("rol: quien esta en la base se pone a trabajar", function()
+    base()
+    local r = dar("rolcocinero", { 1 }) igual(r.ok, true) igual(r.nota, "aTrabajar") igual(L.fichas[1].order.kind, "chores") igual(estado(1), "trabaja")
+    r = dar("rolmedico", { 4 }) igual(r.nota, "otraOrden", "lejos de la base solo se guarda") igual(L.fichas[4].order.kind, "follow")
+    L.fichas[2].order = { kind = "patrol" } igual(dar("rolmedico", { 2 }).nota, "otraOrden") igual(L.fichas[2].order.kind, "patrol", "no interrumpe otra orden")
+    LN.Config.fijar("RolAlTrabajo", false) L.fichas[1].order = { kind = "follow" } igual(dar("rolmedico", { 1 }).nota, "otraOrden") igual(L.fichas[1].order.kind, "follow")
+    LN.Config.fijar("RolAlTrabajo", true) L.base = false igual(dar("rolmedico", { 1 }).nota, "sinBase")
+    fueraBase()
+end)
+
+prueba("base: por que no trabaja cada uno", function()
+    base() igual(estado(1), "contigo") L.fichas[1].order = { kind = "patrol" } igual(estado(1), "otra")
+    L.fichas[1].order = { kind = "chores", auto = true } igual(estado(1), "trabaja")
+    for texto, clave in pairs({ ["Needs food/water/rest first"] = "necesidades", ["Waiting on cooldown/materials (cook)"] = "sinMaterial", ["All chores caught up"] = "alDia",
+        ["All task categories disabled"] = "sinTareas", ["No storage marked"] = "sinAlmacen", ["Sleeping (shift/rest)"] = "duerme", ["Algo nuevo"] = "trabaja" }) do
+        L.ocio[1] = texto igual(estado(1), clave)
+    end
+    assert(LN.Canal.esSimple(LN.Canal.pedir("base")))
+    fueraBase()
+end)
+
+prueba("base: la alarma", function()
+    base() L.fichas[2].order = { kind = "chores", auto = true } J.alarma()
+    igual(LN.Canal.pedir("base").alarma, true) igual(estado(2), "alarma") igual(LN.Canal.pedir("panel", { ids = { 2 } }).integrantes[2].actividad, LN.T("Haciendo_alarma"))
+    igual(dar("rolcocinero", { 1 }).nota, "alarma") igual(L.fichas[1].order.kind, "guard", "el rol no la rompe")
+    igual(dar("asignar", { 1 }).ok, true) igual(L.fichas[1].losAutoPreRally, nil) igual(L.fichas[1].order.kind, "chores")
+    igual(LN.Canal.pedir("finalarma"), true) igual(L.fichas[1].order.kind, "chores", "conserva la orden nueva") igual(L.fichas[2].order.kind, "chores")
+    igual(LN.Canal.pedir("finalarma"), false) igual(LN.Canal.pedir("base").alarma, false)
+    J.alarma() for _, id in ipairs(L.grupo) do LN.Puente.dejarAlarma(id) end igual(LN.Canal.pedir("base").alarma, false, "sin nadie en ella se cierra")
+    fueraBase()
+end)
+
+prueba("base: luces", function()
+    base() igual(L.ajustes.autoRoomLights, false, "de serie no se tocan") igual(L.ajustes.autoLightsOff, false)
+    igual(LN.Canal.pedir("ajuste", { id = "LucesBase", valor = 2 }), true) igual(L.ajustes.autoRoomLights, true) igual(L.ajustes.autoLightsOff, false)
+    LN.Canal.pedir("ajuste", { id = "LucesBase", valor = 3 }) igual(L.ajustes.autoLightsOff, true)
+    LN.Canal.pedir("restablecer") igual(L.ajustes.autoRoomLights, false)
+    fueraBase()
+end)
+
+prueba("base: cocina y vehiculos", function()
+    base() local function cocina() J.reloj = J.reloj + 31000 return LN.Canal.pedir("base").cocina end
+    igual(cocina(), nil, "sin cargar no se sabe")
+    local luz, micro = false, false
+    L.cocinas = { { es = "IsoStove", isMicrowave = function() return micro end, getContainer = function() return { isPowered = function() return luz end } end } }
+    igual(cocina(), "sinFuego") luz = true igual(cocina(), "sinCruda") micro = true igual(cocina(), "sinFuego") micro = false
+    local function no() return false end
+    local hecha = false
+    L.crudos = { { es = "Food", isCookable = function() return true end, isCooked = function() return hecha end, isBurnt = no, isRotten = no, isFrozen = no } }
+    igual(cocina(), "lista") hecha = true igual(cocina(), "sinCruda")
+    J.coche(7, 10).maletero = { 1, 2 } J.coche(8, 60)
+    local c = LN.Canal.pedir("base").coches igual(#c, 1, "solo los de la base") igual(c[1].objetos, 2) igual(c[1].marcado, false) igual(c[1].cerrado, false)
+    igual(LN.Canal.pedir("cochebase", { id = 7, si = true }), true) igual(LN.Canal.pedir("base").coches[1].marcado, true) igual(L.ajustes.autoTrunkTransfer, true)
+    LN.Canal.pedir("cochebase", { id = 7, si = false }) igual(LN.Canal.pedir("base").coches[1].marcado, false) igual(LN.Canal.pedir("cochebase", { id = 99, si = true }), false)
+    fueraBase()
+end)
+
 -- Misiones -----------------------------------------------------------------------------
 
 local ZONA = { x1 = 500, y1 = 500, x2 = 560, y2 = 540 }
@@ -777,7 +836,7 @@ prueba("coste con doce personas", function()
     local function pide(nombre, maximo, d) limite(nombre, maximo, function() LN.Canal.pedir(nombre, d) end) end
     limite("iconos, en cada fotograma", 120, LN.Marcas.dibujar) limite("conducta, en cada pensamiento", 3, function() LN.Conducta.activa(1, { orden = "follow", distancia = 3 }) end)
     pide("estados", 170) pide("resumen", 45) pide("ajustes", 45) pide("panel", 420, { ids = todos, secciones = panel.abiertas })
-    pide("misiones", 25, { ids = todos }) pide("base", 30) pide("busqueda", 10)
+    pide("misiones", 25, { ids = todos }) pide("base", 45) pide("busqueda", 10)
 end)
 
 prueba("solo se evaluan las secciones abiertas", function()
@@ -958,6 +1017,9 @@ prueba("panel: pagina de la base", function()
     clic(filaCon(p.listaOrdenes, "Asignar a la base")) igual(LN.Base.asignada(1), true)
     local f = filaCon(p.listaOrdenes, "Comida") clic(f, f.width - 10) igual(LN.Estado.datos().base.reservas.comida, 1)
     clic(filaCon(p.listaOrdenes, "Trabajo automático")) igual(L.automatico, true)
+    J.coche(7, 10) J.alarma() p:actualizar() J.pintar(p) clic(filaCon(p.listaOrdenes, "Van: 0 objetos")) igual(L.marcados[7], true)
+    clic(filaCon(p.listaOrdenes, "Terminar la alarma de la base")) igual(L.datos.losAutoRally, nil)
+    L.fichas[2].order = { kind = "follow" } p:actualizar() clic(filaCon(p.listaOrdenes, "Beto Perez")) igual(L.fichas[2].order.kind, "chores", "con un clic se pone a trabajar")
     L.base, L.almacen = false, false p:actualizar() J.pintar(p) igual(J.recortes, 0) clic(boton(p, "ordenes"))
     fueraBase()
 end)
@@ -1096,6 +1158,8 @@ if arg[5] then
         J.jugador.getX = function() return 40 end J.jugador.getY = function() return 60 end J.reloj = J.reloj + 11000
         for _, id in ipairs({ 1, 2 }) do L.fichas[id].order = { kind = "chores" } LN.Base.asignar(id, true) end
         L.fichas[2].shift = "night" LN.Base.fijarReserva("comida", 20) LN.Base.fijarReserva("medicina", 2) LN.Base.fijarReserva("herramientas", 2)
+        J.coche(7, 10).maletero = { 1, 2, 3 } L.ocio[2] = "Needs food/water/rest first" L.fichas[2].order.auto = true J.reloj = J.reloj + 31000
+        L.cocinas = { { es = "IsoStove", isMicrowave = function() return false end, getContainer = function() return { isPowered = function() return true end } end } }
         p:irA("base")
     end
     if arg[6] == "ayuda" then p.temas = { panel = true, conducta = true } p:irA("ayuda") end

@@ -22,11 +22,11 @@ local TEMAS = {
     { id = "conducta", icono = "conducta", frases = 4, tecla = "conducta" },
     { id = "trato", icono = "encuentro", frases = 4, tecla = "encuentro" },
     { id = "busqueda", icono = "buscar", frases = 4 },
-    { id = "base", icono = "base", frases = 4 },
+    { id = "base", icono = "base", frases = 5 },
     { id = "misiones", icono = "mision", frases = 4 },
     { id = "coche", icono = "coche", frases = 4 },
     { id = "knox", icono = "region", frases = 2 },
-    { id = "problemas", icono = "aviso", frases = 3 },
+    { id = "problemas", icono = "aviso", frases = 4 },
 }
 Filas.TEMAS, Filas.PASOS = TEMAS, PASOS
 

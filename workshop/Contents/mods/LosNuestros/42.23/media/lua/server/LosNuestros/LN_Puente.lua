@@ -177,7 +177,7 @@ function Puente.integrante(id, jugador)
         t.salud = h.overall and h.overall / 100 or nil
         t.hambre, t.sed, t.cansancio = s.HUNGER or 0, s.THIRST or 0, s.FATIGUE or 0
     end
-    t.actividad = t.perdido and LN.T("Haciendo_lost") or t.puesto and LN.T("Puesto_" .. t.puesto, t.region) or actividad(rec, npc and br, t.orden)
+    t.actividad = t.perdido and LN.T("Haciendo_lost") or Puente.enAlarma(id) and LN.T("Haciendo_alarma") or t.puesto and LN.T("Puesto_" .. t.puesto, t.region) or actividad(rec, npc and br, t.orden)
     return t
 end
 

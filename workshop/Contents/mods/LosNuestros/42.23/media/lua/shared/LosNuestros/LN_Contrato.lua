@@ -22,6 +22,10 @@ LN.CONTRATO = {
         "Auto.isEnabled", "Auto.setEnabled", "Auto.hasBase", "Auto.baseAnchor", "Storage.anyStore", "Storage.eachStore", "Storage.typeOf",
         "Expedition.explore", "Mind.quitWhy",
     },
+    trabajo = { "Auto.isNearBase", "Auto.getIdleReason", "eachSquare", "Storage.base", "Storage.containers" },
+    alarma = { "Auto.Alert.isRallied", "Auto.Alert.allClear" },
+    luces = { "Auto.cfg" },
+    cochebase = { "Storage.setCar", "Storage.clearCar", "Storage.isCar", "Storage.trunkPart", "vehicles", "Auto.isNearBase", "Auto.cfg" },
     misiones = { "Expedition.send", "MapPick.open", "MapPick.can" },
     coches = {
         "vehicles", "inView", "Drive.takeWheel", "Drive.go", "Drive.isDriver", "Drive.endNow", "Convoy.rideFor", "Cars.capture", "Cars.makeCar", "Cars.spotNear",

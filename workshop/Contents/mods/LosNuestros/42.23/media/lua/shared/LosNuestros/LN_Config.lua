@@ -22,6 +22,8 @@ Config.LISTA = {
     { id = "RadioCoche", tipo = "integer", min = 10, max = 60, paso = 10, defecto = 30, icono = "coche", grupo = "Salidas" },
     { id = "EsperaSubir", tipo = "integer", min = 15, max = 120, paso = 15, defecto = 45, icono = "hora", grupo = "Salidas" },
     { id = "CargarMaletero", tipo = "boolean", defecto = true, icono = "maletero", grupo = "Salidas" },
+    { id = "LucesBase", tipo = "enum", opciones = 3, defecto = 1, icono = "luz", grupo = "Base" },
+    { id = "RolAlTrabajo", tipo = "boolean", defecto = true, icono = "rol", grupo = "Base" },
     { id = "ReservasAuto", tipo = "boolean", defecto = true, icono = "reserva", grupo = "Base" },
     { id = "SalidaDesde", tipo = "integer", min = 5, max = 12, paso = 1, defecto = 7, icono = "turnodia", grupo = "Base" },
     { id = "SalidaHasta", tipo = "integer", min = 12, max = 20, paso = 1, defecto = 15, icono = "turnonoche", grupo = "Base" },

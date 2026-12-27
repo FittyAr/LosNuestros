@@ -36,7 +36,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
-                       LN_PuenteBase, LN_PuenteMisiones, LN_PuenteCoches, LN_PuenteKnox (adaptador)
+                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
                        LN_Busqueda (lista)   LN_Salidas (quién está fuera y qué lleva)   LN_Base (reservas)
@@ -67,6 +67,9 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   nuestra lista. Lo contado se marca en el `modData` del objeto (`lnSalida`), que LOS conserva.
 - **Base.** El trabajo diario es de LOS y Enhanced. `LN_Base` solo decide quién sale por las reservas; cada
   motivo para no salir tiene su texto `Reserva_`. El almacén solo se puede contar si está cargado.
+- **Trabajo.** Solo se trabaja con la orden `chores`; el rol y «Trabajo automático» no la dan por sí solos.
+  La alarma de Enhanced guarda la orden anterior en `losAutoPreRally` y la repone al acabar: quien dé una
+  orden nueva llama antes a `Puente.dejarAlarma`. `LucesBase` escribe en `Auto.cfg()` de la partida.
 - **Misiones.** Una misión es una salida con `zona`, `hora` y `peligro`; `Salidas.alRevisar` aplica la
   conducta en cada repaso. La zona se marca con una capa que deriva de `LOSMapPick`. Para hacer volver a
   alguien, el motivo de `endRun` tiene que estar en el `NO_RESTART` de LOS o saldrá solo al día siguiente.
@@ -123,6 +126,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 0.8.0 | Vehículos en las misiones. Empieza con una prueba técnica |
 | 0.9.0 | Integración opcional con Knox Dominion |
 | 1.0.0 | Equilibrio, rendimiento, guía en el juego y ficha del Workshop |
-| 1.1.0 | Otros idiomas |
+| 1.1.0 | Quién trabaja y por qué no, luces, alarma, cocina y vehículos de la base |
+| 1.2.0 | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

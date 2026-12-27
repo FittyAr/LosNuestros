@@ -52,12 +52,12 @@ end
 local function relevando(personas, mandar)
     local antes = {}
     for _, p in ipairs(personas) do if p.puesto then antes[p.id] = LN.Puente.ordenDe(p.id) or {} end end
-    local n, rechazo = mandar()
+    local n, rechazo, nota = mandar()
     for id, a in pairs(antes) do
         local b = LN.Puente.ordenDe(id) or {}
         if a.kind ~= b.kind or a.x ~= b.x or a.y ~= b.y then LN.Puente.dejarPuesto(id) end
     end
-    return n, rechazo
+    return n, rechazo, nota
 end
 
 -- Se marca la zona y, al confirmar, sale quien aún pueda recibir la orden.
@@ -68,6 +68,7 @@ function VIAS.mapa(o, ids, jugador)
         for _, id in ipairs(LN.Puente.miembros()) do sigue[id] = true end
         for _, id in ipairs(ids) do if sigue[id] then personas[#personas + 1] = LN.Puente.integrante(id, jugador) end end
         local e = Ordenes.evaluar(o, personas, #personas, exigir)
+        for _, id in ipairs(e.pueden) do LN.Puente.dejarAlarma(id) end
         relevando(personas, function() return LN.Misiones.salir(e.pueden, zona, hora) end)
     end)
     return abierto and #ids or 0
@@ -112,8 +113,20 @@ function VIAS.radio(_, ids, jugador)
     return unoPorUno(ids, function(id) return LN.Puente.darRadio(id, jugador) end)
 end
 
-function VIAS.rol(o, ids)
-    return unoPorUno(ids, function(id) return LN.Comunidad.asignar(id, o.kind, true) end)
+-- El rol solo cuenta mientras se trabaja en la base. Quien esté en ella sin nada que hacer se pone
+-- a ello; la nota explica al jugador por qué alguien no lo hará todavía.
+function VIAS.rol(o, ids, jugador, vias)
+    local n, rechazo = unoPorUno(ids, function(id) return LN.Comunidad.asignar(id, o.kind, true) end)
+    local van, nota = {}, nil
+    if LN.Config.valor("RolAlTrabajo") then
+        for _, id in ipairs(ids) do if vias[id] and LN.Puente.ociosoEnBase(id) then van[#van + 1] = id end end
+        if #van > 0 and LN.Puente.aLaBase(van, jugador) then nota = "aTrabajar" end
+    end
+    for _, id in ipairs(ids) do
+        if LN.Puente.enAlarma(id) then return n, rechazo, "alarma" end
+        if not LN.Puente.trabajaEnBase(id) then nota = LN.Puente.hayBase() and "otraOrden" or "sinBase" end
+    end
+    return n, rechazo, nota
 end
 
 function VIAS.salida(o, ids, jugador, vias)
@@ -216,10 +229,11 @@ function Ordenes.dar(idOrden, ids, jugador)
     end)
     local e = Ordenes.evaluar(o, personas, #miembros, LN.Config.valor("ExigirContacto"))
     if not e.ok then return { ok = false, motivo = e.motivo, enviados = 0, pedidos = #personas } end
-    local n, rechazo = relevando(MUEVE[o.via] and o.via ~= "mapa" and personas or {}, function() return VIAS[o.via](o, e.pueden, jugador, vias) end)
+    if MUEVE[o.via] and o.via ~= "mapa" then for _, id in ipairs(e.pueden) do LN.Puente.dejarAlarma(id) end end
+    local n, rechazo, nota = relevando(MUEVE[o.via] and o.via ~= "mapa" and personas or {}, function() return VIAS[o.via](o, e.pueden, jugador, vias) end)
     LN.info("Orden %s: %d de %d", o.id, n, #personas)
     return {
-        ok = n > 0, enviados = n, pedidos = #personas, texto = rechazo,
+        ok = n > 0, enviados = n, pedidos = #personas, texto = rechazo, nota = nota,
         motivo = n < #personas and (e.motivo or "rechazada") or nil,
     }
 end

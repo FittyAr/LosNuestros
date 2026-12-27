@@ -65,6 +65,17 @@ Avisos de dependencias: repite el paso 2 sin NeatUI o con Bandits activo; debe e
    mínimas» se explica por qué no sale nadie. Al volver guarda lo encontrado y sigue con la base.
 4. Pon a alguien en turno de noche: debe dormir de día y trabajar de noche.
 
+### Quién trabaja
+
+1. Dentro de la base, con alguien que te siga, dale el rol de cocinero: debe dejar de seguirte y ponerse
+   a trabajar. Fuera de la base, el rol se guarda y el panel dice que contará más tarde.
+2. En «Base», cada persona debe tener su motivo. Clic en quien te siga: queda asignada.
+3. Deja una luz encendida y sal de la habitación con ellos cerca: no deben apagarla. Prueba las otras dos
+   opciones de «Luces de la base» en «Ajustes».
+4. Activa la alarma de Enhanced: la página debe avisar. Asigna a uno y termínala: los demás retoman lo suyo.
+5. Aparca un vehículo con cosas en el maletero, sin seguro, y márcalo: deben guardarlo en el almacén.
+6. «Cocina» debe coincidir con lo que haya: horno con luz o fuego, y comida cruda en el almacén.
+
 ## Misiones
 
 1. En «Misiones», elige a dos personas y pulsa «Misión: marcar zona en el mapa». El mapa debe abrirse con
