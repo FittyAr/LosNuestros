@@ -17,6 +17,7 @@ Catalogo.SECCIONES = {
     { id = "conducta", icono = "conducta" },
     { id = "rol", icono = "rol" },
     { id = "buscar", icono = "buscar" },
+    { id = "asignacion", icono = "asignar" },
     { id = "base", icono = "base" },
     { id = "oficio", icono = "oficio" },
     { id = "combate", icono = "combate" },
@@ -53,6 +54,13 @@ Catalogo.ORDENES = {
     { id = "explorar", seccion = "buscar", via = "orden", kind = "explore", resulta = "scavenge" },
     { id = "zona", seccion = "buscar", via = "ventana", kind = "area", resulta = "expedition", parte = "zona", cuantos = "uno" },
     { id = "distraer", seccion = "buscar", via = "ventana", kind = "distract", parte = "distraer", cuantos = "uno" },
+
+    -- Quién vive en la base y a qué horas trabaja. Solo quien está asignado sale a por las reservas.
+    { id = "asignar", seccion = "asignacion", via = "asignar", kind = "chores", parte = "base" },
+    { id = "liberar", seccion = "asignacion", via = "liberar", parte = "base" },
+    { id = "turnolibre", seccion = "asignacion", via = "turno", kind = "any", parte = "turnos" },
+    { id = "turnodia", seccion = "asignacion", via = "turno", kind = "day", parte = "turnos" },
+    { id = "turnonoche", seccion = "asignacion", via = "turno", kind = "night", parte = "turnos" },
 
     { id = "tareas", seccion = "base", via = "orden", kind = "chores" },
     { id = "ordenar", seccion = "base", via = "orden", kind = "tidy" },

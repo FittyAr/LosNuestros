@@ -17,6 +17,11 @@ LN.CONTRATO = {
         "Scavenge.pick", "Scavenge.find", "Scavenge.remember", "Scavenge.haulItems", "Scavenge.haulKind", "Scavenge.focusHaul",
         "Scavenge.haulWeight", "Scavenge.haulLoad", "Storage.typeOf", "Storage.hauling", "Orders.endRun", "Orders.kept", "Records.data", "idOf",
     },
+    turnos = { "Auto.Squad.setShift", "Auto.Squad.getShift" },
+    reservas = {
+        "Auto.isEnabled", "Auto.setEnabled", "Auto.hasBase", "Auto.baseAnchor", "Storage.anyStore", "Storage.eachStore", "Storage.typeOf",
+        "Expedition.explore", "Mind.quitWhy",
+    },
     casa = { "Orders.houseHere" },
     combate = { "Commands.give" },
     conducta = { "Behaviours.of", "Commands.stayBack", "targetOf", "idOf", "Orders.of" },

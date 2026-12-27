@@ -186,7 +186,7 @@ function Puente.falta(orden)
         local _, que = los().Orders.cantTake(orden.kind)
         if que == "base" then return "sinBase" elseif que then return "sinAlmacen" end
     end
-    if orden.via == "base" and not los().Auto.hasBase() then return "sinBase" end
+    if (orden.via == "base" or orden.via == "asignar") and not los().Auto.hasBase() then return "sinBase" end
     if orden.kind == "house" and not los().Orders.houseHere() then return "sinEdificio" end
     if (orden.id == "zona" or orden.id == "distraer") and not los().MapPick.can() then return "sinMapa" end
     if orden.via == "radio" and not los().Radio.radioToGive(getSpecificPlayer(0)) then return "sinRadioQueDar" end

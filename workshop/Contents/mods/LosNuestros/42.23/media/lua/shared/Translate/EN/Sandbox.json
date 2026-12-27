@@ -68,5 +68,19 @@
     "Sandbox_LosNuestros_SuerteLejana": "Suerte al buscar lejos",
     "Sandbox_LosNuestros_SuerteLejana_tooltip": "Lejos de ti el juego no carga los edificios y lo encontrado se calcula. Es la probabilidad, en cada edificio adecuado, de encontrar algo de la lista.",
     "Sandbox_LosNuestros_AvisarSalidas": "Avisar al volver",
-    "Sandbox_LosNuestros_AvisarSalidas_tooltip": "Muestra un aviso cuando termina una salida."
+    "Sandbox_LosNuestros_AvisarSalidas_tooltip": "Muestra un aviso cuando termina una salida.",
+    "Sandbox_LosNuestros_ReservasAuto": "Salir a por las reservas",
+    "Sandbox_LosNuestros_ReservasAuto_tooltip": "Quien está asignado a la base sale por su cuenta cuando algo baja del mínimo que fijaste.",
+    "Sandbox_LosNuestros_SalidaDesde": "Salir desde las",
+    "Sandbox_LosNuestros_SalidaDesde_tooltip": "Primera hora del día a la que pueden salir a por las reservas.",
+    "Sandbox_LosNuestros_SalidaHasta": "Salir hasta las",
+    "Sandbox_LosNuestros_SalidaHasta_tooltip": "A partir de esta hora no sale nadie más a por las reservas.",
+    "Sandbox_LosNuestros_SalidasMaximo": "Personas fuera a la vez",
+    "Sandbox_LosNuestros_SalidasMaximo_tooltip": "Cuántas personas de la base pueden estar buscando reservas al mismo tiempo.",
+    "Sandbox_LosNuestros_MinimoEnBase": "Personas que se quedan",
+    "Sandbox_LosNuestros_MinimoEnBase_tooltip": "Cuántas personas asignadas deben quedarse siempre en la base.",
+    "Sandbox_LosNuestros_SaludSalida": "Salud para salir",
+    "Sandbox_LosNuestros_SaludSalida_tooltip": "Salud mínima, en porcentaje, para salir a por las reservas.",
+    "Sandbox_LosNuestros_DescansoSalida": "Descanso entre salidas",
+    "Sandbox_LosNuestros_DescansoSalida_tooltip": "Horas que descansa cada persona antes de volver a salir por su cuenta."
 }

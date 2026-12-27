@@ -7,7 +7,7 @@ local Estado = {}
 LN.Estado = Estado
 
 local ETIQUETA = "LosNuestros"
-Estado.ESQUEMA = 4
+Estado.ESQUEMA = 5
 
 -- Paso N: lleva los datos del esquema N-1 al N.
 Estado.MIGRACIONES = {
@@ -25,6 +25,9 @@ Estado.MIGRACIONES = {
     [4] = function(d)
         d.busqueda = d.busqueda or { lista = {} }                       -- ver LN_Busqueda
         d.salidas = d.salidas or { numero = 0, abiertas = {}, informes = {} } -- ver LN_Salidas
+    end,
+    [5] = function(d)
+        d.base = d.base or { gente = {}, reservas = {}, descanso = {} } -- ver LN_Base
     end,
 }
 

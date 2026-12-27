@@ -2,6 +2,18 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 0.6.0 (2026-12-27)
+
+Base autónoma. Probado solo con simulaciones.
+
+- Página **Base** en el panel: asignar personas a la base, turno de día, de noche o sin turno fijo, y
+  encender o apagar el trabajo automático de Enhanced.
+- **Reservas mínimas** por tipo de objeto, con lo que hay guardado. Si algo baja del mínimo, sale
+  alguien asignado a la base, lo trae y retoma su trabajo. La página dice por qué no sale nadie.
+- Solo sale gente sana, descansada y sin una tarea concreta tuya; primero, quien es Saqueador.
+- Siete ajustes: activar las salidas, horario, personas a la vez, cuántas se quedan, salud y descanso.
+- Corregido: al cambiar de página, la lista mostraba un momento la anterior.
+
 ## 0.5.0 (2026-12-27)
 
 Búsqueda de lo que hace falta. Probado solo con simulaciones.

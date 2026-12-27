@@ -1,0 +1,169 @@
+-- La base: quién vive en ella, cuánto debe haber como mínimo de cada cosa y quién sale a buscarlo.
+-- El trabajo diario lo reparten LOS y Enhanced; aquí se decide quién se queda y cuándo se sale.
+
+require "LosNuestros/LN_Estado"
+require "LosNuestros/LN_Salidas"
+require "LosNuestros/LN_Comunidad"
+require "LosNuestros/LN_PuenteBase"
+
+local Base = {}
+LN.Base = Base
+
+local CONTAR_MS = 10000
+local RENGLONES, CADA_VEZ = 3, 30 -- Lo que se encarga en una salida.
+local SIN_SUERTE = 2              -- Horas de espera si no hay edificios seguros cerca.
+local MAXIMO = 999
+
+local function datos() return LN.Estado.datos().base end
+local function hora() return getGameTime():getWorldAgeHours() end
+
+-- Personas ------------------------------------------------------------------------------
+
+function Base.asignada(id) return datos().gente[tostring(id)] == true end
+
+function Base.asignar(id, si)
+    datos().gente[tostring(id)] = si and true or nil
+    return true
+end
+
+local function limpiar()
+    local estan = {}
+    for _, id in ipairs(LN.Puente.miembros()) do estan[tostring(id)] = true end
+    for _, t in ipairs({ datos().gente, datos().descanso }) do
+        local fuera = {}
+        for clave in pairs(t) do if not estan[clave] then fuera[#fuera + 1] = clave end end
+        for _, clave in ipairs(fuera) do t[clave] = nil end
+    end
+end
+
+-- Reservas ------------------------------------------------------------------------------
+
+function Base.fijarReserva(id, cantidad)
+    if not LN.Categorias.porId[id] or type(cantidad) ~= "number" or cantidad ~= math.floor(cantidad) or cantidad < 0 or cantidad > MAXIMO then return false end
+    datos().reservas[id] = cantidad > 0 and cantidad or nil
+    return true
+end
+
+local proximaCuenta = 0
+--- Cuenta el almacén si estás cerca; si no, vale la última cuenta.
+local function contar(jugador)
+    local ahora = getTimestampMs()
+    if ahora < proximaCuenta then return end
+    proximaCuenta = ahora + CONTAR_MS
+    local hay = LN.Puente.existencias(jugador)
+    if hay then datos().existencias = hay end
+end
+
+--- Lo que falta por categoría, de más a menos urgente. Descuenta lo que ya viene de camino.
+function Base.faltas()
+    local d, viene, t = datos(), {}, {}
+    if not d.existencias then return t end
+    for _, s in ipairs(LN.Salidas.abiertas()) do
+        for _, p in ipairs(s.lista) do
+            local c = LN.Categorias.de(p.clave)
+            if c then viene[c.id] = (viene[c.id] or 0) + (s.origen == "reserva" and p.cantidad or p.hechos) end
+        end
+    end
+    for _, c in ipairs(LN.Categorias.LISTA) do
+        local minimo = d.reservas[c.id]
+        local falta = minimo and minimo - (d.existencias[c.id] or 0) - (viene[c.id] or 0) or 0
+        if falta > 0 then t[#t + 1] = { clave = c.clave, cantidad = math.min(falta, CADA_VEZ), parte = falta / minimo } end
+    end
+    table.sort(t, function(a, b)
+        if a.parte ~= b.parte then return a.parte > b.parte end
+        return a.clave < b.clave
+    end)
+    while #t > RENGLONES do table.remove(t) end
+    return t
+end
+
+local function listo(p, C)
+    return p and not p.perdido and not p.duerme and (p.salud or 0) >= C("SaludSalida") / 100
+        and p.hambre < 0.6 and p.sed < 0.6 and p.cansancio < 0.7 and LN.Puente.turno(p.id) ~= "night"
+        and (datos().descanso[tostring(p.id)] or 0) <= hora() and not LN.Puente.esMenorPara(p.id, "explore") and not LN.Puente.desanimo(p.id)
+end
+
+--- Quién saldría ahora. Devuelve su id, o nil y el motivo por el que no sale nadie.
+function Base.elegir(jugador)
+    local C = LN.Config.valor
+    if not C("ReservasAuto") then return nil, "apagadas" end
+    if not datos().existencias then return nil, "sinCuenta" end
+    if #Base.faltas() == 0 then return nil, "completas" end
+    local h = getGameTime():getHour()
+    if h < C("SalidaDesde") or h >= C("SalidaHasta") then return nil, "horario" end
+    if hora() < (datos().espera or 0) then return nil, "sinEdificios" end
+    local fuera = 0
+    for _, s in ipairs(LN.Salidas.abiertas()) do
+        if s.origen == "reserva" then for _ in pairs(s.gente) do fuera = fuera + 1 end end
+    end
+    if fuera >= C("SalidasMaximo") then return nil, "fuera" end
+    local enBase, mejor, nota, asignados = 0, nil, nil, 0
+    for _, id in ipairs(LN.Puente.miembros()) do
+        if Base.asignada(id) then
+            asignados = asignados + 1
+            if LN.Puente.trabajaEnBase(id) then
+                enBase = enBase + 1
+                local p = LN.Puente.integrante(id, jugador)
+                if listo(p, C) then
+                    local n = p.salud - p.cansancio + (LN.Comunidad.rolDe(id) == "saqueador" and 5 or 0)
+                    if not nota or n > nota then mejor, nota = id, n end
+                end
+            end
+        end
+    end
+    if asignados == 0 then return nil, "sinAsignados" end
+    if enBase - 1 < C("MinimoEnBase") then return nil, "pocos" end
+    if not mejor then return nil, "nadieListo" end
+    return mejor
+end
+
+--- Cada diez minutos del juego.
+function Base.repasar(jugador)
+    limpiar()
+    contar(jugador)
+    local id = Base.elegir(jugador)
+    if not id then return end
+    local lista, claves = Base.faltas(), {}
+    for _, p in ipairs(lista) do claves[#claves + 1] = p.clave end
+    LN.Puente.reabrirLugares(claves)
+    local s = LN.Salidas.nueva("reserva", lista)
+    if not LN.Salidas.enviar(s, id, function() return LN.Puente.explorar(id, LN.Config.horaRegreso()) end, true) then
+        datos().espera = hora() + SIN_SUERTE
+        return
+    end
+    LN.info("Reservas: sale %s a por %s", tostring(id), table.concat(claves, ", "))
+    if LN.Config.valor("AvisarSalidas") then
+        local c = LN.Categorias.de(claves[1])
+        LN.Puente.anunciar(LN.T("Reserva_Sale", LN.Puente.nombre(id), LN.T("Categoria_" .. c.id)))
+    end
+end
+
+--- Al terminar cualquier salida: descanso para quien vuelve y lo traído se suma a la cuenta.
+local function alCerrar(s)
+    for _, id in ipairs(s.ids or {}) do datos().descanso[tostring(id)] = hora() + LN.Config.valor("DescansoSalida") end
+    local hay = datos().existencias
+    if not hay then return end
+    for _, p in ipairs(s.lista) do
+        local c = LN.Categorias.de(p.clave)
+        if c then hay[c.id] = (hay[c.id] or 0) + p.hechos end
+    end
+end
+
+function Base.empezar()
+    proximaCuenta = 0
+    LN.Salidas.alCerrar = alCerrar
+end
+
+--- Lo que muestra la página de la base.
+function Base.ver(jugador)
+    contar(jugador)
+    local d, base, almacen = datos(), LN.Puente.hayBase()
+    local t = { base = base, almacen = almacen, automatico = LN.Puente.automatico(), contado = d.existencias ~= nil, reservas = {}, salidas = {}, informes = LN.copiar(LN.Salidas.informes()) }
+    for _, c in ipairs(LN.Categorias.LISTA) do t.reservas[#t.reservas + 1] = { id = c.id, minimo = d.reservas[c.id] or 0, hay = d.existencias and d.existencias[c.id] or 0 } end
+    for _, s in ipairs(LN.Salidas.abiertas()) do t.salidas[#t.salidas + 1] = LN.Salidas.ver(s) end
+    local _, motivo = Base.elegir(jugador)
+    t.motivo = motivo or "saldran"
+    return t
+end
+
+return Base

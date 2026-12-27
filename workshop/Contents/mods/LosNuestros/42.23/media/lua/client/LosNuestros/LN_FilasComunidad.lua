@@ -37,6 +37,14 @@ local function dibujarPersona(f, d, encima)
         cx = cx - lado - 3
         Tema.dibujarIcono(f, p.sangra and "sangra" or "herida", cx, m, lado, p.sangra and C.mal or C.regular)
     end
+    if p.turno == "day" or p.turno == "night" then
+        cx = cx - lado - 3
+        Tema.dibujarIcono(f, p.turno == "day" and "turnodia" or "turnonoche", cx, m, lado, C.tenue)
+    end
+    if p.asignada then
+        cx = cx - lado - 3
+        Tema.dibujarIcono(f, "base", cx, m, lado, C.acento)
+    end
     if p.conducta and p.presente then
         cx = cx - lado - 3
         local icono, color = LN.Pestana.aspecto(p.conducta)
@@ -97,7 +105,17 @@ local function dibujarOrden(f, d, encima)
     if nota and queda > Tema.FH * 2 then Tema.textoDerecha(f, nota, f.width - m, y, queda, e.ok and C.regular or C.apagado) end
 end
 
-local NOTA = { rol = "Panel_SuRol", conducta = "Panel_SuConducta" }
+local NOTA = { rol = "Panel_SuRol", conducta = "Panel_SuConducta", turno = "Panel_SuTurno", asignar = "Panel_EnBase" }
+
+--- Fila de una orden. estado: el que da el panel. alOrdenar(id, estado).
+function Filas.orden(o, estado, alOrdenar)
+    local ayuda = LN.T("Ayuda_" .. o.id)
+    if estado.motivo then ayuda = ayuda .. " " .. Filas.motivo(estado.motivo) .. "." end
+    return {
+        dibujar = dibujarOrden, icono = o.icono, nombre = LN.T("Orden_" .. o.id), estado = estado, ayuda = ayuda, notaActual = NOTA[o.via] or "Panel_Actual",
+        pulsar = function() alOrdenar(o.id, estado) end,
+    }
+end
 
 function Filas.ordenes(estados, abiertas, alAbrir, alOrdenar)
     local t = {}
@@ -108,15 +126,7 @@ function Filas.ordenes(estados, abiertas, alAbrir, alOrdenar)
         }
         if abiertas[s.id] then
             for _, o in ipairs(LN.Catalogo.ORDENES) do
-                if o.seccion == s.id then
-                    local e = estados[o.id]
-                    local ayuda = LN.T("Ayuda_" .. o.id)
-                    if e.motivo then ayuda = ayuda .. " " .. Filas.motivo(e.motivo) .. "." end
-                    t[#t + 1] = {
-                        dibujar = dibujarOrden, icono = o.icono, nombre = LN.T("Orden_" .. o.id), estado = e, ayuda = ayuda, notaActual = NOTA[o.via] or "Panel_Actual",
-                        pulsar = function() alOrdenar(o.id, e) end,
-                    }
-                end
+                if o.seccion == s.id then t[#t + 1] = Filas.orden(o, estados[o.id], alOrdenar) end
             end
         end
     end

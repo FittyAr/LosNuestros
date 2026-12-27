@@ -7,6 +7,7 @@ require "LosNuestros/LN_Puente"
 require "LosNuestros/LN_Comunidad"
 require "LosNuestros/LN_Conducta"
 require "LosNuestros/LN_Busqueda"
+require "LosNuestros/LN_Base"
 
 local Ordenes = {}
 LN.Ordenes = Ordenes
@@ -42,6 +43,21 @@ function VIAS.base(o, ids, jugador, vias)
         return LN.Puente.ordenar(id, jugador, nil, o.kind, callado)
     end)
     return n + m, rechazo
+end
+
+-- Asignar es enviar a la base y recordarlo.
+function VIAS.asignar(o, ids, jugador, vias)
+    local n, rechazo = VIAS.base(o, ids, jugador, vias)
+    for _, id in ipairs(ids) do if LN.Puente.trabajaEnBase(id) then LN.Base.asignar(id, true) end end
+    return n, rechazo
+end
+
+function VIAS.liberar(_, ids)
+    return unoPorUno(ids, function(id) return LN.Base.asignar(id, false) end)
+end
+
+function VIAS.turno(o, ids)
+    return unoPorUno(ids, function(id) return LN.Puente.fijarTurno(id, o.kind) end)
 end
 
 function VIAS.grito(o, ids, jugador)
@@ -86,7 +102,9 @@ end
 Ordenes.VIAS = VIAS
 
 -- Vías que valen para alguien lejano (sin cuerpo en el mundo) si no se exige contacto.
-local SIN_CUERPO = { orden = true, base = true, conducta = true, salida = true }
+local SIN_CUERPO = { orden = true, base = true, conducta = true, salida = true, asignar = true }
+-- Decisiones de organización: no hace falta que te oigan.
+local SIN_CONTACTO = { rol = true, liberar = true, turno = true }
 
 local function porCantidad(o, n, total)
     if n == 0 then return "sinSeleccion" end
@@ -97,7 +115,7 @@ local function porCantidad(o, n, total)
 end
 
 local function porPersona(o, p, exigir)
-    if o.via == "rol" then return nil end
+    if SIN_CONTACTO[o.via] then return nil end
     if p.perdido then return "perdido" end
     if o.cerca and p.via ~= "voz" then return "lejos" end
     if not p.via then
@@ -173,6 +191,7 @@ function Ordenes.panel(ids, jugador)
         local ok, p = LN.intentar("Leer integrante", LN.Puente.integrante, id, jugador)
         if ok and p then
             p.rol, p.conducta, p.salida = LN.Comunidad.rolDe(id), LN.Conducta.de(id), LN.Salidas.deQuien(id) ~= nil
+            p.asignada, p.turno = LN.Base.asignada(id), LN.Puente.turno(id)
             integrantes[#integrantes + 1] = p
             if elegido[id] then seleccion[#seleccion + 1] = p end
         end
@@ -188,6 +207,10 @@ function Ordenes.panel(ids, jugador)
             for _, p in ipairs(seleccion) do if p.rol == o.kind then actual = actual + 1 end end
         elseif o.via == "salida" then
             for _, p in ipairs(seleccion) do if p.salida then actual = actual + 1 end end
+        elseif o.via == "asignar" then
+            for _, p in ipairs(seleccion) do if p.asignada then actual = actual + 1 end end
+        elseif o.via == "turno" then
+            for _, p in ipairs(seleccion) do if p.turno == o.kind then actual = actual + 1 end end
         elseif o.via == "conducta" then
             for _, p in ipairs(seleccion) do if p.conducta == o.kind then actual = actual + 1 end end
         end

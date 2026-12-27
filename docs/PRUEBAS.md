@@ -56,3 +56,11 @@ Avisos de dependencias: repite el paso 2 sin NeatUI o con Bandits activo; debe e
    recoger lo pedido (y lo que necesite para sí). El recuento aparece en «Buscando ahora».
 3. Envía a otra lejos, por radio. Al completar la lista vuelven, guardan en el almacén y retoman su tarea.
 4. Mientras buscas por nombre, el personaje no debe moverse con las teclas; al cambiar de página, sí.
+
+## Base y reservas
+
+1. Con base y almacén marcados, abre «Base», elige a dos personas y pulsa «Asignar a la base».
+2. El recuento de cada tipo debe parecerse a lo que hay en el almacén. Sube «Comida» por encima.
+3. Entre las 7:00 y las 15:00, en unos diez minutos de juego debe salir una persona. Bajo «Reservas
+   mínimas» se explica por qué no sale nadie. Al volver guarda lo encontrado y sigue con la base.
+4. Pon a alguien en turno de noche: debe dormir de día y trabajar de noche.

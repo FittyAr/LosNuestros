@@ -49,6 +49,14 @@ end, true)
 C.atender("pedir", function(d) return listo() and LN.Busqueda.poner(d.clave, d.cantidad) end)
 C.atender("vaciarlista", function() return listo() and LN.Busqueda.vaciar() end)
 
+local function listaBase() return listo() and LN.Puente.tiene("reservas") and LN.Puente.tiene("salidas") end
+C.atender("base", function(_, jugador)
+    if not jugador or not listaBase() then return nil end
+    return LN.Base.ver(jugador)
+end, true)
+C.atender("reserva", function(d) return listaBase() and LN.Base.fijarReserva(d.id, d.cantidad) end)
+C.atender("automatico", function(d, jugador) return listaBase() and LN.Puente.fijarAutomatico(d.valor == true, jugador) end)
+
 C.atender("resumen", function(_, jugador)
     if not jugador or not listo() then return nil end
     return LN.Encuentros.resumen(jugador)
@@ -81,9 +89,11 @@ local function ponerEnMarcha()
     LN.intentar("Treguas", LN.Tregua.empezar)
     LN.intentar("Conductas", LN.Conducta.empezar)
     LN.intentar("Salidas", LN.Salidas.empezar)
+    LN.intentar("Base", LN.Base.empezar)
     if enMarcha then return end
     enMarcha = true
     Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)
+    if listaBase() then Events.EveryTenMinutes.Add(function() LN.cada("Reservas", LN.Base.repasar, getSpecificPlayer(0)) end) end
     Events.OnTick.Add(function() LN.cada("Treguas", LN.Tregua.paso, getSpecificPlayer(0), getTimestampMs()) end)
     if LN.Puente.tiene("salidas") then Events.OnTick.Add(function() LN.cada("Salidas", LN.Salidas.paso, getTimestampMs()) end) end
 end

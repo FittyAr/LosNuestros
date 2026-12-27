@@ -187,7 +187,7 @@ prueba("todas las ordenes se pueden ejecutar", function()
         assert(not o.parte or LN.CONTRATO[o.parte], o.id .. ": parte desconocida")
         local r = dar(o.id, { 1 })
         igual(r.ok, true, o.id .. " (" .. tostring(r.motivo) .. ")")
-        assert(#J.llamadas > 0 or (o.via == "conducta" and LN.Conducta.de(1) == o.kind) or (o.id == "rolayudante" and LN.Comunidad.rolDe(1) == "ayudante"), o.id .. " no llamo a LOS")
+        assert(#J.llamadas > 0 or (o.via == "conducta" and LN.Conducta.de(1) == o.kind) or o.via == "liberar" or (o.id == "rolayudante" and LN.Comunidad.rolDe(1) == "ayudante"), o.id .. " no llamo a LOS")
     end
 end)
 
@@ -579,6 +579,63 @@ prueba("sin almacen vuelve al llenarse", function()
     paso() igual(#llamadas("endRun"), 0) L.Bodies.byId[1].carga = t paso() igual(#llamadas("endRun"), 1)
 end)
 
+-- Base -------------------------------------------------------------------------------
+
+local function base(...)
+    grupo() LN.Puente.revisarContrato() LN.Salidas.empezar() LN.Base.empezar()
+    J.hora = 106 -- Las diez de la mañana.
+    L.guardado = J.contenedor(...)
+    J.jugador.getX, J.jugador.getY = function() return 40 end, function() return 60 end
+end
+local function repasar() J.reloj = J.reloj + 11000 J.llamadas = {} LN.Base.repasar(J.jugador) end
+local function fueraBase() J.hora = nil J.jugador.getX, J.jugador.getY = function() return 0 end, function() return 0 end end
+local function motivo() return LN.Canal.pedir("base").motivo end
+
+prueba("asignar a la base y turnos", function()
+    base("Base.Hammer")
+    local r = dar("asignar", { 1, 2, 3 }) igual(r.enviados, 2, "solo quien te oye") igual(LN.Base.asignada(2), true) igual(LN.Base.asignada(3), false)
+    igual(dar("turnonoche", { 2, 3 }).enviados, 2, "el turno no pide contacto") igual(L.fichas[3].shift, "night")
+    local p = LN.Canal.pedir("panel", { ids = { 2 } }) igual(p.ordenes.asignar.actual, 1) igual(p.ordenes.turnonoche.actual, 1) igual(p.integrantes[2].turno, "night")
+    dar("liberar", { 2 }) igual(LN.Base.asignada(2), false)
+    igual(LN.Canal.pedir("automatico", { valor = true }), true) igual(LN.Canal.pedir("base").automatico, true)
+    L.base = false igual(dar("asignar", { 2 }).motivo, "sinBase") igual(LN.Canal.pedir("base").base, false)
+    fueraBase()
+end)
+
+prueba("reservas: cuenta, elige y no repite", function()
+    base("Base.TinnedBeans", "Base.TinnedBeans", "Base.Hammer", "Base.Oculto")
+    for _, id in ipairs({ 1, 2, 4 }) do L.fichas[id].order = { kind = "chores" } LN.Base.asignar(id, true) end
+    igual(LN.Canal.pedir("reserva", { id = "comida", cantidad = 10 }), true) igual(LN.Canal.pedir("reserva", { id = "herramientas", cantidad = 1 }), true)
+    igual(LN.Canal.pedir("reserva", { id = "nada", cantidad = 1 }), false) igual(LN.Canal.pedir("reserva", { id = "comida", cantidad = -1 }), false)
+    J.reloj = J.reloj + 11000 local d = LN.Canal.pedir("base") igual(d.reservas[1].hay, 2) igual(d.motivo, "saldran") assert(LN.Canal.esSimple(d))
+    igual(#LN.Base.faltas(), 1) igual(LN.Base.faltas()[1].cantidad, 8)
+    LN.Comunidad.asignar(4, "saqueador", true) repasar() igual(llamadas("explore")[1][2], 4, "mejor quien tiene el rol") igual(#llamadas("halo"), 1)
+    igual(L.fichas[4].order.kind, "expedition") paso() igual(L.fichas[4].order.before.order.kind, "chores")
+    repasar() igual(#llamadas("explore"), 0, "ya viene de camino") igual(motivo(), "completas")
+    LN.Base.fijarReserva("medicina", 5) igual(motivo(), "fuera") LN.Config.fijar("SalidasMaximo", 2) repasar() igual(#llamadas("explore"), 1)
+    L.Bodies.byId[4].carga = { J.objeto("Base.TinnedBeans") } paso() L.fichas[4].order = { kind = "chores" } L.guardado = nil paso()
+    igual(LN.Estado.datos().base.existencias.comida, 3, "lo traido cuenta sin estar cerca") igual(LN.Estado.datos().base.descanso["4"], 112)
+    fueraBase()
+end)
+
+prueba("reservas: motivos para no salir", function()
+    base("Base.Hammer")
+    LN.Base.fijarReserva("comida", 5)
+    J.reloj = J.reloj + 11000 igual(motivo(), "sinAsignados")
+    L.fichas[1].order = { kind = "chores" } LN.Base.asignar(1, true) igual(motivo(), "pocos") LN.Config.fijar("MinimoEnBase", 0) igual(motivo(), "saldran")
+    J.hora = 100 igual(motivo(), "horario") J.hora = 106
+    L.fichas[1].shift = "night" igual(motivo(), "nadieListo") L.fichas[1].shift = nil
+    L.Bodies.byId[1].desanimo = "hurt" igual(motivo(), "nadieListo") L.Bodies.byId[1].desanimo = nil
+    L.fichas[1].menor = true igual(motivo(), "nadieListo") L.fichas[1].menor = nil
+    LN.Estado.datos().base.descanso["1"] = 110 igual(motivo(), "nadieListo") LN.Estado.datos().base.descanso["1"] = nil
+    L.fichas[1].order = { kind = "cook" } igual(motivo(), "pocos", "no interrumpe una tarea que le diste") L.fichas[1].order = { kind = "chores" }
+    L.sinEdificios = true repasar() igual(#LN.Salidas.abiertas(), 0) igual(motivo(), "sinEdificios") J.hora = 109 igual(motivo(), "saldran")
+    LN.Config.fijar("ReservasAuto", false) igual(motivo(), "apagadas") repasar() igual(#llamadas("explore"), 0)
+    LN.Config.fijar("ReservasAuto", true) LN.Estado.datos().base.existencias = nil J.jugador.getX = function() return 900 end J.reloj = J.reloj + 11000 igual(motivo(), "sinCuenta")
+    table.remove(L.grupo, 1) repasar() igual(LN.Base.asignada(1), false, "se olvida a quien ya no esta")
+    fueraBase()
+end)
+
 prueba("riesgo de la pestana", function()
     encuentro()
     local function r() return LN.Canal.pedir("resumen") end
@@ -667,6 +724,19 @@ prueba("panel: pagina de busqueda", function()
     p.buscador.foco = true clic(filaCon(p.listaOrdenes, "Busca lo de la lista")) igual(LN.Salidas.deQuien(1) ~= nil, true) J.pintar(p)
     p:setWidth(p.minimumWidth) J.pintar(p) clic(boton(p, "ordenes")) igual(p.buscador.foco, false) igual(p.buscador.visible, false)
     igual(J.recortes, 0) local pasos = LN.UI.FilasBusqueda.paso igual(pasos(0, -1), 0) igual(pasos(8, 1), 10) igual(pasos(500, 1), 500)
+end)
+
+prueba("panel: pagina de la base", function()
+    base("Base.TinnedBeans")
+    local p = LN.Panel.instancia
+    p.elegidos = nil J.reloj = J.reloj + 11000 p:setHeight(3000) p:actualizar()
+    for _, b in ipairs(p.botones) do clic(b) igual(p.listaOrdenes.itemPool[1].dato, p.listaOrdenes.dataSource[1], "al cambiar de pagina se ve la nueva") end
+    clic(boton(p, "base")) J.pintar(p)
+    clic(filaCon(p.listaOrdenes, "Asignar a la base")) igual(LN.Base.asignada(1), true)
+    local f = filaCon(p.listaOrdenes, "Comida") clic(f, f.width - 10) igual(LN.Estado.datos().base.reservas.comida, 1)
+    clic(filaCon(p.listaOrdenes, "Trabajo automático")) igual(L.automatico, true)
+    L.base, L.almacen = false, false p:actualizar() J.pintar(p) igual(J.recortes, 0) clic(boton(p, "ordenes"))
+    fueraBase()
 end)
 
 prueba("panel sin nadie y boton en pantalla", function()
@@ -783,6 +853,14 @@ if arg[5] then
         f:close() os.exit(0)
     end
     if arg[6] == "ajustes" then p:irA("ajustes") end
+    if arg[6] == "base" then
+        L.almacen, L.automatico, J.hora = true, true, 106
+        L.guardado = J.contenedor("Base.TinnedBeans", "Base.TinnedBeans", "Base.TinnedBeans", "Base.Bandage", "Base.Hammer", "Base.Hammer")
+        J.jugador.getX = function() return 40 end J.jugador.getY = function() return 60 end J.reloj = J.reloj + 11000
+        for _, id in ipairs({ 1, 2 }) do L.fichas[id].order = { kind = "chores" } LN.Base.asignar(id, true) end
+        L.fichas[2].shift = "night" LN.Base.fijarReserva("comida", 20) LN.Base.fijarReserva("medicina", 2) LN.Base.fijarReserva("herramientas", 2)
+        p:irA("base")
+    end
     if arg[6] == "busqueda" or arg[6] == "buscador" then
         LN.Busqueda.poner("c:comida", 10) LN.Busqueda.poner("t:Base.Nails", 50) LN.Busqueda.poner("c:mochilas", 0)
         dar("buscarlista", { 1, 4 }) LN.Salidas.abiertas()[1].lista[1].hechos = 4

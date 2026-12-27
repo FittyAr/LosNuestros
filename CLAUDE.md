@@ -35,12 +35,13 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        LN_Config (ajustes)   LN_Dependencias   LN_Contrato   LN_Canal
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
-  server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas (adaptador)
+  server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
+                       LN_PuenteBase (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
-                       LN_Busqueda (lista)   LN_Salidas (quién está fuera y qué lleva)
+                       LN_Busqueda (lista)   LN_Salidas (quién está fuera y qué lleva)   LN_Base (reservas)
   client/LosNuestros/  LN_Tema   LN_Componentes   LN_Panel (páginas)   LN_Filas (comunes)
-                       LN_FilasComunidad   LN_FilasBusqueda   LN_FilasAjustes   LN_Buscador (objetos)
+                       LN_FilasComunidad   LN_FilasBusqueda   LN_FilasBase   LN_FilasAjustes   LN_Buscador (objetos)
                        LN_VentanaTrato   LN_Pestana (riesgo, en un borde)   LN_Marcas (iconos sobre ellos)
                        LN_Aviso   LN_Entrada (teclas y vigilancia)
 ```
@@ -61,6 +62,8 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Salidas.** Todo el que busca algo pertenece a una salida (`LN_Salidas`), sea por la lista, la base o
   una misión. LOS mueve y registra; `LN_PuenteSalidas` cambia el `haul` de `Scavenge.pick/find` por
   nuestra lista. Lo contado se marca en el `modData` del objeto (`lnSalida`), que LOS conserva.
+- **Base.** El trabajo diario es de LOS y Enhanced. `LN_Base` solo decide quién sale por las reservas; cada
+  motivo para no salir tiene su texto `Reserva_`. El almacén solo se puede contar si está cargado.
 - **Estado.** Solo `LN_Estado.lua` toca `ModData`. Un cambio de formato sube `ESQUEMA` y añade su migración.
 - **Ajustes.** `LN_Config.lua`, `sandbox-options.txt` y `Sandbox.json` declaran lo mismo. Prioridad:
   partida, sandbox, valor por defecto.
@@ -79,6 +82,8 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - Orden de carga: `shared`, `client` y, al entrar en la partida, `server`. Un archivo de `client` no
   puede usar NeatUI ni `LN.Puente` mientras se carga, solo dentro de funciones.
 - `common/` no puede estar vacía.
+- El segundo parámetro de `setDataSource` de NeatUI es «rehacer las filas», no «conservar el sitio»: siempre
+  `true`. Para volver arriba, `setYScroll(0)`.
 - LOS apenas cambia su `modversion`: la versión real es `LastOnesStanding.VERSION`.
 - LOS se apaga en multijugador (`LOS.mpOff`); este mod también.
 - `Bandits2` es incompatible: LOS usa otro sistema de personajes.

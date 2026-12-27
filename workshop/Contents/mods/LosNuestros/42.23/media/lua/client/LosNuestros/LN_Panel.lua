@@ -7,6 +7,7 @@ require "ISUI/ISTextEntryBox"
 require "LosNuestros/LN_Componentes"
 require "LosNuestros/LN_FilasComunidad"
 require "LosNuestros/LN_FilasBusqueda"
+require "LosNuestros/LN_FilasBase"
 require "LosNuestros/LN_FilasAjustes"
 
 local Tema, UI = LN.Tema, LN.UI
@@ -29,6 +30,11 @@ local PAGINAS = {
         local datos = LN.Canal.pedir("busqueda")
         return datos and UI.FilasBusqueda.crear(datos, r.ordenes.buscarlista, p:textoBuscado(), UI.FilasComunidad.motivo,
             function() p:actualizar() end, function(o, estado) p:ordenar(o, estado) end) or {}
+    end },
+    { id = "base", icono = "base", filas = function(p, r)
+        local datos = LN.Canal.pedir("base")
+        return datos and UI.FilasBase.crear(datos, r.ordenes, function() p:actualizar() end, function(o, estado) p:ordenar(o, estado) end)
+            or { { dibujar = UI.Filas.nota, nombre = LN.T("Motivo_noDisponible") } }
     end },
     { id = "ajustes", icono = "ajustes", sola = true, filas = function(p) return UI.FilasAjustes.crear(function() p:actualizar() end) end },
 }
@@ -171,10 +177,11 @@ end
 function Panel:actualizar(desdeArriba)
     local texto = self:textoBuscado()
     if texto ~= self.textoVisto then self.textoVisto, desdeArriba = texto, true end
+    if desdeArriba then self.listaOrdenes:setYScroll(0) end
     self.valores = LN.Canal.pedir("ajustes") or {}
     self.proxima = getTimestampMs() + math.floor(1000 / (self.valores.Refresco or 2))
     if self.pagina.sola then
-        self.listaOrdenes:setDataSource(self.pagina.filas(self), not desdeArriba)
+        self.listaOrdenes:setDataSource(self.pagina.filas(self), true)
         self.proxima = self.proxima + 5000
         return
     end
@@ -190,7 +197,7 @@ function Panel:actualizar(desdeArriba)
     self.sinDatos = r == nil
     self.integrantes = r and r.integrantes or {}
     self.lista:setDataSource(UI.FilasComunidad.personas(self.integrantes, self.elegidos, function(id, sumar) self:elegir(id, sumar) end), true)
-    self.listaOrdenes:setDataSource(r and self.pagina.filas(self, r) or {}, not desdeArriba)
+    self.listaOrdenes:setDataSource(r and self.pagina.filas(self, r) or {}, true)
 end
 
 function Panel:decir(texto, color)

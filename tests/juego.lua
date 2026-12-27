@@ -55,8 +55,8 @@ UIFont = { Small = 1, Medium = 2 }
 Keyboard = { KEY_F7 = 65, KEY_F9 = 67, KEY_CAPITAL = 58, KEY_ESCAPE = 1, KEY_1 = 2, KEY_TAB = 15 }
 Perks = setmetatable({}, { __index = function(_, k) return k end })
 function ZombRand(n) return math.min(n - 1, J.azar or 0) end
-function instanceof(o, que) return o ~= nil and o ~= false and (que ~= "HandWeapon" or not o.clase or o.clase == "melee") end
-function getGameTime() return { getWorldAgeHours = function() return J.hora or 100 end } end
+function instanceof(o, que) return o ~= nil and o ~= false and que ~= "Food" and (que ~= "HandWeapon" or not o.clase or o.clase == "melee") end
+function getGameTime() return { getWorldAgeHours = function() return J.hora or 100 end, getHour = function() return (J.hora or 100) % 24 end } end
 function getCell() return { getZombieList = function() return J.lista(J.zombis or {}) end } end
 --- Objetos: { clase, etiqueta, nombre }.
 J.objetos = {
@@ -159,7 +159,10 @@ function J.mods()
     L.Brain = { state = {} }
     L.Records = { get = function(id) return L.fichas[id] end, data = function() return L.datos end }
     L.datos = { searched = { player = {} }, searchedPlaces = { player = {} } }
-    L.Storage = { typeOf = function(it) return it.clase end, hauling = function() return L.almacen end }
+    L.Storage = { typeOf = function(it) return it.clase end, hauling = function() return L.almacen end, anyStore = function() return L.almacen end,
+        eachStore = function(f) if L.guardado then f(L.guardado) return 1 end return 0 end }
+    L.Mind = { quitWhy = function(npc) return npc.desanimo end }
+    L.Expedition = { explore = function(id) anota("explore", id) if L.sinEdificios then return false end L.fichas[id].order = { kind = "expedition", phase = "out" } return true end }
     L.groupWants = function() return { "want" } end
     L.Scavenge = {
         SEARCH_AGAIN_HOURS = 168,
@@ -294,8 +297,10 @@ function J.mods()
             if L.radios[id] == true then return true, "radio" end
             return false, nil, L.radios[id] or "no working radio on them"
         end,
+        isEnabled = function() return L.automatico == true end, setEnabled = function(v) anota("automatico", v) L.automatico = v return true end,
+        Squad = { getShift = function(r) return r.shift or "any" end, setShift = function(id, s) anota("turno", id, s) L.fichas[id].shift = s ~= "any" and s or nil return true end },
         hasBase = function() return L.base end, baseAnchor = function() return { x = 50, y = 60, z = 0 } end,
-        sendAllToBase = function(_, ids) anota("base", #ids) return true end,
+        sendAllToBase = function(_, ids) anota("base", #ids) for _, id in ipairs(ids) do L.fichas[id].order = { kind = "chores", auto = true } end return true end,
     }
     J.llamadas = {}
     return L
@@ -423,6 +428,7 @@ function J.listaSimple()
             if d[i] then self.poner(e, d[i]) e:setY(self.padding + (i - 1) * (self.itemHeight + self.padding)) end
         end
     end
+    function V:setYScroll() end
     function V:prerender() self:setStencilRect() end
     function V:render() self:clearStencilRect() end
 end

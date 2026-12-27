@@ -66,13 +66,13 @@ for f, s in lua.items():
         pide(linea.isascii(), f"{f.name}:{n}: carácter no ASCII fuera de un comentario")
     # La interfaz solo habla por LN.Canal: es lo que permitiría un multijugador.
     if "client" in f.parts:
-        pide(not re.search(r"LastOnesStanding|FactionWar|LN\.(Puente|Ordenes|Estado|Comunidad|Tregua|Encuentros|Salidas|Busqueda)\b|ModData|LN\.Config\.(fijar|restablecer)", codigo), f"{f.name}: la interfaz toca la lógica directamente")
+        pide(not re.search(r"LastOnesStanding|FactionWar|LN\.(Puente|Ordenes|Estado|Comunidad|Tregua|Encuentros|Salidas|Busqueda|Base)\b|ModData|LN\.Config\.(fijar|restablecer)", codigo), f"{f.name}: la interfaz toca la lógica directamente")
     elif not f.name.startswith("LN_Puente") and f.name not in ("LN_Dependencias.lua", "LN_Contrato.lua"):
         pide(not re.search("LastOnesStanding|FactionWar", codigo), f"{f.name}: solo LN_Puente*.lua puede tocar los mods base")
 
 ordenes = re.findall(r'\{ id = "(\w+)", seccion = "(\w+)"', lua[L.LUA / "shared/LosNuestros/LN_Catalogo.lua"])
 secciones = re.findall(r'\{ id = "(\w+)", icono = "(\w+)" \}', lua[L.LUA / "shared/LosNuestros/LN_Catalogo.lua"])
-pide(len(ordenes) > 40 and len(secciones) == 8, "no se pudo leer el catálogo")
+pide(len(ordenes) > 40 and len(secciones) == 9, "no se pudo leer el catálogo")
 for o, s in ordenes:
     pide(s in dict(secciones), f"orden {o}: sección {s} desconocida")
     for p in ("Orden_", "Ayuda_"):
@@ -90,6 +90,9 @@ for m in set(re.findall(r'motivo = "(\w+)"', logica)) | set(re.findall(r'return 
     pide(f"IGUI_LosNuestros_Motivo_{m}" in textos, f"falta el texto Motivo_{m}")
 for a in set(re.findall(r'"(\w+)"', " ".join(re.findall(r'return (?:true|LN\.Tregua\.\w+\(.*?\)), (.*)', encuentros)))):
     pide(f"IGUI_LosNuestros_TratoAviso_{a}" in textos, f"falta el texto TratoAviso_{a}")
+base = sin_comentarios(lua[L.LUA / "server/LosNuestros/LN_Base.lua"])
+for m in re.findall(r'return nil, "(\w+)"', base) + ["saldran"]:
+    pide(f"IGUI_LosNuestros_Reserva_{m}" in textos, f"falta el texto Reserva_{m}")
 for v in set(re.findall(r'"(Voz_\w+)"', logica)):
     pide(v == "Voz_" or f"IGUI_LosNuestros_{v}" in textos, f"falta el texto {v}")
 for v in re.findall(r'voz\(t\.portavoz, (.*?)\)', logica):

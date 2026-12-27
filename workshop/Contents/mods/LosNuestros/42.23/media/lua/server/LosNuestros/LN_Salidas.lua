@@ -70,14 +70,15 @@ end
 local esperando = {}
 
 --- Envía a alguien. mandar() da la orden a LOS y devuelve ok y el texto del rechazo.
-function Salidas.enviar(s, id, mandar)
+-- decidido: no hay que esperar a que se lo piense.
+function Salidas.enviar(s, id, mandar, decidido)
     local ya = Salidas.deQuien(id)
     local antes = ya and ya.gente[tostring(id)].antes or LN.Puente.tareaActual(id)
     local ok, texto = mandar()
     if ok then
         esperando[tostring(id)] = nil
         meter(s, id, antes)
-    else
+    elseif not decidido then
         -- Puede haber pedido una razón: si después acepta, sale con esta misma lista.
         esperando[tostring(id)] = { salida = s, id = id, antes = antes, hasta = getTimestampMs() + ESPERA_MS }
     end
@@ -163,6 +164,8 @@ local function revisar(s)
         elseif not como.fuera then
             revisarCarga(s, p, como)
             terminar(s, p, "volvieron")
+            s.ids = s.ids or {}
+            table.insert(s.ids, p.id)
         else
             LN.Puente.alVolver(p.id, p.antes)
             revisarCarga(s, p, como)
