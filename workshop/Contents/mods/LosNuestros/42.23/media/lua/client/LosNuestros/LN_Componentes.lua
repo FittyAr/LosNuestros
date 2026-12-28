@@ -45,7 +45,7 @@ function Lista.crear(padre, altoFila)
     l:initialise()
     l:instantiate()
     l:setPoolSize(3)
-    l:setConfig(altoFila, 3)
+    l:setConfig(altoFila, Tema.hueco)
     l:setOnCreateItem(function()
         local f = Fila:new(0, 0, math.max(1, l.width - Tema.barra), altoFila)
         f.lista = l

@@ -232,10 +232,10 @@ function Panel:actualizar(desdeArriba)
         local r = LN.Canal.pedir("equipo", { celdas = UI.FilasEquipo.CELDAS })
         self.sinDatos = r == nil
         self.integrantes = r and r.integrantes or {}
-        self.tabla:setDataSource(r and self.pagina.filas(self, r) or { { dibujar = UI.Filas.nota, nombre = LN.T("Panel_SinDatos") } }, true)
+        self.tabla:setDataSource(UI.Filas.agrupar(r and self.pagina.filas(self, r) or { { dibujar = UI.Filas.nota, nombre = LN.T("Panel_SinDatos") } }), true)
         return
     elseif self.pagina.sola then
-        self.listaOrdenes:setDataSource(self.pagina.filas(self), true)
+        self.listaOrdenes:setDataSource(UI.Filas.agrupar(self.pagina.filas(self)), true)
         self.proxima = self.proxima + 5000
         return
     end
@@ -252,7 +252,7 @@ function Panel:actualizar(desdeArriba)
     self.sinDatos = r == nil
     self.integrantes = r and r.integrantes or {}
     self.lista:setDataSource(UI.FilasComunidad.personas(self.integrantes, self.elegidos, function(id, sumar) self:elegir(id, sumar) end), true)
-    self.listaOrdenes:setDataSource(r and self.pagina.filas(self, r) or {}, true)
+    self.listaOrdenes:setDataSource(UI.Filas.agrupar(r and self.pagina.filas(self, r) or {}), true)
 end
 
 function Panel:decir(texto, color)

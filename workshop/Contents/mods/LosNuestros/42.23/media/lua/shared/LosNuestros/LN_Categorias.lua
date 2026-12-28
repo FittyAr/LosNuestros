@@ -30,6 +30,8 @@ Categorias.LISTA = {
         muestra = { "Base.Jacket_WhiteTINT", "Base.Shoes_ArmyBoots", "Base.Trousers_Denim" } },
     { id = "mochilas", icono = "catmochilas", etiqueta = "Bag", salas = { "bedroom", "camping", "school", "closet", "army" },
         muestra = { "Base.Bag_Schoolbag", "Base.Bag_NormalHikingBag" } },
+    { id = "linternas", icono = "linterna", etiqueta = "LightSource", objetos = { "Base.Battery" }, salas = { "garage", "shed", "storage", "tool", "camping", "police", "gas" },
+        muestra = { "Base.HandTorch", "Base.Battery", "Base.PenLight" } },
     { id = "electronica", icono = "catelectronica", clases = { "radios" }, salas = { "electronic", "garage", "living", "bedroom", "office" },
         muestra = { "Base.Battery", "Base.HandTorch", "Base.WalkieTalkie1" } },
     { id = "libros", icono = "catlibros", clases = { "books" }, salas = { "book", "library", "living", "bedroom", "office", "school", "class" },
@@ -48,8 +50,9 @@ Categorias.LISTA = {
 
 Categorias.porId = {}
 for _, c in ipairs(Categorias.LISTA) do
-    c.clave, c.esClase = "c:" .. c.id, {}
+    c.clave, c.esClase, c.esObjeto = "c:" .. c.id, {}, {}
     for _, k in ipairs(c.clases or {}) do c.esClase[k] = true end
+    for _, k in ipairs(c.objetos or {}) do c.esObjeto[k] = true end
     Categorias.porId[c.id] = c
 end
 
@@ -73,6 +76,7 @@ function Categorias.encaja(clave, que)
     if objeto then return que.tipo == objeto end
     local c = Categorias.de(clave)
     if not c then return false end
+    if c.esObjeto[que.tipo or ""] then return true end
     if c.etiqueta then return que.etiqueta == c.etiqueta end
     return c.esClase[que.clase or ""] == true
 end

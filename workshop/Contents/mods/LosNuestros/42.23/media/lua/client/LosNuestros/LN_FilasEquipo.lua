@@ -147,6 +147,34 @@ local function estadoBase(t, v)
         linea(t, "limpiar", "Pendiente_limpiar", p.manchas == 0, falta and LN.T(falta) or p.manchas > 0 and LN.T("Pendiente_manchas", tostring(p.manchas)) or LN.T("Pendiente_limpia"))
     end
     if v.cocina then linea(t, "cocinar", "Cocina", v.cocina == "lista", Filas.cocina(v), LN.T("Cocina_" .. v.cocina .. "_ayuda")) end
+    t[#t + 1] = Filas.comida(v)
+    t[#t + 1] = Filas.linternas(v)
+end
+
+--- Fila con la comida hecha y dónde está. Con clic, una flecha lleva hasta ella. nil si no se sabe.
+function Filas.comida(v)
+    local c = v.comida
+    if not c then return nil end
+    local l = c.lugar
+    local detalle = not l and LN.T("Comida_SinSitio") or c.total == 0 and LN.T("Comida_Ira", l.nombre)
+        or LN.T(l.n == c.total and "Comida_En" or "Comida_EnVarios", tostring(c.total), l.nombre, tostring(l.distancia))
+    return {
+        dibujar = Comun.detalle, parte = 0.35, icono = "catcomida", color = not l and C.mal or c.total > 0 and C.bien or C.tenue, nombre = LN.T("Comida"),
+        detalle = detalle, ayuda = LN.T(l and "Comida_ayuda" or "Comida_SinSitio_ayuda"),
+        pulsar = l and function() LN.Canal.pedir("senalar", { x = l.x, y = l.y, z = l.z }) end or nil,
+    }
+end
+
+--- Fila con las linternas del grupo. nil si no se sabe.
+function Filas.linternas(v)
+    local l = v.linternas
+    if not l or l.gente == 0 then return nil end
+    local todos = l.listas == l.gente
+    return {
+        dibujar = Comun.detalle, parte = 0.35, icono = todos and "linterna" or "linternasin", color = todos and C.bien or C.regular, nombre = LN.T("Linternas"),
+        detalle = todos and LN.T("Linternas_todos") or LN.T(l.sinPila > 0 and "Linternas_pilas" or "Linternas_faltan", tostring(l.listas), tostring(l.gente), tostring(l.sinPila > 0 and l.sinPila or l.guardadas)),
+        ayuda = LN.T("Linternas_ayuda"),
+    }
 end
 
 --- Estado de la cocina en una frase, con lo que se usa si está lista.

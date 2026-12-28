@@ -57,12 +57,12 @@ function getKeyName(k) return ({ [65] = "F7", [67] = "F9", [58] = "CAPITAL" })[k
 ItemTag = { HAS_METAL = 1 }
 Perks = setmetatable({}, { __index = function(_, k) return k end })
 function ZombRand(n) return math.min(n - 1, J.azar or 0) end
-function instanceof(o, que) if o and o.es then return o.es == que end return o ~= nil and o ~= false and que ~= "Food" and que ~= "IsoStove" and (que ~= "HandWeapon" or not o.clase or o.clase == "melee") end
+function instanceof(o, que) if o and o.es then return o.es == que end return o ~= nil and o ~= false and que ~= "Food" and que ~= "IsoStove" and que ~= "IsoZombie" and que ~= "DrainableComboItem" and (que ~= "HandWeapon" or not o.clase or o.clase == "melee") end
 function getGameTime() return { getWorldAgeHours = function() return J.hora or 100 end, getHour = function() return (J.hora or 100) % 24 end } end
 function getCell() return { getZombieList = function() return J.lista(J.zombis or {}) end, getGridSquare = function(_, x, y) return math.abs(x) <= 70 and J.casilla(x, y) or nil end } end
 function isHelicopterActive() return J.helicoptero == true end
 --- J.tapadas(x, y): si está bajo techo; J.muertos["x,y"]: cuerpos en esa casilla.
-function J.casilla(x, y) return { isFree = function() return true end, isOutside = function() return not (J.tapadas and J.tapadas(x, y)) end, getDeadBodys = function() return J.lista((J.muertos or {})[x .. "," .. y] or {}) end } end
+function J.casilla(x, y) return { getX = function() return x end, getY = function() return y end, getZ = function() return 0 end, isFree = function() return true end, isOutside = function() return not (J.tapadas and J.tapadas(x, y)) end, getDeadBodys = function() return J.lista((J.muertos or {})[x .. "," .. y] or {}) end } end
 --- Un vehículo aparcado. Se conduce "solo": la prueba dice cuándo llega o se pierde de vista.
 function J.coche(id, x, datos)
     datos = datos or {}
@@ -97,9 +97,26 @@ J.objetos = {
     ["Base.Bandage"] = { "medical", "FirstAid", "Venda" }, ["Base.Hammer"] = { "tools", "Tool", "Martillo" }, ["Base.Bag_Schoolbag"] = { "clothing", "Bag", "Mochila escolar" },
     ["Base.Cana"] = { "outdoors", "Fishing", "Caña de pescar" }, ["Base.Oculto"] = { "misc", "Hidden", "Clavos ocultos" },
 }
-function J.bolsa()
-    local t = {}
-    return { t = t, AddItem = function(_, it) t[#t + 1] = it end, haveThisKeyId = function(_, k) for _, it in ipairs(t) do if it.llave == k then return it end end end }
+function J.bolsa(tipo, ...)
+    local t = { ... }
+    local b
+    b = { t = t, AddItem = function(_, it) t[#t + 1] = it it.caja = b end, getItems = function() return J.lista(t) end, getType = function() return tipo or "none" end,
+        getCustomName = function() return nil end, hasRoomFor = function() return b.llena ~= true end, isPowered = function() return true end,
+        Remove = function(_, it) for i, x in ipairs(t) do if x == it then table.remove(t, i) return end end end,
+        contains = function(_, it) for _, x in ipairs(t) do if x == it then return true end end return false end,
+        getFirstEvalRecurse = function(_, f) for _, it in ipairs(t) do if f(it) then return it end end end, haveThisKeyId = function(_, k) for _, it in ipairs(t) do if it.llave == k then return it end end end }
+    for _, it in ipairs(t) do it.caja = b end
+    return b
+end
+--- Linterna (o pila) con la carga dada.
+function J.linterna(carga, tipo)
+    local it = { es = "DrainableComboItem", carga = carga }
+    for k, v in pairs({ canBeActivated = tipo == nil, getLightStrength = tipo and 0 or 1.8, getLightDistance = tipo and 0 or 15, getUseDelta = 0.25, getUnequippedWeight = 0.5, getFullType = tipo or "Base.HandTorch",
+        isCooked = false, isBurnt = false, isRotten = false, getMetalValue = 1 }) do it[k] = function() return v end end
+    it.getCurrentUsesFloat = function() return it.carga end
+    it.setCurrentUsesFloat = function(_, v) it.carga = v end
+    it.getContainer = function() return it.caja end
+    return it
 end
 function J.objeto(tipo)
     local o, md = J.objetos[tipo], {}
@@ -131,6 +148,10 @@ end } end } end
 function addSound(_, _, _, _, r) J.llamadas[#J.llamadas + 1] = { "ruido", r } end
 function isoToScreenX(_, x) return 960 + x * 64 end
 function isoToScreenY(_, _, y, z) return 540 + y * 32 - z * 96 end
+function getWorldMarkers()
+    local function marca(que) return function() J.llamadas[#J.llamadas + 1] = { que } return { remove = function() J.llamadas[#J.llamadas + 1] = { "quita " .. que } end } end end
+    return { addPlayerHomingPoint = marca("flecha"), addGridSquareMarker = marca("circulo") }
+end
 HaloTextHelper = { addGoodText = function(_, s) J.llamadas[#J.llamadas + 1] = { "halo", s } end }
 CharacterStat = { HUNGER = "h", THIRST = "s", FATIGUE = "c" }
 IsoUtils = { DistanceTo = function(a, b, c, d) return math.sqrt((a - c) ^ 2 + (b - d) ^ 2) end }
@@ -220,7 +241,7 @@ function J.mods()
         eachStore = function(f) if L.guardado then f(L.guardado) return 1 end return 0 end }
     L.partes, L.marcados, L.ocio, L.ajustes = { { x1 = 0, y1 = 0, x2 = 20, y2 = 20 } }, {}, {}, { autoRoomLights = true, autoLightsOff = true }
     L.Storage.base = function() return L.base and { parts = L.partes } or nil end
-    L.Storage.containers = function() return L.crudos and { { c = { getFirstEvalRecurse = function(_, f) for _, it in ipairs(L.crudos) do if f(it) then return it end end end } } } or {} end
+    L.Storage.containers = function() return L.crudos and { { sq = J.casilla(3, 0), c = { getItems = function() return J.lista(L.crudos) end, getType = function() return "fridge" end, getCustomName = function() end, getFirstEvalRecurse = function(_, f) for _, it in ipairs(L.crudos) do if f(it) then return it end end end } } } or {} end
     L.Storage.trunkPart = function(v) return v:getPartById("TruckBed") end
     L.Storage.isCar = function(v) return L.marcados[v:getId()] == true end
     L.Storage.cars = function() local t = {} for id in pairs(L.marcados) do t[#t + 1] = { id = 500 + id } end return t end
@@ -242,7 +263,27 @@ function J.mods()
     L.StoragePlan = { open = function(modo) anota("plan", modo) if L.base then L.StoragePlan.instance = ISCollapsableWindow:new(0, 0, 600, 400) L.StoragePlan.instance:initialise() end end }
     L.Storage.setCar = function(v) if L.marcados[v:getId()] then return false end L.marcados[v:getId()] = true return true end
     L.Storage.clearCar = function(v) L.marcados[v:getId()] = nil end
-    L.eachSquare = function(_, f) if L.cocinas then f({ getObjects = function() return J.lista(L.cocinas) end }) end end
+    L.eachSquare = function(_, f) if L.cocinas then f({ getObjects = function() return J.lista(L.cocinas) end, getX = function() return 5 end, getY = function() return 6 end, getZ = function() return 0 end }) end end
+    L.Looks, L.Sleep = { torch = function() end }, { wants = function(npc) return npc.sueno == true end }
+    L.Tidy = { kitKind = function(it) return it.kit end }
+    L.Storage.needs = function() return nil end
+    L.Storage.resupplyPicks = function() return {} end
+    L.Storage.resupplySource = function() return nil end
+    L.Storage.carryRoom = function() return 5 end
+    L.Storage.inBase = function(x) return x >= 0 and x <= 20 end
+    --- L.sitios: { { c, sq, congela } } por orden de preferencia de LOS.
+    L.Storage.placeFor = function(_, _, _, _, salta) for _, e in ipairs(L.sitios or {}) do if not (salta and salta(e.c)) then return {}, e.c, e.sq end end end
+    L.Storage.targetFor = function(...) return L.Storage.placeFor(...) end
+    L.quieren = {}
+    L.groupWant = function(k, _, si) L.quieren[k] = si or nil end
+    L.isDark = function() return J.noche == true end
+    --- J.luz(x): luz de una casilla, de 0 a 1.
+    L.lightAt = function(sq) return J.luz and J.luz(sq:getX()) or 0 end
+    L.sightReach = function(_, z, r) return J.luz and J.luz(z:getX()) >= 0.75 and r or r * 0.3 end
+    L.Cook.noteLeft = function(sq, id) L.datos.cookLeft = L.datos.cookLeft or {} L.datos.cookLeft[sq:getX() .. "," .. sq:getY() .. "," .. sq:getZ()] = { id = id } end
+    L.Cook.switchOff = function() anota("apaga") end
+    L.Brain.standUp = function() end
+    L.Brain.ctx = { standUp = function() return false end, setState = function() end, orderMove = function(npc, sq, _, tag) anota("camina", npc.id, sq:getX(), tag) end }
     L.Mind = { quitWhy = function(npc) return npc.desanimo end }
     L.Expedition = { send = function(id, zona, hora)
         anota("send", id, zona.x1, hora)
@@ -283,7 +324,7 @@ function J.mods()
         { name = "engage", run = function(c) if c.target then return hace(c.br.holdFire and "golpea" or "ataca")(c) end return false end },
         { name = "help", run = hace("ayuda") }, { name = "radioCall", run = hace("acude") }, { name = "noise", run = hace("investiga") },
     }
-    L.Behaviours = { of = function(capa) return capa == "danger" and lista or {} end }
+    L.Behaviours = { of = function(capa) return capa == "danger" and lista or {} end, add = function(b) L.propia = b end }
     --- Una vuelta del cerebro de id viendo a ve. Devuelve lo que hizo.
     function J.pensar(id, ve, extra)
         J.hizo = {}

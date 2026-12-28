@@ -26,6 +26,7 @@ Tema.COLOR = {
     hundido = { r = 0.06, g = 0.07, b = 0.06 },
     tarjeta = { r = 0.17, g = 0.18, b = 0.16 },
     encima = { r = 0.24, g = 0.26, b = 0.22 },
+    cabecera = { r = 0.05, g = 0.06, b = 0.05 },
     elegida = { r = 0.25, g = 0.34, b = 0.19 },
 }
 
@@ -36,9 +37,11 @@ function Tema.medir()
     Tema.margen = math.max(4, math.floor(Tema.FH * 0.4))
     Tema.icono = math.floor(Tema.FH * 1.35)
     Tema.iconoMini = math.floor(Tema.FH * 0.85)
+    Tema.sangria = Tema.margen * 3
     Tema.filaOrden = math.floor(Tema.FH * 1.9)
     Tema.filaPersona = Tema.FH * 3 + Tema.margen * 3
     Tema.filaEquipo = Tema.FH * 2 + Tema.margen * 3
+    Tema.hueco = 3 -- Entre filas de una lista.
     Tema.barra = math.max(8, math.floor(Tema.FH * 0.6))
 end
 

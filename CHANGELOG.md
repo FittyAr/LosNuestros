@@ -2,6 +2,24 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.3.0 (2026-12-28)
+
+La noche cuenta y la comida se encuentra. Probado con simulaciones; falta comprobarlo dentro del juego.
+
+- **Linternas**: quien no tenga una la toma del almacén y la conserva (antes la guardaba al vaciar la mochila).
+  Si no hay para todos, la buscan al salir. Gastan pila y la cambian solos si hay repuestos.
+- **A oscuras ven menos**: de noche solo ven de lejos a los zombis iluminados. Un zombi muy cercano, o que va a
+  por ellos, sí lo notan.
+- **No pelean a oscuras**: sin linterna no van a buscar zombis ni a mirar ruidos en lo oscuro. Se defienden si
+  están cerca, a la luz o atacan al grupo. Un icono señala a quien le falta la linterna.
+- **Descansan donde hay luz**: quien no tiene nada que hacer se acerca a un sitio iluminado de la base.
+- **Comida hecha**: la página «Base» dice cuánta hay y en qué contenedor; con un clic, una flecha te lleva. Se
+  avisa cuando alguien termina de cocinar y ya no la dejan en el congelador si hay otro sitio.
+- Corregido: la comida cruda se quedaba en el microondas y se estropeaba si el cocinero se dormía o se iba.
+  Ahora vuelve a la nevera.
+- **Grupos más claros**: las cabeceras destacan y lo que pertenece a cada una va sangrado y unido por una línea.
+- Categoría «Linternas y pilas» en la búsqueda y grupo «Noche» en Ajustes: todo lo anterior se puede desactivar.
+
 ## 1.2.1 (2026-12-28)
 
 - Corregido: la ventana de comercio daba errores sin parar y no dejaba entregar nada a quien llevara un arma,

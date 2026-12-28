@@ -60,6 +60,8 @@ function SECCION.trabajo(t, datos, r, h)
             detalle = LN.UI.FilasEquipo.cocina(datos), ayuda = LN.T("Cocina_" .. datos.cocina .. "_ayuda"),
         }
     end
+    t[#t + 1] = LN.UI.FilasEquipo.comida(datos)
+    t[#t + 1] = LN.UI.FilasEquipo.linternas(datos)
 end
 
 -- Los mismos ajustes que en su página, donde hacen falta.

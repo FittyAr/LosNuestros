@@ -3,6 +3,7 @@
 require "LosNuestros/LN_Config"
 require "LosNuestros/LN_Conducta"
 require "LosNuestros/LN_PuenteCombate"
+require "LosNuestros/LN_Luz"
 
 local Vigilancia = {}
 LN.Vigilancia = Vigilancia
@@ -14,8 +15,8 @@ local SALUD_BAJA = 0.45
 local MAXIMO = 6
 
 --- De lo más urgente a lo menos. p: copia de Puente.integrante; a: ajustes; arma: clave o nil.
--- Devuelve { { icono, nivel } }, con nivel "mal", "regular" o "info".
-function Vigilancia.de(p, a, arma, conducta)
+-- sinLuz: es de noche y no lleva linterna. Devuelve { { icono, nivel } }, con nivel "mal", "regular" o "info".
+function Vigilancia.de(p, a, arma, conducta, sinLuz)
     local t = {}
     local function pon(icono, nivel) if #t < MAXIMO then t[#t + 1] = { icono = icono, nivel = nivel } end end
     if a.IconosHeridas then
@@ -25,6 +26,7 @@ function Vigilancia.de(p, a, arma, conducta)
         if (p.heridas or 0) > 0 and not p.sangra and not p.mordida then pon("herida", "regular") end
     end
     if a.IconosArmas and arma then pon(arma, arma == "sinarma" and "mal" or "regular") end
+    if a.IconosArmas and sinLuz and not p.duerme then pon("linternasin", "regular") end
     if a.IconosNecesidades then
         local umbral = a.IconosUmbral / 100
         local function necesidad(icono, v, minimo) if v and v >= minimo then pon(icono, v >= math.max(GRAVE, minimo) and "mal" or "regular") end end
@@ -46,7 +48,7 @@ function Vigilancia.estados(jugador)
         local ok, p = LN.cada("Leer estado", LN.Puente.integrante, id, jugador)
         if ok and p and p.presente then
             local _, arma = LN.cada("Leer arma", LN.Puente.faltaArma, id)
-            t[tostring(id)] = Vigilancia.de(p, a, arma, conConducta and LN.Conducta.de(id) or nil)
+            t[tostring(id)] = Vigilancia.de(p, a, arma, conConducta and LN.Conducta.de(id) or nil, a.Linternas and LN.Luz.aOscuras(id))
         end
     end
     return t

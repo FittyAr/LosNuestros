@@ -732,6 +732,82 @@ prueba("base: microondas", function()
     fueraBase()
 end)
 
+prueba("cocina: nada se queda olvidado ni sin encontrar", function()
+    base() LN.Comunidad.repasar()
+    local function comida(hecha) return { es = "Food", hecha = hecha, isCookable = function() return true end, isCooked = function(yo) return yo.hecha end, isBurnt = function() return false end,
+        isRotten = function() return false end, isFrozen = function() return false end } end
+    local crudo, hecho = comida(false), comida(true)
+    local dentro, nevera, hielo = J.bolsa("microwave", crudo, hecho), J.bolsa("fridge"), J.bolsa("freezer")
+    local horno = { es = "IsoStove", isMicrowave = function() return true end, getContainer = function() return dentro end, getX = function() return 5 end }
+    L.cocinas, L.sitios = { horno }, { { c = hielo, sq = J.casilla(3, 0) }, { c = nevera, sq = J.casilla(3, 0) } }
+    L.Storage.containers = function() return { { c = hielo, sq = J.casilla(3, 0) }, { c = nevera, sq = J.casilla(3, 0) } } end
+    local br = { cookJob = { stage = "watch", stove = horno, items = { crudo, hecho } } }
+    L.Brain.state[2] = br J.reloj = J.reloj + 40000
+    local function pasa(ms) J.reloj = J.reloj + ms LN.Puente.recogerOlvidado(J.jugador) end
+    pasa(6000) assert(L.datos.cookLeft["5,6,0"], "queda apuntado mientras cocina") pasa(60000) igual(#dentro.t, 2, "con alguien al lado no se toca")
+    br.asleep = true pasa(6000) pasa(6000) igual(#dentro.t, 2, "se le da un margen") J.llamadas = {} pasa(40000)
+    igual(#dentro.t, 0) igual(#nevera.t, 2, "a la nevera") igual(#hielo.t, 0, "no al congelador") igual(br.cookJob, nil) igual(#llamadas("apaga"), 1) igual(L.datos.cookLeft["5,6,0"], nil)
+    dentro:AddItem(comida(false)) pasa(6000) pasa(60000) igual(#dentro.t, 1, "lo que calientas no se toca")
+    -- Sin sitio se queda donde está y se reintenta.
+    L.Cook.noteLeft(J.casilla(5, 6), 2) nevera.llena, hielo.llena = true, true pasa(6000) pasa(40000) igual(#dentro.t, 1) assert(L.datos.cookLeft["5,6,0"]) nevera.llena, hielo.llena = nil, nil
+    -- Lo cocinado: dónde está, aviso y destino.
+    LN.Puente.arreglarServir() local _, c = L.Storage.targetFor("usefirst", 0, 0) igual(c, nevera) _, c = L.Storage.targetFor("tools", 0, 0) igual(c, hielo, "lo demas, como siempre")
+    J.reloj = J.reloj + 5000 local v = LN.Puente.comidaHecha(J.jugador) igual(v.total, 1) igual(v.lugar.nombre, "fridge") igual(v.lugar.x, 3)
+    local br2 = { cookJob = { stage = "serve", items = { hecho }, dest = nevera } } L.Brain.state[1] = br2 J.llamadas = {}
+    local function sirve() J.reloj = J.reloj + 1100 LN.Puente.vigilarServir(LN.Base.servida) end
+    sirve() igual(#llamadas("halo"), 0) br2.cookJob = nil sirve() igual(#llamadas("halo"), 1) assert(string.find(llamadas("halo")[1][2], "fridge", 1, true)) sirve() igual(#llamadas("halo"), 1, "una vez")
+    LN.Canal.pedir("senalar", { x = 3, y = 0, z = 0 }) igual(#llamadas("flecha"), 1) LN.Puente.vigilarSenal(J.jugador) igual(#llamadas("quita flecha"), 0)
+    J.reloj = J.reloj + 31000 LN.Puente.vigilarSenal(J.jugador) igual(#llamadas("quita flecha"), 1) igual(#llamadas("quita circulo"), 1)
+    fueraBase()
+end)
+
+prueba("noche: linternas", function()
+    base() LN.Luz.empezar() J.noche = true
+    local caja, npc = J.bolsa("crate", J.linterna(0), J.linterna(0.5)), L.Bodies.byId[1]
+    L.Storage.containers = function() return { { obj = {}, c = caja, sq = J.casilla(4, 0) } } end
+    local function pasa() J.reloj = J.reloj + 11000 LN.Luz.vigilar() end
+    pasa() igual(LN.Puente.linterna(1), "sin") igual(LN.Puente.linterna(3), nil, "lejos no se sabe") igual(LN.Luz.ver().gente, 3) igual(LN.Luz.ver().guardadas, 1) igual(L.quieren.lnLinterna, true, "faltan tres y hay una")
+    local pide = L.Storage.needs(npc) igual(pide.lnLuz, 1)
+    local _, c, sq, t = L.Storage.resupplySource(npc, pide) igual(c, caja) igual(sq:getX(), 4) igual(#t, 1) igual(t[1].carga, 0.5, "con carga")
+    igual(L.Storage.resupplySource(npc, pide, { [caja] = true }), nil, "donde no llega, no insiste") igual(#L.Storage.resupplyPicks(npc, caja, {}), 0)
+    caja:Remove(t[1]) npc:getInventory():AddItem(t[1]) pasa() igual(LN.Puente.linterna(1), "lista") igual(L.Storage.needs(npc), nil) igual(L.Tidy.kitKind(t[1]), "lnLinterna", "no la guarda al vaciar la mochila")
+    -- Se gasta y se cambia la pila.
+    LN.Luz.gastar() igual(t[1].carga, 0.25) LN.Luz.gastar() pasa() igual(LN.Puente.linterna(1), "sinPila") igual(LN.Luz.ver().sinPila, 1)
+    caja:AddItem(J.linterna(0.8, "Base.Battery")) igual(L.Storage.resupplyPicks(npc, caja, { lnLuz = 1 })[1]:getFullType(), "Base.Battery")
+    npc:getInventory():AddItem(caja.t[2]) pasa() igual(t[1].carga, 0.8) igual(#npc:getInventory().t, 1, "la pila se consume")
+    igual(LN.Categorias.buscar({ tipo = "Base.Battery", etiqueta = "Electronics", clase = "radios" }).id, "linternas")
+    LN.Config.fijar("GastoPilas", false) LN.Luz.gastar() igual(t[1].carga, 0.8)
+    LN.Config.fijar("Linternas", false) pasa() igual(L.quieren.lnLinterna, nil) igual(L.Storage.needs(L.Bodies.byId[2]), nil) igual(L.Tidy.kitKind(t[1]), nil) igual(LN.Luz.ver(), nil)
+    J.noche = nil fueraBase()
+end)
+
+prueba("noche: a oscuras ni ven ni buscan pelea", function()
+    base() LN.Luz.empezar()
+    local ana, beto = L.Bodies.byId[1], L.Bodies.byId[2]
+    beto:getInventory():AddItem(J.linterna(1))
+    local z = { es = "IsoZombie", x = 13, isDead = function() return false end, getX = function(yo) return yo.x end, getY = function() return 0 end, getSquare = function(yo) return J.casilla(yo.x, 0) end }
+    for _, n in ipairs({ ana, beto }) do n.getCurrentSquare = function() return J.casilla(n:getX(), 0) end end
+    J.zombis, J.luz = { z }, function() return 0 end
+    local function pasa() J.reloj = J.reloj + 11000 LN.Luz.vigilar() end
+    pasa() igual(L.canSee(ana, z), true, "de dia, como siempre") igual(L.fichas[1].losAutoAvoid, nil)
+    J.noche = true pasa() igual(L.canSee(ana, z), false) igual(L.canSee(J.jugador, z), true, "a ti no te afecta") igual(L.canSee(ana, beto), true)
+    igual(L.fichas[1].losAutoAvoid, true, "sin linterna no va") igual(L.fichas[2].losAutoAvoid, nil, "con linterna si")
+    z.victima = ana z.x = 9 igual(L.canSee(ana, z), true, "viene a por ella") pasa() igual(L.fichas[1].losAutoAvoid, nil, "se defiende") z.victima, z.x = nil, 13
+    J.luz = function(x) return x >= 12 and 1 or 0 end pasa() igual(L.canSee(ana, z), true, "esta iluminado") igual(L.fichas[1].losAutoAvoid, nil)
+    J.luz = function() return 0 end pasa() igual(L.fichas[1].losAutoAvoid, true) L.fichas[1].losAutoAvoid = true LN.Config.fijar("PrudenciaNoche", false) pasa() igual(L.fichas[1].losAutoAvoid, nil)
+    LN.Config.fijar("PrudenciaNoche", true) L.fichas[1].losAutoAvoid = true pasa() J.noche = nil pasa() igual(L.fichas[1].losAutoAvoid, true, "lo que elegiste tu se respeta")
+    J.noche = true LN.Config.fijar("VistaNocturna", false) pasa() igual(L.canSee(ana, z), true)
+    -- Sin nada que hacer, a la luz.
+    J.luz = function(x) return x >= 10 and 1 or 0 end
+    local function piensa(extra) local c = { id = 1, npc = ana, br = {}, rec = L.fichas[1], role = "companion", now = J.reloj } for k, v in pairs(extra or {}) do c[k] = v end return c end
+    igual(L.propia.wants(piensa()), nil, "quien te sigue, te sigue") L.fichas[1].order = { kind = "chores" }
+    ana.getVehicle = function() end
+    local c = piensa() local n = L.propia.wants(c) assert(n and n < 0.45, "menos que cualquier trabajo") J.llamadas = {} igual(L.propia.run(c), true) igual(llamadas("camina")[1][3], 10, "la mas cercana") igual(L.propia.wants(c), nil, "descansa antes de repetir")
+    igual(L.propia.wants(piensa({ cur = { tag = "cook" } })), nil, "ocupado") LN.Config.fijar("BuscarLuz", false) pasa() igual(L.propia.wants(piensa()), nil)
+    local iconos = LN.Vigilancia.de({}, { IconosArmas = true }, nil, nil, true) igual(iconos[1].icono, "linternasin")
+    J.noche, J.luz, J.zombis = nil, nil, nil fueraBase()
+end)
+
 prueba("base: lo primero de cada uno", function()
     base() LN.Comunidad.repasar() L.fichas[1].order = { kind = "farm" }
     local r = dar("focoordenar", { 1 }) igual(r.ok, true) igual(r.nota, "aTrabajar") igual(L.fichas[1].order.kind, "chores", "deja de hacer una sola cosa") igual(prioridad(1, "logistics"), 1)
@@ -1111,7 +1187,12 @@ prueba("panel: pagina de la base", function()
     base("Base.TinnedBeans")
     local p = LN.Panel.instancia
     p.elegidos, p.cerradas = nil, {} J.reloj = J.reloj + 11000 p:setHeight(3000) p:actualizar()
-    for _, b in ipairs(p.botones) do clic(b) local l = b.pagina.tabla and p.tabla or p.listaOrdenes igual(l.itemPool[1].dato, l.dataSource[1], "al cambiar de pagina se ve la nueva") end
+    for _, b in ipairs(p.botones) do clic(b) local l = b.pagina.tabla and p.tabla or p.listaOrdenes igual(l.itemPool[1].dato, l.dataSource[1], "al cambiar de pagina se ve la nueva")
+        local dentro, U = false, LN.UI.Filas
+        for _, d in ipairs(l.dataSource) do
+            if d.dibujar == U.seccion or d.dibujar == U.titulo then dentro = true assert(not d.hija) else igual(d.hija == true, dentro, "lo que va tras una cabecera se sangra: " .. b.pagina.id) end
+        end
+    end
     clic(boton(p, "base")) J.pintar(p)
     clic(filaCon(p.listaOrdenes, "Asignar a la base")) igual(LN.Base.asignada(1), true)
     local f = filaCon(p.listaOrdenes, "Comida") clic(f, f.width - 10) igual(LN.Estado.datos().base.reservas.comida, 1)
@@ -1267,6 +1348,10 @@ if arg[5] then
         L.fichas[2].shift = "night" LN.Base.fijarReserva("comida", 20) LN.Base.fijarReserva("medicina", 2) LN.Base.fijarReserva("herramientas", 2)
         J.coche(7, 10).maletero = { 1, 2, 3 } L.ocio[2] = "Needs food/water/rest first" L.fichas[2].order.auto = true J.reloj = J.reloj + 31000
         L.cocinas = { { es = "IsoStove", isMicrowave = function() return false end, getContainer = function() return { isPowered = function() return true end } end } }
+        local nevera = J.bolsa("fridge") nevera.getCustomName = function() return "Nevera" end
+        for _ = 1, 3 do nevera:AddItem({ es = "Food", isCookable = function() return true end, isCooked = function() return true end, isBurnt = function() return false end, isRotten = function() return false end }) end
+        L.Storage.containers = function() return { { c = nevera, sq = J.casilla(35, 60) } } end
+        J.reloj = J.reloj + 31000 L.Bodies.byId[1]:getInventory():AddItem(J.linterna(1)) LN.Luz.empezar() LN.Luz.vigilar()
         p:irA("base")
     end
     if arg[6] == "ayuda" then p.temas = { panel = true, conducta = true } p:irA("ayuda") end

@@ -124,5 +124,17 @@
     "Sandbox_LosNuestros_VaciarCoches": "Vaciar los vehículos de la base",
     "Sandbox_LosNuestros_VaciarCoches_tooltip": "Todo vehículo aparcado en la base se vacía en el almacén, salvo los que desmarques en la página «Base». Sin esto, solo los que marques, dos como mucho.",
     "Sandbox_LosNuestros_Microondas": "Cocinar con microondas",
-    "Sandbox_LosNuestros_Microondas_tooltip": "Si no hay otra cocina en la base, usan el microondas. Nunca meten nada de metal."
+    "Sandbox_LosNuestros_Microondas_tooltip": "Si no hay otra cocina en la base, usan el microondas. Nunca meten nada de metal.",
+    "Sandbox_LosNuestros_AvisarComida": "Avisar cuando cocinan",
+    "Sandbox_LosNuestros_AvisarComida_tooltip": "Dice quién cocinó, cuánto y en qué contenedor lo dejó.",
+    "Sandbox_LosNuestros_Linternas": "Llevar linterna",
+    "Sandbox_LosNuestros_Linternas_tooltip": "Quien no tenga una la toma del almacén. Si no hay para todos, la buscan cuando salen.",
+    "Sandbox_LosNuestros_GastoPilas": "Las linternas gastan pila",
+    "Sandbox_LosNuestros_GastoPilas_tooltip": "Gastan al mismo ritmo que la tuya. Cambian la pila solos si hay pilas en el almacén.",
+    "Sandbox_LosNuestros_VistaNocturna": "A oscuras ven menos",
+    "Sandbox_LosNuestros_VistaNocturna_tooltip": "De noche solo ven de lejos a los zombis que estén iluminados. Con linterna ven lo que alumbra.",
+    "Sandbox_LosNuestros_PrudenciaNoche": "No pelear a oscuras",
+    "Sandbox_LosNuestros_PrudenciaNoche_tooltip": "De noche, quien no lleva linterna no va a buscar zombis a lo oscuro. Se defiende si están cerca, a la luz o atacan al grupo.",
+    "Sandbox_LosNuestros_BuscarLuz": "Descansar donde hay luz",
+    "Sandbox_LosNuestros_BuscarLuz_tooltip": "De noche, quien no tiene nada que hacer en la base se acerca a un sitio iluminado."
 }

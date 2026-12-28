@@ -112,6 +112,16 @@ Haz una copia de la partida antes.
 6. Guarda un grupo con el icono de la derecha, elige a otra persona y pulsa el nombre: se elige al grupo.
 7. Guarda la partida con una misión en curso, sal y vuelve: debe continuar.
 
+## Noche y comida
+
+1. De noche, deja dos linternas con pila en el almacén y ordena «Trabaja en la base»: deben tomarlas y
+   alumbrar. «Linternas», en «Base», lo cuenta, y el icono de linterna tachada desaparece de quien la tenga.
+2. Atrae un zombi a un rincón oscuro de la base, lejos de ellos: nadie sin linterna debe ir. Acércalo: se defienden.
+3. Enciende una habitación: quien no tenga nada que hacer debe acercarse a ella.
+4. Mientras alguien cocina en el microondas, ordénale «Sígueme» y aléjate con esa persona, sin salir de la
+   zona: al medio minuto la comida debe volver a la nevera.
+5. Al terminar de cocinar debe salir el aviso. Haz clic en «Comida hecha»: una flecha lleva al contenedor.
+
 ## Vehículos
 
 Haz una copia de la partida antes: si algo falla aquí, se puede perder un coche.

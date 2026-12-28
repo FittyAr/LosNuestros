@@ -83,6 +83,8 @@ function Puente.vigilarConducta(activa, ataca)
     for _, nombre in ipairs({ "molotovDead", "help", "radioCall", "noise" }) do
         envolver(nombre, function(c, original)
             if c.lnConducta then return false end
+            -- De noche y sin linterna no se va a ver qué ha sonado.
+            if nombre == "noise" and c.role == "companion" and LN.Config.valor("PrudenciaNoche") and LN.Luz and LN.Luz.aOscuras(c.id) then return false end
             return original(c)
         end)
     end

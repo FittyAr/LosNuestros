@@ -7,6 +7,7 @@ require "LosNuestros/LN_Comunidad"
 require "LosNuestros/LN_PuenteCocina"
 require "LosNuestros/LN_Lugares"
 require "LosNuestros/LN_Refugio"
+require "LosNuestros/LN_Luz"
 
 local Base = {}
 LN.Base = Base
@@ -168,6 +169,12 @@ function Base.empezar()
     LN.Salidas.alCerrar.base = alCerrar
 end
 
+--- Alguien acaba de guardar lo que cocinó.
+function Base.servida(id, cuantas, lugar)
+    LN.info("Cocina: %s guarda %d alimentos hechos en %s", tostring(id), cuantas, lugar)
+    if LN.Config.valor("AvisarComida") then LN.Puente.anunciar(LN.T("Comida_Aviso", LN.Puente.nombre(id), tostring(cuantas), lugar)) end
+end
+
 --- Lo que muestra la página de la base.
 function Base.ver(jugador)
     contar(jugador)
@@ -177,6 +184,7 @@ function Base.ver(jugador)
     for _, s in ipairs(LN.Salidas.abiertas()) do t.salidas[#t.salidas + 1] = LN.Salidas.ver(s) end
     t.alarma, t.trabajo, t.coches = LN.Puente.hayAlarma(), {}, LN.Puente.cochesBase()
     t.cocina, t.fuego = LN.Puente.cocina()
+    t.comida, t.linternas = LN.Puente.comidaHecha(jugador), LN.Luz.ver()
     t.lugares, t.refugio = LN.Lugares.ver(jugador), LN.Refugio.ver()
     for _, id in ipairs(LN.Puente.miembros()) do t.trabajo[#t.trabajo + 1] = { id = id, estado = LN.Puente.trabajo(id) } end
     local _, motivo = Base.elegir(jugador)

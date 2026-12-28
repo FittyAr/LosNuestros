@@ -87,10 +87,11 @@ end
 
 local function dibujarOrden(f, d, encima)
     local m, e, y = Tema.margen, d.estado, (f.height - Tema.FH) / 2
+    local s = LN.UI.Filas.sangrar(f, d)
     local actual = e.actual > 0
-    if encima and e.ok then Tema.panel(f, Tema.TEX.tarjeta, m, 0, f.width - m, f.height, C.encima, 1)
-    elseif actual then Tema.panel(f, Tema.TEX.tarjeta, m, 0, f.width - m, f.height, C.elegida, 0.7) end
-    local x = m * 2
+    if encima and e.ok then Tema.panel(f, Tema.TEX.tarjeta, s, 0, f.width - s, f.height, C.encima, 1)
+    elseif actual then Tema.panel(f, Tema.TEX.tarjeta, s, 0, f.width - s, f.height, C.elegida, 0.7) end
+    local x = s + m
     Tema.dibujarIcono(f, d.icono, x, (f.height - Tema.icono) / 2, Tema.icono, e.ok and (actual and C.acento or C.texto) or C.apagado)
     x = x + Tema.icono + m
     local w = Tema.texto(f, d.nombre, x, y, f.width - x - m, e.ok and C.texto or C.apagado)

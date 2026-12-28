@@ -83,6 +83,14 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   cambia siempre, el menú de LOS deja de ofrecer marcar uno.
 - **Microondas.** Se prepara `br.cookJob` y LOS lo termina, pero al limpiar no lo reconoce: por eso lleva
   temporizador. Nada de metal dentro: arde.
+- **Comida olvidada.** Si el cocinero se va, Enhanced apaga el microondas y lo crudo se queda dentro.
+  `Puente.recogerOlvidado` solo toca los aparatos apuntados en `Records.data().cookLeft`: lo que caliente el
+  jugador es suyo. `arreglarServir` evita que lo cocinado acabe en un congelador.
+- **Noche.** LOS ya enciende la linterna de quien la lleva (`Looks.torch`), pero ve a los zombis igual a
+  oscuras y guarda la linterna al vaciar la mochila. `LN_PuenteLuz` envuelve `canSee`, `Storage.needs`,
+  `resupplyPicks`, `resupplySource` y `Tidy.kitKind`. Enhanced manda a dos personas contra cualquier zombi de la
+  base aunque nadie lo vea: `LN_Luz` pone su `losAutoAvoid` a quien no lleva linterna, con `lnPrudente` como
+  marca propia para no quitar el que haya elegido el jugador.
 - **Avanzado.** No se incrusta la ventana de LOS: dibuja en el mundo, y Enhanced la cambia casi a diario.
 - **Misiones.** Una misión es una salida con `zona`, `hora` y `peligro`; `Salidas.alRevisar` aplica la
   conducta en cada repaso. La zona se marca con una capa que deriva de `LOSMapPick`. Para hacer volver a
@@ -143,6 +151,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.1.0 | Quién trabaja y por qué no, luces, alarma, cocina y vehículos de la base |
 | 1.2.0 | Tabla del equipo, lo primero de cada uno, refugio, puntos de quema, microondas y modo avanzado |
 | 1.2.1 | Corrige la ventana de comercio (error de Enhanced) |
-| 1.3.0 | Otros idiomas |
+| 1.3.0 | Linternas, prudencia a oscuras, comida hecha, microondas vigilado y grupos en las listas |
+| 1.4.0 | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

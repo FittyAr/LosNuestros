@@ -58,4 +58,28 @@ function Puente.anunciar(texto)
     if j and HaloTextHelper then HaloTextHelper.addGoodText(j, texto) end
 end
 
+-- Señal en el mundo hacia algo que se busca: una flecha y un círculo, hasta llegar o que pase el tiempo.
+local SENAL_MS, LLEGA = 30000, 1.8
+local senal = nil
+
+local function quitarSenal()
+    if not senal then return end
+    senal.flecha:remove()
+    if senal.circulo then senal.circulo:remove() end
+    senal = nil
+end
+
+function Puente.senalar(jugador, x, y, z)
+    quitarSenal()
+    local m, sq = getWorldMarkers(), getCell():getGridSquare(x, y, z)
+    senal = { x = x, y = y, hasta = getTimestampMs() + SENAL_MS, flecha = m:addPlayerHomingPoint(jugador, x, y, 0.56, 0.85, 0.42, 1) }
+    senal.circulo = sq and m:addGridSquareMarker(sq, 0.56, 0.85, 0.42, true, 0.6) or nil
+    return true
+end
+
+function Puente.vigilarSenal(jugador)
+    if not senal then return end
+    if getTimestampMs() >= senal.hasta or not jugador or IsoUtils.DistanceTo(jugador:getX(), jugador:getY(), senal.x + 0.5, senal.y + 0.5) <= LLEGA then quitarSenal() end
+end
+
 return Puente

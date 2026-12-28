@@ -24,7 +24,16 @@ LN.CONTRATO = {
     },
     trabajo = { "Auto.isNearBase", "Auto.getIdleReason", "eachSquare", "Storage.base", "Storage.containers" },
     refugio = { "Auto.isNearBase", "Auto.hasBase", "Auto.baseAnchor", "Auto.Jobs.release", "Orders.of", "notOneOfTheDead" },
-    microondas = { "Auto.getPriority", "Auto.isNearBase", "Brain.calm", "Cook.fetchSkip", "Cook.step", "Storage.containers", "eachSquare" },
+    microondas = {
+        "Auto.getPriority", "Auto.isNearBase", "Brain.calm", "Cook.fetchSkip", "Cook.step", "Cook.noteLeft", "Cook.switchOff", "Sleep.wants",
+        "Storage.containers", "Storage.placeFor", "Storage.targetFor", "Records.data", "eachSquare",
+    },
+    linternas = {
+        "Looks.torch", "Storage.needs", "Storage.resupplyPicks", "Storage.resupplySource", "Storage.carryRoom", "Storage.containers", "Tidy.kitKind",
+        "groupWant", "idOf", "isDark",
+    },
+    vista = { "canSee", "sightReach", "lightAt", "targetOf", "idOf", "isDark", "Auto.isNearBase", "Auto.hasBase", "notOneOfTheDead", "Records.get" },
+    buscarLuz = { "Behaviours.add", "Brain.standUp", "lightAt", "Storage.inBase", "Orders.of", "Auto.isNearBase" },
     quema = {
         "Corpses.setSpot", "Corpses.clearSpot", "Corpses.spotSet", "Corpses.spot", "Corpses.spotNear", "Corpses.step", "Burn.ground", "Burn.pile",
         "Records.data", "Storage.containers", "wantTests.lighter",

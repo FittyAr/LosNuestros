@@ -52,6 +52,9 @@ Se juega con zombis cerca: la interfaz se usa en segundos y mirando poco. Antes 
 - El color nunca va solo: acompáñalo de icono o texto.
 - **Todo elemento lleva icono.** Se añade en `art/iconos.json` (nombre de Material Design Icons) y
   se genera con `tools/art.py`. Son blancos de 64 px y se tiñen al dibujar.
+- **Grupos a la vista.** Lo que va detrás de una cabecera (`Filas.seccion` o `Filas.titulo`) se dibuja sangrado
+  y con una línea a la izquierda. Lo marca `Filas.agrupar` en `LN_Panel`; una fila con dibujo propio empieza
+  en `Filas.sangrar(f, d)`, no en 0, y lo que se pulse por posición desde la izquierda suma `Tema.sangria`.
 - Una orden que no se puede dar se muestra apagada y con el motivo; no se esconde.
 - Órdenes en imperativo y breves («Trae agua»); la explicación, en la ayuda.
 

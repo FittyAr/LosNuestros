@@ -317,3 +317,39 @@ option LosNuestros.Microondas
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_Microondas,
 }
+
+option LosNuestros.AvisarComida
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AvisarComida,
+}
+
+option LosNuestros.Linternas
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_Linternas,
+}
+
+option LosNuestros.GastoPilas
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_GastoPilas,
+}
+
+option LosNuestros.VistaNocturna
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_VistaNocturna,
+}
+
+option LosNuestros.PrudenciaNoche
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_PrudenciaNoche,
+}
+
+option LosNuestros.BuscarLuz
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_BuscarLuz,
+}
