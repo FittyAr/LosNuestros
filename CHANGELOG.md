@@ -2,6 +2,11 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.2.1 (2026-12-28)
+
+- Corregido: la ventana de comercio daba errores sin parar y no dejaba entregar nada a quien llevara un arma,
+  munición o algo marcado como favorito (error de Enhanced con Last Ones Standing).
+
 ## 1.2.0 (2026-12-27)
 
 Menos clics. Rehace la forma de dar órdenes a partir de la segunda prueba real. Lo nuevo está probado con

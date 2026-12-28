@@ -703,6 +703,14 @@ prueba("base: cocina y vehiculos", function()
     fueraBase()
 end)
 
+prueba("comercio: lo reservado siempre lleva un motivo", function()
+    local arma, agua, libre = {}, {}, {}
+    L.reservados = { [arma] = true, [agua] = "their last drink" }
+    LN.Puente.arreglarComercio() LN.Puente.arreglarComercio()
+    local r = L.Trade.kept({}) igual(r[arma], "theirs") igual(r[agua], "their last drink") igual(r[libre], nil)
+    L.reservados = nil
+end)
+
 prueba("base: microondas", function()
     base() LN.Comunidad.repasar()
     local horno, dentro, puesto = nil, {}, {}

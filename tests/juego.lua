@@ -316,7 +316,8 @@ function J.mods()
     }
     L.Emotes = { on = function(g) anota("emote", g) end }
     L.Meet = { hold = function(id) anota("para", id) end }
-    L.Trade = { canTrade = function() return true end, askNeeds = function(id) anota("necesidades", id) end }
+    L.Trade = { canTrade = function() return true end, askNeeds = function(id) anota("necesidades", id) end,
+        kept = function() return L.reservados or {} end }
     L.TradeWindow = { barterWith = function(id) anota("comercia", id) end }
     L.Factions = { introduce = function(id) anota("quienes", id) end }
     L.Member = { canAsk = function() return L.admite == true end, ask = function(id) anota("suyo", id) end }

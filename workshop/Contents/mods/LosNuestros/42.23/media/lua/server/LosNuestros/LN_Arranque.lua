@@ -143,6 +143,7 @@ local function ponerEnMarcha()
     LN.intentar("Base", LN.Base.empezar)
     LN.intentar("Lugares", LN.Lugares.empezar)
     LN.intentar("Rueda de hablar", LN.Puente.arreglarRueda)
+    LN.intentar("Ventana de comercio", LN.Puente.arreglarComercio)
     LN.intentar("Misiones", LN.Misiones.empezar)
     if enMarcha then return end
     enMarcha = true

@@ -66,6 +66,7 @@ LN.CONTRATO = {
     saludo = { "Emotes.on" },
     reclutar = { "Orders.askToJoin", "Orders.askAllToJoin", "Orders.canAskAll", "Orders.joinChance", "Orders.groupJoinChance", "Meet.hold" },
     obligar = { "Yours.canPress", "Yours.press" },
+    reservado = { "Trade.kept" },
     comercio = { "Trade.canTrade", "Trade.askNeeds", "TradeWindow.barterWith" },
     presentarse = { "Factions.introduce" },
     frecuencia = { "Hail.tellFrequency" },

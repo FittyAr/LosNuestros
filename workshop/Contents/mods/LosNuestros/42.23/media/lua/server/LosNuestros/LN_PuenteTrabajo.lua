@@ -194,6 +194,22 @@ function Puente.arreglarRueda()
     end
 end
 
+--- Enhanced marca lo que alguien no entrega con `true`, y la ventana de comercio de LOS espera el motivo
+--- en texto: sin esto falla al abrirla con quien lleve un arma o algo marcado como favorito.
+function Puente.arreglarComercio()
+    local L = los()
+    if not Puente.tiene("reservado") or L.Trade.lnEnvuelto then return end
+    L.Trade.lnEnvuelto = true
+    local original = L.Trade.kept
+    L.Trade.kept = function(...)
+        local suyo = original(...)
+        for objeto, motivo in pairs(suyo or {}) do
+            if type(motivo) ~= "string" then suyo[objeto] = "theirs" end
+        end
+        return suyo
+    end
+end
+
 -- En qué se centra cada uno ------------------------------------------------------------------
 
 --- Categorías de Enhanced que van primero para esta persona: { food = true }.
