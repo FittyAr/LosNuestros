@@ -107,14 +107,15 @@ function Vehiculos.ver(jugador)
 end
 
 --- Lo que necesita el menú de un vehículo.
-function Vehiculos.menu(cocheId)
+function Vehiculos.menu(cocheId, jugador)
     local v = LN.Puente.cochePorId(cocheId)
     if not v then return nil end
     local f, gente = fichas()[v.clave], {}
     for _, id in ipairs(LN.Puente.miembros()) do
+        local volveria = LN.Puente.juntoAlCoche(cocheId, id) and LN.Regresos.compensa(id)
         gente[#gente + 1] = {
             id = id, nombre = LN.Puente.nombre(id), puede = f ~= nil and f.uso == "gente" and f.ids[tostring(id)] == true,
-            volveria = LN.Puente.juntoAlCoche(cocheId, id) and LN.Regresos.compensa(id),
+            volveria = volveria, impide = volveria and LN.Regresos.impide({ id }, jugador, cocheId) or nil,
         }
     end
     return { clave = v.clave, nombre = v.nombre, uso = f and f.uso, gente = gente }

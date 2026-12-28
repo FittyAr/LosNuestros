@@ -113,6 +113,8 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Permisos de vehículos.** La clave es llave y modelo, lo único que se conserva al guardar un coche y reponerlo.
   `Vehiculos.puede(clave, id, solo)`: `solo` es que elige el mod, y entonces hace falta que esté marcado. El convoy de
   LOS se frena en `seatDoorSpot(v, 0)`: es lo único público que mira antes de tomar un coche.
+- **Remolques.** LOS no los contempla: empuja con la masa de un solo coche y `Cars.capture` guarda uno. Por eso
+  `impedimento` descarta los enganchados; admitirlos exige guardar y reponer los dos.
 - **Regresos.** La orden sigue siendo `chores` (Enhanced mueve a quien está lejos); solo mientras van sentados es
   `follow` con `lnViaje`. Si la orden pierde esa marca, el jugador dio otra: no se repone la anterior.
 - **Knox Dominion.** Opcional: `LN_PuenteKnox` responde nil si falta, si le falta una función de
@@ -172,6 +174,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.4.1 | Nadie se queda parado mirando a un zombi caído |
 | 1.4.2 | Se defienden si los agarran, y aviso de agotamiento |
 | 1.5.0 | De quién es cada vehículo y volver a la base en él |
+| 1.5.1 | Dice por qué un vehículo no sirve para volver |
 | 1.6.0 | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

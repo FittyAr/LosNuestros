@@ -81,9 +81,9 @@ function J.coche(id, x, datos)
     local m = {
         getId = function() return v.id end, getSqlId = function() return 500 + id end, getX = function() return v.x end, getY = function() return 0 end, getKeyId = function() return 1000 + id end, getScriptName = function() return "Base.Van" end,
         getScript = function() return { getName = function() return "Van" end } end, getMaxPassengers = function() return datos.plazas or 4 end, isSeatInstalled = function() return true end,
-        isSeatOccupied = function(_, a) return v.asientos[a] ~= nil end, getCharacter = function(_, a) return v.asientos[a] end, getPartById = function(_, n) return partes[n] end,
-        getPartCount = function() return #orden end, getPartByIndex = function(_, i) return orden[i + 1] end, getEngineQuality = function() return 50 end, getVehicleTowing = function() end,
-        getVehicleTowedBy = function() end, isKeysInIgnition = function() return datos.sinLlave ~= true end, isHotwired = function() return false end, isHotwiredBroken = function() return false end,
+        isSeatOccupied = function(_, a) return v.asientos[a] ~= nil or datos.carga == a end, getCharacter = function(_, a) return v.asientos[a] end, getPartById = function(_, n) return partes[n] end,
+        getPartCount = function() return #orden end, getPartByIndex = function(_, i) return orden[i + 1] end, getEngineQuality = function() return 50 end, getVehicleTowing = function() return datos.remolca end,
+        getVehicleTowedBy = function() return datos.remolcado end, isKeysInIgnition = function() return datos.sinLlave ~= true end, isHotwired = function() return false end, isHotwiredBroken = function() return false end,
         getDriver = function() return v.asientos[0] end, isRemovedFromWorld = function() return false end, isEngineRunning = function() return false end,
         permanentlyRemove = function() for i, o in ipairs(J.coches) do if o == v then table.remove(J.coches, i) end end end,
     }

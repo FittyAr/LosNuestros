@@ -157,7 +157,8 @@ Haz una copia de la partida antes: si algo falla aquí, se puede perder un coche
 7. Clic derecho en un coche: márcalo «Del grupo». Lejos de la base, da «Vuelve a la base» a alguien cercano: debe
    subir, arrancar e irse. Al volver tú, el coche debe estar aparcado en la base, una sola vez.
 8. Marca otro como «Solo mío» y conduce: quien te sigue no debe tomarlo. Puede ir contigo de pasajero.
-9. Durante el viaje dale otra orden: debe bajar y cumplirla, y el coche quedarse donde estaba.
+9. Engancha otro vehículo al del grupo: el menú debe decir que lo remolca y nadie debe irse andando.
+10. Durante el viaje dale otra orden: debe bajar y cumplirla, y el coche quedarse donde estaba.
 
 ## Knox Dominion
 

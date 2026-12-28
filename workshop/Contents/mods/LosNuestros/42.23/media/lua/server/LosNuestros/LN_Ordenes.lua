@@ -42,6 +42,7 @@ local function enVehiculo(ids, jugador, cocheId)
     if not LN.Puente.tiene("coches") or not (cocheId or LN.Config.valor("VolverEnCoche")) then return nil end
     local van, total, motivo = LN.Regresos.salir(ids, jugador, cocheId)
     if total == 0 then return nil end
+    if motivo then LN.info("Volver: %d de %d en vehiculo (%s)", van, total, motivo) end
     return van == total and "enVehiculo" or van > 0 and "parteEnVehiculo" or "pie" .. motivo
 end
 

@@ -2,6 +2,15 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.5.1 (2026-12-28)
+
+- Corregido: «Que vuelva a la base en él» mandaba a la persona andando si ese vehículo no servía. Ahora se queda donde
+  está, y el propio menú dice por qué: remolca otro, lo remolcan, está ocupado, no arranca, sin gasolina o sin llave.
+- Corregido: con «Vuelve a la base», el motivo de ir a pie era siempre «no hay un vehículo libre que funcione» si el
+  vehículo marcado remolcaba otro, estaba ocupado o no arrancaba. Ahora se dice cuál es.
+- Corregido: la carga en el asiento de un acompañante impedía usar todo el vehículo. Ahora solo quita esa plaza.
+- El registro anota el motivo cuando alguien no va en vehículo.
+
 ## 1.5.0 (2026-12-28)
 
 - **De quién es cada vehículo**: del grupo, solo tuyo o de las personas que elijas. Se marca con clic derecho en el

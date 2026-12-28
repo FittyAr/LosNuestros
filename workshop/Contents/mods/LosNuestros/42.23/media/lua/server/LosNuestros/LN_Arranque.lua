@@ -102,7 +102,7 @@ C.atender("despensa", function(d) return listo() and LN.Puente.marcarDespensa(d)
 C.atender("cochebase", function(d) return listo() and LN.Puente.marcarCoche(d.id, d.si == true) end)
 
 local function conCoches() return listo() and LN.Puente.tiene("coches") end
-C.atender("vehiculo", function(d) return conCoches() and #LN.Puente.miembros() > 0 and LN.Vehiculos.menu(d.id) or nil end)
+C.atender("vehiculo", function(d, jugador) return conCoches() and #LN.Puente.miembros() > 0 and LN.Vehiculos.menu(d.id, jugador) or nil end)
 C.atender("marcarvehiculo", function(d)
     if not conCoches() then return false end
     if d.persona then return LN.Vehiculos.alternar(d.clave, d.persona) end
@@ -110,6 +110,12 @@ C.atender("marcarvehiculo", function(d)
 end)
 C.atender("volveren", function(d, jugador)
     if not conCoches() then return { ok = false, motivo = "noDisponible" } end
+    -- Si elegiste ese vehículo y no pueden usarlo, no se van andando: se quedan y se dice por qué.
+    local motivo = LN.Regresos.impide(d.ids, jugador, d.coche)
+    if motivo then
+        LN.info("Volver en el vehiculo elegido: no (%s)", motivo)
+        return { ok = false, motivo = motivo }
+    end
     return LN.Ordenes.dar("volver", d.ids, jugador, d.coche)
 end)
 C.atender("coche", function(d) return listo() and LN.Misiones.rotarCoche(d.sentido) end)

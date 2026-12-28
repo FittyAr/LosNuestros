@@ -42,9 +42,11 @@ function Menu.llenar(jugador, menu, _, prueba)
     local vuelven = {}
     for _, p in ipairs(que.gente) do
         casilla(sub, LN.T("Vehiculo_Poner_persona", p.nombre), { clave = que.clave, persona = p.id }, p.puede)
-        if p.volveria then vuelven[#vuelven + 1] = p end
+        if p.volveria and not p.impide then vuelven[#vuelven + 1] = p end
     end
-    if #vuelven == 0 then return end
+    for _, p in ipairs(que.gente) do
+        if p.impide then sub:addOption(LN.T("Vehiculo_NoVuelve", p.nombre, LN.UI.FilasComunidad.motivo(p.impide))).notAvailable = true end
+    end
     if #vuelven > 1 then
         local ids = {}
         for _, p in ipairs(vuelven) do ids[#ids + 1] = p.id end

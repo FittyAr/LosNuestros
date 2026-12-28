@@ -31,14 +31,15 @@ local function arranca(v)
     return motor ~= nil and motor:getCondition() > 0 and v:getEngineQuality() > 0 and carga ~= nil and carga:getCurrentUsesFloat() > 0.1 and gasolina(v) > 0
 end
 
+-- El juego también da por ocupado un asiento con mucha carga encima. Solo importa en el del conductor.
 local function vacio(v)
-    for a = 0, v:getMaxPassengers() - 1 do if v:isSeatOccupied(a) then return false end end
-    return true
+    for a = 0, v:getMaxPassengers() - 1 do if v:getCharacter(a) then return false end end
+    return not v:isSeatOccupied(0)
 end
 
 local function plazas(v)
     local n = 0
-    for a = 0, v:getMaxPassengers() - 1 do if v:isSeatInstalled(a) then n = n + 1 end end
+    for a = 0, v:getMaxPassengers() - 1 do if v:isSeatInstalled(a) and not v:isSeatOccupied(a) then n = n + 1 end end
     return n
 end
 
@@ -82,8 +83,13 @@ end
 --- El coche de un viaje, si está cargado en el mundo.
 local function real(viaje) return buscar(function(v) return v:getKeyId() == viaje.clave and v:getScriptName() == viaje.modelo end) end
 
-local function libre(v)
-    return v:isSeatInstalled(0) and vacio(v) and arranca(v) and not v:getVehicleTowing() and not v:getVehicleTowedBy() and not los().Drive.driverOf(v)
+-- LOS conduce y guarda un solo vehículo: con otro enganchado, el de atrás se quedaría por el camino.
+local function impedimento(v)
+    if v:getVehicleTowing() then return "remolca" end
+    if v:getVehicleTowedBy() then return "remolcado" end
+    if not vacio(v) or los().Drive.driverOf(v) then return "ocupado" end
+    if not v:isSeatInstalled(0) or not arranca(v) then return "noArranca" end
+    return nil
 end
 
 --- Coches vacíos y que funcionan cerca del jugador, del más cercano al más lejano.
@@ -92,7 +98,7 @@ function Puente.coches(jugador, radio)
     for i = 0, lista:size() - 1 do
         local v = lista:get(i)
         local d = distancia(jugador, v)
-        if d <= radio and libre(v) then
+        if d <= radio and not impedimento(v) then
             local hay, cabe = gasolina(v)
             t[#t + 1] = { id = v:getId(), clave = clave(v), x = math.floor(v:getX()), y = math.floor(v:getY()), nombre = nombre(v), plazas = plazas(v), gasolina = cabe > 0 and hay / cabe or 0, distancia = d }
         end
@@ -166,20 +172,38 @@ function Puente.nuevoViaje(cocheId, ids, x, y, jugador)
 end
 
 --- Prepara un viaje solo de ida a la base en el vehículo que lleve a más gente y, a igualdad, el más
--- cercano. cocheId: solo en ese. Devuelve el viaje o nil y el motivo.
-function Puente.viajeDeVuelta(ids, x, y, jugador, cocheId)
+-- cercano. cocheId: solo en ese. Devuelve el vehículo y el reparto, o nil y el motivo. No cambia nada.
+local function elegir(ids, x, y, jugador, cocheId)
     local mejor, r, cerca, motivo
     buscar(function(v)
-        if (cocheId and v:getId() ~= cocheId) or not libre(v) then return false end
+        if cocheId and v:getId() ~= cocheId then return false end
         local suyo, no = repartir(v, ids, jugador, cocheId == nil)
+        local estorbo = impedimento(v)
+        if estorbo then
+            if no == "sinPermiso" and not cocheId then return false end -- Un coche cualquiera que tampoco sirve.
+            if no ~= "cocheLejos" then suyo, no = nil, estorbo end
+        end
         if suyo and not llega(v, x, y, 1) then suyo, no = nil, "sinGasolinaIda" end
         if suyo then
             local d = distancia(cuerpo(suyo.conductor), v)
             if not r or #suyo.ids > #r.ids or (#suyo.ids == #r.ids and d < cerca) then mejor, r, cerca = v, suyo, d end
-        elseif no ~= "cocheLejos" and (not motivo or motivo == "sinPermiso") then motivo = no end
+        elseif (cocheId or no ~= "cocheLejos") and (not motivo or motivo == "sinPermiso") then motivo = no end
         return false
     end)
-    if not mejor then return nil, motivo or "sinCocheCerca" end
+    if not mejor then return nil, motivo or (cocheId and "sinCoche" or "sinCocheCerca") end
+    return mejor, r
+end
+
+--- Por qué no pueden ir a ese punto en ese vehículo. nil si pueden.
+function Puente.impideVuelta(ids, x, y, jugador, cocheId)
+    local v, motivo = elegir(ids, x, y, jugador, cocheId)
+    return not v and motivo or nil
+end
+
+--- Prepara el viaje de ida a la base. Devuelve el viaje o nil y el motivo.
+function Puente.viajeDeVuelta(ids, x, y, jugador, cocheId)
+    local mejor, r = elegir(ids, x, y, jugador, cocheId)
+    if not mejor then return nil, r end
     local viaje = viajeEn(mejor, r, x, y, jugador)
     viaje.casa, viaje.zona = viaje.zona, viaje.casa -- Va hacia casa desde el principio.
     return viaje

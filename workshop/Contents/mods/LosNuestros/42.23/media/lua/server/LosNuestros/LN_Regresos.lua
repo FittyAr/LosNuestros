@@ -23,6 +23,13 @@ function Regresos.compensa(id)
     return IsoUtils.DistanceTo(p.x, p.y, b.x, b.y) > LEJOS
 end
 
+--- Por qué estas personas no pueden volver en ese vehículo. nil si pueden.
+function Regresos.impide(ids, jugador, cocheId)
+    local b = LN.Puente.puntoBase()
+    if not b then return "sinBase" end
+    return LN.Puente.impideVuelta(ids, b.x, b.y, jugador, cocheId)
+end
+
 local function cerrar(s)
     local t = Regresos.abiertos()
     for i = #t, 1, -1 do if t[i] == s then table.remove(t, i) end end

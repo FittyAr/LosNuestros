@@ -1142,6 +1142,20 @@ prueba("volver en vehiculo: cual y por que no", function()
     lejos() L.Auto.isNearBase = function(x) return x < 20 end L.Auto.baseAnchor = function() return { x = 5, y = 0, z = 0 } end J.coche(7, 10) marca(7, "grupo") igual(dar("volver", { 1 }).nota, nil, "ya esta en casa")
 end)
 
+prueba("volver en vehiculo: el elegido no sirve", function()
+    for _, c in ipairs({ { { remolca = {} }, "remolca" }, { { remolcado = {} }, "remolcado" }, { { roto = true }, "noArranca" }, { { carga = 0 }, "ocupado" }, { { litros = 1.5 }, "sinGasolinaIda" }, { { sinLlave = true }, "sinLlave" } }) do
+        lejos() J.apuntado = J.coche(7, 10, c[1]) L.fichas[1].order = { kind = "follow" }
+        local r = LN.Canal.pedir("volveren", { coche = 7, ids = { 1 } }) igual(r.ok, false) igual(r.motivo, c[2]) igual(L.fichas[1].order.kind, "follow", "no se va andando")
+        local m = J.menu() J.emitir("OnFillWorldObjectContextMenu", 0, m, {}, false) local o = m.opciones[1].sub.opciones
+        igual(o[7].nombre, "Ana Perez no puede volver en él. " .. LN.T("Motivo_" .. c[2])) igual(o[7].notAvailable, true) igual(#o, 2 + 4 + 2)
+        marca(7, "grupo") r = dar("volver", { 1 }) igual(r.nota, "pie" .. c[2]) assert(LN.TO("RolNota_" .. r.nota), r.nota)
+        J.coche(8, 20) marca(8, "grupo") igual(dar("volver", { 1 }).nota, "enVehiculo", "usa el otro")
+    end
+    lejos() J.coche(7, 10, { remolca = {} }) igual(dar("volver", { 1 }).nota, "piesinCocheCerca", "no pide marcar uno que no sirve")
+    lejos() J.coche(7, 10, { plazas = 2, carga = 1 }) marca(7, "grupo") igual(dar("volver", { 1, 2 }).nota, "parteEnVehiculo", "la carga del acompanante solo quita una plaza")
+    igual(LN.Canal.pedir("volveren", { coche = 99, ids = { 1 } }).motivo, "sinCoche")
+end)
+
 prueba("menu del vehiculo", function()
     lejos() J.apuntado = J.coche(7, 10)
     local function menu() local m = J.menu() J.emitir("OnFillWorldObjectContextMenu", 0, m, {}, false) return m.opciones[1].sub.opciones, m.opciones[1].nombre end
