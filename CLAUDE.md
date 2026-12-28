@@ -37,11 +37,11 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
                        LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuenteCocina,
-                       LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteAvanzado, LN_PuenteKnox (adaptador)
+                       LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteLuz, LN_PuenteAvanzado, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
                        LN_Busqueda (lista)   LN_Salidas (quién está fuera y qué lleva)   LN_Base (reservas)
-                       LN_Refugio (horda y helicóptero)   LN_Lugares (puntos de quema y refugio)
+                       LN_Refugio (horda y helicóptero)   LN_Lugares (puntos de quema y refugio)   LN_Luz (la noche)
                        LN_Misiones (zona, peligro y grupos)   LN_Viajes (coche de la misión)
   client/LosNuestros/  LN_Tema   LN_Componentes   LN_Panel (páginas)   LN_Filas (comunes)
                        LN_FilasEquipo (tabla: primera página)   LN_FilasComunidad   LN_FilasBusqueda   LN_FilasBase   LN_FilasMisiones   LN_FilasAjustes
