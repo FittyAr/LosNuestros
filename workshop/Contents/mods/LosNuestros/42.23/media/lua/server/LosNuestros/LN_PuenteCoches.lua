@@ -10,6 +10,7 @@ local function los() return LastOnesStanding end
 local CERCA_COCHE = 40
 local LITROS_CASILLA = 0.0018 -- El consumo de LOS.Cars si no lo publica.
 local embarcados = {}
+local puede = function() return true end -- (clave, id, solo): lo decide LN_Vehiculos.
 
 local function cuerpo(id)
     local L = los()
@@ -57,8 +58,33 @@ end
 
 Puente.buscarCoche, Puente.nombreCoche = buscar, nombre
 
+-- El número de la llave y el modelo se conservan al guardar un vehículo y volver a ponerlo; sus otros números, no.
+local function claveDe(llave, modelo) return string.format("%d:%s", llave, modelo) end
+local function clave(v) return claveDe(v:getKeyId(), v:getScriptName()) end
+
+function Puente.claveViaje(viaje) return claveDe(viaje.clave, viaje.modelo) end
+
+local function ficha(v) return v and { clave = clave(v), nombre = nombre(v), x = math.floor(v:getX()), y = math.floor(v:getY()) } or nil end
+
+function Puente.cocheDe(c) return ficha(buscar(function(v) return clave(v) == c end)) end
+function Puente.cochePorId(id) return ficha(buscar(function(v) return v:getId() == id end)) end
+
+--- Todos los que están cargados: { [clave] = { clave, nombre, x, y } }.
+function Puente.cochesCargados()
+    local t = {}
+    buscar(function(v)
+        t[clave(v)] = ficha(v)
+        return false
+    end)
+    return t
+end
+
 --- El coche de un viaje, si está cargado en el mundo.
 local function real(viaje) return buscar(function(v) return v:getKeyId() == viaje.clave and v:getScriptName() == viaje.modelo end) end
+
+local function libre(v)
+    return v:isSeatInstalled(0) and vacio(v) and arranca(v) and not v:getVehicleTowing() and not v:getVehicleTowedBy() and not los().Drive.driverOf(v)
+end
 
 --- Coches vacíos y que funcionan cerca del jugador, del más cercano al más lejano.
 function Puente.coches(jugador, radio)
@@ -66,9 +92,9 @@ function Puente.coches(jugador, radio)
     for i = 0, lista:size() - 1 do
         local v = lista:get(i)
         local d = distancia(jugador, v)
-        if d <= radio and v:isSeatInstalled(0) and vacio(v) and arranca(v) and not v:getVehicleTowing() and not v:getVehicleTowedBy() then
+        if d <= radio and libre(v) then
             local hay, cabe = gasolina(v)
-            t[#t + 1] = { id = v:getId(), nombre = nombre(v), plazas = plazas(v), gasolina = cabe > 0 and hay / cabe or 0, distancia = d }
+            t[#t + 1] = { id = v:getId(), clave = clave(v), x = math.floor(v:getX()), y = math.floor(v:getY()), nombre = nombre(v), plazas = plazas(v), gasolina = cabe > 0 and hay / cabe or 0, distancia = d }
         end
     end
     table.sort(t, function(a, b) return a.distancia < b.distancia end)
@@ -81,21 +107,25 @@ local function llaveDe(quien, v) return quien:getInventory():haveThisKeyId(v:get
 local function comoArranca(npc, v, jugador)
     if SandboxVars.VehicleEasyUse == true or v:isKeysInIgnition() or v:isHotwired() or llaveDe(npc, v) then return "propio" end
     if not v:isHotwiredBroken() and npc:getPerkLevel(Perks.Electricity) >= 1 and npc:getPerkLevel(Perks.Mechanics) >= 2 then return "propio" end
-    return jugador and llaveDe(jugador, v) and "tuya" or nil
+    return jugador and distancia(jugador, v) <= CERCA_COCHE and llaveDe(jugador, v) and "tuya" or nil
 end
 
 --- Reparte los asientos. Devuelve { conductor, ids, conTuLlave } o nil y el motivo.
-local function repartir(v, ids, jugador)
-    local cerca, conductor, como = {}, nil, nil
+-- solo: el vehículo lo elige el mod (ver LN.Vehiculos.puede).
+local function repartir(v, ids, jugador, solo)
+    local cerca, conductor, como, permiso = {}, nil, nil, false
     for _, id in ipairs(ids) do
         local npc = cuerpo(id)
         if npc and distancia(npc, v) <= CERCA_COCHE then
             cerca[#cerca + 1] = id
-            local c = los().Ages.mayDrive(los().Records.get(id)) and comoArranca(npc, v, jugador)
+            local suyo = puede(clave(v), id, solo)
+            permiso = permiso or suyo
+            local c = suyo and los().Ages.mayDrive(los().Records.get(id)) and comoArranca(npc, v, jugador)
             if c and (not conductor or (como == "tuya" and c == "propio")) then conductor, como = id, c end
         end
     end
     if #cerca == 0 then return nil, "cocheLejos" end
+    if not permiso then return nil, "sinPermiso" end
     if not conductor then return nil, "sinLlave" end
     local van, caben = { conductor }, plazas(v)
     for _, id in ipairs(cerca) do if id ~= conductor and #van < caben then van[#van + 1] = id end end
@@ -108,14 +138,11 @@ function Puente.repartir(cocheId, ids, jugador)
     return repartir(v, ids, jugador)
 end
 
---- Prepara el viaje de una misión. Devuelve el viaje, que se guarda con la salida, o nil y el motivo.
-function Puente.nuevoViaje(cocheId, ids, x, y, jugador)
-    local v = buscar(function(o) return o:getId() == cocheId end)
-    if not v then return nil, "sinCoche" end
-    local r, motivo = repartir(v, ids, jugador)
-    if not r then return nil, motivo end
-    local lejos = IsoUtils.DistanceTo(v:getX(), v:getY(), x, y)
-    if gasolina(v) < Puente.consumo(lejos) * 2 + 1 then return nil, "sinGasolina" end
+local function llega(v, x, y, veces)
+    return gasolina(v) >= Puente.consumo(IsoUtils.DistanceTo(v:getX(), v:getY(), x, y)) * veces + 1
+end
+
+local function viajeEn(v, r, x, y, jugador)
     if r.conTuLlave then
         local llave = llaveDe(jugador, v)
         local de = llave:getContainer()
@@ -126,6 +153,74 @@ function Puente.nuevoViaje(cocheId, ids, x, y, jugador)
         clave = v:getKeyId(), modelo = v:getScriptName(), nombre = nombre(v), conductor = r.conductor, ids = r.ids,
         casa = { x = math.floor(v:getX()), y = math.floor(v:getY()) }, zona = { x = x, y = y },
     }
+end
+
+--- Prepara el viaje de una misión. Devuelve el viaje, que se guarda con la salida, o nil y el motivo.
+function Puente.nuevoViaje(cocheId, ids, x, y, jugador)
+    local v = buscar(function(o) return o:getId() == cocheId end)
+    if not v then return nil, "sinCoche" end
+    local r, motivo = repartir(v, ids, jugador)
+    if not r then return nil, motivo end
+    if not llega(v, x, y, 2) then return nil, "sinGasolina" end
+    return viajeEn(v, r, x, y, jugador)
+end
+
+--- Prepara un viaje solo de ida a la base en el vehículo que lleve a más gente y, a igualdad, el más
+-- cercano. cocheId: solo en ese. Devuelve el viaje o nil y el motivo.
+function Puente.viajeDeVuelta(ids, x, y, jugador, cocheId)
+    local mejor, r, cerca, motivo
+    buscar(function(v)
+        if (cocheId and v:getId() ~= cocheId) or not libre(v) then return false end
+        local suyo, no = repartir(v, ids, jugador, cocheId == nil)
+        if suyo and not llega(v, x, y, 1) then suyo, no = nil, "sinGasolinaIda" end
+        if suyo then
+            local d = distancia(cuerpo(suyo.conductor), v)
+            if not r or #suyo.ids > #r.ids or (#suyo.ids == #r.ids and d < cerca) then mejor, r, cerca = v, suyo, d end
+        elseif no ~= "cocheLejos" and (not motivo or motivo == "sinPermiso") then motivo = no end
+        return false
+    end)
+    if not mejor then return nil, motivo or "sinCocheCerca" end
+    local viaje = viajeEn(mejor, r, x, y, jugador)
+    viaje.casa, viaje.zona = viaje.zona, viaje.casa -- Va hacia casa desde el principio.
+    return viaje
+end
+
+function Puente.juntoAlCoche(cocheId, id)
+    local npc, v = cuerpo(id), buscar(function(o) return o:getId() == cocheId end)
+    return npc ~= nil and v ~= nil and distancia(npc, v) <= CERCA_COCHE
+end
+
+function Puente.puntoBase()
+    local a = los().Auto.hasBase() and los().Auto.baseAnchor()
+    return a and { x = a.x, y = a.y } or nil
+end
+
+function Puente.juntoABase(x, y) return los().Auto.isNearBase(x, y) == true end
+
+function Puente.dondeEsta(id)
+    local npc, rec = cuerpo(id), los().Records.get(id)
+    return rec and { x = npc and npc:getX() or rec.x, y = npc and npc:getY() or rec.y } or nil
+end
+
+--- LOS deja que quien te sigue tome cualquier coche que arranque para ir detrás del tuyo, y mira antes si
+-- se llega al asiento del conductor. Ahí se le dice que no. Quien ya lo conduce no se ve afectado.
+function Puente.vigilarPermisos(fn)
+    puede = fn
+    local L = los()
+    local D = L.Drive
+    if not Puente.tiene("permisos") or D.lnPermisos then return end
+    D.lnPermisos = true
+    local esConductor, puerta, ultimo = D.isDriver, L.seatDoorSpot, nil
+    -- El convoy pregunta por cada persona justo antes de buscarle un coche.
+    function D.isDriver(id)
+        ultimo = id
+        return esConductor(id)
+    end
+    function L.seatDoorSpot(v, asiento)
+        -- Quien ya tiene sitio en otro tampoco se va detrás de ti a mitad de camino.
+        if asiento == 0 and not v:getDriver() and not D.driverOf(v) and (embarcados[ultimo or 0] or not puede(clave(v), ultimo)) then return nil end
+        return puerta(v, asiento)
+    end
 end
 
 function Puente.consumo(casillas) return casillas * (los().Cars.FUEL_TILE or LITROS_CASILLA) end
@@ -153,7 +248,7 @@ function Puente.subir(viaje, ids, alTerminar)
     local v = real(viaje)
     if not v then return false end
     for _, id in ipairs(ids) do
-        los().Records.get(id).order = { kind = "follow" }
+        los().Records.get(id).order = { kind = "follow", lnViaje = true }
         if id ~= viaje.conductor then embarcados[id] = v end
     end
     return los().Drive.takeWheel(viaje.conductor, v, { solo = true, park = true, getOut = true, onDone = function(_, ok, motivo)
@@ -176,7 +271,17 @@ function Puente.bajar(viaje, ids)
     if los().Drive.isDriver(viaje.conductor) then los().Drive.endNow(viaje.conductor, "mission over") end
 end
 
-function Puente.bajarA(id) embarcados[id] = nil end
+--- viaje: si era quien conducía, suelta el volante.
+function Puente.bajarA(id, viaje)
+    embarcados[id] = nil
+    if viaje and viaje.conductor == id and los().Drive.isDriver(id) then los().Drive.endNow(id, "another order") end
+end
+
+--- ¿Conserva la orden de ir sentado, o le han dado otra?
+function Puente.sigueDeViaje(id)
+    local rec = los().Records.get(id)
+    return rec ~= nil and rec.order ~= nil and rec.order.lnViaje == true
+end
 
 --- La orden de alguien, para reponerla al bajar.
 function Puente.ordenDe(id)

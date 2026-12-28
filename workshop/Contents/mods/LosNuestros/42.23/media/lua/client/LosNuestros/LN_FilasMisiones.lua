@@ -22,6 +22,31 @@ local function dibujarGrupo(f, d, encima)
     Tema.texto(f, d.detalle, x + w + Tema.margen * 2, y, f.width - x - w - lado - Tema.margen * 4, C.tenue)
 end
 
+-- Con - y + se elige de quién es; con un clic en el nombre se señala dónde está.
+local USOS = { "nadie", "grupo", "mio", "gente" }
+local COLOR_USO = { nadie = C.tenue, grupo = C.bien, mio = C.regular, gente = C.radio }
+
+local function vehiculo(v, elegidos, p)
+    local uso = v.uso or "nadie"
+    local donde = LN.T("Panel_Distancia", tostring(v.distancia))
+    return {
+        dibujar = Comun.numero, icono = "coche", color = COLOR_USO[uso], nombre = v.nombre, textoValor = v.gente or LN.T("Vehiculo_Es_" .. uso), colorValor = COLOR_USO[uso],
+        ayuda = v.lleva and LN.T("Vehiculo_Lleva", v.lleva) or LN.T("Vehiculo_Ayuda_" .. uso, donde),
+        pulsar = function(fila, x, ancho)
+            local sentido = Comun.parteNumero(fila, x, ancho)
+            if not sentido then
+                if v.cerca then Comun.senalar({ x = v.x, y = v.y, z = 0, nombre = v.nombre }) end
+                return
+            end
+            local cuantos, i = #elegidos > 0 and 4 or 3, 1
+            for n, u in ipairs(USOS) do if u == uso then i = n end end
+            i = (math.min(i, cuantos) - 1 + sentido) % cuantos + 1
+            LN.Canal.pedir("marcarvehiculo", { clave = v.clave, uso = i > 1 and USOS[i] or nil, ids = elegidos })
+            p.actualizar()
+        end,
+    }
+end
+
 --- p: acciones del panel { ordenar(orden, estado, ids), elegir(ids), irA(pagina), actualizar() }.
 -- r: respuesta de "panel". elegidos: ids elegidos.
 function Filas.crear(datos, r, elegidos, valores, p)
@@ -81,6 +106,11 @@ function Filas.crear(datos, r, elegidos, valores, p)
                 ayuda = LN.T("Mision_QueVuelvan_ayuda"), pulsar = function() if not s.volver then p.ordenar("regresar", { ok = true }, ids) end end,
             }
         end
+    end
+    if datos.vehiculos then
+        t[#t + 1] = { dibujar = Comun.titulo, icono = "llave", nombre = LN.T("Vehiculo_Titulo") }
+        if #datos.vehiculos == 0 then t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Vehiculo_Ninguno") } end
+        for _, v in ipairs(datos.vehiculos) do t[#t + 1] = vehiculo(v, elegidos, p) end
     end
     t[#t + 1] = { dibujar = Comun.titulo, icono = "integrantes", nombre = LN.T("Mision_Grupos") }
     for _, g in ipairs(datos.grupos) do

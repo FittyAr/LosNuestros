@@ -270,7 +270,7 @@ function Panel:ordenar(orden, estado, ids)
     if not r.ok then self:decir(LN.T("Resultado_No", nombre, porque or motivo("rechazada")), C.mal)
     elseif r.enviados < r.pedidos then self:decir(LN.T("Resultado_Parcial", nombre, tostring(r.enviados), tostring(r.pedidos)) .. (porque and " " .. porque or ""), C.regular)
     elseif orden == "mision" then self:decir(LN.T("Mision_Marca"), C.bien)
-    else self:decir(LN.T("Resultado_Si", nombre, tostring(r.enviados)) .. (r.nota and " " .. LN.T("RolNota_" .. r.nota) or ""), (r.nota == nil or r.nota == "aTrabajar") and C.bien or C.regular) end
+    else self:decir(LN.T("Resultado_Si", nombre, tostring(r.enviados)) .. (r.nota and " " .. LN.T("RolNota_" .. r.nota) or ""), (r.nota == nil or r.nota == "aTrabajar" or r.nota == "enVehiculo") and C.bien or C.regular) end
     if r.motivo == "listaVacia" then self:irA("busqueda") end -- Lo que falta se elige ahí.
     self:actualizar()
 end

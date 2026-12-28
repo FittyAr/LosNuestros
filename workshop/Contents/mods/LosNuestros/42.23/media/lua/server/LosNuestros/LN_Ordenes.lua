@@ -37,7 +37,16 @@ function VIAS.orden(o, ids, jugador, vias)
     end)
 end
 
-function VIAS.base(o, ids, jugador, vias)
+-- Quien esté lejos de la base vuelve en un vehículo que pueda usar. La nota dice en qué van o por qué a pie.
+local function enVehiculo(ids, jugador, cocheId)
+    if not LN.Puente.tiene("coches") or not (cocheId or LN.Config.valor("VolverEnCoche")) then return nil end
+    local van, total, motivo = LN.Regresos.salir(ids, jugador, cocheId)
+    if total == 0 then return nil end
+    return van == total and "enVehiculo" or van > 0 and "parteEnVehiculo" or "pie" .. motivo
+end
+
+-- cocheId: el vehículo que eligió el jugador, si eligió uno.
+function VIAS.base(o, ids, jugador, vias, cocheId)
     local conContacto, sin = {}, {}
     for _, id in ipairs(ids) do table.insert(vias[id] and conContacto or sin, id) end
     local n = 0
@@ -45,7 +54,7 @@ function VIAS.base(o, ids, jugador, vias)
     local m, rechazo = unoPorUno(sin, function(id, callado)
         return LN.Puente.ordenar(id, jugador, nil, o.kind, callado)
     end)
-    return n + m, rechazo
+    return n + m, rechazo, enVehiculo(ids, jugador, cocheId)
 end
 
 -- Quien tenía un puesto en una región de Knox Dominion lo deja si la orden cambió lo que hace.
@@ -66,6 +75,7 @@ local function soltar(id)
     LN.Puente.dejarAlarma(id)
     LN.Refugio.dejar(id)
     LN.Guardia.dejar(id)
+    LN.Regresos.dejar(id)
 end
 
 -- Se marca la zona y, al confirmar, sale quien aún pueda recibir la orden.
@@ -88,9 +98,11 @@ end
 
 -- Asignar es enviar a la base y recordarlo.
 function VIAS.asignar(o, ids, jugador, vias)
-    local n, rechazo = VIAS.base(o, ids, jugador, vias)
-    for _, id in ipairs(ids) do if LN.Puente.trabajaEnBase(id) then LN.Base.asignar(id, true) end end
-    return n, rechazo
+    local n, rechazo, nota = VIAS.base(o, ids, jugador, vias)
+    for _, id in ipairs(ids) do
+        if LN.Puente.trabajaEnBase(id) or LN.Puente.sigueDeViaje(id) then LN.Base.asignar(id, true) end
+    end
+    return n, rechazo, nota
 end
 
 function VIAS.liberar(_, ids)
@@ -230,8 +242,9 @@ local function fuera(id)
     return como and como.fuera and "propia" or nil
 end
 
---- Da la orden. Devuelve { ok, enviados, pedidos, motivo, texto }.
-function Ordenes.dar(idOrden, ids, jugador)
+--- Da la orden. cocheId: el vehículo en el que ir, en las que llevan a la base.
+-- Devuelve { ok, enviados, pedidos, motivo, texto, nota }.
+function Ordenes.dar(idOrden, ids, jugador, cocheId)
     local o = LN.Catalogo.porId[idOrden]
     if not o or type(ids) ~= "table" then return { ok = false, motivo = "noDisponible" } end
     if not jugador or jugador:isDead() or jugador:isAsleep() then return { ok = false, motivo = "noPuedes" } end
@@ -256,7 +269,7 @@ function Ordenes.dar(idOrden, ids, jugador)
     local e = Ordenes.evaluar(o, personas, #miembros, LN.Config.valor("ExigirContacto"))
     if not e.ok then return { ok = false, motivo = e.motivo, enviados = 0, pedidos = #personas } end
     if MUEVE[o.via] and o.via ~= "mapa" then for _, id in ipairs(e.pueden) do soltar(id) end end
-    local n, rechazo, nota = relevando(MUEVE[o.via] and o.via ~= "mapa" and personas or {}, function() return VIAS[o.via](o, e.pueden, jugador, vias) end)
+    local n, rechazo, nota = relevando(MUEVE[o.via] and o.via ~= "mapa" and personas or {}, function() return VIAS[o.via](o, e.pueden, jugador, vias, cocheId) end)
     LN.info("Orden %s: %d de %d", o.id, n, #personas)
     return {
         ok = n > 0, enviados = n, pedidos = #personas, texto = rechazo, nota = nota,

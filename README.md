@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.4.2.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.5.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -68,6 +68,8 @@ luces.
 - **Orden:** llevan lo del almacén principal a los contenedores que tengan un tipo asignado, lo que se hace
   en «Avanzado».
 - **Vehículos:** vacían el maletero de todo lo aparcado en la base, salvo el que desmarques.
+- **De quién es cada vehículo:** clic derecho en él, o en «Misiones», y elige: del grupo, solo tuyo o de las
+  personas que digas. Con «Vuelve a la base», quien esté lejos va en uno cercano que tenga permitido.
 - **Cocina:** sirve una cocina con luz, una hoguera, una estufa, una chimenea o una barbacoa de carbón o de
   gas. Si solo hay un microondas, también, sin meter metal.
 - **Despensa:** con clic derecho en una nevera o un armario eliges dónde dejan la comida hecha. La página avisa de

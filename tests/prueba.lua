@@ -1081,6 +1081,76 @@ prueba("coche: llegar y volver a la vista", function()
     J.sentar(1, v, 0) J.sentar(2, v, 1) paso() igual(llamadas("conduce")[1][3], 10) v.x = 12 J.finTrayecto(1, true, "there") igual(L.fichas[2].order.endWhy, "found", "sigue de vuelta a guardar")
 end)
 
+-- De quién es cada vehículo y volver en él --------------------------------------------
+
+local function lejos()
+    empezar() LN.Misiones.empezar() L.base, J.apuntado = true, nil
+    L.Auto.baseAnchor = function() return { x = 1000, y = 0, z = 0 } end
+    L.Auto.isNearBase = function(x) return x > 980 end
+end
+local function regreso(ms) J.reloj = J.reloj + (ms or 2500) LN.Regresos.paso(J.reloj) LN.Viajes.reponer() end
+local function marca(id, uso, ids) return LN.Canal.pedir("marcarvehiculo", { clave = LN.Puente.cochePorId(id).clave, uso = uso, ids = ids }) end
+local function de(id) for _, v in ipairs(LN.Canal.pedir("misiones").vehiculos) do if v.clave == "100" .. id .. ":Base.Van" then return v end end end
+
+prueba("vehiculos: marcar de quien son", function()
+    lejos() local v = J.coche(7, 10) J.coche(8, 20) igual(de(7).uso, nil) igual(de(7).cerca, true)
+    igual(marca(7, "grupo"), true) igual(de(7).uso, "grupo") igual(LN.Vehiculos.puede(de(7).clave, 1, true), true) igual(LN.Vehiculos.puede(de(8).clave, 1, true), false, "sin marcar no lo eligen solos")
+    igual(LN.Vehiculos.puede(de(8).clave, 1), true, "pero tu si puedes elegirlo") LN.Config.fijar("UsarSinMarcar", true) igual(LN.Vehiculos.puede(de(8).clave, 1, true), true)
+    igual(marca(7, "gente", { 2, 99 }), true) igual(de(7).gente, "Beto Perez") igual(LN.Vehiculos.puede(de(7).clave, 1), false) igual(LN.Vehiculos.puede(de(7).clave, 2), true)
+    igual(marca(7, "otro"), false) igual(LN.Canal.pedir("marcarvehiculo", { clave = "1:nada", uso = "mio" }), false)
+    marca(7, "mio") igual(LN.Vehiculos.puede(de(7).clave, 1), false) igual(LN.Estado.datos().intocables["507"], true, "no lo vacian")
+    LN.Canal.pedir("coche", { sentido = 1 }) igual(LN.Canal.pedir("misiones", { ids = { 1 } }).coche.hay, 1, "ni sale en las misiones")
+    v:permanentlyRemove() igual(de(7).cerca, false, "se recuerda donde esta") igual(de(7).x, 10) marca(8, "gente", {}) igual(de(8).uso, nil)
+    LN.Canal.pedir("marcarvehiculo", { clave = "1007:Base.Van" }) igual(de(7), nil)
+end)
+
+prueba("vehiculos: nadie te sigue en el que no debe", function()
+    lejos() local v = J.coche(7, 10) local function sirve(id) L.Drive.isDriver(id) return L.seatDoorSpot(v, 0) ~= nil end
+    igual(sirve(1), true) marca(7, "mio") igual(sirve(1), false) igual(L.seatDoorSpot(v, 1), 10, "de pasajero si") marca(7, "gente", { 2 }) igual(sirve(1), false) igual(sirve(2), true)
+    v.asientos[0] = L.Bodies.byId[1] igual(sirve(1), true, "quien ya conduce sigue") v.asientos[0] = nil L.volantes[1] = { v = v } igual(sirve(1), true)
+end)
+
+prueba("volver en vehiculo: lejos de ti y hasta la base", function()
+    lejos() local v = J.coche(7, 10) igual(dar("volver", { 1, 2 }).nota, "piesinPermiso") igual(#llamadas("volante"), 0) igual(L.fichas[1].order.kind, "chores")
+    marca(7, "grupo") igual(dar("volver", { 1, 2 }).nota, "enVehiculo") igual(#llamadas("volante"), 1, "sube ya") igual(L.fichas[1].order.kind, "follow") igual(de(7).lleva, "Ana Perez")
+    local otro = J.coche(8, 12) L.Drive.isDriver(2) igual(L.seatDoorSpot(otro, 0), nil, "tiene sitio en el primero") L.Drive.isDriver(3) igual(L.seatDoorSpot(otro, 0), 12) otro:permanentlyRemove()
+    J.sentar(1, v, 0) J.sentar(2, v, 1) regreso() igual(llamadas("conduce")[1][3], 1000)
+    J.alejar(1, 70) J.alejar(2, 70) J.finTrayecto(1, false, "the driver is gone") igual(#J.coches, 0) igual(L.fichas[1].order.kind, "chores", "asi los lleva Enhanced") igual(L.fichas[1].order.auto, true)
+    igual(L.fichas[2].convoyCar, 1) J.llamadas = {} regreso() igual(#LN.Regresos.abiertos(), 1)
+    L.fichas[1].x = 998 regreso() igual(#llamadas("halo"), 1) igual(L.fichas[2].convoyAway ~= nil, true) L.fichas[2].x = 998 J.aLaVista = true regreso() igual(#llamadas("halo"), 1)
+    igual(#LN.Regresos.abiertos(), 0) igual(L.fichas[2].convoyAway, nil) igual(#LN.Estado.datos().coches, 1) igual(de(7).x, 1000, "esta en la base")
+    J.aLaVista = nil regreso() igual(#J.coches, 0, "espera a que se cargue la base")
+    local mundo = getCell getCell = function() return { getGridSquare = function(_, x, y) return J.casilla(x, y) end } end
+    regreso() igual(#J.coches, 1) igual(J.coches[1].x, 1000) getCell = mundo regreso() igual(#J.coches, 1, "uno solo") assert(LN.Canal.esSimple(LN.Canal.pedir("misiones")))
+end)
+
+prueba("volver en vehiculo: otra orden por el camino", function()
+    lejos() local v = J.coche(7, 10) marca(7, "grupo") dar("volver", { 1, 2 }) J.sentar(1, v, 0) J.sentar(2, v, 1) regreso()
+    dar("seguir", { 2 }) igual(L.fichas[2].order.lnViaje, nil) regreso() igual(#LN.Regresos.abiertos(), 1) igual(L.volantes[1] ~= nil, true) igual(L.Convoy.rideFor(2), nil)
+    L.fichas[1].order = { kind = "wait" } regreso() igual(#LN.Regresos.abiertos(), 0, "aunque se la des desde Last Ones Standing") igual(L.volantes[1], nil) igual(L.fichas[1].order.kind, "wait") igual(#J.coches, 1)
+    v.asientos = {} dar("volver", { 1 }) J.sentar(1, v, 0) regreso() J.alejar(1, 400) J.finTrayecto(1, false, "the driver is gone") regreso()
+    L.radios[1] = true dar("esperar", { 1 }) igual(#LN.Regresos.abiertos(), 0) igual(LN.Estado.datos().coches[1].x, 400, "el coche queda donde iba, no en la base")
+end)
+
+prueba("volver en vehiculo: cual y por que no", function()
+    lejos() J.coche(7, 10, { plazas = 1 }) J.coche(8, 20, { plazas = 1 }) marca(7, "grupo") igual(dar("volver", { 1, 2 }).nota, "parteEnVehiculo") igual(#llamadas("volante"), 1)
+    lejos() J.coche(7, 10, { plazas = 1 }) J.coche(8, 20, { plazas = 1 }) marca(7, "grupo") marca(8, "gente", { 2 }) igual(dar("volver", { 1, 2 }).nota, "enVehiculo") igual(#llamadas("volante"), 2, "cada uno en el suyo")
+    lejos() J.coche(7, 10, { litros = 1.5 }) marca(7, "grupo") igual(dar("volver", { 1 }).nota, "piesinGasolinaIda")
+    lejos() J.coche(7, 10, { sinLlave = true }) marca(7, "grupo") igual(dar("volver", { 1 }).nota, "piesinLlave") igual(dar("asignar", { 1 }).ok, true)
+    lejos() igual(dar("volver", { 1 }).nota, "piesinCocheCerca") LN.Config.fijar("VolverEnCoche", false) igual(dar("volver", { 1 }).nota, nil)
+    lejos() J.coche(7, 10) marca(7, "grupo") igual(dar("asignar", { 1 }).nota, "enVehiculo") igual(LN.Base.asignada(1), true)
+    lejos() L.Auto.isNearBase = function(x) return x < 20 end L.Auto.baseAnchor = function() return { x = 5, y = 0, z = 0 } end J.coche(7, 10) marca(7, "grupo") igual(dar("volver", { 1 }).nota, nil, "ya esta en casa")
+end)
+
+prueba("menu del vehiculo", function()
+    lejos() J.apuntado = J.coche(7, 10)
+    local function menu() local m = J.menu() J.emitir("OnFillWorldObjectContextMenu", 0, m, {}, false) return m.opciones[1].sub.opciones, m.opciones[1].nombre end
+    local o, titulo = menu() igual(titulo, "Los Nuestros: vehículo (sin marcar)") igual(o[1].marcada, false) o[1].elegir() o, titulo = menu() igual(o[1].marcada, true) igual(titulo, "Los Nuestros: vehículo (del grupo)")
+    o[3].elegir() o = menu() igual(o[3].marcada, true) igual(o[1].marcada, false) o[4].elegir() igual(de(7).gente, "Ana Perez, Beto Perez") menu()[3].elegir() menu()[4].elegir() igual(de(7).uso, nil)
+    o = menu() igual(#o, 2 + 4 + 3) J.llamadas = {} o[8].elegir() igual(#llamadas("volante"), 1, "sin marcar, pero lo elegiste tu") igual(L.fichas[1].order.kind, "follow") igual(L.fichas[2].order.kind, "follow", "su orden de antes") igual(L.fichas[2].order.lnViaje, nil)
+    J.apuntado = nil local m = J.menu() J.emitir("OnFillWorldObjectContextMenu", 0, m, {}, false) igual(#m.opciones, 0)
+end)
+
 -- Rendimiento ---------------------------------------------------------------------------
 
 -- Instrucciones de Lua de fn(), en cientos. No depende del equipo, así que sirve de límite.
@@ -1322,6 +1392,8 @@ prueba("panel: pagina de misiones", function()
     clic(filaCon(p.listaOrdenes, "Misión: marcar zona en el mapa")) L.capa.rect = ZONA L.capa:onSend() p:elegirA({ 4 }) J.pintar(p)
     clic(filaCon(p.listaOrdenes, "Que vuelvan ya")) igual(LN.Salidas.abiertas()[1].volver, true, "va a la mision, no a los elegidos")
     J.coche(7, 10) p:actualizar() f = filaCon(p.listaOrdenes, "Vehículo") clic(f, f.width - 10) assert(filaCon(p.listaOrdenes, "Depósito"))
+    p:elegirA({ 2 }) f = filaCon(p.listaOrdenes, "Van") clic(f, f.width - 10) igual(LN.Vehiculos.uso("1007:Base.Van"), "grupo") f = filaCon(p.listaOrdenes, "Van") clic(f, f.width - 10) f = filaCon(p.listaOrdenes, "Van") clic(f, f.width - 10) igual(LN.Vehiculos.uso("1007:Base.Van"), "gente")
+    J.llamadas = {} clic(filaCon(p.listaOrdenes, "Van"), 60) igual(#llamadas("halo"), 1, "senala donde esta")
     clic(filaCon(p.listaOrdenes, "Qué buscan")) igual(p.pagina.id, "busqueda") p:irA("ordenes") igual(J.recortes, 0)
 end)
 
@@ -1466,9 +1538,12 @@ if arg[5] then
         LN.Busqueda.poner("c:medicina", 10) LN.Busqueda.poner("t:Base.Nails", 50)
         LN.Misiones.agrupar("Alpha", { 1, 2 }) LN.Misiones.agrupar("Base", { 3 })
         J.coche(7, 10) LN.Misiones.empezar() LN.Canal.pedir("coche", { sentido = 1 })
-        LN.Misiones.salir({ 2, 4 }, { x1 = 500, y1 = 500, x2 = 560, y2 = 540 }, 18)
-        L.fichas[2].order.phase = "search" LN.Salidas.abiertas()[1].lista[1].hechos = 6
-        J.coche(8, 12) LN.Canal.pedir("coche", { sentido = 1 }) p:elegirA({ 1 }) p:irA("misiones")
+        if not arg[7] then
+            LN.Misiones.salir({ 2, 4 }, { x1 = 500, y1 = 500, x2 = 560, y2 = 540 }, 18)
+            L.fichas[2].order.phase = "search" LN.Salidas.abiertas()[1].lista[1].hechos = 6
+        end
+        J.coche(8, 12) J.coche(9, 22) LN.Vehiculos.marcar("1008:Base.Van", "grupo") LN.Vehiculos.marcar("1009:Base.Van", "mio") if arg[7] then J.coche(6, 28) LN.Vehiculos.marcar("1006:Base.Van", "gente", { 2 }) end
+        LN.Canal.pedir("coche", { sentido = 1 }) p:elegirA({ 1 }) p:irA("misiones")
     end
     if arg[6] == "busqueda" or arg[6] == "buscador" then
         LN.Busqueda.poner("c:comida", 10) LN.Busqueda.poner("t:Base.Nails", 50) LN.Busqueda.poner("c:mochilas", 0)

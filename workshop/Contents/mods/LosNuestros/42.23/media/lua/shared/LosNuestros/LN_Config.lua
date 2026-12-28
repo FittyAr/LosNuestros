@@ -19,6 +19,8 @@ Config.LISTA = {
     { id = "PeligroMision", tipo = "enum", opciones = 3, defecto = 2, icono = "peligro", grupo = "Salidas" },
     { id = "MisionesEnMapa", tipo = "boolean", defecto = true, icono = "mision", grupo = "Salidas" },
     { id = "RespetarPuestos", tipo = "boolean", defecto = true, icono = "region", grupo = "Salidas" },
+    { id = "VolverEnCoche", tipo = "boolean", defecto = true, icono = "volver", grupo = "Salidas" },
+    { id = "UsarSinMarcar", tipo = "boolean", defecto = false, icono = "llave", grupo = "Salidas" },
     { id = "RadioCoche", tipo = "integer", min = 10, max = 60, paso = 10, defecto = 30, icono = "coche", grupo = "Salidas" },
     { id = "EsperaSubir", tipo = "integer", min = 15, max = 120, paso = 15, defecto = 45, icono = "hora", grupo = "Salidas" },
     { id = "CargarMaletero", tipo = "boolean", defecto = true, icono = "maletero", grupo = "Salidas" },

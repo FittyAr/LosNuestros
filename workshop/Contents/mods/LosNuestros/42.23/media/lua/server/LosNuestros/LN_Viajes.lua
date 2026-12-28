@@ -6,6 +6,7 @@
 require "LosNuestros/LN_Config"
 require "LosNuestros/LN_Salidas"
 require "LosNuestros/LN_PuenteCoches"
+require "LosNuestros/LN_Vehiculos"
 
 local Viajes = {}
 LN.Viajes = Viajes
@@ -26,7 +27,7 @@ local function bajar(s)
     for _, p in pairs(s.gente) do
         if p.viajando then
             ids[#ids + 1] = p.id
-            LN.Puente.reponerOrden(p.id, p.orden)
+            if LN.Puente.sigueDeViaje(p.id) then LN.Puente.reponerOrden(p.id, p.orden) end -- Si no, le diste otra.
             p.viajando, p.orden = nil, nil
         end
     end
@@ -35,7 +36,7 @@ end
 
 local function aPie(s, porque)
     s.viaje.fase = "apie"
-    LN.info("Mision %d: siguen a pie (%s)", s.n, tostring(porque))
+    LN.info("%s %d: siguen a pie (%s)", s.regreso and "Regreso" or "Mision", s.n, tostring(porque))
 end
 
 --- Descuenta la gasolina de un trayecto que no se condujo de verdad.
@@ -69,7 +70,8 @@ local function alTerminar(s, ok, motivo)
             aPie(s, "no se pudo guardar el coche")
         end
     elseif not ok then
-        LN.Puente.anunciar(LN.T("Viaje_APie"))
+        local en = LN.Puente.cocheEn(v) -- Aparcar mal delante de la meta no es noticia.
+        if not en or IsoUtils.DistanceTo(en.x, en.y, v[meta].x, v[meta].y) > CERCA * 2 then LN.Puente.anunciar(LN.T("Viaje_APie")) end
         aPie(s, motivo)
     end
 end
@@ -155,7 +157,7 @@ function Viajes.paso(s)
     local ids, presentes = gente(s), {}
     if #ids == 0 then return end
     for _, id in ipairs(ids) do if LN.Puente.tieneCuerpo(id) then presentes[#presentes + 1] = id end end
-    local meta = rumbo(ids)
+    local meta = s.regreso and "casa" or rumbo(ids)
     if v.datos then
         if #presentes > 0 then
             local c = LN.Puente.salidaDe(presentes[1])
@@ -182,15 +184,26 @@ end
 
 local function pendientes() return LN.Estado.datos().coches end
 
---- Al terminar la misión, el coche que siga guardado espera donde quedó.
+--- Ya no lo usa nadie. Si sigue guardado, espera donde quedó o en el punto dado hasta que se cargue.
+function Viajes.soltar(s, donde)
+    local v = s.viaje
+    local clave = LN.Puente.claveViaje(v)
+    if not v.datos or LN.Puente.repuesto(v) then
+        local en = LN.Puente.cocheEn(v)
+        if en then LN.Vehiculos.anotar(clave, en.x, en.y) end
+        return
+    end
+    donde = donde or v.datos
+    LN.Puente.olvidarCoche(v, v.ids)
+    LN.Vehiculos.anotar(clave, donde.x, donde.y)
+    table.insert(pendientes(), { datos = v.datos, x = donde.x, y = donde.y })
+end
+
 function Viajes.alCerrar(s, informe)
     local v = s.viaje
     if not v then return end
     informe.coche, informe.maletero = v.nombre, v.maletero and v.maletero.cosas or nil
-    if not v.datos then return end
-    if LN.Puente.repuesto(v) then return end
-    LN.Puente.olvidarCoche(v, v.ids)
-    table.insert(pendientes(), { datos = v.datos, x = v.datos.x, y = v.datos.y })
+    Viajes.soltar(s)
 end
 
 --- Pone los coches que esperan cuando su sitio se carga.

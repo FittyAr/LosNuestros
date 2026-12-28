@@ -127,6 +127,12 @@ function Puente.cochesBase()
     return t
 end
 
+--- Un vehículo que es solo del jugador no se vacía al aparcarlo en la base.
+function Puente.respetarCoche(clave, si)
+    local v = Puente.buscarCoche(function(x) return Puente.cochePorId(x:getId()).clave == clave end)
+    if v then intocables()[tostring(v:getSqlId())] = si or nil end
+end
+
 --- Elige si un vehículo de la base se vacía o no se toca.
 function Puente.marcarCoche(id, si)
     if not Puente.tiene("cochebase") then return false end

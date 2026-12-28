@@ -84,7 +84,7 @@ function J.coche(id, x, datos)
         isSeatOccupied = function(_, a) return v.asientos[a] ~= nil end, getCharacter = function(_, a) return v.asientos[a] end, getPartById = function(_, n) return partes[n] end,
         getPartCount = function() return #orden end, getPartByIndex = function(_, i) return orden[i + 1] end, getEngineQuality = function() return 50 end, getVehicleTowing = function() end,
         getVehicleTowedBy = function() end, isKeysInIgnition = function() return datos.sinLlave ~= true end, isHotwired = function() return false end, isHotwiredBroken = function() return false end,
-        isRemovedFromWorld = function() return false end, isEngineRunning = function() return false end,
+        getDriver = function() return v.asientos[0] end, isRemovedFromWorld = function() return false end, isEngineRunning = function() return false end,
         permanentlyRemove = function() for i, o in ipairs(J.coches) do if o == v then table.remove(J.coches, i) end end end,
     }
     for k, f in pairs(m) do v[k] = f end
@@ -161,6 +161,11 @@ function getWorldMarkers()
     return { addPlayerHomingPoint = marca("flecha"), addGridSquareMarker = marca("circulo") }
 end
 HaloTextHelper = { addGoodText = function(_, s) J.llamadas[#J.llamadas + 1] = { "halo", s } end }
+HaloTextHelper.addBadText = HaloTextHelper.addGoodText
+JoypadState = { players = {} }
+ISVehicleMenu = { getVehicleToInteractWith = function() return J.apuntado end }
+IsoObjectPicker = { Instance = { PickVehicle = function() return J.apuntado end } }
+getMouseXScaled, getMouseYScaled = function() return 0 end, function() return 0 end
 CharacterStat = { HUNGER = "h", THIRST = "s", FATIGUE = "c" }
 IsoUtils = { DistanceTo = function(a, b, c, d) return math.sqrt((a - c) ^ 2 + (b - d) ^ 2) end }
 local nucleo = { getGoodHighlitedColor = function() return {} end, getVersion = function() return J.version or "42.23.0 abc" end, getScreenWidth = function() return J.tamano[1] end, getScreenHeight = function() return J.tamano[2] end }
@@ -168,6 +173,7 @@ function getCore() return nucleo end
 local letras = { getFontHeight = function(_, f) return f == 2 and 24 or 18 end, MeasureStringX = function(_, _, s) return #s * 8 end }
 function getTextManager() return letras end
 J.jugador = {
+    getVehicle = function() end,
     getInventory = function() return J.misCosas end,
     getZ = function() return 0 end, isAiming = function() return J.apunta == true end, getDotWithForwardDirection = function() return 1 end,
     getStats = function() return { getNumChasingZombies = function() return J.persiguen or 0 end, getNumVeryCloseZombies = function() return J.encima or 0 end } end,
@@ -233,7 +239,9 @@ function J.mods()
     L.Drive = {
         takeWheel = function(id, v, o) anota("volante", id) if L.niega == id then return false, "no" end volantes[id] = { v = v, o = o } return true end,
         go = function(id, x, y) anota("conduce", id, x, y) return true end, isDriver = function(id) return volantes[id] ~= nil end, endNow = function(id) volantes[id] = nil return true end,
+        driverOf = function(v) for id, d in pairs(volantes) do if d.v == v then return id end end end,
     }
+    L.seatDoorSpot = function(v) return v.x end
     --- El trayecto termina.
     function J.finTrayecto(id, ok, motivo) local d = volantes[id] volantes[id] = nil d.o.onDone(id, ok, motivo) end
     function J.sentar(id, v, a) v.asientos[a], L.Bodies.byId[id].coche = L.Bodies.byId[id], v end
@@ -568,7 +576,7 @@ function ISCollapsableWindow:resizeWidgetHeight() return 14 end
 ISButton = Base:derive("ISButton")
 function ISButton:new(x, y, w, h, texto, destino, fn) local o = Base.new(self, x, y, w, h) o.titulo, o.pulsarlo = texto, function() fn(destino) end return o end
 ISContextMenu = { getNew = function() return J.menu() end }
-function J.menu() return { opciones = {}, addOption = function(m, n, d, f) local o = { nombre = n, elegir = function() f(d) end } m.opciones[#m.opciones + 1] = o return o end, addSubMenu = function(_, o, sub) o.sub = sub end } end
+function J.menu() return { opciones = {}, setOptionChecked = function(_, o, si) o.marcada = si end, addOption = function(m, n, d, f) local o = { nombre = n, elegir = function() f(d) end } m.opciones[#m.opciones + 1] = o return o end, addSubMenu = function(_, o, sub) o.sub = sub end } end
 NI_SquareButton = ISButton:derive("NI_SquareButton")
 function NI_SquareButton:new(x, y, s) return Base.new(self, x, y, s, s) end
 function NI_SquareButton:setActive(v) self.isActive = v end

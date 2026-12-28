@@ -101,6 +101,17 @@ C.atender("guardados", function(d, jugador) return listo() and jugador and LN.Pu
 C.atender("despensa", function(d) return listo() and LN.Puente.marcarDespensa(d) end)
 C.atender("cochebase", function(d) return listo() and LN.Puente.marcarCoche(d.id, d.si == true) end)
 
+local function conCoches() return listo() and LN.Puente.tiene("coches") end
+C.atender("vehiculo", function(d) return conCoches() and #LN.Puente.miembros() > 0 and LN.Vehiculos.menu(d.id) or nil end)
+C.atender("marcarvehiculo", function(d)
+    if not conCoches() then return false end
+    if d.persona then return LN.Vehiculos.alternar(d.clave, d.persona) end
+    return LN.Vehiculos.marcar(d.clave, d.uso, d.ids)
+end)
+C.atender("volveren", function(d, jugador)
+    if not conCoches() then return { ok = false, motivo = "noDisponible" } end
+    return LN.Ordenes.dar("volver", d.ids, jugador, d.coche)
+end)
 C.atender("coche", function(d) return listo() and LN.Misiones.rotarCoche(d.sentido) end)
 C.atender("misiones", function(d)
     if not listo() or not LN.Puente.tiene("salidas") then return nil end
@@ -174,6 +185,10 @@ local function ponerEnMarcha()
     end
     if LN.Puente.tiene("congelar") then Events.OnTick.Add(function() LN.cada("Congelar", LN.Puente.congelarSobrante) end) end
     if LN.Puente.tiene("guardias") then Events.OnTick.Add(function() LN.cada("Guardias", LN.Guardia.vigilar) end) end
+    if LN.Puente.tiene("coches") then
+        Events.OnTick.Add(function() LN.cada("Regresos", LN.Regresos.paso, getTimestampMs()) end)
+        Events.EveryTenMinutes.Add(function() LN.cada("Vehiculos", LN.Vehiculos.repasar) end)
+    end
     Events.OnTick.Add(function() LN.cada("Senal", LN.Puente.vigilarSenal, getSpecificPlayer(0)) end)
     if LN.Puente.tiene("salidas") then Events.OnTick.Add(function() LN.cada("Salidas", LN.Salidas.paso, getTimestampMs()) end) end
 end

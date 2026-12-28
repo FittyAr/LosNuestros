@@ -54,8 +54,9 @@ LN.CONTRATO = {
     misiones = { "Expedition.send", "MapPick.open", "MapPick.can" },
     coches = {
         "vehicles", "inView", "Drive.takeWheel", "Drive.go", "Drive.isDriver", "Drive.endNow", "Convoy.rideFor", "Cars.capture", "Cars.makeCar", "Cars.spotNear",
-        "Ages.mayDrive",
+        "Ages.mayDrive", "Drive.driverOf", "Auto.hasBase", "Auto.baseAnchor", "Auto.isNearBase",
     },
+    permisos = { "seatDoorSpot", "Drive.driverOf", "Drive.isDriver" },
     grupos = { "Auto.Squad.listSquads", "Auto.Squad.squadOf", "Auto.Squad.setSquadOf", "Auto.Squad.createSquad" },
     casa = { "Orders.houseHere" },
     combate = { "Commands.give" },

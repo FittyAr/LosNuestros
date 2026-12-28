@@ -6,6 +6,7 @@ require "LosNuestros/LN_Salidas"
 require "LosNuestros/LN_Busqueda"
 require "LosNuestros/LN_PuenteMisiones"
 require "LosNuestros/LN_Viajes"
+require "LosNuestros/LN_Regresos"
 
 local Misiones = {}
 LN.Misiones = Misiones
@@ -32,7 +33,9 @@ local elegido -- Id del vehículo para la próxima misión. nil: a pie.
 
 local function coches()
     if not LN.Puente.tiene("coches") then return {} end
-    return LN.Puente.coches(getSpecificPlayer(0), LN.Config.valor("RadioCoche"))
+    local t = {}
+    for _, c in ipairs(LN.Puente.coches(getSpecificPlayer(0), LN.Config.valor("RadioCoche"))) do if LN.Vehiculos.uso(c.clave) ~= "mio" then t[#t + 1] = c end end
+    return t
 end
 
 --- Pasa al coche siguiente o anterior; entre el último y el primero, a pie.
@@ -123,6 +126,8 @@ function Misiones.empezar()
     LN.Salidas.alRevisar = alRevisar
     if LN.Puente.tiene("coches") then
         LN.Viajes.empezar()
+        LN.Vehiculos.empezar()
+        LN.Regresos.empezar()
         LN.Salidas.alPaso = LN.Viajes.reponer
     end
 end
@@ -151,7 +156,7 @@ end
 --- Lo que muestra la página de misiones para las personas elegidas.
 function Misiones.ver(ids)
     local yo = getSpecificPlayer(0)
-    local t = { region = LN.Puente.regionEn(yo:getX(), yo:getY()), coche = verCoche(ids or {}), grupos = LN.Puente.tiene("grupos") and LN.Puente.grupos() or {}, lista = #LN.Busqueda.lista(), salidas = {}, informes = LN.copiar(LN.Salidas.informes()) }
+    local t = { region = LN.Puente.regionEn(yo:getX(), yo:getY()), coche = verCoche(ids or {}), grupos = LN.Puente.tiene("grupos") and LN.Puente.grupos() or {}, lista = #LN.Busqueda.lista(), salidas = {}, informes = LN.copiar(LN.Salidas.informes()), vehiculos = LN.Puente.tiene("coches") and LN.Vehiculos.ver(yo) or nil }
     for _, s in ipairs(LN.Salidas.abiertas()) do t.salidas[#t.salidas + 1] = LN.Salidas.ver(s) end
     return t
 end

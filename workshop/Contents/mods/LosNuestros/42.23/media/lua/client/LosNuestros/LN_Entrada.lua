@@ -9,6 +9,7 @@ require "LosNuestros/LN_Pestana"
 require "LosNuestros/LN_Marcas"
 require "LosNuestros/LN_Aviso"
 require "LosNuestros/LN_MenuSuelo"
+require "LosNuestros/LN_MenuCoche"
 
 local opciones = PZAPI.ModOptions:create(LN.ID, LN.T("Panel_Titulo"))
 opciones:addDescription(LN.T("Tecla_Descripcion"))

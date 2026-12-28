@@ -2,6 +2,18 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.5.0 (2026-12-28)
+
+- **De quién es cada vehículo**: del grupo, solo tuyo o de las personas que elijas. Se marca con clic derecho en el
+  vehículo o en «Misiones», donde también se ve a qué distancia está cada uno y quién lo lleva.
+- **Volver a la base en vehículo**: quien reciba «Vuelve a la base» lejos de ella va en un vehículo cercano que tenga
+  permitido, y el coche queda aparcado allí. Si va a pie, el panel dice por qué. También se puede elegir el
+  vehículo con clic derecho: «Que vuelva a la base en él».
+- Quien te sigue ya no toma para ir detrás de ti un vehículo que no puede usar. Uno «solo mío» tampoco se vacía
+  en la base ni se ofrece para las misiones.
+- Corregido: una orden dada a quien iba en coche a una misión se perdía al bajar.
+- Dos ajustes nuevos: volver en vehículo y usar también los que no has marcado (apagado).
+
 ## 1.4.2 (2026-12-28)
 
 - Corregido: quien solo lleva armas de fuego y no puede disparar aguantaba a empujones hasta que lo mordían. Ahora,

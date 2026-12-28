@@ -378,3 +378,15 @@ option LosNuestros.AvisarAgotado
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_AvisarAgotado,
 }
+
+option LosNuestros.VolverEnCoche
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_VolverEnCoche,
+}
+
+option LosNuestros.UsarSinMarcar
+{
+    type = boolean, default = false,
+    page = LosNuestros, translation = LosNuestros_UsarSinMarcar,
+}
