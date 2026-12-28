@@ -63,6 +63,7 @@ LN.CONTRATO = {
     rematar = { "isDown", "deadOnLevel", "notOneOfTheDead", "Loadout.backupMelee", "Bodies.equip" },
     armas = { "weaponOf", "Ammo.status" },
     descanso = { "Leisure.giveBreak" },
+    dormir = { "Sleep.rest" },
     informe = { "Orders.status" },
     zona = { "MapPick.open", "MapPick.can" },
     distraer = { "DistractMenu.open", "MapPick.can" },

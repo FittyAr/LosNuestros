@@ -128,6 +128,10 @@ Haz una copia de la partida antes.
 2. Debe acercarse y pisarlos, o empujar antes al que siga de pie. No debe quedarse mirando.
 3. Repite con los zombis al otro lado de una valla: a los doce segundos debe dejarlos y volver contigo.
 
+4. Deja que un zombi agarre a quien solo lleva pistola: lo empuja y, a los tres segundos, dispara.
+5. Con un arma cuerpo a cuerpo y en «No provocar», un zombi que lo persigue debe recibir golpes, no la espalda.
+6. Con alguien agotado (icono rojo de cansancio) debe salir un aviso. «Tómate un descanso» debe acostarlo.
+
 ## Guardias, despensa y señales
 
 1. Pon un puesto de guardia bajo una luz y otro a oscuras, con clic derecho en el suelo. El segundo debe avisar.

@@ -290,6 +290,7 @@ function J.mods()
     L.Storage.markOf = function(o) return o.marca end
     L.Storage.mark = function(o, k, tipo, si) anota("marca", k, tipo, si) o.marca = { types = { [tipo] = si or nil } } end
     L.Cook.thawBatch = function() end
+    L.Sleep.rest = function(id) if (J.sueno or 0) < 0.25 then return false end anota("acuesta", id) return true end
     L.Sleep.wake = function(id, _, br) br.asleep = nil anota("despierta", id) end
     L.quieren = {}
     L.groupWant = function(k, _, si) L.quieren[k] = si or nil end

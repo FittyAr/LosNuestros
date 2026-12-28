@@ -60,6 +60,7 @@ end
 local ALCANCE, PISOTON = 1.6, 1.35    -- Casillas a las que un zombi agarra y a las que llega el pisotón de LOS.
 local ALREDEDOR = 2.5
 local PACIENCIA_MS, OLVIDO_MS, HUECO_MS = 12000, 15000, 3000
+local AGARRADO_MS, NUEVO_MS = 2500, 5000 -- Lo que aguanta a empujones, y lo que tarda en poder dejar a un recién llegado.
 local PISAR_MS, PASO_MS, CAMBIO_MS = 900, 1000, 5000
 
 local function sinDisparar(c)
@@ -104,14 +105,19 @@ local function noAtascarse(c)
     end
     -- Matar a uno es avanzar: se empieza a contar de nuevo.
     if not t or now - t.visto > HUECO_MS or t.z ~= z and t.z:isDead() then
-        t = { desde = now }
+        t = { desde = now, llegada = {} }
         br.lnAtasco = t
     end
     t.z, t.visto = z, now
-    if now - t.desde < PACIENCIA_MS then return end
-    if victima == c.npc then
+    t.llegada[z] = t.llegada[z] or now
+    -- Lo tienen agarrado: un empujón y, si no basta, dispara. Sin nada para golpear, aguantar es dejarse morder.
+    t.agarrado = victima == c.npc and (t.agarrado or now) or nil
+    if t.agarrado and now - t.agarrado >= AGARRADO_MS then
         c.lnDispara, br.nextGunStomp = true, now + PASO_MS
-    elseif not victima then
+        return
+    end
+    if now - t.desde < PACIENCIA_MS then return end
+    if not victima and now - t.llegada[z] >= NUEVO_MS then
         LN.info("Combate: %s deja un zombi con el que no podia", tostring(c.id))
         local quedan = { [z] = now + OLVIDO_MS }
         for otro, hasta in pairs(dejados or {}) do if hasta > now then quedan[otro] = hasta end end

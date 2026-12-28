@@ -54,6 +54,24 @@ function Vigilancia.estados(jugador)
     return t
 end
 
+-- Con mucho sueño los golpes apenas hacen daño, y quien te sigue no se acuesta por su cuenta.
+local AGOTADO, REPUESTO = 0.8, 0.6
+local avisados = {}
+
+--- Avisa una vez de cada integrante cercano que ya no puede más. Vuelve a avisar si se recupera y recae.
+function Vigilancia.avisarAgotados(jugador)
+    if not jugador or not LN.Config.valor("AvisarAgotado") then return end
+    for _, id in ipairs(LN.Puente.miembros()) do
+        local p = LN.Puente.integrante(id, jugador)
+        local c = p and p.presente and p.cansancio
+        if c and c < REPUESTO then avisados[id] = nil
+        elseif c and c >= AGOTADO and not p.duerme and not avisados[id] then
+            avisados[id] = true
+            LN.Puente.anunciar(LN.T("Agotado_Aviso", LN.Puente.nombre(id)))
+        end
+    end
+end
+
 function Vigilancia.posiciones(jugador) return LN.Puente.posiciones(jugador, ALCANCE) end
 
 return Vigilancia

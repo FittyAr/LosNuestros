@@ -256,7 +256,8 @@ end
 function Puente.descansar(id, jugador, via, callado)
     local L, npc = los(), cuerpo(id)
     if not npc then return false end
-    L.Leisure.giveBreak(id, getTimestampMs())
+    -- Con sueño, que duerma: un rato de ocio no quita el cansancio.
+    if not (Puente.tiene("dormir") and L.Sleep.rest(id)) then L.Leisure.giveBreak(id, getTimestampMs()) end
     if not callado then
         if via == "radio" and Puente.tiene("radio") then L.Radio.hear(jugador, id, "Taking five.")
         else L.say(npc, "Don't have to tell me twice.") end

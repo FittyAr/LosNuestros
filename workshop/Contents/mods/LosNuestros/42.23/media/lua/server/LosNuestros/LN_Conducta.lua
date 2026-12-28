@@ -12,6 +12,7 @@ local Conducta = {}
 LN.Conducta = Conducta
 
 local ENCIMA = 2.5  -- Casillas a las que cualquiera se defiende. La misma distancia que usa LOS.
+local LLEGANDO = 3.5 -- Quien viene a por el grupo y ya está aquí: no se le da la espalda, ni siendo pasiva.
 local TOCANDO = 1.5 -- El zombi ya alcanza a su víctima.
 local CONTIGO = 30
 local ACOMPANA = { follow = true, wait = true }
@@ -56,7 +57,7 @@ function Conducta.ataca(conducta, z, radio)
     if conducta == "libre" or z.senalado or z.distancia <= ENCIMA then return true end
     if not z.contraGrupo then return false end
     if z.aVictima <= TOCANDO then return true end
-    return conducta == "defender" and math.min(z.distancia, z.aTi) <= radio
+    return math.min(z.distancia, z.aTi) <= (conducta == "defender" and radio or LLEGANDO)
 end
 
 --- Lo consulta el adaptador cada vez que alguien del grupo piensa.

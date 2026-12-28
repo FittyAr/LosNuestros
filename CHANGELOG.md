@@ -2,6 +2,16 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.4.2 (2026-12-28)
+
+- Corregido: quien solo lleva armas de fuego y no puede disparar aguantaba a empujones hasta que lo mordían. Ahora,
+  si lo agarran más de dos segundos y medio, dispara.
+- Corregido: en «No provocar» daban la espalda al zombi que ya venía a por ellos. Ahora pelean con los que persiguen
+  al grupo y están a menos de cuatro casillas. Siguen sin ir a buscar a los demás.
+- Corregido: al dejar en paz a los zombis con los que no podían, ignoraban también al que acababa de llegar.
+- **Aviso de agotamiento**: con mucho sueño, sus golpes apenas hacen daño y quien te sigue no se acuesta por su
+  cuenta. Ahora se avisa, y «Tómate un descanso» hace que duerma. Se puede desactivar en Ajustes.
+
 ## 1.4.1 (2026-12-28)
 
 - Corregido: quien solo llevaba armas de fuego y tenía orden de no disparar se quedaba parado mirando a los zombis

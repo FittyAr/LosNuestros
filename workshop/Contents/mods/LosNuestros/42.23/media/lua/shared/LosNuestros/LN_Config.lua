@@ -48,6 +48,7 @@ Config.LISTA = {
     { id = "SaludSalida", tipo = "integer", min = 40, max = 100, paso = 10, defecto = 80, icono = "salud", grupo = "Base" },
     { id = "DescansoSalida", tipo = "integer", min = 0, max = 24, paso = 2, defecto = 6, icono = "descansar", grupo = "Base" },
     { id = "ConductaInicial", tipo = "enum", opciones = 3, defecto = 2, icono = "conducta", grupo = "Combate" },
+    { id = "AvisarAgotado", tipo = "boolean", defecto = true, icono = "cansancio", grupo = "Combate" },
     { id = "DistanciaDefensa", tipo = "integer", min = 3, max = 15, paso = 1, defecto = 6, icono = "objetivo", grupo = "Combate" },
     { id = "DefensaCallada", tipo = "boolean", defecto = true, icono = "altofuego", grupo = "Combate" },
     { id = "DuracionTregua", tipo = "integer", min = 30, max = 300, paso = 15, defecto = 90, icono = "hora", grupo = "Encuentros" },

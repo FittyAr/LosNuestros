@@ -76,7 +76,7 @@
     "IGUI_LosNuestros_Ayuda_vigilar": "Defiende el punto donde está, mirando hacia donde miras tú.",
     "IGUI_LosNuestros_Ayuda_patrullar": "Recorre los alrededores del punto donde está.",
     "IGUI_LosNuestros_Ayuda_volver": "Regresa a la base y se ocupa de ella.",
-    "IGUI_LosNuestros_Ayuda_descansar": "Descansa alrededor de una hora de juego.",
+    "IGUI_LosNuestros_Ayuda_descansar": "Si tiene sueño, duerme; si no, descansa alrededor de una hora de juego. Con mucho sueño, sus golpes apenas hacen daño.",
     "IGUI_LosNuestros_Ayuda_registrar": "Registra el edificio en el que estás tú.",
     "IGUI_LosNuestros_Ayuda_explorar": "Sale a buscar suministros donde aún no se ha mirado y los trae.",
     "IGUI_LosNuestros_Ayuda_zona": "Marcas la zona en el mapa y va por su cuenta.",
@@ -485,7 +485,7 @@
     "IGUI_LosNuestros_Voz_separarse_no": "Nosotros no nos movemos.",
     "IGUI_LosNuestros_Seccion_conducta": "Conducta ante los zombis",
     "IGUI_LosNuestros_Orden_conductapasiva": "No provocar",
-    "IGUI_LosNuestros_Ayuda_conductapasiva": "Dejan en paz a los zombis y no disparan. Solo pelean si los tienen encima o si atrapan a alguien del grupo.",
+    "IGUI_LosNuestros_Ayuda_conductapasiva": "No van a buscar zombis ni disparan. Pelean con los que vienen a por el grupo y ya están al lado. Si solo llevan armas de fuego, disparan cuando los agarran.",
     "IGUI_LosNuestros_Orden_conductadefender": "Defender",
     "IGUI_LosNuestros_Ayuda_conductadefender": "No se alejan de ti. Atacan solo a los zombis que vienen por el grupo y ya están cerca.",
     "IGUI_LosNuestros_Orden_conductalibre": "Atacar",
@@ -915,5 +915,6 @@
     "IGUI_LosNuestros_Trabajo_guardia_ayuda": "Cubre un puesto de guardia. Al amanecer vuelve a su trabajo.",
     "IGUI_LosNuestros_Guia_noche_4": "Pon puestos de guardia en «Base» o con clic derecho en el suelo, mejor a la luz. Se cubren solos cada noche y se relevan al cansarse.",
     "IGUI_LosNuestros_Guia_base_7": "Con clic derecho en una nevera o un armario, «Los Nuestros» deja elegir dónde guardan la comida hecha. Lo crudo que sobra lo congelan.",
-    "IGUI_LosNuestros_Guia_busqueda_5": "Al buscar un objeto se ve cuánto hay en la base. Pulsa la señal de la derecha y una flecha te lleva al más cercano."
+    "IGUI_LosNuestros_Guia_busqueda_5": "Al buscar un objeto se ve cuánto hay en la base. Pulsa la señal de la derecha y una flecha te lleva al más cercano.",
+    "IGUI_LosNuestros_Agotado_Aviso": "%1 no puede más de sueño y apenas hace daño: dile que descanse"
 }

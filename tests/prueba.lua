@@ -474,16 +474,26 @@ prueba("conducta: nadie se queda mirando a un zombi caido", function()
     local a, b = z(2, true), z(2, true) J.zombis = { a, b } br.lnAtasco, br.lnDejados = nil, nil for i = 1, 13 do piensa(i % 2 == 0 and a or b) end igual(#llamadas("camina"), 0)
     br.lnAtasco, br.lnDejados = nil, nil for _ = 1, 8 do piensa(a) end a.muerto = true J.zombis = { b } for _ = 1, 8 do piensa(b) end igual(#llamadas("camina"), 1, "vuelve a contar")
     -- Si a él lo tienen agarrado y no puede con ello, dispara.
-    local muerde = z(1, true, npc) J.zombis = { muerde } br.lnAtasco = nil for _ = 1, 12 do piensa(muerde) end igual(piensa(muerde), "golpea", "llega al combate de verdad")
+    local muerde = z(1, true, npc) J.zombis = { muerde } br.lnAtasco = nil piensa(muerde) igual(#llamadas("pisa"), 1, "primero sin disparar") piensa(muerde) piensa(muerde) igual(piensa(muerde), "golpea", "no espera a que lo muerdan")
+    -- A quien acaba de llegar no se le deja en paz por el tiempo que llevara con otros.
+    a, b = z(2, true), z(2, true) J.zombis = { a, b } br.lnAtasco, br.lnDejados = nil, nil for _ = 1, 12 do piensa(a) end piensa(b) igual(#llamadas("camina"), 1)
     -- Lo mismo con la orden de otro mod, aunque su conducta sea atacar.
     LN.Conducta.fijar(1, "libre") br.holdFire, br.lnCallado, br.lnAtasco, br.lnDejados = true, nil, nil, nil J.zombis = { b } b.d = 1 piensa(b) igual(#llamadas("pisa"), 1)
     br.holdFire = nil igual(piensa(b), "ataca", "sin esa orden no se toca nada") J.zombis = nil
 end)
 
+prueba("agotados: aviso y descanso de verdad", function()
+    grupo() local c = 0.85 for id = 1, 2 do L.Bodies.byId[id].getStats = function() return { get = function(_, k) return id == 1 and k == CharacterStat.FATIGUE and c or 0.1 end } end end
+    local function avisa() J.llamadas = {} LN.Vigilancia.avisarAgotados(J.jugador) return #llamadas("halo") end
+    igual(avisa(), 1) igual(avisa(), 0, "una vez") c = 0.7 avisa() c = 0.9 igual(avisa(), 0, "no se habia repuesto") c = 0.1 avisa() c = 0.9 igual(avisa(), 1)
+    LN.Config.fijar("AvisarAgotado", false) c = 0.1 avisa() c = 0.9 igual(avisa(), 0)
+    J.llamadas, J.sueno = {}, 0.9 dar("descansar", { 1 }) igual(#llamadas("acuesta"), 1) igual(#llamadas("break"), 0) J.sueno = nil dar("descansar", { 1 }) igual(#llamadas("break"), 1, "sin sueno, un rato libre")
+end)
+
 prueba("conducta: pasiva, libre y a quien no se aplica", function()
     conConducta()
     igual(dar("conductapasiva", { 1, 2, 3, 4 }).enviados, 3, "Caro no te oye")
-    igual(J.pensar(1, zombi(5, 4, J.jugador, 4)), "contigo") igual(J.pensar(1, zombi(9, 1, J.jugador, 1)), "golpea", "te atrapan")
+    igual(J.pensar(1, zombi(5, 4, J.jugador, 4)), "contigo") igual(J.pensar(1, zombi(3, 6, L.Bodies.byId[1], 3)), "golpea", "no le da la espalda al que viene") igual(J.pensar(1, zombi(9, 1, J.jugador, 1)), "golpea", "te atrapan")
     igual(J.pensar(1), nil, "no acude a ruidos ni a peleas ajenas")
     L.molotov = true igual(J.pensar(1, zombi(5, 4, J.jugador, 4)), "contigo", "sin molotov")
     local gente = zombi(20, 20) gente.persona = true igual(J.pensar(1, gente), "ataca", "sin molotov")

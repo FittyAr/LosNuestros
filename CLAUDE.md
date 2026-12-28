@@ -67,6 +67,8 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Atasco.** Con `holdFire`, un arma de fuego y nada para golpear, la conducta `holdFire` de LOS mira al zombi caído
   sin fin. Knox Dominion pone `holdFire` a todos. `rematar` va antes que ella y `noAtascarse` pone un límite de
   tiempo a toda la situación, no a cada zombi: con dos que se alternan, un reloj por zombi no acabaría nunca.
+- **Sueño.** `Stamina.blowMult` de LOS reduce el daño según el cansancio, hasta casi nada. Quien sigue al jugador no se
+  acuesta solo: `Sleep.rest` lo manda a dormir; `Leisure.giveBreak` es solo ocio y no quita cansancio.
 - **Salidas.** Todo el que busca algo pertenece a una salida (`LN_Salidas`), sea por la lista, la base o
   una misión. LOS mueve y registra; `LN_PuenteSalidas` cambia el `haul` de `Scavenge.pick/find` por
   nuestra lista. Lo contado se marca en el `modData` del objeto (`lnSalida`), que LOS conserva.
@@ -163,6 +165,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.3.0 | Linternas, prudencia a oscuras, comida hecha, microondas vigilado y grupos en las listas |
 | 1.4.0 | Guardias de noche, zonas a oscuras, despensa y señalar lo guardado |
 | 1.4.1 | Nadie se queda parado mirando a un zombi caído |
+| 1.4.2 | Se defienden si los agarran, y aviso de agotamiento |
 | 1.5.0 | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.
