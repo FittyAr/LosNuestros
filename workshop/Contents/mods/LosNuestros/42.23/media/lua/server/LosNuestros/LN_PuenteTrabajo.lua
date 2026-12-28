@@ -66,6 +66,7 @@ function Puente.trabajo(id)
     local rec = L.Records.get(id)
     if not rec or rec.lost then return "otra" end
     if Puente.enAlarma(id) then return "alarma" end
+    if Puente.deGuardia(id) then return "guardia" end
     if not Puente.trabajaEnBase(id) then return OCIOSO[L.Orders.of(rec).kind] and "contigo" or "otra" end
     local br = L.Brain and L.Brain.state and L.Brain.state[id]
     if br and br.asleep then return "duerme" end

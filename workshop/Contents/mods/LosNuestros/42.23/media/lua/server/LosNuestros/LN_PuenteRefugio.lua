@@ -18,6 +18,8 @@ function Puente.enBase(jugador, margen)
     return Puente.tiene("refugio") and los().Auto.hasBase() == true and los().Auto.isNearBase(jugador:getX(), jugador:getY(), margen or JUNTO) == true
 end
 
+function Puente.cercaDeBase(p, margen) return los().Auto.hasBase() == true and los().Auto.isNearBase(p.x, p.y, margen) == true end
+
 --- Zombis vivos dentro de la base o a menos de margen casillas.
 function Puente.zombisEnBase(margen)
     local L, n = los(), 0

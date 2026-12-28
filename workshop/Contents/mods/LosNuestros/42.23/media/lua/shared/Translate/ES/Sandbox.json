@@ -136,5 +136,14 @@
     "Sandbox_LosNuestros_PrudenciaNoche": "No pelear a oscuras",
     "Sandbox_LosNuestros_PrudenciaNoche_tooltip": "De noche, quien no lleva linterna no va a buscar zombis a lo oscuro. Se defiende si están cerca, a la luz o atacan al grupo.",
     "Sandbox_LosNuestros_BuscarLuz": "Descansar donde hay luz",
-    "Sandbox_LosNuestros_BuscarLuz_tooltip": "De noche, quien no tiene nada que hacer en la base se acerca a un sitio iluminado."
+    "Sandbox_LosNuestros_BuscarLuz_tooltip": "De noche, quien no tiene nada que hacer en la base se acerca a un sitio iluminado.",
+    "Sandbox_LosNuestros_Guardias": "Guardias de noche",
+    "Sandbox_LosNuestros_Guardias_tooltip": "Quién cubre los puestos de guardia que pongas en la base. Se relevan al cansarse y vuelven a lo suyo al amanecer.",
+    "Sandbox_LosNuestros_Guardias_option1": "Nadie",
+    "Sandbox_LosNuestros_Guardias_option2": "Solo el turno de noche",
+    "Sandbox_LosNuestros_Guardias_option3": "Quien esté más descansado",
+    "Sandbox_LosNuestros_CaducaDias": "Avisar si caduca en días",
+    "Sandbox_LosNuestros_CaducaDias_tooltip": "Avisa una vez al día de la comida que se estropeará antes de esos días donde está guardada. Con 0 no avisa.",
+    "Sandbox_LosNuestros_CrudaFuera": "Comida cruda sin congelar",
+    "Sandbox_LosNuestros_CrudaFuera_tooltip": "Cuánta comida cruda se deja a mano para cocinar. El resto lo llevan al congelador si hay uno con corriente. Con 0 no congelan nada."
 }

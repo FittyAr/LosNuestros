@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.3.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.4.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -53,7 +53,8 @@ quien tengas elegido. Varias personas suman para las mismas cantidades y vuelven
 
 Cerca de ti registran contenedores de verdad. Lejos el juego no carga los edificios, así que lo que
 encuentran se calcula según las habitaciones de cada uno y, si es un objeto concreto, según lo raro que
-sea: el color de la cantidad avisa. Hace falta un almacén de Last Ones Standing
+sea: el color de la cantidad avisa. Si en la base ya hay de eso, la fila dice cuánto y a qué distancia: pulsa su
+señal y una flecha te lleva. Hace falta un almacén de Last Ones Standing
 en la base para que guarden lo que traen; sin él, vuelven cuando no pueden cargar más.
 
 ### Base y reservas
@@ -69,6 +70,10 @@ luces.
 - **Vehículos:** vacían el maletero de todo lo aparcado en la base, salvo el que desmarques.
 - **Cocina:** sirve una cocina con luz, una hoguera, una estufa, una chimenea o una barbacoa de carbón o de
   gas. Si solo hay un microondas, también, sin meter metal.
+- **Despensa:** con clic derecho en una nevera o un armario eliges dónde dejan la comida hecha. La página avisa de
+  lo que está por estropearse, y lo crudo que sobra lo llevan al congelador.
+- **Guardias:** pon hasta seis puestos donde estés o con clic derecho en el suelo. Cada noche los cubre alguien
+  descansado, con relevo. «Zonas a oscuras» señala dónde falta una lámpara.
 - **Cuerpos:** pon hasta cinco puntos de quema donde estés o con clic derecho en el suelo. Hacen falta
   gasolina y mechero.
 - **Hordas y helicóptero:** los de la base se ponen a cubierto. Puedes elegir que vayan contigo o que

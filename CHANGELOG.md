@@ -2,6 +2,24 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.4.0 (2026-12-28)
+
+Guardias, despensa y una flecha hasta lo que buscas. Probado con simulaciones; falta comprobarlo dentro del juego.
+
+- **Puestos de guardia**: hasta seis, desde «Base» o con clic derecho en el suelo. Al oscurecer los cubre quien
+  esté más descansado, primero el turno de noche; hay relevo y al amanecer cada uno vuelve a lo suyo. Quien te
+  sigue no hace guardia, y una orden tuya manda sobre ella.
+- **Zonas a oscuras**: de noche, «Base» dice qué partes no tienen luz y una flecha te lleva a la más cercana. Un
+  puesto sin luz sale en rojo.
+- **Señalar objetos**: en «Búsqueda», cada tipo u objeto dice cuánto hay guardado en la base y a qué distancia.
+  Al pulsar la señal, una flecha te lleva. Lo que ya tienes sale primero.
+- **Dónde dejan la comida hecha**: se elige con clic derecho en el contenedor.
+- **Comida por estropearse**: sale en «Base» y «Equipo», con aviso una vez al día. Cuenta si está en una nevera
+  con corriente. La podrida va aparte.
+- **Congelan lo que sobra**: dejan diez alimentos crudos a mano y llevan el resto a un congelador con corriente,
+  primero lo que antes caduca.
+- Ajustes nuevos: «Guardias de noche», «Avisar si caduca en días» y «Comida cruda sin congelar».
+
 ## 1.3.0 (2026-12-28)
 
 La noche cuenta y la comida se encuentra. Probado con simulaciones; falta comprobarlo dentro del juego.

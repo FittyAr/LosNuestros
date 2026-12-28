@@ -74,19 +74,42 @@ function Filas.informe(t, informes, origen)
     end
 end
 
+--- Añade a una casilla lo que ya hay en la base de eso.
+local function conGuardado(fila, l)
+    if not l then return fila end
+    local pulsar = fila.pulsar
+    fila.guardado, fila.textoGuardado, fila.ayuda = l, LN.T("Guardado_En", tostring(l.n), tostring(l.distancia)), LN.T("Guardado_ayuda", l.nombre)
+    fila.pulsar = function(d, x, ancho)
+        if Comun.enGuardado(d, x, ancho) then Comun.senalar(l) else pulsar(d, x, ancho) end
+    end
+    return fila
+end
+
+-- Primero lo que ya está en la base, sin cambiar el orden del resto.
+local function encontrados(texto)
+    local claves, hay, resto = {}, {}, {}
+    local lista = Buscador.buscar(texto)
+    for i, e in ipairs(lista) do claves[i] = "t:" .. e.tipo end
+    local guardados = LN.Canal.pedir("guardados", { claves = claves }) or {}
+    for i, e in ipairs(lista) do table.insert(guardados[claves[i]] and hay or resto, e) end
+    for _, e in ipairs(resto) do hay[#hay + 1] = e end
+    return hay, guardados
+end
+
 local function objetos(texto, enLista, alCambiar)
     local t = {}
-    for _, e in ipairs(Buscador.buscar(texto)) do
+    local lista, guardados = encontrados(texto)
+    for _, e in ipairs(lista) do
         local clave = "t:" .. e.tipo
         local _, textura = Buscador.objeto(e.tipo)
-        t[#t + 1] = {
+        t[#t + 1] = conGuardado({
             dibujar = Comun.casilla, icono = "objeto", textura = textura, nombre = e.nombre, valor = enLista[clave] ~= nil,
             ayuda = LN.T("Busqueda_Anadir", e.nombre),
             pulsar = function()
                 pedir(clave, enLista[clave] == nil and 1 or nil)
                 alCambiar()
             end,
-        }
+        }, guardados[clave])
     end
     if #t == 0 then t[1] = { dibujar = Comun.nota, nombre = LN.T("Busqueda_SinResultados") } end
     return t
@@ -133,14 +156,17 @@ function Filas.crear(datos, estado, texto, motivo, alCambiar, alOrdenar)
     Filas.salidas(t, datos.salidas, "lista")
     if #t == antes + 1 then t[#t] = nil end
     t[#t + 1] = { dibujar = Comun.titulo, icono = "mas", nombre = LN.T("Busqueda_Categorias") }
+    local claves = {}
+    for i, c in ipairs(LN.Categorias.LISTA) do claves[i] = c.clave end
+    local guardados = LN.Canal.pedir("guardados", { claves = claves }) or {}
     for _, c in ipairs(LN.Categorias.LISTA) do
-        t[#t + 1] = {
+        t[#t + 1] = conGuardado({
             dibujar = Comun.casilla, icono = c.icono, nombre = LN.T("Categoria_" .. c.id), valor = enLista[c.clave] ~= nil, ayuda = LN.T("CategoriaAyuda_" .. c.id),
             pulsar = function()
                 pedir(c.clave, enLista[c.clave] == nil and 0 or nil)
                 alCambiar()
             end,
-        }
+        }, guardados[c.clave])
     end
     Filas.informe(t, datos.informes, "lista")
     return t

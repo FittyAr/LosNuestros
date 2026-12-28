@@ -7,6 +7,7 @@ require "LosNuestros/LN_Encuentros"
 require "LosNuestros/LN_Vigilancia"
 require "LosNuestros/LN_PuenteAvanzado"
 require "LosNuestros/LN_Luz"
+require "LosNuestros/LN_Guardia"
 
 local revision = nil
 
@@ -96,6 +97,8 @@ C.atender("vistazo", function(_, jugador)
     return t
 end, true)
 C.atender("senalar", function(d, jugador) return listo() and jugador and LN.Puente.senalar(jugador, d.x, d.y, d.z) end)
+C.atender("guardados", function(d, jugador) return listo() and jugador and LN.Puente.guardados(d.claves, jugador) or {} end, true)
+C.atender("despensa", function(d) return listo() and LN.Puente.marcarDespensa(d) end)
 C.atender("cochebase", function(d) return listo() and LN.Puente.marcarCoche(d.id, d.si == true) end)
 
 C.atender("coche", function(d) return listo() and LN.Misiones.rotarCoche(d.sentido) end)
@@ -149,6 +152,7 @@ local function ponerEnMarcha()
     LN.intentar("Ventana de comercio", LN.Puente.arreglarComercio)
     LN.intentar("Comida hecha", LN.Puente.arreglarServir)
     LN.intentar("Luz", LN.Luz.empezar)
+    LN.intentar("Guardias", LN.Guardia.empezar)
     LN.intentar("Misiones", LN.Misiones.empezar)
     if enMarcha then return end
     enMarcha = true
@@ -167,6 +171,8 @@ local function ponerEnMarcha()
         Events.OnTick.Add(function() LN.cada("Luz", LN.Luz.vigilar) end)
         Events.EveryTenMinutes.Add(function() LN.cada("Pilas", LN.Luz.gastar) end)
     end
+    if LN.Puente.tiene("congelar") then Events.OnTick.Add(function() LN.cada("Congelar", LN.Puente.congelarSobrante) end) end
+    if LN.Puente.tiene("guardias") then Events.OnTick.Add(function() LN.cada("Guardias", LN.Guardia.vigilar) end) end
     Events.OnTick.Add(function() LN.cada("Senal", LN.Puente.vigilarSenal, getSpecificPlayer(0)) end)
     if LN.Puente.tiene("salidas") then Events.OnTick.Add(function() LN.cada("Salidas", LN.Salidas.paso, getTimestampMs()) end) end
 end

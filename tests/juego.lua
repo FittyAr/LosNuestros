@@ -50,19 +50,19 @@ function getMouseX() return J.mx or 0 end
 function getMouseY() return J.my or 0 end
 function getTexture(r) return { ruta = r } end
 ModData = { getOrCreate = function(k) J.guardado[k] = J.guardado[k] or {} return J.guardado[k] end }
-SandboxVars = { LosNuestros = {} }
+SandboxVars = { LosNuestros = {}, FoodRotSpeed = 3, FridgeFactor = 3 }
 UIFont = { Small = 1, Medium = 2 }
 Keyboard = { KEY_F7 = 65, KEY_F9 = 67, KEY_CAPITAL = 58, KEY_ESCAPE = 1, KEY_1 = 2, KEY_TAB = 15 }
 function getKeyName(k) return ({ [65] = "F7", [67] = "F9", [58] = "CAPITAL" })[k] or tostring(k) end
 ItemTag = { HAS_METAL = 1 }
 Perks = setmetatable({}, { __index = function(_, k) return k end })
 function ZombRand(n) return math.min(n - 1, J.azar or 0) end
-function instanceof(o, que) if o and o.es then return o.es == que end return o ~= nil and o ~= false and que ~= "Food" and que ~= "IsoStove" and que ~= "IsoZombie" and que ~= "DrainableComboItem" and (que ~= "HandWeapon" or not o.clase or o.clase == "melee") end
+function instanceof(o, que) if o and o.es then return o.es == que end return o ~= nil and o ~= false and que ~= "Food" and que ~= "InventoryContainer" and que ~= "IsoStove" and que ~= "IsoZombie" and que ~= "DrainableComboItem" and (que ~= "HandWeapon" or not o.clase or o.clase == "melee") end
 function getGameTime() return { getWorldAgeHours = function() return J.hora or 100 end, getHour = function() return (J.hora or 100) % 24 end } end
 function getCell() return { getZombieList = function() return J.lista(J.zombis or {}) end, getGridSquare = function(_, x, y) return math.abs(x) <= 70 and J.casilla(x, y) or nil end } end
 function isHelicopterActive() return J.helicoptero == true end
 --- J.tapadas(x, y): si está bajo techo; J.muertos["x,y"]: cuerpos en esa casilla.
-function J.casilla(x, y) return { getX = function() return x end, getY = function() return y end, getZ = function() return 0 end, isFree = function() return true end, isOutside = function() return not (J.tapadas and J.tapadas(x, y)) end, getDeadBodys = function() return J.lista((J.muertos or {})[x .. "," .. y] or {}) end } end
+function J.casilla(x, y) return { getX = function() return x end, getY = function() return y end, getZ = function() return 0 end, isFree = function() return true end, isOutside = function() return not (J.tapadas and J.tapadas(x, y)) end, getDeadBodys = function() return J.lista((J.muertos or {})[x .. "," .. y] or {}) end, getObjects = function() return J.lista((LastOnesStanding.objetos or {})[x .. "," .. y] or {}) end } end
 --- Un vehículo aparcado. Se conduce "solo": la prueba dice cuándo llega o se pierde de vista.
 function J.coche(id, x, datos)
     datos = datos or {}
@@ -101,12 +101,20 @@ function J.bolsa(tipo, ...)
     local t = { ... }
     local b
     b = { t = t, AddItem = function(_, it) t[#t + 1] = it it.caja = b end, getItems = function() return J.lista(t) end, getType = function() return tipo or "none" end,
-        getCustomName = function() return nil end, hasRoomFor = function() return b.llena ~= true end, isPowered = function() return true end,
+        getCustomName = function() return b.titulo end, hasRoomFor = function() return b.llena ~= true end, isPowered = function() return true end,
         Remove = function(_, it) for i, x in ipairs(t) do if x == it then table.remove(t, i) return end end end,
         contains = function(_, it) for _, x in ipairs(t) do if x == it then return true end end return false end,
         getFirstEvalRecurse = function(_, f) for _, it in ipairs(t) do if f(it) then return it end end end, haveThisKeyId = function(_, k) for _, it in ipairs(t) do if it.llave == k then return it end end end }
     for _, it in ipairs(t) do it.caja = b end
     return b
+end
+--- Alimento. d: { cocido, podrido, congelado, edad, dura, nocongela }.
+function J.comida(tipo, d)
+    d = d or {}
+    local it = { es = "Food", d = d }
+    for k, v in pairs({ getFullType = tipo, isCookable = d.cocido ~= nil and not d.cocido or d.cocido == nil, isCooked = d.cocido == true, isBurnt = false, isRotten = d.podrido == true, isFrozen = d.congelado == true,
+        canBeFrozen = not d.nocongela, getAge = d.edad or 0, getOffAgeMax = d.dura or 10 }) do it[k] = function() return v end end
+    return it
 end
 --- Linterna (o pila) con la carga dada.
 function J.linterna(carga, tipo)
@@ -183,7 +191,7 @@ function J.persona(id, nombre, x, datos)
         id = id, getInventory = function() return cosas end, getVehicle = function(yo) return yo.coche end, isDead = function() return datos.muerto == true end, getX = function() return x end, getY = function() return 0 end,
         DistTo = function(_, o) return math.abs(o:getX() - x) end, getPerkLevel = function(_, h) return datos.habilidades and datos.habilidades[h] or 0 end,
         isSneaking = function() return false end, isSpeaking = function() return datos.habla == true end, getZ = function() return 0 end,
-        getStats = function() return { get = function(_, k) return ({ h = 0.2, s = 0.1, c = 0.5 })[k] end } end,
+        getStats = function() return { get = function(_, k) return ({ h = 0.2, s = 0.1, c = datos.cansancio or 0.5 })[k] end } end,
         getBodyDamage = function() return { getBodyParts = function() return J.lista({ {
             bleeding = function() return datos.sangra == true end, bandaged = function() return false end, bitten = function() return datos.mordida == true end,
             isCut = function() return false end, scratched = function() return false end, isDeepWounded = function() return false end,
@@ -274,6 +282,15 @@ function J.mods()
     --- L.sitios: { { c, sq, congela } } por orden de preferencia de LOS.
     L.Storage.placeFor = function(_, _, _, _, salta) for _, e in ipairs(L.sitios or {}) do if not (salta and salta(e.c)) then return {}, e.c, e.sq end end end
     L.Storage.targetFor = function(...) return L.Storage.placeFor(...) end
+    --- L.frios: neveras y congeladores de la base. L.objetos: lo que hay en cada casilla ("x,y").
+    L.Storage.coldPlaces = function() return L.frios or {} end
+    L.Storage.cooksIn = function(c) return c:getType() == "stove" end
+    L.Storage.GARBAGE = { bin = true }
+    L.Storage.isPrivate = function(o) return o.privado == true end
+    L.Storage.markOf = function(o) return o.marca end
+    L.Storage.mark = function(o, k, tipo, si) anota("marca", k, tipo, si) o.marca = { types = { [tipo] = si or nil } } end
+    L.Cook.thawBatch = function() end
+    L.Sleep.wake = function(id, _, br) br.asleep = nil anota("despierta", id) end
     L.quieren = {}
     L.groupWant = function(k, _, si) L.quieren[k] = si or nil end
     L.isDark = function() return J.noche == true end

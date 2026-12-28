@@ -17,7 +17,7 @@ W, H = 1920, 1080
 
 
 def main():
-    salida, pagina = sys.argv[1], sys.argv[2:3]
+    salida, pagina = sys.argv[1], sys.argv[2:4]
     with tempfile.TemporaryDirectory() as tmp:
         trazos = Path(tmp) / "trazos.tsv"
         subprocess.run([sys.executable, str(ln.ROOT / "tests/run.py"), str(trazos), *pagina], check=True, stdout=subprocess.DEVNULL)

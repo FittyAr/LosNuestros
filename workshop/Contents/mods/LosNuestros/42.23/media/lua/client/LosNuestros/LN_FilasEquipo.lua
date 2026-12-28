@@ -148,6 +148,7 @@ local function estadoBase(t, v)
     end
     if v.cocina then linea(t, "cocinar", "Cocina", v.cocina == "lista", Filas.cocina(v), LN.T("Cocina_" .. v.cocina .. "_ayuda")) end
     t[#t + 1] = Filas.comida(v)
+    Filas.caducidad(t, v)
     t[#t + 1] = Filas.linternas(v)
 end
 
@@ -161,8 +162,23 @@ function Filas.comida(v)
     return {
         dibujar = Comun.detalle, parte = 0.35, icono = "catcomida", color = not l and C.mal or c.total > 0 and C.bien or C.tenue, nombre = LN.T("Comida"),
         detalle = detalle, ayuda = LN.T(l and "Comida_ayuda" or "Comida_SinSitio_ayuda"),
-        pulsar = l and function() LN.Canal.pedir("senalar", { x = l.x, y = l.y, z = l.z }) end or nil,
+        pulsar = l and function() Comun.senalar(l) end or nil,
     }
+end
+
+--- Filas de aviso: lo que se estropea pronto y lo ya podrido. Sin nada, ninguna.
+function Filas.caducidad(t, v)
+    for _, q in ipairs({ { v.comida and v.comida.pronto, "Caduca", "caduca", C.regular }, { v.comida and v.comida.podrida, "Podrida", "podrida", C.mal } }) do
+        local a = q[1]
+        if a then
+            local l = a.lugar
+            t[#t + 1] = {
+                dibujar = Comun.detalle, parte = 0.45, icono = q[3], color = q[4], nombre = LN.T(q[2]), ayuda = LN.T(q[2] .. "_ayuda"),
+                detalle = LN.T(l.n == a.total and "Comida_En" or "Comida_EnVarios", tostring(a.total), l.nombre, tostring(l.distancia)),
+                pulsar = function() Comun.senalar(l) end,
+            }
+        end
+    end
 end
 
 --- Fila con las linternas del grupo. nil si no se sabe.

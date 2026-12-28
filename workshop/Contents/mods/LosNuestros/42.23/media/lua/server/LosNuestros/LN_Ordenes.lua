@@ -65,6 +65,7 @@ end
 local function soltar(id)
     LN.Puente.dejarAlarma(id)
     LN.Refugio.dejar(id)
+    LN.Guardia.dejar(id)
 end
 
 -- Se marca la zona y, al confirmar, sale quien aún pueda recibir la orden.

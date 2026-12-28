@@ -16,6 +16,7 @@ local CONTAR_MS = 10000
 local RENGLONES, CADA_VEZ = 3, 30 -- Lo que se encarga en una salida.
 local SIN_SUERTE = 2              -- Horas de espera si no hay edificios seguros cerca.
 local MAXIMO = 999
+local CERCA, AL_DIA = 60, 24      -- Casillas a las que se cuenta la despensa; horas entre avisos.
 
 local function datos() return LN.Estado.datos().base end
 local function hora() return getGameTime():getWorldAgeHours() end
@@ -120,10 +121,21 @@ function Base.elegir(jugador)
     return mejor
 end
 
+--- Una vez al día, si hay comida a punto de estropearse.
+local function avisarCaducidad(jugador)
+    local d = LN.Estado.datos().despensa
+    if LN.Config.valor("CaducaDias") == 0 or not jugador or not LN.Puente.enBase(jugador, CERCA) or hora() - (d.aviso or -AL_DIA) < AL_DIA then return end
+    local c = LN.Puente.comidaHecha(jugador)
+    if not c or not c.pronto then return end
+    d.aviso = hora()
+    LN.Puente.anunciar(LN.T("Caduca_Aviso", tostring(c.pronto.total), c.pronto.lugar.nombre))
+end
+
 --- Cada diez minutos del juego.
 function Base.repasar(jugador)
     limpiar()
     contar(jugador)
+    LN.cada("Caducidad", avisarCaducidad, jugador)
     local id = Base.elegir(jugador)
     if not id then return end
     local lista, claves = Base.faltas(), {}

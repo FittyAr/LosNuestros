@@ -31,7 +31,7 @@ end
 
 -- Estado de cada uno -> icono y color. Con clic, quien no trabaja queda asignado a la base.
 local ESTADO = {
-    trabaja = { "marcada", C.bien }, alDia = { "marcada", C.bien }, defiende = { "marcada", C.bien }, duerme = { "duerme", C.radio },
+    trabaja = { "marcada", C.bien }, alDia = { "marcada", C.bien }, defiende = { "marcada", C.bien }, guardia = { "puesto", C.bien }, duerme = { "duerme", C.radio },
     necesidades = { "hambre", C.regular }, sinMaterial = { "aviso", C.regular }, sinAlmacen = { "aviso", C.mal }, sinTareas = { "aviso", C.mal },
     alarma = { "alerta", C.mal }, contigo = { "sinmarcar", C.regular }, otra = { "sinmarcar", C.tenue },
 }
@@ -61,6 +61,7 @@ function SECCION.trabajo(t, datos, r, h)
         }
     end
     t[#t + 1] = LN.UI.FilasEquipo.comida(datos)
+    LN.UI.FilasEquipo.caducidad(t, datos)
     t[#t + 1] = LN.UI.FilasEquipo.linternas(datos)
 end
 
@@ -73,9 +74,9 @@ function SECCION.peligro(t, datos, _, h)
     end
 end
 
-local function sitio(t, icono, nombre, detalle, mal, pedido, h)
+local function sitio(t, icono, nombre, detalle, mal, pedido, h, ayuda)
     t[#t + 1] = {
-        dibujar = Comun.detalle, parte = 0.5, icono = icono, color = mal and C.mal or C.bien, nombre = nombre, detalle = detalle, ayuda = LN.T("Lugar_Quitar_ayuda"),
+        dibujar = Comun.detalle, parte = 0.5, icono = icono, color = mal and C.mal or C.bien, nombre = nombre, detalle = detalle, ayuda = LN.T(ayuda or "Lugar_Quitar_ayuda"),
         pulsar = function()
             LN.Canal.pedir("quitarlugar", pedido)
             h.actualizar()
@@ -96,6 +97,20 @@ end
 
 function SECCION.lugares(t, datos, _, h)
     local l = datos.lugares
+    if l.zonas then
+        local z = l.zonas.lugar
+        t[#t + 1] = {
+            dibujar = Comun.detalle, parte = 0.4, icono = z and "zonaoscura" or "luz", color = z and C.regular or C.bien, nombre = LN.T("Lugar_Zonas"), ayuda = LN.T("Lugar_Zonas_ayuda"),
+            detalle = z and LN.T("Lugar_Zonas_Cuantas", tostring(l.zonas.oscuras), tostring(l.zonas.total), LN.T("Panel_Distancia", tostring(z.distancia))) or LN.T("Lugar_Zonas_Ninguna"),
+            pulsar = z and function() Comun.senalar({ x = z.x, y = z.y, z = z.z, nombre = LN.T("Senal_Zona") }) end or nil,
+        }
+    end
+    for i, g in ipairs(l.guardia) do
+        local quien = g.quien or LN.T("Lugar_Guardia_Nadie")
+        local detalle = g.luz == false and LN.T("Lugar_Guardia_Oscuro", quien) or LN.T("Lugar_Guardia_Cubierto", quien, LN.T("Panel_Distancia", tostring(g.distancia)))
+        sitio(t, "puesto", LN.T("Lugar_Guardia", tostring(i)), detalle, g.luz == false, { cual = "guardia", n = i }, h, "Lugar_Guardia_ayuda")
+    end
+    poner(t, "guardia", h)
     for i, q in ipairs(l.quema) do
         local lejos = LN.T("Panel_Distancia", tostring(q.distancia))
         sitio(t, "fuego", LN.T("Lugar_Quema", tostring(i)), q.fallo and Comunidad.motivo("quema" .. q.fallo) or LN.T("Lugar_Cuerpos", tostring(q.cuerpos), lejos), q.fallo, { cual = "quema", n = i }, h)

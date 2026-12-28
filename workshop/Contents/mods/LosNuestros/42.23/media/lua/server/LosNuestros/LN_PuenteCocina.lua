@@ -5,6 +5,7 @@
 -- dentro hasta estropearse. Y de que se sepa dónde acaba lo cocinado.
 
 require "LosNuestros/LN_PuenteTrabajo"
+require "LosNuestros/LN_PuenteDespensa"
 
 local Puente = LN.Puente
 local function los() return LastOnesStanding end
@@ -13,7 +14,7 @@ local MIRAR_MS = 30000   -- Mirar toda la base cuesta: se hace pocas veces.
 local CADA_MS = 5000
 local PIEZAS = 4
 local ATENDER, OLVIDO_MS = 10, 30000 -- Más lejos o más tiempo sin nadie, se da por abandonada.
-local SERVIR_MS, CONTAR_MS = 1000, 3000
+local SERVIR_MS = 1000
 local POTENCIA, MINUTOS = 100, 100 -- Potencia media y tiempo máximo encendido; se apaga al terminar.
 
 --- "microondas", "electrica", "lena" (cualquier fuego de leña o carbón), "gas", "singas" o nil si no cocina.
@@ -31,9 +32,11 @@ end
 -- De mejor a peor.
 local ORDEN = { electrica = 5, gas = 4, lena = 3, microondas = 2, singas = 1 }
 
-local function cruda(it)
+function Puente.cruda(it)
     return instanceof(it, "Food") and it:isCookable() and not it:isCooked() and not it:isBurnt() and not it:isRotten() and not it:isFrozen()
 end
+
+local cruda = Puente.cruda
 
 local function metal(it) return it:getMetalValue() > 0 or it:hasTag(ItemTag.HAS_METAL) end
 
@@ -101,7 +104,7 @@ local function sinMetal(horno)
 end
 
 -- Quién cocina: quien lo tiene como lo primero y, entre esos, quien mejor lo hace.
-local function cocinero()
+function Puente.cocinero()
     local L, elegido, nota = los(), nil, nil
     for _, id in ipairs(Puente.miembros()) do
         local npc, br, rec = L.Bodies.byId[id], L.Brain.state[id], L.Records.get(id)
@@ -129,7 +132,7 @@ function Puente.usarMicroondas()
     if not v or v.tipo ~= "microondas" then return nil end
     local horno = v.obj:getContainer()
     if v.obj:Activated() or v.obj:isBroken() or not horno:isPowered() or not sinMetal(horno) then return nil end
-    local id = cocinero()
+    local id = Puente.cocinero()
     local de = id and comida(horno)
     if not de then return nil end
     local br = L.Brain.state[id]
@@ -225,41 +228,6 @@ end
 
 -- Lo ya cocinado ----------------------------------------------------------------------------
 
---- El nombre que se lee al abrir el contenedor.
-local function nombreDe(c)
-    return c:getCustomName() or getTextOrNull("IGUI_ContainerTitle_" .. c:getType()) or c:getType()
-end
-
-local function lugar(e, jugador, n)
-    local x, y = e.sq:getX(), e.sq:getY()
-    return { nombre = nombreDe(e.c), n = n, x = x, y = y, z = e.sq:getZ(), distancia = math.floor(IsoUtils.DistanceTo(jugador:getX(), jugador:getY(), x + 0.5, y + 0.5) + 0.5) }
-end
-
-local cuenta, proximaCuenta = nil, 0
---- Comida hecha de la base: { total, lugar }. lugar: donde hay más o, si no queda, donde irá la próxima.
-function Puente.comidaHecha(jugador)
-    local L, ahora = los(), getTimestampMs()
-    if ahora < proximaCuenta then return cuenta end
-    proximaCuenta, cuenta = ahora + CONTAR_MS, nil
-    if not Puente.tiene("microondas") or not L.Auto.hasBase() then return nil end
-    local total, mas, donde = 0, 0, nil
-    for _, e in ipairs(L.Storage.containers()) do
-        local n, cosas = 0, e.c:getItems()
-        for i = 0, cosas:size() - 1 do
-            local it = cosas:get(i)
-            if instanceof(it, "Food") and it:isCooked() and not it:isBurnt() and not it:isRotten() then n = n + 1 end
-        end
-        total = total + n
-        if n > mas then mas, donde = n, e end
-    end
-    if not donde then
-        local o, c, sq = L.Storage.targetFor("usefirst", jugador:getX(), jugador:getY())
-        donde = o and { c = c, sq = sq } or nil
-    end
-    cuenta = { total = total, lugar = donde and lugar(donde, jugador, mas) or nil }
-    return cuenta
-end
-
 local sirviendo, mirarServir = {}, 0
 --- Llama a alServir(id, cuantas, nombre del contenedor) cuando alguien guarda lo que cocinó.
 function Puente.vigilarServir(alServir)
@@ -277,8 +245,8 @@ function Puente.vigilarServir(alServir)
                 for _, it in ipairs(lista) do if antes.dest and antes.dest:contains(it) then n = n + 1 end end
             end
             if n > 0 then
-                proximaCuenta = 0
-                alServir(id, n, nombreDe(antes.dest))
+                Puente.recontar()
+                alServir(id, n, Puente.nombreContenedor(antes.dest))
             end
         end
     end

@@ -353,3 +353,22 @@ option LosNuestros.BuscarLuz
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_BuscarLuz,
 }
+
+option LosNuestros.Guardias
+{
+    type = enum, numValues = 3, default = 3,
+    page = LosNuestros, translation = LosNuestros_Guardias,
+    valueTranslation = LosNuestros_Guardias,
+}
+
+option LosNuestros.CaducaDias
+{
+    type = integer, min = 0, max = 7, default = 2,
+    page = LosNuestros, translation = LosNuestros_CaducaDias,
+}
+
+option LosNuestros.CrudaFuera
+{
+    type = integer, min = 0, max = 40, default = 10,
+    page = LosNuestros, translation = LosNuestros_CrudaFuera,
+}

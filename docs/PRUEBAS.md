@@ -122,6 +122,16 @@ Haz una copia de la partida antes.
    zona: al medio minuto la comida debe volver a la nevera.
 5. Al terminar de cocinar debe salir el aviso. Haz clic en «Comida hecha»: una flecha lleva al contenedor.
 
+## Guardias, despensa y señales
+
+1. Pon un puesto de guardia bajo una luz y otro a oscuras, con clic derecho en el suelo. El segundo debe avisar.
+2. Al anochecer, alguien que trabaje en la base debe ir a cada uno y no acostarse. En «Base» se lee quién es.
+3. Dale «Sígueme» a quien vigila: obedece y esa noche no vuelve al puesto. Los demás, al amanecer, trabajan.
+4. De noche, «Zonas a oscuras» lleva con un clic a la más cercana. Pon ahí una lámpara: al minuto debe bajar la cuenta.
+5. Clic derecho en una nevera → «Los Nuestros» → «Dejar aquí la comida hecha». El próximo plato debe acabar ahí.
+6. Con un congelador con corriente y más de trece alimentos crudos en la nevera, alguien debe llevar los que sobran.
+7. En «Búsqueda», escribe algo que tengas guardado y pulsa la señal de su derecha: la flecha lleva al contenedor.
+
 ## Vehículos
 
 Haz una copia de la partida antes: si algo falla aquí, se puede perder un coche.

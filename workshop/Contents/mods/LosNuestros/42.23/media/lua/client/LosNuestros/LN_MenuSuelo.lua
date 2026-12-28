@@ -1,4 +1,5 @@
--- Clic derecho en el suelo: puntos de quema y dónde refugiarse, sin pasar por el panel.
+-- Clic derecho en el suelo o en un contenedor: guardias, puntos de quema, refugio y dónde se deja la comida
+-- hecha, sin pasar por el panel.
 
 require "LosNuestros/LN_Canal"
 require "LosNuestros/LN_FilasComunidad"
@@ -22,19 +23,34 @@ end
 
 local function quitar(d) if LN.Canal.pedir("quitarlugar", d) then decir(LN.T("Lugar_Quitado")) end end
 
+local function despensa(d) if LN.Canal.pedir("despensa", d) then decir(LN.T(d.si and "Despensa_Puesta" or "Lugar_Quitado")) end end
+
+-- La casilla en la que se hizo clic; si se pulsó un contenedor, la suya.
+local function casilla(objetos)
+    for _, o in ipairs(objetos) do
+        if o.getContainerCount and o:getContainerCount() > 0 and o:getSquare() then return o:getSquare() end
+    end
+    return objetos[1]:getSquare()
+end
+
 function Menu.llenar(jugador, menu, objetos, prueba)
     if prueba or jugador ~= 0 or not objetos[1] then return end
-    local sq = objetos[1]:getSquare()
+    local sq = casilla(objetos)
     if not sq then return end
     local x, y, z = sq:getX(), sq:getY(), sq:getZ()
     local que = LN.Canal.pedir("menulugar", { x = x, y = y, z = z })
     if not que then return end
     local sub = ISContextMenu:getNew(menu)
     menu:addSubMenu(menu:addOption(LN.T("Panel_Titulo")), sub)
+    for _, c in ipairs(que.despensas) do
+        sub:addOption(LN.T(c.si and "Despensa_Quitar" or "Despensa_Poner", c.nombre), { x = x, y = y, z = z, n = c.n, c = c.c, si = not c.si }, despensa)
+    end
     if que.quema then sub:addOption(LN.T("Lugar_Quitar_quema"), { cual = "quema", n = que.quema }, quitar)
     else sub:addOption(LN.T("Lugar_Poner_quema"), { cual = "quema", x = x, y = y, z = z }, elegir) end
     if que.refugio then sub:addOption(LN.T("Lugar_Quitar_refugio"), { cual = "refugio" }, quitar)
     else sub:addOption(LN.T("Lugar_Poner_refugio"), { cual = "refugio", x = x, y = y, z = z }, elegir) end
+    if que.guardia then sub:addOption(LN.T("Lugar_Quitar_guardia"), { cual = "guardia", n = que.guardia }, quitar)
+    else sub:addOption(LN.T("Lugar_Poner_guardia"), { cual = "guardia", x = x, y = y, z = z }, elegir) end
 end
 
 Events.OnFillWorldObjectContextMenu.Add(function(...) LN.intentar("Menu del suelo", Menu.llenar, ...) end)

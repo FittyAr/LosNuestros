@@ -28,6 +28,13 @@ LN.CONTRATO = {
         "Auto.getPriority", "Auto.isNearBase", "Brain.calm", "Cook.fetchSkip", "Cook.step", "Cook.noteLeft", "Cook.switchOff", "Sleep.wants",
         "Storage.containers", "Storage.placeFor", "Storage.targetFor", "Records.data", "eachSquare",
     },
+    despensa = {
+        "Storage.containers", "Storage.coldPlaces", "Storage.targetFor", "Storage.inBase", "Storage.cooksIn", "Storage.isPrivate", "Storage.markOf", "Storage.mark",
+        "Auto.hasBase",
+    },
+    congelar = { "Storage.coldPlaces", "Storage.containers", "Cook.fetchSkip", "Cook.thawBatch", "Auto.getPriority", "Brain.calm", "Sleep.wants" },
+    guardias = { "Sleep.wants", "Sleep.wake", "Auto.Jobs.release", "Auto.isNearBase", "Orders.of", "isDark" },
+    zonas = { "lightAt", "isDark", "eachSquare", "Storage.base", "Auto.hasBase" },
     linternas = {
         "Looks.torch", "Storage.needs", "Storage.resupplyPicks", "Storage.resupplySource", "Storage.carryRoom", "Storage.containers", "Tidy.kitKind",
         "groupWant", "idOf", "isDark",

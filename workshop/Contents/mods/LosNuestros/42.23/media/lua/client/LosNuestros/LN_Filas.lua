@@ -63,11 +63,37 @@ function Filas.nota(f, d)
     Tema.parrafo(f, d.nombre, x, 2, f.width - x - Tema.margen * 2, C.tenue, 2)
 end
 
+-- Zona con lo que ya hay guardado, a la izquierda de la casilla; la comparten el dibujo y el clic.
+local function zonaGuardado(ancho)
+    local w = math.floor(ancho * 0.3)
+    return ancho - Tema.icono - Tema.margen * 2 - w, w
+end
+
+--- Si se pulsó la señal de lo guardado.
+function Filas.enGuardado(d, x, ancho)
+    local gx, gw = zonaGuardado(ancho)
+    return d.guardado ~= nil and x >= gx and x < gx + gw
+end
+
+--- Una flecha en el mundo lleva hasta un lugar { x, y, z, nombre }.
+function Filas.senalar(l)
+    if LN.Canal.pedir("senalar", { x = l.x, y = l.y, z = l.z }) then HaloTextHelper.addGoodText(getSpecificPlayer(0), LN.T("Comida_Senal", l.nombre)) end
+end
+
+--- d.guardado: { n, distancia }, cuánto hay en la base y a qué distancia.
 function Filas.casilla(f, d, encima)
     local x, y = Filas.base(f, d, encima)
     local lado = Tema.icono
     Tema.dibujarIcono(f, d.valor and "marcada" or "sinmarcar", f.width - Tema.margen - lado, (f.height - lado) / 2, lado, d.valor and C.acento or C.apagado)
-    Tema.texto(f, d.nombre, x, y, f.width - x - lado - Tema.margen * 2, C.texto)
+    local fin = f.width - lado - Tema.margen * 2
+    if d.guardado then
+        local gx, gw = zonaGuardado(f.width)
+        local mini = Tema.iconoMini
+        Tema.dibujarIcono(f, "senal", gx + gw - mini, (f.height - mini) / 2, mini, encima and C.acento or C.bien)
+        Tema.textoDerecha(f, d.textoGuardado, gx + gw - mini - 4, y, gw - mini - 4, C.bien)
+        fin = gx - Tema.margen
+    end
+    Tema.texto(f, d.nombre, x, y, fin - x, C.texto)
 end
 
 -- Zona del valor, compartida por el dibujo y el clic.

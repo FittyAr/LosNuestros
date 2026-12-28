@@ -14,7 +14,7 @@ búsqueda por tipo, las misiones, los vehículos y la guía dentro del juego.
 | `python3 tools/ln.py build` | Copia los textos ES a los idiomas sin traducir. Tras tocar `Translate/ES` |
 | `python3 tools/ln.py install` | Copia el mod a `Zomboid/Workshop/LosNuestros` para probarlo. Con el juego cerrado |
 | `python3 tools/art.py` | Regenera iconos y póster (Pillow, fontTools y una Nerd Font) |
-| `python3 tools/captura.py salida.png [vista]` | Dibuja el panel sin abrir el juego |
+| `python3 tools/captura.py salida.png [vista] [variante]` | Dibuja el panel sin abrir el juego |
 | `python3 tools/publish.py` | Ensayo de publicación en el Workshop. Solo publica con `--confirmar` |
 
 ## Reglas de trabajo
@@ -36,12 +36,12 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
-                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuenteCocina,
-                       LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteLuz, LN_PuenteAvanzado, LN_PuenteKnox (adaptador)
+                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuenteCocina, LN_PuenteDespensa,
+                       LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteLuz, LN_PuenteGuardia, LN_PuenteAvanzado, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
                        LN_Busqueda (lista)   LN_Salidas (quién está fuera y qué lleva)   LN_Base (reservas)
-                       LN_Refugio (horda y helicóptero)   LN_Lugares (puntos de quema y refugio)   LN_Luz (la noche)
+                       LN_Refugio (horda y helicóptero)   LN_Lugares (quema, guardia y refugio)   LN_Luz (la noche)   LN_Guardia (turnos)
                        LN_Misiones (zona, peligro y grupos)   LN_Viajes (coche de la misión)
   client/LosNuestros/  LN_Tema   LN_Componentes   LN_Panel (páginas)   LN_Filas (comunes)
                        LN_FilasEquipo (tabla: primera página)   LN_FilasComunidad   LN_FilasBusqueda   LN_FilasBase   LN_FilasMisiones   LN_FilasAjustes
@@ -91,6 +91,12 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   `resupplyPicks`, `resupplySource` y `Tidy.kitKind`. Enhanced manda a dos personas contra cualquier zombi de la
   base aunque nadie lo vea: `LN_Luz` pone su `losAutoAvoid` a quien no lleva linterna, con `lnPrudente` como
   marca propia para no quitar el que haya elegido el jugador.
+- **Despensa.** Un solo recorrido del almacén cada tres segundos (`mirarTodo`) sirve para la comida, la búsqueda y
+  los avisos: no añadas otro. Congelar es el `cookJob.thaw` de LOS al revés: recoge de la nevera y deja en el
+  congelador, sin cocina de por medio. Dónde va la comida hecha es la marca `usefirst` de LOS.
+- **Guardias.** Usan la orden `guard` de LOS con `lnGuardia`. LOS acuesta a quien no tenga turno de noche, así que
+  se envuelve `Sleep.wants`. La orden anterior espera en `guardia.gente`; quien recibe otra orden (`soltar`) queda
+  libre hasta el amanecer.
 - **Avanzado.** No se incrusta la ventana de LOS: dibuja en el mundo, y Enhanced la cambia casi a diario.
 - **Misiones.** Una misión es una salida con `zona`, `hora` y `peligro`; `Salidas.alRevisar` aplica la
   conducta en cada repaso. La zona se marca con una capa que deriva de `LOSMapPick`. Para hacer volver a
@@ -152,6 +158,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.2.0 | Tabla del equipo, lo primero de cada uno, refugio, puntos de quema, microondas y modo avanzado |
 | 1.2.1 | Corrige la ventana de comercio (error de Enhanced) |
 | 1.3.0 | Linternas, prudencia a oscuras, comida hecha, microondas vigilado y grupos en las listas |
-| 1.4.0 | Otros idiomas |
+| 1.4.0 | Guardias de noche, zonas a oscuras, despensa y señalar lo guardado |
+| 1.5.0 | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

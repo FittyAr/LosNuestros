@@ -7,7 +7,7 @@ local Estado = {}
 LN.Estado = Estado
 
 local ETIQUETA = "LosNuestros"
-Estado.ESQUEMA = 7
+Estado.ESQUEMA = 8
 
 -- Paso N: lleva los datos del esquema N-1 al N.
 Estado.MIGRACIONES = {
@@ -34,6 +34,11 @@ Estado.MIGRACIONES = {
         d.refugio = d.refugio or { gente = {} }  -- ver LN_Refugio
         d.lugares = d.lugares or { quema = {} }  -- ver LN_Lugares
         d.intocables = d.intocables or {}        -- vehículos de la base que no se vacían
+    end,
+    [8] = function(d)
+        d.lugares.guardia = d.lugares.guardia or {}        -- puestos de guardia
+        d.guardia = d.guardia or { gente = {}, libre = {} } -- ver LN_Guardia
+        d.despensa = d.despensa or {}                       -- aviso: hora del último
     end,
 }
 

@@ -218,6 +218,56 @@ function Puente.esPrudente(id)
     return rec ~= nil and rec.lnPrudente == true
 end
 
+-- Zonas a oscuras ---------------------------------------------------------------------------
+
+local LADO, MITAD, CASI_TODA, MIRAR_MS = 8, 4, 0.8, 30000
+local zonas, proximaZona = nil, 0
+
+--- De noche, si hay luz en una casilla. nil de día o si no está cargada.
+function Puente.iluminado(p)
+    local sq = Puente.esNoche() and getCell():getGridSquare(p.x, p.y, p.z)
+    if not sq then return nil end
+    return clara(sq, getSpecificPlayer(0))
+end
+
+--- De noche, qué parte de la base está a oscuras: { oscuras, total, lugar }. Se cuenta por cuadros de ocho
+-- casillas. lugar: el centro del más cercano al jugador.
+function Puente.zonasOscuras(jugador)
+    local L, ahora = los(), getTimestampMs()
+    if not Puente.tiene("zonas") or not Puente.esNoche() or not L.Auto.hasBase() then return nil end
+    if ahora < proximaZona then return zonas end
+    proximaZona, zonas = ahora + MIRAR_MS, nil
+    local cuadros = {}
+    L.eachSquare(L.Storage.base().parts, function(sq)
+        if sq:isFree(false) then
+            local cx, cy, z = math.floor(sq:getX() / LADO), math.floor(sq:getY() / LADO), sq:getZ()
+            local k = cx .. "," .. cy .. "," .. z
+            local q = cuadros[k]
+            if not q then
+                q = { x = cx * LADO + MITAD, y = cy * LADO + MITAD, z = z, n = 0, oscuras = 0 }
+                cuadros[k] = q
+            end
+            q.n = q.n + 1
+            if not clara(sq, jugador) then q.oscuras = q.oscuras + 1 end
+        end
+        return false
+    end)
+    local t, mejor = { oscuras = 0, total = 0 }, nil
+    for _, q in pairs(cuadros) do
+        -- Un cuadro con pocas casillas libres es un borde o un armario: no dice nada.
+        if q.n >= LADO then
+            t.total = t.total + 1
+            if q.oscuras >= q.n * CASI_TODA then
+                t.oscuras = t.oscuras + 1
+                local d = IsoUtils.DistanceTo(jugador:getX(), jugador:getY(), q.x, q.y)
+                if not mejor or d < mejor then mejor, t.lugar = d, { x = q.x, y = q.y, z = q.z, distancia = math.floor(d + 0.5) } end
+            end
+        end
+    end
+    zonas = t.total > 0 and t or nil
+    return zonas
+end
+
 -- Ir a donde hay luz ------------------------------------------------------------------------
 
 -- La casilla iluminada y libre más cercana dentro de la base, mejor bajo techo.
