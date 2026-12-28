@@ -5,6 +5,7 @@ require "LosNuestros/LN_Dependencias"
 require "LosNuestros/LN_Ordenes"
 require "LosNuestros/LN_Encuentros"
 require "LosNuestros/LN_Vigilancia"
+require "LosNuestros/LN_PuenteAvanzado"
 
 local revision = nil
 
@@ -31,9 +32,12 @@ local C = LN.Canal
 C.atender("dependencias", function() return revision or revisar() end)
 C.atender("listo", listo, true)
 C.atender("ajustes", function() return LN.Config.todos() end, true)
--- Las luces las gobierna Enhanced: hay que pasarle el ajuste.
+-- Las luces y los maleteros los gobierna Enhanced: hay que pasarle el ajuste.
 local function alAjustar(ok)
-    if ok and listo() then LN.intentar("Luces", LN.Base.luces) end
+    if ok and listo() then
+        LN.intentar("Luces", LN.Base.luces)
+        LN.intentar("Vehiculos de la base", LN.Base.coches)
+    end
     return ok
 end
 C.atender("ajuste", function(d) return alAjustar(LN.Config.fijar(d.id, d.valor)) end)
@@ -72,6 +76,23 @@ C.atender("reserva", function(d) return listaBase() and LN.Base.fijarReserva(d.i
 C.atender("automatico", function(d, jugador) return listaBase() and LN.Puente.fijarAutomatico(d.valor == true, jugador) end)
 
 C.atender("finalarma", function(_, jugador) return listo() and LN.Puente.terminarAlarma(jugador) end)
+C.atender("lugar", function(d, jugador)
+    if not jugador or not listo() then return { ok = false, motivo = "noDisponible" } end
+    return LN.Lugares.poner(jugador, d)
+end)
+C.atender("menulugar", function(d) return listo() and LN.Puente.hayBase() and #LN.Puente.miembros() > 0 and LN.Lugares.en(d) or nil end)
+C.atender("avanzado", function(d) return listo() and LN.Puente.abrirAvanzado(d.pagina, d.x, d.y) end)
+C.atender("equipo", function(d, jugador) return listo() and jugador and LN.Ordenes.equipo(d.celdas, jugador) or nil end, true)
+C.atender("quitarlugar", function(d) return listo() and LN.Lugares.quitar(d) end)
+C.atender("refugio", function() return listo() and LN.Puente.tiene("refugio") and LN.Refugio.pedir() end)
+C.atender("finrefugio", function() return listo() and LN.Refugio.terminar(true) end)
+-- Lo que se ve de un vistazo en la página del equipo: peligro y lo que le falta a la base.
+C.atender("vistazo", function()
+    if not listo() then return nil end
+    local t = { base = LN.Puente.hayBase(), alarma = LN.Puente.hayAlarma(), refugio = LN.Refugio.ver(), pendiente = LN.Puente.porHacer() }
+    t.cocina, t.fuego = LN.Puente.cocina()
+    return t
+end, true)
 C.atender("cochebase", function(d) return listo() and LN.Puente.marcarCoche(d.id, d.si == true) end)
 
 C.atender("coche", function(d) return listo() and LN.Misiones.rotarCoche(d.sentido) end)
@@ -120,12 +141,16 @@ local function ponerEnMarcha()
     LN.intentar("Conductas", LN.Conducta.empezar)
     LN.intentar("Salidas", LN.Salidas.empezar)
     LN.intentar("Base", LN.Base.empezar)
+    LN.intentar("Lugares", LN.Lugares.empezar)
+    LN.intentar("Rueda de hablar", LN.Puente.arreglarRueda)
     LN.intentar("Misiones", LN.Misiones.empezar)
     if enMarcha then return end
     enMarcha = true
     Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)
     if listaBase() then Events.EveryTenMinutes.Add(function() LN.cada("Reservas", LN.Base.repasar, getSpecificPlayer(0)) end) end
     Events.OnTick.Add(function() LN.cada("Treguas", LN.Tregua.paso, getSpecificPlayer(0), getTimestampMs()) end)
+    if LN.Puente.tiene("refugio") then Events.OnTick.Add(function() LN.cada("Refugio", LN.Refugio.vigilar) end) end
+    if LN.Puente.tiene("microondas") then Events.OnTick.Add(function() LN.cada("Microondas", LN.Puente.usarMicroondas) end) end
     if LN.Puente.tiene("salidas") then Events.OnTick.Add(function() LN.cada("Salidas", LN.Salidas.paso, getTimestampMs()) end) end
 end
 

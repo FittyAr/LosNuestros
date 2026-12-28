@@ -6,6 +6,7 @@ require "LosNuestros/LN_Estado"
 require "LosNuestros/LN_Config"
 require "LosNuestros/LN_Conductas"
 require "LosNuestros/LN_PuenteCombate"
+require "LosNuestros/LN_Refugio"
 
 local Conducta = {}
 LN.Conducta = Conducta
@@ -61,6 +62,7 @@ end
 --- Lo consulta el adaptador cada vez que alguien del grupo piensa.
 -- quien: { orden, distancia }. Devuelve nil si actúa por su cuenta; si no, su conducta y si evita disparar.
 function Conducta.activa(id, quien)
+    if LN.Refugio.esta(id) then return "pasiva", true end -- A cubierto nadie busca pelea.
     if not ACOMPANA[quien.orden] or quien.distancia > CONTIGO then return nil end
     local c = Conducta.de(id)
     if c == "libre" then return nil end

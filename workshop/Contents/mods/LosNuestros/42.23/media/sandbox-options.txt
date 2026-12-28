@@ -273,3 +273,47 @@ option LosNuestros.AvisarDependencias
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_AvisarDependencias,
 }
+
+option LosNuestros.PlanHorda
+{
+    type = enum, numValues = 3, default = 1,
+    page = LosNuestros, translation = LosNuestros_PlanHorda,
+    valueTranslation = LosNuestros_PlanHorda,
+}
+
+option LosNuestros.HordaDesde
+{
+    type = integer, min = 5, max = 60, default = 15,
+    page = LosNuestros, translation = LosNuestros_HordaDesde,
+}
+
+option LosNuestros.HordaRadio
+{
+    type = integer, min = 10, max = 60, default = 30,
+    page = LosNuestros, translation = LosNuestros_HordaRadio,
+}
+
+option LosNuestros.PlanHelicoptero
+{
+    type = enum, numValues = 3, default = 1,
+    page = LosNuestros, translation = LosNuestros_PlanHelicoptero,
+    valueTranslation = LosNuestros_PlanHelicoptero,
+}
+
+option LosNuestros.CalmaRefugio
+{
+    type = integer, min = 10, max = 120, default = 30,
+    page = LosNuestros, translation = LosNuestros_CalmaRefugio,
+}
+
+option LosNuestros.VaciarCoches
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_VaciarCoches,
+}
+
+option LosNuestros.Microondas
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_Microondas,
+}

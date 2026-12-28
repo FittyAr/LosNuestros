@@ -5,6 +5,7 @@
 --   resulta  nombre con el que queda anotada, si es distinto
 --   parte    grupo de LN.CONTRATO que necesita
 --   cuantos  "varios" (por defecto), "uno", "unoOTodos" o "todos"
+--   categorias  tipos de trabajo de Enhanced que pasan a ser lo primero (via "foco")
 --   cerca    exige que la persona esté presente
 
 require "LosNuestros/LN_Nucleo"
@@ -64,19 +65,32 @@ Catalogo.ORDENES = {
     { id = "turnodia", seccion = "asignacion", via = "turno", kind = "day", parte = "turnos" },
     { id = "turnonoche", seccion = "asignacion", via = "turno", kind = "night", parte = "turnos" },
 
-    { id = "tareas", seccion = "base", via = "orden", kind = "chores" },
-    { id = "ordenar", seccion = "base", via = "orden", kind = "tidy" },
-    { id = "cocinar", seccion = "base", via = "orden", kind = "cook" },
-    { id = "agua", seccion = "base", via = "orden", kind = "water" },
-    { id = "lena", seccion = "base", via = "orden", kind = "wood" },
-    { id = "tablas", seccion = "base", via = "orden", kind = "planks" },
-    { id = "tapiar", seccion = "base", via = "orden", kind = "barricade" },
-    { id = "limpiar", seccion = "base", via = "orden", kind = "clean" },
-    { id = "cuerpos", seccion = "base", via = "orden", kind = "bodies" },
-    { id = "enterrar", seccion = "base", via = "orden", kind = "bury" },
-    { id = "cesped", seccion = "base", via = "orden", kind = "grass" },
-    { id = "generador", seccion = "base", via = "orden", kind = "upkeep" },
-    { id = "fregaderos", seccion = "base", via = "orden", kind = "plumb" },
+    -- Lo primero de cada uno en la base. No es exclusivo: cuando no queda nada de eso, hace el resto.
+    { id = "focoordenar", seccion = "base", via = "foco", categorias = { "logistics" }, icono = "ordenar", parte = "roles" },
+    { id = "focolimpiar", seccion = "base", via = "foco", categorias = { "cleanup" }, icono = "limpiar", parte = "roles" },
+    { id = "focococinar", seccion = "base", via = "foco", categorias = { "food" }, icono = "cocinar", parte = "roles" },
+    { id = "fococultivar", seccion = "base", via = "foco", categorias = { "farming" }, icono = "cultivar", parte = "roles" },
+    { id = "focolena", seccion = "base", via = "foco", categorias = { "woodwork" }, icono = "lena", parte = "roles" },
+    { id = "focotapiar", seccion = "base", via = "foco", categorias = { "defense" }, icono = "tapiar", parte = "roles" },
+    { id = "focogenerador", seccion = "base", via = "foco", categorias = { "utilities" }, icono = "generador", parte = "roles" },
+    { id = "focotaller", seccion = "base", via = "foco", categorias = { "crafts" }, icono = "vehiculos", parte = "roles" },
+    { id = "focotrampas", seccion = "base", via = "foco", categorias = { "outdoors", "forage" }, icono = "trampas", parte = "roles" },
+    { id = "fococurar", seccion = "base", via = "foco", categorias = { "medical" }, icono = "rolmedico", parte = "roles" },
+    { id = "focovigilar", seccion = "base", via = "foco", categorias = { "patrol" }, icono = "patrullar", parte = "roles" },
+
+    -- Solo una tarea: deja todo lo demás hasta que le des otra orden.
+    { id = "ordenar", seccion = "oficio", via = "orden", kind = "tidy" },
+    { id = "cocinar", seccion = "oficio", via = "orden", kind = "cook" },
+    { id = "agua", seccion = "oficio", via = "orden", kind = "water" },
+    { id = "lena", seccion = "oficio", via = "orden", kind = "wood" },
+    { id = "tablas", seccion = "oficio", via = "orden", kind = "planks" },
+    { id = "tapiar", seccion = "oficio", via = "orden", kind = "barricade" },
+    { id = "limpiar", seccion = "oficio", via = "orden", kind = "clean" },
+    { id = "cuerpos", seccion = "oficio", via = "orden", kind = "bodies" },
+    { id = "enterrar", seccion = "oficio", via = "orden", kind = "bury" },
+    { id = "cesped", seccion = "oficio", via = "orden", kind = "grass" },
+    { id = "generador", seccion = "oficio", via = "orden", kind = "upkeep" },
+    { id = "fregaderos", seccion = "oficio", via = "orden", kind = "plumb" },
 
     { id = "cultivar", seccion = "oficio", via = "orden", kind = "farm" },
     { id = "animales", seccion = "oficio", via = "orden", kind = "animals" },
@@ -107,7 +121,10 @@ Catalogo.ORDENES = {
 }
 
 Catalogo.porId = {}
+-- Tareas de LOS que ocupan a alguien por completo: { cook = true }.
+Catalogo.EXCLUSIVAS = {}
 for _, o in ipairs(Catalogo.ORDENES) do
+    if o.seccion == "oficio" and o.via == "orden" then Catalogo.EXCLUSIVAS[o.kind] = true end
     o.cuantos = o.cuantos or "varios"
     o.icono = o.icono or o.id
     Catalogo.porId[o.id] = o

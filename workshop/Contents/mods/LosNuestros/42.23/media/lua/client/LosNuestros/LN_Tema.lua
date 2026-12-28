@@ -38,6 +38,7 @@ function Tema.medir()
     Tema.iconoMini = math.floor(Tema.FH * 0.85)
     Tema.filaOrden = math.floor(Tema.FH * 1.9)
     Tema.filaPersona = Tema.FH * 3 + Tema.margen * 3
+    Tema.filaEquipo = Tema.FH * 2 + Tema.margen * 3
     Tema.barra = math.max(8, math.floor(Tema.FH * 0.6))
 end
 

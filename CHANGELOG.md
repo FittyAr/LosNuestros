@@ -2,6 +2,32 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.2.0 (2026-12-27)
+
+Menos clics. Rehace la forma de dar órdenes a partir de la segunda prueba real. Lo nuevo está probado con
+simulaciones; falta comprobarlo dentro del juego.
+
+- **Página «Equipo»**: es la primera y sustituye a la de órdenes. Una fila por persona y un botón por cosa:
+  qué hace, qué es lo primero en la base y qué hace ante los zombis. Un clic basta, y la primera fila vale
+  para todos. Las demás órdenes se abren con un clic en el nombre.
+- **Lo primero de cada uno**: ordenar, limpiar, cocinar, cultivar, leña, defensas, generador, taller,
+  trampas, curar o vigilar. No es exclusivo: cuando no queda nada de eso, hace el resto. Las órdenes de una
+  sola tarea siguen ahí, en «Una sola tarea y nada más».
+- **Hordas y helicóptero**: quienes estén en la base se ponen a cubierto en vez de salir a pelear. Se elige
+  «A cubierto», «Contigo» o «Defender» para cada caso, y cuántos zombis son una horda. Hay un botón para
+  ordenarlo en cualquier momento. Al pasar el peligro, cada uno retoma lo suyo.
+- **Puntos de quema**: hasta cinco, desde la página «Base» o con clic derecho en el suelo. Cada cuerpo va al
+  más cercano. Avisa si ahí no se puede quemar o si falta gasolina o mechero. También se elige el refugio.
+- **Vehículos de la base**: se vacía el maletero de todo lo aparcado en ella, sin marcarlo. Se puede excluir
+  uno o volver a marcarlos a mano en Ajustes.
+- **Cocina**: usan el microondas si no hay otra cosa, sin meter nada de metal. La página dice con qué
+  cocinan y si a la barbacoa le falta gas.
+- **Cómo está la base**: si hay cosas por ordenar, manchas de sangre y qué falta para limpiarlas.
+- **Modo avanzado**: un botón abre la ventana de Last Ones Standing y Enhanced en el mismo sitio, y otro en
+  ella devuelve al modo simple.
+- La página «Base» se pliega por secciones.
+- Corregido: hablar con alguien desde la rueda fallaba si había un vehículo marcado (error de Enhanced).
+
 ## 1.1.0 (2026-12-27)
 
 La base, más clara. Sale de la primera prueba real de una base. Lo nuevo está probado con simulaciones;

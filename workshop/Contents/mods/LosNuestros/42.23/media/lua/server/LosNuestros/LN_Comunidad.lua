@@ -28,6 +28,24 @@ function Comunidad.asignar(id, idRol, aProposito)
     return true
 end
 
+--- Pone o quita un tipo de trabajo como lo primero que hace. Al cambiar de rol se empieza de nuevo.
+function Comunidad.centrar(id, categorias, si)
+    if not LN.Puente.tiene("roles") then return false end
+    local r = roles()[tostring(id)] or { aplicadas = {} }
+    roles()[tostring(id)] = r
+    local n = 0
+    for _, cat in ipairs(categorias) do
+        local valor = 1
+        if not si then
+            local rol = LN.Roles.porId[r.rol]
+            valor = rol and LN.Roles.prioridad(rol, cat) or nil
+            if valor == 1 then valor = LN.Roles.RESTO end
+        end
+        if LN.Puente.ponerPrioridad(id, cat, valor) then r.aplicadas[cat], n = valor, n + 1 end
+    end
+    return n > 0
+end
+
 --- Reparte un rol a quien no lo tiene y olvida a quien ya no está en el grupo.
 function Comunidad.repasar()
     local ocupados, estan, faltan = {}, {}, {}

@@ -1,8 +1,12 @@
--- Página de la base: quién se queda, turnos, trabajo automático y reservas mínimas.
+-- Página de la base: quién trabaja, qué hacer ante el peligro, sitios, vehículos, turnos y reservas.
+-- Cada sección se pliega.
 
 require "LosNuestros/LN_Filas"
 require "LosNuestros/LN_FilasBusqueda"
 require "LosNuestros/LN_FilasComunidad"
+require "LosNuestros/LN_FilasAjustes"
+require "LosNuestros/LN_FilasEquipo"
+require "LosNuestros/LN_MenuSuelo"
 
 local C = LN.Tema.COLOR
 local Comun, Busqueda, Comunidad = LN.UI.Filas, LN.UI.FilasBusqueda, LN.UI.FilasComunidad
@@ -33,19 +37,12 @@ local ESTADO = {
 }
 local PENDIENTE = { alarma = true, contigo = true, otra = true }
 
-local function trabajo(t, datos, integrantes, alCambiar, alOrdenar)
+local SECCION = {}
+
+function SECCION.trabajo(t, datos, r, h)
     local de = {}
-    for _, p in ipairs(integrantes) do de[p.id] = p end
-    if datos.alarma then
-        t[#t + 1] = {
-            dibujar = Comun.accion, icono = "alerta", nombre = LN.T("Trabajo_FinAlarma"), ayuda = LN.T("Trabajo_FinAlarma_ayuda"),
-            pulsar = function()
-                LN.Canal.pedir("finalarma")
-                alCambiar()
-            end,
-        }
-    end
-    t[#t + 1] = { dibujar = Comun.titulo, icono = "integrantes", nombre = LN.T("Trabajo_Titulo") }
+    for _, p in ipairs(r.integrantes) do de[p.id] = p end
+    if datos.alarma then Comun.boton(t, "alerta", "Trabajo_FinAlarma", "finalarma", h.actualizar) end
     for _, q in ipairs(datos.trabajo) do
         local p, e = de[q.id], ESTADO[q.estado]
         if p then
@@ -53,54 +50,117 @@ local function trabajo(t, datos, integrantes, alCambiar, alOrdenar)
             t[#t + 1] = {
                 dibujar = Comun.detalle, parte = 0.45, icono = e[1], color = e[2], nombre = p.nombre, detalle = propio or p.actividad,
                 ayuda = LN.T(PENDIENTE[q.estado] and "Trabajo_Asignar" or "Trabajo_" .. q.estado .. "_ayuda"),
-                pulsar = PENDIENTE[q.estado] and function() alOrdenar("asignar", { ok = true }, { q.id }) end or nil,
+                pulsar = PENDIENTE[q.estado] and function() h.ordenar("asignar", { ok = true }, { q.id }) end or nil,
             }
         end
     end
     if datos.cocina then
-        local lista = datos.cocina == "lista"
         t[#t + 1] = {
-            dibujar = Comun.detalle, parte = 0.3, icono = "cocinar", color = lista and C.bien or C.regular, nombre = LN.T("Cocina"),
-            detalle = LN.T("Cocina_" .. datos.cocina), ayuda = LN.T("Cocina_" .. datos.cocina .. "_ayuda"),
+            dibujar = Comun.detalle, parte = 0.3, icono = "cocinar", color = datos.cocina == "lista" and C.bien or C.regular, nombre = LN.T("Cocina"),
+            detalle = LN.UI.FilasEquipo.cocina(datos), ayuda = LN.T("Cocina_" .. datos.cocina .. "_ayuda"),
         }
     end
-    t[#t + 1] = { dibujar = Comun.titulo, icono = "maletero", nombre = LN.T("CocheBase_Titulo") }
-    t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T(#datos.coches > 0 and "CocheBase_Nota" or "CocheBase_Ninguno") }
-    local marcados = 0
-    for _, v in ipairs(datos.coches) do if v.marcado then marcados = marcados + 1 end end
+end
+
+-- Los mismos ajustes que en su página, donde hacen falta.
+function SECCION.peligro(t, datos, _, h)
+    if datos.refugio.motivo then Comun.boton(t, "refugio", "Refugio_Terminar", "finrefugio", h.actualizar)
+    else Comun.boton(t, "refugio", "Refugio_Pedir", "refugio", h.actualizar) end
+    for _, d in ipairs(LN.Config.LISTA) do
+        if d.grupo == "Peligro" then t[#t + 1] = LN.UI.FilasAjustes.opcion(d, h.valores[d.id], h.actualizar) end
+    end
+end
+
+local function sitio(t, icono, nombre, detalle, mal, pedido, h)
+    t[#t + 1] = {
+        dibujar = Comun.detalle, parte = 0.5, icono = icono, color = mal and C.mal or C.bien, nombre = nombre, detalle = detalle, ayuda = LN.T("Lugar_Quitar_ayuda"),
+        pulsar = function()
+            LN.Canal.pedir("quitarlugar", pedido)
+            h.actualizar()
+        end,
+    }
+end
+
+local function poner(t, cual, h)
+    t[#t + 1] = {
+        dibujar = Comun.accion, icono = "mas", nombre = LN.T("Lugar_Aqui_" .. cual), ayuda = LN.T("Lugar_Aqui_" .. cual .. "_ayuda"),
+        pulsar = function()
+            local ok, texto = LN.UI.MenuSuelo.poner({ cual = cual })
+            h.decir(texto, ok and C.bien or C.mal)
+            h.actualizar()
+        end,
+    }
+end
+
+function SECCION.lugares(t, datos, _, h)
+    local l = datos.lugares
+    for i, q in ipairs(l.quema) do
+        local lejos = LN.T("Panel_Distancia", tostring(q.distancia))
+        sitio(t, "fuego", LN.T("Lugar_Quema", tostring(i)), q.fallo and Comunidad.motivo("quema" .. q.fallo) or LN.T("Lugar_Cuerpos", tostring(q.cuerpos), lejos), q.fallo, { cual = "quema", n = i }, h)
+    end
+    if l.para and not (l.para.gasolina and l.para.mechero) then
+        t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T(l.para.gasolina and "Lugar_SinMechero" or l.para.mechero and "Lugar_SinGasolina" or "Lugar_SinNada") }
+    end
+    poner(t, "quema", h)
+    if l.refugio then sitio(t, "refugio", LN.T("Lugar_Refugio"), LN.T("Panel_Distancia", tostring(l.refugio.distancia)), false, { cual = "refugio" }, h)
+    else poner(t, "refugio", h) end
+end
+
+function SECCION.coches(t, datos, _, h)
+    t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T(#datos.coches == 0 and "CocheBase_Ninguno" or h.valores.VaciarCoches and "CocheBase_Nota" or "CocheBase_NotaDos") }
     for _, v in ipairs(datos.coches) do
         t[#t + 1] = {
             dibujar = Comun.casilla, icono = "coche", valor = v.marcado, nombre = LN.T(v.cerrado and "CocheBase_Cerrado" or "CocheBase_Objetos", v.nombre, tostring(v.objetos)),
-            ayuda = LN.T(marcados >= 2 and not v.marcado and "CocheBase_Tope" or "CocheBase_ayuda"),
+            ayuda = LN.T("CocheBase_ayuda"),
             pulsar = function()
-                LN.Canal.pedir("cochebase", { id = v.id, si = not v.marcado })
-                alCambiar()
+                if not LN.Canal.pedir("cochebase", { id = v.id, si = not v.marcado }) then h.decir(LN.T("CocheBase_Tope"), C.mal) end
+                h.actualizar()
             end,
         }
     end
 end
 
---- datos: respuesta de "base". r: respuesta de "panel" para la selección. alOrdenar(orden, estado, ids).
-function Filas.crear(datos, r, alCambiar, alOrdenar)
-    local t, ordenes = {}, r.ordenes
-    if not datos.base or not datos.almacen then
-        t[1] = { dibujar = Comun.nota, nombre = LN.T(datos.base and "Base_SinAlmacen" or "Base_SinBase") }
-    end
-    if datos.base then trabajo(t, datos, r.integrantes, alCambiar, alOrdenar) end
-    t[#t + 1] = { dibujar = Comun.titulo, icono = "asignar", nombre = LN.T("Seccion_asignacion") }
+function SECCION.turnos(t, datos, r, h)
     for _, o in ipairs(LN.Catalogo.ORDENES) do
-        if o.seccion == "asignacion" then t[#t + 1] = Comunidad.orden(o, ordenes[o.id], alOrdenar) end
+        if o.seccion == "asignacion" then t[#t + 1] = Comunidad.orden(o, r.ordenes[o.id], h.ordenar) end
     end
     t[#t + 1] = {
         dibujar = Comun.casilla, icono = "automatico", nombre = LN.T("Base_Automatico"), valor = datos.automatico, ayuda = LN.T("Base_Automatico_ayuda"),
         pulsar = function()
             LN.Canal.pedir("automatico", { valor = not datos.automatico })
-            alCambiar()
+            h.actualizar()
         end,
     }
-    t[#t + 1] = { dibujar = Comun.titulo, icono = "reserva", nombre = LN.T("Reserva_Titulo") }
+end
+
+function SECCION.reservas(t, datos, _, h)
     t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Reserva_" .. datos.motivo) }
-    for _, r in ipairs(datos.reservas) do t[#t + 1] = reserva(r, datos.contado, alCambiar) end
+    for _, x in ipairs(datos.reservas) do t[#t + 1] = reserva(x, datos.contado, h.actualizar) end
+end
+
+local ORDEN = {
+    { id = "trabajo", icono = "integrantes", texto = "Trabajo_Titulo", base = true }, { id = "peligro", icono = "horda", texto = "Grupo_Peligro", base = true },
+    { id = "lugares", icono = "fuego", texto = "Lugar_Titulo", base = true }, { id = "coches", icono = "maletero", texto = "CocheBase_Titulo", base = true },
+    { id = "reservas", icono = "reserva", texto = "Reserva_Titulo" }, { id = "turnos", icono = "asignar", texto = "Seccion_asignacion" },
+}
+
+--- datos: respuesta de "base". r: respuesta de "panel" para la selección. cerradas: { [sección] = true }.
+-- h: { ordenar(orden, estado, ids), actualizar(), decir(texto, color), valores }.
+function Filas.crear(datos, r, cerradas, h)
+    local t = {}
+    if not datos.base or not datos.almacen then t[1] = { dibujar = Comun.nota, nombre = LN.T(datos.base and "Base_SinAlmacen" or "Base_SinBase") } end
+    for _, s in ipairs(ORDEN) do
+        if datos.base or not s.base then
+            t[#t + 1] = {
+                dibujar = Comun.seccion, icono = s.icono, nombre = LN.T(s.texto), abierta = not cerradas[s.id],
+                pulsar = function()
+                    cerradas[s.id] = not cerradas[s.id]
+                    h.actualizar()
+                end,
+            }
+            if not cerradas[s.id] then SECCION[s.id](t, datos, r, h) end
+        end
+    end
     t[#t + 1] = { dibujar = Comun.titulo, icono = "explorar", nombre = LN.T("Salida_Fuera") }
     local antes = #t
     Busqueda.salidas(t, datos.salidas, "reserva")

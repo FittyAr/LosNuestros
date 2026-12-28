@@ -16,13 +16,14 @@ local PASOS = {
 
 -- frases: cuántas tiene. tecla: la que se nombra en la primera frase.
 local TEMAS = {
-    { id = "panel", icono = "integrantes", frases = 4, tecla = "panel" },
+    { id = "panel", icono = "integrantes", frases = 5, tecla = "panel" },
     { id = "radio", icono = "radio", frases = 3 },
     { id = "roles", icono = "rol", frases = 3 },
     { id = "conducta", icono = "conducta", frases = 4, tecla = "conducta" },
     { id = "trato", icono = "encuentro", frases = 4, tecla = "encuentro" },
     { id = "busqueda", icono = "buscar", frases = 4 },
     { id = "base", icono = "base", frases = 5 },
+    { id = "peligro", icono = "horda", frases = 4 },
     { id = "misiones", icono = "mision", frases = 4 },
     { id = "coche", icono = "coche", frases = 4 },
     { id = "knox", icono = "region", frases = 2 },

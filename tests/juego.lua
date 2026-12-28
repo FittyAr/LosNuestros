@@ -54,11 +54,15 @@ SandboxVars = { LosNuestros = {} }
 UIFont = { Small = 1, Medium = 2 }
 Keyboard = { KEY_F7 = 65, KEY_F9 = 67, KEY_CAPITAL = 58, KEY_ESCAPE = 1, KEY_1 = 2, KEY_TAB = 15 }
 function getKeyName(k) return ({ [65] = "F7", [67] = "F9", [58] = "CAPITAL" })[k] or tostring(k) end
+ItemTag = { HAS_METAL = 1 }
 Perks = setmetatable({}, { __index = function(_, k) return k end })
 function ZombRand(n) return math.min(n - 1, J.azar or 0) end
 function instanceof(o, que) if o and o.es then return o.es == que end return o ~= nil and o ~= false and que ~= "Food" and que ~= "IsoStove" and (que ~= "HandWeapon" or not o.clase or o.clase == "melee") end
 function getGameTime() return { getWorldAgeHours = function() return J.hora or 100 end, getHour = function() return (J.hora or 100) % 24 end } end
-function getCell() return { getZombieList = function() return J.lista(J.zombis or {}) end, getGridSquare = function(_, x) return math.abs(x) <= 70 and {} or nil end } end
+function getCell() return { getZombieList = function() return J.lista(J.zombis or {}) end, getGridSquare = function(_, x, y) return math.abs(x) <= 70 and J.casilla(x, y) or nil end } end
+function isHelicopterActive() return J.helicoptero == true end
+--- J.tapadas(x, y): si está bajo techo; J.muertos["x,y"]: cuerpos en esa casilla.
+function J.casilla(x, y) return { isFree = function() return true end, isOutside = function() return not (J.tapadas and J.tapadas(x, y)) end, getDeadBodys = function() return J.lista((J.muertos or {})[x .. "," .. y] or {}) end } end
 --- Un vehículo aparcado. Se conduce "solo": la prueba dice cuándo llega o se pierde de vista.
 function J.coche(id, x, datos)
     datos = datos or {}
@@ -75,7 +79,7 @@ function J.coche(id, x, datos)
     }
     local orden = { partes.GasTank, partes.Engine, partes.Battery, partes.TruckBed }
     local m = {
-        getId = function() return v.id end, getX = function() return v.x end, getY = function() return 0 end, getKeyId = function() return 1000 + id end, getScriptName = function() return "Base.Van" end,
+        getId = function() return v.id end, getSqlId = function() return 500 + id end, getX = function() return v.x end, getY = function() return 0 end, getKeyId = function() return 1000 + id end, getScriptName = function() return "Base.Van" end,
         getScript = function() return { getName = function() return "Van" end } end, getMaxPassengers = function() return datos.plazas or 4 end, isSeatInstalled = function() return true end,
         isSeatOccupied = function(_, a) return v.asientos[a] ~= nil end, getCharacter = function(_, a) return v.asientos[a] end, getPartById = function(_, n) return partes[n] end,
         getPartCount = function() return #orden end, getPartByIndex = function(_, i) return orden[i + 1] end, getEngineQuality = function() return 50 end, getVehicleTowing = function() end,
@@ -191,7 +195,7 @@ function J.mods()
     L.hp = function() return 0.8 end
     L.say = function(_, s) anota("say", s) end
     L.Bodies = { byId = {} }
-    L.Brain = { state = {} }
+    L.Brain = { state = {}, calm = function(br) return br.peligro ~= true end }
     J.coches, J.misCosas = {}, J.bolsa()
     L.vehicles = function() return J.lista(J.coches) end
     L.inView = function() return J.aLaVista == true end
@@ -219,6 +223,23 @@ function J.mods()
     L.Storage.containers = function() return L.crudos and { { c = { getFirstEvalRecurse = function(_, f) for _, it in ipairs(L.crudos) do if f(it) then return it end end end } } } or {} end
     L.Storage.trunkPart = function(v) return v:getPartById("TruckBed") end
     L.Storage.isCar = function(v) return L.marcados[v:getId()] == true end
+    L.Storage.cars = function() local t = {} for id in pairs(L.marcados) do t[#t + 1] = { id = 500 + id } end return t end
+    L.notOneOfTheDead = function(z) return z.vivo == true end
+    L.wantTests = { bleach = function(it) return it.lejia end, scrubber = function(it) return it.fregona end, lighter = function(it) return it.mechero end }
+    L.Clean = { need = function() return 1, L.manchas or 0 end }
+    L.Cook = { fetchSkip = function(it) return it.reservado end, step = function() end }
+    L.Talk = { addOptions = function(m) if L.Auto.Trunk.hasVehicle() then return m:getX() end return true end }
+    L.quema = nil
+    L.Corpses = {
+        setSpot = function(x, y, z) L.datos.bodySpot = { x = x, y = y, z = z, set = true } end, clearSpot = function() L.datos.bodySpot = nil end,
+        spotSet = function() return L.datos.bodySpot ~= nil end, spot = function() return L.datos.bodySpot end, spotNear = function() return L.datos.bodySpot end,
+        step = function(id) anota("cuerpos", id, L.datos.bodySpot and L.datos.bodySpot.x) return true end,
+    }
+    L.Burn = {
+        ground = function() return L.falloSuelo end,
+        pile = function(p) local c = (J.muertos or {})[p.x .. "," .. p.y] or {} return #c > 0 and { { sq = J.casilla(p.x, p.y), count = #c } } or {}, #c end,
+    }
+    L.StoragePlan = { open = function(modo) anota("plan", modo) if L.base then L.StoragePlan.instance = ISCollapsableWindow:new(0, 0, 600, 400) L.StoragePlan.instance:initialise() end end }
     L.Storage.setCar = function(v) if L.marcados[v:getId()] then return false end L.marcados[v:getId()] = true return true end
     L.Storage.clearCar = function(v) L.marcados[v:getId()] = nil end
     L.eachSquare = function(_, f) if L.cocinas then f({ getObjects = function() return J.lista(L.cocinas) end }) end end
@@ -357,6 +378,11 @@ function J.mods()
             L.prioridades[k] = L.prioridades[k] or {}
             L.prioridades[k][c] = v
         end,
+        getPriority = function(id, c) return (L.prioridades[tostring(id)] or {})[c] or 3 end,
+        Jobs = { release = function(id) anota("suelta trabajo", id) end }, BaseSort = { hasWork = function() return L.desorden == true end },
+        Trunk = {
+            hasVehicle = function() return #L.Storage.cars() > 0 end, findDesignatedCar = function() return #L.Storage.cars() end, checkAuto = function() anota("vacia", #L.Storage.cars()) end,
+        },
         prioritiesTable = function() return L.prioridades end,
         categoryAllowedFor = function(r, c) return not (r.menor and c == "patrol") end,
         canContact = function(_, id)
@@ -370,7 +396,7 @@ function J.mods()
         Squad = { listSquads = function() return L.escuadras end, squadOf = function(r) return r.escuadra end, setSquadOf = function(id, n) L.fichas[id].escuadra = n return true end,
             createSquad = function(n) table.insert(L.escuadras, n) return true, n end, getShift = function(r) return r.shift or "any" end, setShift = function(id, s) anota("turno", id, s) L.fichas[id].shift = s ~= "any" and s or nil return true end },
         cfg = function() return L.ajustes end, getIdleReason = function(id) return L.ocio[id] end,
-        isNearBase = function(x, _, mas) return L.base and x >= -mas and x <= 20 + mas end,
+        isNearBase = function(x, _, mas) mas = mas or 0 return L.base and x >= -mas and x <= 20 + mas end,
         Alert = {
             isRallied = function() return L.datos.losAutoRally ~= nil end,
             allClear = function()
@@ -464,9 +490,13 @@ function ISCollapsableWindow:new(x, y, w, h)
     return o
 end
 function ISCollapsableWindow:createChildren() end
+function ISCollapsableWindow:close() self.visible, self.cerrada = false, true end
 function ISCollapsableWindow:titleBarHeight() return 19 end
 function ISCollapsableWindow:resizeWidgetHeight() return 14 end
 ISButton = Base:derive("ISButton")
+function ISButton:new(x, y, w, h, texto, destino, fn) local o = Base.new(self, x, y, w, h) o.titulo, o.pulsarlo = texto, function() fn(destino) end return o end
+ISContextMenu = { getNew = function() return J.menu() end }
+function J.menu() return { opciones = {}, addOption = function(m, n, d, f) local o = { nombre = n, elegir = function() f(d) end } m.opciones[#m.opciones + 1] = o return o end, addSubMenu = function(_, o, sub) o.sub = sub end } end
 NI_SquareButton = ISButton:derive("NI_SquareButton")
 function NI_SquareButton:new(x, y, s) return Base.new(self, x, y, s, s) end
 function NI_SquareButton:setActive(v) self.isActive = v end

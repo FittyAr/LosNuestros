@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.1.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.2.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -33,9 +33,12 @@ con **F7** o con el botón de la pantalla. La [guía de pruebas](docs/PRUEBAS.md
 
 ## Uso
 
-- Pulsa un nombre para elegir a esa persona. La casilla o Ctrl suman más; «Todos» elige al grupo.
-- Pulsa una orden para darla. Si está apagada, al pie se explica por qué.
-- «Rol en la comunidad» decide de qué trabaja cada uno en la base.
+- «Equipo» tiene una fila por persona. Un clic en un icono da esa orden; en verde, lo que ya hace. La
+  primera fila vale para todos.
+- Con el cursor sobre un icono se lee su nombre y, al pie, la explicación o por qué no se puede.
+- «Lo primero en la base» marca por dónde empieza cada uno. Cuando no queda nada de eso, hace el resto.
+- Un clic en un nombre abre todas sus órdenes, su rol y sus necesidades.
+- «Avanzado» cambia a la ventana completa de Last Ones Standing y Enhanced; «Modo simple» vuelve.
 - «Ayuda» dice qué te falta para empezar y cómo se usa cada parte.
 - «Ajustes» cambia las opciones de la partida y muestra las versiones de los mods.
 
@@ -58,8 +61,18 @@ en la base para que guarden lo que traen; sin él, vuelven cuando no pueden carg
 ![Página de la base](docs/img/base.png)
 
 Marca la base y el almacén con el menú de Last Ones Standing. Nadie trabaja mientras te siga: en «Quién
-trabaja» ves qué hace cada uno y, con un clic, lo pones a ello. Ahí mismo marcas el vehículo que deben
-vaciar y ves si la cocina está lista. En «Ajustes» decides si pueden tocar las luces.
+trabaja» ves qué hace cada uno y, con un clic, lo pones a ello. En «Ajustes» decides si pueden tocar las
+luces.
+
+- **Orden:** llevan lo del almacén principal a los contenedores que tengan un tipo asignado, lo que se hace
+  en «Avanzado».
+- **Vehículos:** vacían el maletero de todo lo aparcado en la base, salvo el que desmarques.
+- **Cocina:** sirve una cocina con luz, una hoguera, una estufa, una chimenea o una barbacoa de carbón o de
+  gas. Si solo hay un microondas, también, sin meter metal.
+- **Cuerpos:** pon hasta cinco puntos de quema donde estés o con clic derecho en el suelo. Hacen falta
+  gasolina y mechero.
+- **Hordas y helicóptero:** los de la base se ponen a cubierto. Puedes elegir que vayan contigo o que
+  defiendan, a partir de cuántos zombis y dónde se refugian.
 
 En «Base» asigna también quién vive en
 ella, su turno y el mínimo que quieres de cada cosa. Cuando falte algo saldrá alguien a buscarlo, con el

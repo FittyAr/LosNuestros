@@ -1,4 +1,4 @@
--- Ventana principal: a la izquierda quién y a la derecha qué, según la página. Ajustes ocupa todo.
+-- Ventana principal. Empieza en la tabla del equipo; en otras páginas, a la izquierda quién y a la derecha qué.
 -- Solo muestra copias y envía pedidos por LN.Canal; no guarda ni decide nada.
 
 require "ISUI/ISCollapsableWindow"
@@ -6,6 +6,7 @@ require "ISUI/ISLayoutManager"
 require "ISUI/ISTextEntryBox"
 require "LosNuestros/LN_Componentes"
 require "LosNuestros/LN_FilasComunidad"
+require "LosNuestros/LN_FilasEquipo"
 require "LosNuestros/LN_FilasBusqueda"
 require "LosNuestros/LN_FilasBase"
 require "LosNuestros/LN_FilasMisiones"
@@ -20,9 +21,19 @@ LN.Panel = Panel
 local MENSAJE_MS = 7000
 
 -- Páginas. filas(panel, r) devuelve lo que va a la derecha; r es la respuesta de "panel".
--- sola: ocupa todo el ancho. buscador: lleva el cuadro de texto.
+-- sola: ocupa todo el ancho. tabla: además lleva la cabecera del equipo. buscador: lleva el cuadro de texto.
+-- de: no tiene botón propio, se abre desde esa página.
 local PAGINAS = {
-    { id = "ordenes", icono = "integrantes", filas = function(p, r)
+    { id = "equipo", icono = "integrantes", sola = true, tabla = true, filas = function(p, r)
+        return UI.FilasEquipo.crear(r, LN.Canal.pedir("vistazo"), {
+            ordenar = function(orden, ids) p:ordenar(orden, { ok = true }, ids) end, actualizar = function() p:actualizar() end, irA = function(pagina) p:irA(pagina) end,
+            abrir = function(ids)
+                p:irA("ordenes")
+                p:elegirA(ids)
+            end,
+        })
+    end },
+    { id = "ordenes", icono = "integrantes", de = "equipo", filas = function(p, r)
         return UI.FilasComunidad.ordenes(r.ordenes, p.abiertas, function(s)
             p.abiertas[s] = not p.abiertas[s]
             p:actualizar()
@@ -35,8 +46,10 @@ local PAGINAS = {
     end },
     { id = "base", icono = "base", filas = function(p, r)
         local datos = LN.Canal.pedir("base")
-        return datos and UI.FilasBase.crear(datos, r, function() p:actualizar() end, function(o, estado, ids) p:ordenar(o, estado, ids) end)
-            or { { dibujar = UI.Filas.nota, nombre = LN.T("Motivo_noDisponible") } }
+        return datos and UI.FilasBase.crear(datos, r, p.cerradas, {
+            ordenar = function(o, estado, ids) p:ordenar(o, estado, ids) end, actualizar = function() p:actualizar() end,
+            decir = function(texto, color) p:decir(texto, color) end, valores = p.valores,
+        }) or { { dibujar = UI.Filas.nota, nombre = LN.T("Motivo_noDisponible") } }
     end },
     { id = "misiones", icono = "mision", filas = function(p, r)
         local datos = LN.Canal.pedir("misiones", { ids = p:idsElegidos() })
@@ -57,16 +70,17 @@ Panel.PAGINAS = PAGINAS
 
 function Panel:new()
     Tema.medir()
-    local w, h = Tema.FH * 46, Tema.FH * 34
+    local w, h = Tema.FH * 52, Tema.FH * 34
     local sw, sh = getCore():getScreenWidth(), getCore():getScreenHeight()
     w, h = math.min(w, sw - 40), math.min(h, sh - 80)
     local o = ISCollapsableWindow.new(self, math.floor((sw - w) / 2), math.floor((sh - h) / 2), w, h)
-    o.minimumWidth, o.minimumHeight = math.min(w, Tema.FH * 32), math.min(h, Tema.FH * 18)
+    o.minimumWidth, o.minimumHeight = math.min(w, Tema.FH * 38), math.min(h, Tema.FH * 18)
     o.title = LN.T("Panel_Titulo")
     o.pagina = PAGINAS[1]
     o.elegidos = nil
     o.abiertas = { mover = true, buscar = true }
     o.temas = { panel = true }
+    o.cerradas = { turnos = true }
     o.integrantes, o.ordenes = {}, {}
     o.proxima = 0
     return o
@@ -75,13 +89,18 @@ end
 function Panel:createChildren()
     ISCollapsableWindow.createChildren(self)
     self.botones = {}
-    for i, p in ipairs(PAGINAS) do
-        self.botones[i] = self:crearBoton(p.icono, "Pagina_" .. p.id, function() self:irA(p.id) end)
-        self.botones[i].pagina = p
+    for _, p in ipairs(PAGINAS) do
+        if not p.de then
+            local b = self:crearBoton(p.icono, "Pagina_" .. p.id, function() self:irA(p.id) end)
+            b.pagina = p
+            self.botones[#self.botones + 1] = b
+        end
     end
+    self.botonAvanzado = self:crearBoton("avanzado", "Panel_Avanzado", function() self:modoAvanzado() end)
     self.botonTodos = self:crearBoton("todos", "Panel_Todos", function() self:elegirTodos() end)
     self.lista = UI.Lista.crear(self, Tema.filaPersona)
     self.listaOrdenes = UI.Lista.crear(self, Tema.filaOrden)
+    self.tabla = UI.Lista.crear(self, Tema.filaEquipo)
     self.buscador = ISTextEntryBox:new("", 0, 0, 10, Tema.FH + Tema.margen * 2)
     self.buscador:initialise()
     self.buscador:instantiate()
@@ -89,10 +108,10 @@ function Panel:createChildren()
     self.buscador:setClearButton(true)
     self:addChild(self.buscador)
     local function alPasar(dato)
-        self.ayuda = dato and dato.ayuda or nil
+        self.ayuda, self.globo = dato and dato.ayuda or nil, dato and dato.globo or nil
         self.ayudaHasta = getTimestampMs() + 250
     end
-    self.lista.alPasar, self.listaOrdenes.alPasar, self.botonTodos.alPasar = alPasar, alPasar, alPasar
+    for _, l in ipairs({ self.lista, self.listaOrdenes, self.tabla, self.botonTodos, self.botonAvanzado }) do l.alPasar = alPasar end
     for _, b in ipairs(self.botones) do b.alPasar = alPasar end
     self:irA(self.pagina.id)
 end
@@ -110,7 +129,7 @@ end
 function Panel:acomodar()
     local m, th, w = Tema.margen, self:titleBarHeight(), self.width
     self.anchoVisto, self.altoVisto = w, self.height
-    local ancho = m * 2 + self.botonTodos.anchoEntero
+    local ancho = m * 3 + self.botonTodos.anchoEntero + self.botonAvanzado.anchoEntero
     for _, b in ipairs(self.botones) do ancho = ancho + b.anchoEntero + m end
     self.botonTodos:compactar(ancho > w)
     local bx = m
@@ -120,7 +139,10 @@ function Panel:acomodar()
         b:setY(th + m)
         bx = b:getRight() + m
     end
-    self.botonTodos:setX(w - m - self.botonTodos.width)
+    self.botonAvanzado:compactar(ancho > w)
+    self.botonAvanzado:setX(w - m - self.botonAvanzado.width)
+    self.botonAvanzado:setY(th + m)
+    self.botonTodos:setX(self.botonAvanzado.x - m - self.botonTodos.width)
     self.botonTodos:setY(th + m)
     self.cuerpoY = th + m * 2 + Tema.filaOrden
     self.pieY = self.height - self:resizeWidgetHeight() - Tema.FH * 2 - m * 2
@@ -129,7 +151,11 @@ function Panel:acomodar()
     self.derechaX = m * 2 + self.izquierda
     self.derecha = w - m - self.derechaX
     UI.Lista.colocar(self.lista, m + 3, self.cuerpoY, self.izquierda - 6, alto)
-    if self.pagina.sola then
+    if self.pagina.tabla then
+        local cabecera = Tema.FH + m
+        UI.Lista.colocar(self.tabla, m + 3, self.cuerpoY + cabecera, w - m * 2 - 6, alto - cabecera)
+        return
+    elseif self.pagina.sola then
         UI.Lista.colocar(self.listaOrdenes, m + 3, self.cuerpoY, w - m * 2 - 6, alto)
         return
     end
@@ -144,15 +170,15 @@ function Panel:acomodar()
 end
 
 function Panel:irA(pagina)
-    for _, b in ipairs(self.botones) do
-        b.activo = b.pagina.id == pagina
-        if b.activo then self.pagina = b.pagina end
-    end
+    for _, q in ipairs(PAGINAS) do if q.id == pagina then self.pagina = q end end
+    for _, b in ipairs(self.botones) do b.activo = b.pagina.id == (self.pagina.de or pagina) end
+    self.tabla:setVisible(self.pagina.tabla == true)
+    self.listaOrdenes:setVisible(not self.pagina.tabla)
     self.lista:setVisible(not self.pagina.sola)
     self.botonTodos:setVisible(not self.pagina.sola)
     self.buscador:setVisible(self.pagina.buscador == true)
     self:soltarTeclado()
-    self.ayuda = nil
+    self.ayuda, self.globo = nil, nil
     self:acomodar()
     self:actualizar(true)
 end
@@ -166,7 +192,7 @@ end
 
 function Panel:idsElegidos()
     local t = {}
-    for _, p in ipairs(self.integrantes) do if self.elegidos[p.id] then t[#t + 1] = p.id end end
+    for _, p in ipairs(self.integrantes) do if self.elegidos and self.elegidos[p.id] then t[#t + 1] = p.id end end
     return t
 end
 
@@ -202,7 +228,13 @@ function Panel:actualizar(desdeArriba)
     if desdeArriba then self.listaOrdenes:setYScroll(0) end
     self.valores = LN.Canal.pedir("ajustes") or {}
     self.proxima = getTimestampMs() + math.floor(1000 / (self.valores.Refresco or 2))
-    if self.pagina.sola then
+    if self.pagina.tabla then
+        local r = LN.Canal.pedir("equipo", { celdas = UI.FilasEquipo.CELDAS })
+        self.sinDatos = r == nil
+        self.integrantes = r and r.integrantes or {}
+        self.tabla:setDataSource(r and self.pagina.filas(self, r) or { { dibujar = UI.Filas.nota, nombre = LN.T("Panel_SinDatos") } }, true)
+        return
+    elseif self.pagina.sola then
         self.listaOrdenes:setDataSource(self.pagina.filas(self), true)
         self.proxima = self.proxima + 5000
         return
@@ -239,8 +271,29 @@ function Panel:ordenar(orden, estado, ids)
     elseif r.enviados < r.pedidos then self:decir(LN.T("Resultado_Parcial", nombre, tostring(r.enviados), tostring(r.pedidos)) .. (porque and " " .. porque or ""), C.regular)
     elseif orden == "mision" then self:decir(LN.T("Mision_Marca"), C.bien)
     else self:decir(LN.T("Resultado_Si", nombre, tostring(r.enviados)) .. (r.nota and " " .. LN.T("RolNota_" .. r.nota) or ""), (r.nota == nil or r.nota == "aTrabajar") and C.bien or C.regular) end
+    if r.motivo == "listaVacia" then self:irA("busqueda") end -- Lo que falta se elige ahí.
     self:actualizar()
 end
+
+--- Cambia esta ventana por la de Last Ones Standing y Enhanced, que tiene un botón para volver.
+function Panel:modoAvanzado()
+    if LN.Canal.pedir("avanzado", { pagina = self.pagina.id, x = self:getX(), y = self:getY() }) == true then
+        self:soltarTeclado()
+        self:setVisible(false)
+    else
+        self:decir(LN.T("Panel_SinAvanzado"), C.mal)
+    end
+end
+
+LN.Canal.atender("modosimple", function(d)
+    Panel.abrir()
+    local p = Panel.instancia
+    if p then
+        p:setX(d.x)
+        p:setY(d.y)
+    end
+    return true
+end)
 
 -- Dibujo ------------------------------------------------------------------------------
 
@@ -274,6 +327,7 @@ function Panel:prerender()
         end
     else
         Tema.panel(self, Tema.TEX.contenido, m, self.cuerpoY, w - m * 2, alto, C.hundido, alfa)
+        if self.pagina.tabla then UI.FilasEquipo.cabecera(self, m + 3, self.cuerpoY + math.floor(m / 2), self.tabla.width - Tema.barra) end
     end
     self:dibujarPie()
 end
@@ -288,10 +342,22 @@ function Panel:dibujarPie()
     if ayuda then Tema.texto(self, ayuda, m * 2, self.pieY + Tema.FH + 2, self.width - m * 4, C.tenue) end
 end
 
+-- Nombre de lo que hay bajo el cursor, a su lado.
+function Panel:dibujarGlobo()
+    if not self.globo or getTimestampMs() >= (self.ayudaHasta or 0) then return end
+    local m = Tema.margen
+    local ancho = getTextManager():MeasureStringX(UIFont.Small, self.globo) + m * 2
+    local x = math.max(m, math.min(self.width - ancho - m, getMouseX() - self:getAbsoluteX() - ancho / 2))
+    local y = getMouseY() - self:getAbsoluteY() - Tema.FH * 2 - m
+    Tema.panel(self, Tema.TEX.tarjeta, x, y, ancho, Tema.FH + m, C.fondo, 1)
+    Tema.texto(self, self.globo, x + m, y + m / 2, ancho, C.texto)
+end
+
 function Panel:render()
     self:clearStencilRect()
     if self.isCollapsed then return end
     local lado = self:resizeWidgetHeight()
+    self:dibujarGlobo()
     self:drawTextureScaled(self.resizeimage, self.width - lado, self.height - lado, lado - 2, lado - 2, 0.6, 1, 1, 1)
 end
 

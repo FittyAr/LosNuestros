@@ -90,7 +90,7 @@ def definida(ruta, codigo):
             alias = nuevos
         for a in alias:
             e = re.escape(a)
-            if re.search(rf"(?m)^\s*function\s+{e}\.{funcion}\s*\(|^\s*{e}\.{funcion}\s*=\s*\S", texto):
+            if re.search(rf"(?m)^\s*function\s+{e}\.{funcion}\s*\(|^\s*{e}\.{funcion}\s*(?:=\s*\S|,[^=\n]*=)", texto):
                 return True
     return False
 

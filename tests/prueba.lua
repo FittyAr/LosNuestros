@@ -140,7 +140,7 @@ end)
 prueba("sin exigir contacto", function()
     grupo()
     LN.Config.fijar("ExigirContacto", false)
-    local r = dar("tareas", { 3 })
+    local r = dar("asignar", { 3 })
     igual(r.ok, true) igual(L.fichas[3].order.kind, "chores") igual(L.fichas[3].order.x, 50) igual(L.fichas[3].order.returnHome, true)
     igual(dar("explorar", { 3 }).ok, true) igual(L.fichas[3].order.kind, "scavenge")
     igual(dar("retirada", { 3 }).ok, false) igual(dar("informe", { 3 }).ok, false)
@@ -680,20 +680,104 @@ prueba("base: luces", function()
 end)
 
 prueba("base: cocina y vehiculos", function()
-    base() local function cocina() J.reloj = J.reloj + 31000 return LN.Canal.pedir("base").cocina end
+    base() local function cocina() J.reloj = J.reloj + 31000 local r = LN.Canal.pedir("base") return r.cocina, r.fuego end
     igual(cocina(), nil, "sin cargar no se sabe")
     local luz, micro = false, false
     L.cocinas = { { es = "IsoStove", isMicrowave = function() return micro end, getContainer = function() return { isPowered = function() return luz end } end } }
-    igual(cocina(), "sinFuego") luz = true igual(cocina(), "sinCruda") micro = true igual(cocina(), "sinFuego") micro = false
+    igual(cocina(), "sinFuego") luz = true igual(cocina(), "sinCruda") micro = true igual(select(2, cocina()), "microondas")
+    LN.Config.fijar("Microondas", false) igual(cocina(), "microApagado") LN.Config.fijar("Microondas", true) micro = false
+    local gas = false
+    L.cocinas[2] = { es = "IsoBarbecue", isFireInteractionObject = function() return true end, isPropaneBBQ = function() return true end, hasFuel = function() return gas end, getContainer = function() return {} end }
+    luz = false igual(cocina(), "sinGas") gas = true igual(select(2, cocina()), "gas") luz = true igual(select(2, cocina()), "electrica", "antes la cocina") L.cocinas[2] = nil
     local function no() return false end
     local hecha = false
     L.crudos = { { es = "Food", isCookable = function() return true end, isCooked = function() return hecha end, isBurnt = no, isRotten = no, isFrozen = no } }
     igual(cocina(), "lista") hecha = true igual(cocina(), "sinCruda")
     J.coche(7, 10).maletero = { 1, 2 } J.coche(8, 60)
-    local c = LN.Canal.pedir("base").coches igual(#c, 1, "solo los de la base") igual(c[1].objetos, 2) igual(c[1].marcado, false) igual(c[1].cerrado, false)
-    igual(LN.Canal.pedir("cochebase", { id = 7, si = true }), true) igual(LN.Canal.pedir("base").coches[1].marcado, true) igual(L.ajustes.autoTrunkTransfer, true)
-    LN.Canal.pedir("cochebase", { id = 7, si = false }) igual(LN.Canal.pedir("base").coches[1].marcado, false) igual(LN.Canal.pedir("cochebase", { id = 99, si = true }), false)
+    local c = LN.Canal.pedir("base").coches igual(#c, 1, "solo los de la base") igual(c[1].objetos, 2) igual(c[1].marcado, true, "todo lo aparcado en la base") igual(c[1].cerrado, false)
+    local T = L.Auto.Trunk igual(L.ajustes.autoTrunkTransfer, true) igual(T.findDesignatedCar(), 1) igual(#L.Storage.cars(), 0, "LOS sigue viendo su lista")
+    igual(LN.Canal.pedir("cochebase", { id = 7, si = false }), true) igual(LN.Canal.pedir("base").coches[1].marcado, false) igual(T.findDesignatedCar(), 0) igual(LN.Canal.pedir("cochebase", { id = 99, si = true }), false)
+    LN.Canal.pedir("cochebase", { id = 7, si = true }) igual(T.findDesignatedCar(), 1)
+    LN.Canal.pedir("ajuste", { id = "VaciarCoches", valor = false }) igual(T.findDesignatedCar(), 0) LN.Canal.pedir("cochebase", { id = 7, si = true }) igual(L.marcados[7], true) igual(T.findDesignatedCar(), 1)
+    LN.Puente.arreglarRueda() igual(L.Talk.addOptions({}), true, "la rueda no recibe el submenu del vehiculo") igual(L.Talk.addOptions({ getX = function() return 5 end }), 5) igual(T.hasVehicle(), true)
     fueraBase()
+end)
+
+prueba("base: microondas", function()
+    base() LN.Comunidad.repasar()
+    local horno, dentro, puesto = nil, {}, {}
+    local function crudo(metal) return { es = "Food", isCookable = function() return true end, isCooked = function() return false end, isBurnt = function() return false end, isRotten = function() return false end,
+        isFrozen = function() return false end, getMetalValue = function() return metal and 1 or 0 end, hasTag = function() return false end } end
+    horno = { es = "IsoStove", isMicrowave = function() return true end, getContainer = function() return { isPowered = function() return true end, getItems = function() return J.lista(dentro) end } end,
+        Activated = function() return false end, isBroken = function() return false end, setMaxTemperature = function(_, v) puesto.t = v end, setTimer = function(_, v) puesto.s = v end }
+    local micaja = horno.getContainer() horno.getContainer = function() return micaja end
+    L.cocinas = { horno }
+    local cosas = { crudo(), crudo(true), crudo() }
+    L.Storage.containers = function() return { { c = { getItems = function() return J.lista(cosas) end, getFirstEvalRecurse = function(_, f) for _, it in ipairs(cosas) do if f(it) then return it end end end } } } end
+    J.reloj = J.reloj + 31000 igual(LN.Puente.usarMicroondas(), nil, "nadie trabaja en la base")
+    for id = 1, 2 do L.fichas[id].order = { kind = "chores" } L.Brain.state[id] = { cookIdleUntil = 9e9 } end
+    LN.Comunidad.centrar(2, { "food" }, true) J.reloj = J.reloj + 6000 igual(LN.Puente.usarMicroondas(), 2, "quien lo tiene como lo primero")
+    local b = L.Brain.state[2] igual(#b.cookJob.items, 2, "nada de metal") igual(b.cookJob.stove, horno) igual(b.cookIdleUntil, nil) igual(puesto.t, 100) assert(puesto.s > 60)
+    J.reloj = J.reloj + 6000 igual(LN.Puente.usarMicroondas(), nil, "de uno en uno") b.cookJob = nil
+    dentro[1] = crudo(true) J.reloj = J.reloj + 6000 igual(LN.Puente.usarMicroondas(), nil, "con metal dentro no se enciende") dentro[1] = nil
+    LN.Config.fijar("Microondas", false) J.reloj = J.reloj + 6000 igual(LN.Puente.usarMicroondas(), nil)
+    fueraBase()
+end)
+
+prueba("base: lo primero de cada uno", function()
+    base() LN.Comunidad.repasar() L.fichas[1].order = { kind = "farm" }
+    local r = dar("focoordenar", { 1 }) igual(r.ok, true) igual(r.nota, "aTrabajar") igual(L.fichas[1].order.kind, "chores", "deja de hacer una sola cosa") igual(prioridad(1, "logistics"), 1)
+    local function activa(id, c) return LN.Canal.pedir("equipo", { celdas = { c } }).integrantes[id].activas[c] end
+    igual(activa(1, "focoordenar"), true) igual(activa(2, "focoordenar"), nil)
+    dar("focoordenar", { 1, 2 }) igual(prioridad(1, "logistics"), 1, "si falta alguno, se pone a todos") igual(prioridad(2, "logistics"), 1)
+    dar("focoordenar", { 1, 2 }) assert(prioridad(1, "logistics") ~= 1) assert(activa(2, "focoordenar") == nil)
+    dar("focotrampas", { 1 }) igual(prioridad(1, "outdoors"), 1) igual(prioridad(1, "forage"), 1)
+    dar("rolcocinero", { 1 }) assert(prioridad(1, "outdoors") ~= 1, "un rol nuevo empieza de cero")
+    igual(dar("focolimpiar", { 3 }).ok, true, "sin contacto tambien") L.fichas[1].menor = true igual(dar("focovigilar", { 1 }).ok, false)
+    fueraBase()
+end)
+
+prueba("peligro: a cubierto y de vuelta", function()
+    base() J.tapadas = function(x) return x >= 48 end
+    local R = LN.Refugio
+    local function zombis(n, x) J.zombis = {} for i = 1, n do J.zombis[i] = { isDead = function() return false end, getX = function() return x or 10 end, getY = function() return 0 end } end end
+    local function orden(id) return L.fichas[id].order end
+    LN.Conducta.empezar() L.fichas[1].order = { kind = "chores", auto = true } L.Brain.state[1] = { chore = {} }
+    zombis(14) R.paso(J.jugador) igual(R.activo(), false, "con pocos se defiende")
+    zombis(20, 200) R.paso(J.jugador) igual(R.activo(), false, "lejos de la base")
+    zombis(20) R.paso(J.jugador) igual(R.activo(), true) igual(orden(1).kind, "wait") assert(orden(1).x >= 48, "bajo techo") igual(L.fichas[1].losAutoAvoid, true) igual(L.Brain.state[1].losAutoRallyRole, "shelter")
+    igual(orden(2).kind, "follow", "quien te sigue sigue contigo") igual(L.fichas[2].losAutoAvoid, true) igual(L.fichas[4].losAutoAvoid, nil, "lejos no le afecta")
+    igual(LN.Conducta.activa(1, { orden = "wait" }), "pasiva") igual(LN.Canal.pedir("equipo", { celdas = { "esperar" } }).integrantes[1].actividad, LN.T("Haciendo_refugio"))
+    igual(dar("rolcocinero", { 1 }).nota, "alarma") igual(orden(1).kind, "wait", "el rol no lo saca")
+    dar("asignar", { 1 }) igual(orden(1).kind, "chores", "una orden tuya si") igual(L.fichas[1].losAutoAvoid, nil) R.paso(J.jugador) igual(orden(1).kind, "chores", "y no se le vuelve a meter")
+    zombis(8) R.paso(J.jugador) J.hora = J.hora + 2 R.paso(J.jugador) igual(R.activo(), true, "aun quedan bastantes")
+    zombis(1) R.paso(J.jugador) igual(R.activo(), true, "espera un rato") J.hora = J.hora + 1 R.paso(J.jugador) igual(R.activo(), false) igual(L.fichas[2].losAutoAvoid, nil)
+    L.fichas[1].order = { kind = "farm" } zombis(20) R.paso(J.jugador) igual(orden(1).kind, "wait") igual(LN.Canal.pedir("finrefugio"), true) igual(orden(1).kind, "farm", "retoma lo que hacia")
+    R.paso(J.jugador) igual(R.activo(), false, "no insiste con la misma horda") zombis(0) R.paso(J.jugador) zombis(20) R.paso(J.jugador) igual(R.activo(), true, "otra horda") R.terminar()
+    zombis(0) R.paso(J.jugador) J.helicoptero = true LN.Config.fijar("PlanHelicoptero", 2) R.paso(J.jugador) igual(orden(1).kind, "follow", "contigo") R.terminar() J.helicoptero = nil R.paso(J.jugador)
+    LN.Config.fijar("PlanHorda", 3) zombis(40) R.paso(J.jugador) igual(R.activo(), false, "defender, como siempre")
+    igual(LN.Canal.pedir("refugio"), true) igual(orden(1).kind, "wait") zombis(0) J.hora = J.hora + 9 R.paso(J.jugador) igual(R.activo(), true, "por orden tuya dura hasta que lo digas") R.terminar()
+    LN.Canal.pedir("lugar", { cual = "refugio", x = 5, y = 5, z = 0 }) LN.Canal.pedir("refugio") igual(orden(1).x, 5, "donde elegiste") R.terminar()
+    J.tapadas = function() return false end LN.Canal.pedir("quitarlugar", { cual = "refugio" }) LN.Canal.pedir("refugio") igual(orden(1).kind, "follow", "sin techo, contigo") R.terminar()
+    J.zombis, J.tapadas = nil, nil fueraBase()
+end)
+
+prueba("puntos de quema", function()
+    base() L.Corpses.setSpot(3, 3, 0) LN.Lugares.empezar() igual(#LN.Lugares.quema(), 1, "respeta el que ya habia")
+    local function poner(x) return LN.Canal.pedir("lugar", { cual = "quema", x = x, y = 3, z = 0 }) end
+    igual(poner(5).motivo, "puntoCerca") L.falloSuelo = "spread" igual(poner(30).motivo, "quemaspread") igual(#LN.Lugares.quema(), 2, "se pone y avisa") L.falloSuelo = nil
+    local function cuerpo(x) return { getX = function() return x end, getY = function() return 3 end } end
+    igual(L.Corpses.spot({}, cuerpo(28)).x, 30, "al mas cercano") igual(L.Corpses.spot({}, cuerpo(1)).x, 3)
+    local a = cuerpo(30) J.muertos = { ["30,3"] = { a, cuerpo(30), cuerpo(30), cuerpo(30) } }
+    local br = {} L.Corpses.step(1, L.Bodies.byId[1], br, L.fichas[1], "companion", nil, J.reloj) igual(L.datos.bodySpot.x, 30, "se quema la pila lista") assert(br.corpseSkip[a] > J.reloj, "no los mueve de una pila a otra")
+    local v = LN.Canal.pedir("base").lugares igual(v.quema[2].cuerpos, 4) igual(v.para.gasolina, false)
+    igual(LN.Canal.pedir("menulugar", { x = 31, y = 3, z = 0 }).quema, 2) igual(LN.Canal.pedir("menulugar", { x = 15, y = 3, z = 0 }).quema, nil)
+    local suelo = { { getSquare = function() return { getX = function() return 15 end, getY = function() return 3 end, getZ = function() return 0 end } end } }
+    local m = J.menu() J.emitir("OnFillWorldObjectContextMenu", 0, m, suelo, false) igual(#m.opciones, 1) m.opciones[1].sub.opciones[1].elegir() igual(#LN.Lugares.quema(), 3)
+    m = J.menu() J.emitir("OnFillWorldObjectContextMenu", 0, m, suelo, false) m.opciones[1].sub.opciones[1].elegir() igual(#LN.Lugares.quema(), 2, "el mismo sitio lo quita")
+    m = J.menu() J.emitir("OnFillWorldObjectContextMenu", 0, m, suelo, true) igual(#m.opciones, 0)
+    for _ = 1, 2 do LN.Canal.pedir("quitarlugar", { cual = "quema", n = 1 }) end igual(L.datos.bodySpot, nil, "sin puntos elige LOS") igual(LN.Canal.pedir("quitarlugar", { cual = "quema", n = 1 }), false)
+    J.muertos = nil fueraBase()
 end)
 
 -- Misiones -----------------------------------------------------------------------------
@@ -836,7 +920,7 @@ prueba("coste con doce personas", function()
     local function pide(nombre, maximo, d) limite(nombre, maximo, function() LN.Canal.pedir(nombre, d) end) end
     limite("iconos, en cada fotograma", 120, LN.Marcas.dibujar) limite("conducta, en cada pensamiento", 3, function() LN.Conducta.activa(1, { orden = "follow", distancia = 3 }) end)
     pide("estados", 170) pide("resumen", 45) pide("ajustes", 45) pide("panel", 420, { ids = todos, secciones = panel.abiertas })
-    pide("misiones", 25, { ids = todos }) pide("base", 45) pide("busqueda", 10)
+    pide("equipo", 330, { celdas = LN.UI.FilasEquipo.CELDAS }) pide("misiones", 25, { ids = todos }) pide("base", 45) pide("busqueda", 10)
 end)
 
 prueba("solo se evaluan las secciones abiertas", function()
@@ -964,6 +1048,13 @@ prueba("panel: abrir, elegir y ordenar", function()
     local p = LN.Panel.instancia
     assert(p and p.visible, "la tecla abre el panel")
     J.pintar(p) igual(J.recortes, 0, "recortes sin cerrar")
+    igual(p.pagina.id, "equipo") local F = filaCon(p.tabla, "Ana Perez")
+    local function celda(f, n) local g = p.tabla.width - LN.Tema.barra igual(f.width, g) for x = 1, g do J.mx, J.my = f:getAbsoluteX() + x, f:getAbsoluteY() + 5 f:render() if f.dato.globo == n then return x + 3 end end error("no hay celda " .. n) end
+    J.llamadas = {} clic(F, celda(F, "Espera aquí")) igual(#llamadas("give"), 1) igual(L.fichas[1].order.kind, "wait") igual(F.dato.activas.esperar, true)
+    F = filaCon(p.tabla, "Todos") J.llamadas = {} clic(F, celda(F, "Sígueme")) igual(#llamadas("give") + #llamadas("radio"), 3, "la fila de todos")
+    clic(F, celda(F, "Busca lo de la lista")) igual(p.pagina.id, "busqueda", "sin lista, lleva a elegirla") p:irA("equipo") J.pintar(p) igual(J.recortes, 0)
+    clic(filaCon(p.tabla, "Beto Perez"), 5) igual(p.pagina.id, "ordenes", "el nombre abre sus ordenes") igual(p:idsElegidos()[1], 2) igual(boton(p, "equipo").activo, true) J.mx, J.my = 0, 0
+    p:elegirTodos() J.pintar(p)
     igual(#p:idsElegidos(), 4) igual(p:cabeceraOrdenes(), "Órdenes para todos (4)")
     clic(filaCon(p.lista, "Beto Perez")) igual(#p:idsElegidos(), 1) igual(p:idsElegidos()[1], 2)
     clic(filaCon(p.lista, "Ana Perez"), 5) igual(#p:idsElegidos(), 2, "la casilla suma")
@@ -983,7 +1074,7 @@ prueba("panel: secciones, ajustes y tamano", function()
     clic(f, f.width - 10) igual(LN.Config.valor("Opacidad"), 95) J.pintar(p)
     clic(filaCon(p.listaOrdenes, "Que conteste solo uno")) igual(LN.Config.valor("UnaVoz"), false)
     p:setWidth(700) p:setHeight(1000) J.pintar(p) igual(p.anchoVisto, 700)
-    clic(boton(p, "ordenes")) p:setWidth(p.minimumWidth) p:setHeight(p.minimumHeight) J.pintar(p)
+    p:irA("ordenes") p:setWidth(p.minimumWidth) p:setHeight(p.minimumHeight) J.pintar(p)
     p.isCollapsed = true J.pintar(p) p.isCollapsed = nil
     for _, t in ipairs(J.lista and { true } or {}) do J.reloj = J.reloj + 5000 J.pintar(p) end
     for _, s in ipairs(LN.Catalogo.SECCIONES) do p.abiertas[s.id] = true end
@@ -1004,23 +1095,28 @@ prueba("panel: pagina de busqueda", function()
     p.buscador.escrito = "zzz" J.pintar(p) p.buscador.escrito = "" J.pintar(p)
     clic(filaCon(p.listaOrdenes, "Comida"), 5) igual(#LN.Busqueda.lista(), 1)
     p.buscador.foco = true clic(filaCon(p.listaOrdenes, "Busca lo de la lista")) igual(LN.Salidas.deQuien(1) ~= nil, true) J.pintar(p)
-    p:setWidth(p.minimumWidth) J.pintar(p) clic(boton(p, "ordenes")) igual(p.buscador.foco, false) igual(p.buscador.visible, false)
+    p:setWidth(p.minimumWidth) J.pintar(p) p:irA("ordenes") igual(p.buscador.foco, false) igual(p.buscador.visible, false)
     igual(J.recortes, 0) local pasos = LN.UI.FilasBusqueda.paso igual(pasos(0, -1), 0) igual(pasos(8, 1), 10) igual(pasos(500, 1), 500)
 end)
 
 prueba("panel: pagina de la base", function()
     base("Base.TinnedBeans")
     local p = LN.Panel.instancia
-    p.elegidos = nil J.reloj = J.reloj + 11000 p:setHeight(3000) p:actualizar()
-    for _, b in ipairs(p.botones) do clic(b) igual(p.listaOrdenes.itemPool[1].dato, p.listaOrdenes.dataSource[1], "al cambiar de pagina se ve la nueva") end
+    p.elegidos, p.cerradas = nil, {} J.reloj = J.reloj + 11000 p:setHeight(3000) p:actualizar()
+    for _, b in ipairs(p.botones) do clic(b) local l = b.pagina.tabla and p.tabla or p.listaOrdenes igual(l.itemPool[1].dato, l.dataSource[1], "al cambiar de pagina se ve la nueva") end
     clic(boton(p, "base")) J.pintar(p)
     clic(filaCon(p.listaOrdenes, "Asignar a la base")) igual(LN.Base.asignada(1), true)
     local f = filaCon(p.listaOrdenes, "Comida") clic(f, f.width - 10) igual(LN.Estado.datos().base.reservas.comida, 1)
     clic(filaCon(p.listaOrdenes, "Trabajo automático")) igual(L.automatico, true)
-    J.coche(7, 10) J.alarma() p:actualizar() J.pintar(p) clic(filaCon(p.listaOrdenes, "Van: 0 objetos")) igual(L.marcados[7], true)
+    J.coche(7, 10) J.alarma() p:actualizar() J.pintar(p) clic(filaCon(p.listaOrdenes, "Van: 0 objetos")) igual(LN.Canal.pedir("base").coches[1].marcado, false)
     clic(filaCon(p.listaOrdenes, "Terminar la alarma de la base")) igual(L.datos.losAutoRally, nil)
     L.fichas[2].order = { kind = "follow" } p:actualizar() clic(filaCon(p.listaOrdenes, "Beto Perez")) igual(L.fichas[2].order.kind, "chores", "con un clic se pone a trabajar")
-    L.base, L.almacen = false, false p:actualizar() J.pintar(p) igual(J.recortes, 0) clic(boton(p, "ordenes"))
+    f = filaCon(p.listaOrdenes, "Si llega una horda") clic(f, f.width - 10) igual(LN.Config.valor("PlanHorda"), 2)
+    clic(filaCon(p.listaOrdenes, "Poner punto de quema donde estoy")) igual(#LN.Lugares.quema(), 1) clic(filaCon(p.listaOrdenes, "Punto de quema 1")) igual(#LN.Lugares.quema(), 0)
+    clic(filaCon(p.listaOrdenes, "Todos a cubierto")) igual(LN.Refugio.activo(), true) p:irA("equipo") clic(filaCon(p.tabla, "Pasó el peligro")) igual(LN.Refugio.activo(), false) p:irA("base")
+    local n = #p.listaOrdenes.dataSource clic(filaCon(p.listaOrdenes, "Reservas mínimas")) assert(#p.listaOrdenes.dataSource < n)
+    p:irA("equipo") clic(p.botonAvanzado) igual(p.visible, false) igual(llamadas("plan")[1][2], "priorities") local w = L.StoragePlan.instance w:setX(33) w.children[1].pulsarlo() igual(w.cerrada, true) igual(p.visible, true) igual(p.x, 33)
+    L.base, L.almacen = false, false p:actualizar() J.pintar(p) clic(p.botonAvanzado) igual(p.visible, true, "sin base no hay a donde ir") p:irA("base") J.pintar(p) igual(J.recortes, 0) p:irA("ordenes")
     fueraBase()
 end)
 
@@ -1035,7 +1131,7 @@ prueba("panel: pagina de misiones", function()
     clic(filaCon(p.listaOrdenes, "Misión: marcar zona en el mapa")) L.capa.rect = ZONA L.capa:onSend() p:elegirA({ 4 }) J.pintar(p)
     clic(filaCon(p.listaOrdenes, "Que vuelvan ya")) igual(LN.Salidas.abiertas()[1].volver, true, "va a la mision, no a los elegidos")
     J.coche(7, 10) p:actualizar() f = filaCon(p.listaOrdenes, "Vehículo") clic(f, f.width - 10) assert(filaCon(p.listaOrdenes, "Depósito"))
-    clic(filaCon(p.listaOrdenes, "Qué buscan")) igual(p.pagina.id, "busqueda") clic(boton(p, "ordenes")) igual(J.recortes, 0)
+    clic(filaCon(p.listaOrdenes, "Qué buscan")) igual(p.pagina.id, "busqueda") p:irA("ordenes") igual(J.recortes, 0)
 end)
 
 prueba("panel sin nadie y boton en pantalla", function()
@@ -1115,12 +1211,15 @@ if arg[5] then
     L.fichas[1].order.kind = "cook" L.Brain.state[2] = { state = "medic", asleep = true } L.almacen = false
     L.fichas[3].health = { overall = 40, stats = { HUNGER = 0.6, THIRST = 0.8 } }
     LN.Comunidad.repasar()
+    LN.Comunidad.centrar(1, { "food" }, true) LN.Comunidad.centrar(2, { "logistics" }, true) LN.Comunidad.centrar(2, { "cleanup" }, true) LN.Comunidad.centrar(4, { "woodwork" }, true)
+    L.manchas, L.desorden, J.reloj = 12, true, J.reloj + 11000
     LN.Panel.instancia = nil
     LN.Panel.alternar()
     local p = LN.Panel.instancia
     p.abiertas = { mover = true, buscar = true, base = true }
     p:elegir(1) p:elegir(2, true) p:elegir(3, true)
     p:ordenar("esperar", { ok = true })
+    if not arg[6] then L.fichas[1].order = { kind = "chores" } L.Brain.state[1] = { state = "cook" } p.elegidos = nil p.mensaje = nil p:actualizar() end
     J.trazo = function(...)
         local t = { ... }
         for i = 1, 10 do t[i] = tostring(t[i] or "") end
@@ -1178,7 +1277,8 @@ if arg[5] then
         if arg[6] == "buscador" then p.buscador.escrito = "cla" end
         p:actualizar()
     end
-    if arg[6] == "rol" then p.abiertas = { rol = true } p:actualizar() end
+    if arg[6] == "ordenes" then p:irA("ordenes") end
+    if arg[6] == "rol" then p:irA("ordenes") p.abiertas = { rol = true } p:actualizar() end
     if arg[6] == "hostil" or arg[6] == "tregua" or arg[6] == "calma" or arg[6] == "radio" or arg[6] == "mios" then
         encuentro()
         L.oyen = { { owner = { id = "Los del puente", known = true }, key = "fz", dist = 90 } }

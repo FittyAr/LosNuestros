@@ -27,32 +27,37 @@ local function siguiente(d, valor, sentido)
     return math.max(d.min, math.min(d.max, valor + sentido * d.paso))
 end
 
-function Filas.crear(alCambiar)
-    local t, valores = {}, LN.Canal.pedir("ajustes") or {}
-    local function cambiar(id, v)
-        LN.Canal.pedir("ajuste", { id = id, valor = v })
+--- Fila de un ajuste, para esta página o para la que lo necesite.
+function Filas.opcion(d, v, alCambiar)
+    local clave = "Sandbox_LosNuestros_" .. d.id
+    local fila = { icono = d.icono, nombre = getText(clave), ayuda = getText(clave .. "_tooltip"), valor = v }
+    local function cambiar(nuevo)
+        LN.Canal.pedir("ajuste", { id = d.id, valor = nuevo })
         alCambiar()
     end
+    if d.tipo == "boolean" then
+        fila.dibujar = Comun.casilla
+        fila.pulsar = function() cambiar(not v) end
+    else
+        fila.dibujar = Comun.numero
+        fila.textoValor = d.tipo == "enum" and getText(clave .. "_option" .. v) or tostring(v)
+        fila.pulsar = function(_, x, ancho)
+            local sentido = Comun.parteNumero(fila, x, ancho)
+            if sentido then cambiar(siguiente(d, v, sentido)) end
+        end
+    end
+    return fila
+end
+
+function Filas.crear(alCambiar)
+    local t, valores = {}, LN.Canal.pedir("ajustes") or {}
     local grupo = nil
     for _, d in ipairs(LN.Config.LISTA) do
         if d.grupo ~= grupo then
             grupo = d.grupo
             t[#t + 1] = { dibujar = Comun.titulo, icono = "ajustes", nombre = LN.T("Grupo_" .. grupo) }
         end
-        local v = valores[d.id]
-        local fila = { icono = d.icono, nombre = getText("Sandbox_LosNuestros_" .. d.id), ayuda = getText("Sandbox_LosNuestros_" .. d.id .. "_tooltip"), valor = v }
-        if d.tipo == "boolean" then
-            fila.dibujar = Comun.casilla
-            fila.pulsar = function() cambiar(d.id, not v) end
-        else
-            fila.dibujar = Comun.numero
-            fila.textoValor = d.tipo == "enum" and getText("Sandbox_LosNuestros_" .. d.id .. "_option" .. v) or tostring(v)
-            fila.pulsar = function(_, x, ancho)
-                local sentido = Comun.parteNumero(fila, x, ancho)
-                if sentido then cambiar(d.id, siguiente(d, v, sentido)) end
-            end
-        end
-        t[#t + 1] = fila
+        t[#t + 1] = Filas.opcion(d, valores[d.id], alCambiar)
     end
     t[#t + 1] = {
         dibujar = Comun.detalle, icono = "refresco", nombre = LN.T("Ajustes_Restablecer"), detalle = "", color = C.tenue,

@@ -15,8 +15,9 @@ function Fila:render()
     if not self.dato then return end
     -- Una fila puede asomar fuera de la lista: solo cuenta la parte visible.
     local encima = self.lista:isMouseOver() and self:isMouseOver()
-    if encima and self.lista.alPasar then self.lista.alPasar(self.dato) end
+    -- Primero se dibuja: hay filas cuya ayuda depende de qué parte está bajo el cursor.
     self.dato.dibujar(self, self.dato, encima)
+    if encima and self.lista.alPasar then self.lista.alPasar(self.dato) end
 end
 
 function Fila:onMouseDown()

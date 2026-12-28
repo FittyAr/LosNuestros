@@ -13,13 +13,14 @@
    vuelve a quedar bloqueada.
 6. Elige a dos con la casilla y da una orden; luego usa «Todos».
 7. Con la base y el almacén marcados, prueba «Vuelve a la base» y una tarea.
+   Los pasos 3 a 7 se pueden dar desde la fila de cada uno en «Equipo» o con un clic en su nombre.
 8. En Ajustes cambia la opacidad y oculta las ruedas. Guarda, sal, vuelve y comprueba que sigue igual.
 9. Mueve y cambia de tamaño la ventana; prueba con la letra del juego en grande.
 
 ## Roles
 
 1. Recluta a alguien: sobre tu personaje debe aparecer su nuevo rol, que también sale en el panel.
-2. Cámbialo en «Rol en la comunidad» y dale «Cuida de la base»: debe empezar por lo propio del rol.
+2. Cámbialo en «Rol en la comunidad» (clic en su nombre) y asígnalo a la base: debe empezar por lo propio del rol.
 3. Cambia a mano una prioridad en la ventana de Enhanced y luego el rol: tu cambio debe seguir ahí.
 
 ## Conducta, pestaña e iconos
@@ -73,8 +74,31 @@ Avisos de dependencias: repite el paso 2 sin NeatUI o con Bandits activo; debe e
 3. Deja una luz encendida y sal de la habitación con ellos cerca: no deben apagarla. Prueba las otras dos
    opciones de «Luces de la base» en «Ajustes».
 4. Activa la alarma de Enhanced: la página debe avisar. Asigna a uno y termínala: los demás retoman lo suyo.
-5. Aparca un vehículo con cosas en el maletero, sin seguro, y márcalo: deben guardarlo en el almacén.
-6. «Cocina» debe coincidir con lo que haya: horno con luz o fuego, y comida cruda en el almacén.
+5. Aparca un vehículo con cosas en el maletero, sin seguro: deben guardarlo en el almacén. Desmárcalo y
+   repite: no deben tocarlo.
+6. «Cocina» debe coincidir con lo que haya: cocina con luz, fuego o barbacoa, y comida cruda en el almacén.
+7. Solo con un microondas y comida cruda suelta: alguien debe cocinarla en él, sacarla y apagarlo. No debe
+   meter ollas ni latas.
+8. Deja cosas en el almacén principal y pon a alguien «Primero: ordenar el almacén»: debe repartirlas.
+9. Con sangre en la base, lejía y una fregona, «Primero: limpiar»: debe limpiarla y retirar cuerpos.
+
+### Peligro y cuerpos
+
+Haz una copia de la partida antes.
+
+1. Con gente trabajando en la base, atrae a más de quince zombis: deben entrar y quedarse quietos, sin
+   salir a pelear. Al irse la horda, a la media hora del juego retoman lo suyo.
+2. Repite con «Contigo» y con «Defender».
+3. Pulsa «Todos a cubierto» y luego da una orden a uno: solo ese debe salir.
+4. Cuando pase el helicóptero estando tú en la base, deben ponerse a cubierto.
+5. Clic derecho en el suelo, «Los Nuestros», «Quemar aquí los cuerpos», en asfalto lejos de la casa. Pon un
+   segundo punto en otro lado: cada cuerpo debe ir al más cercano y arder al juntarse cuatro.
+
+### Equipo y modo avanzado
+
+1. Cambia varias cosas de dos personas desde sus filas: cada una, con un clic. El icono debe quedar en verde.
+2. Prueba la fila «Todos» y la ventana en su tamaño mínimo.
+3. «Avanzado» debe abrir la ventana original en el mismo sitio y «Modo simple», devolverte aquí.
 
 ## Misiones
 

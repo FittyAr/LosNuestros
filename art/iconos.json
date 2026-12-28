@@ -11,7 +11,7 @@
     "seguir": "shoe_print", "esperar": "hand_back_right", "vigilar": "eye", "patrullar": "map_marker_path",
     "volver": "home_import_outline", "descansar": "sofa",
     "registrar": "home_search", "explorar": "compass", "zona": "map_marker_radius", "distraer": "volume_high",
-    "tareas": "home_heart", "ordenar": "package_variant", "cocinar": "pot_steam", "agua": "water", "lena": "axe",
+    "ordenar": "package_variant", "cocinar": "pot_steam", "agua": "water", "lena": "axe",
     "tablas": "hand_saw", "tapiar": "window_shutter", "limpiar": "spray_bottle", "cuerpos": "skull", "enterrar": "shovel",
     "cesped": "grass", "generador": "engine", "fregaderos": "water_pump",
     "cultivar": "sprout", "animales": "cow", "vehiculos": "car_wrench", "coser": "tshirt_crew", "trampas": "rabbit",
@@ -45,5 +45,7 @@
 
     "region": "flag", "luz": "lightbulb",
 
-    "ayuda": "help_circle"
+    "ayuda": "help_circle",
+
+    "horda": "skull_crossbones", "helicoptero": "helicopter", "refugio": "home_lock", "avanzado": "tune", "masopciones": "dots_horizontal"
 }

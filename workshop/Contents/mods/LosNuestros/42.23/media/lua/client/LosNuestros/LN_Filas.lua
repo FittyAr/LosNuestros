@@ -1,6 +1,7 @@
 -- Filas de lista que comparten las páginas del panel. Cada una es { dibujar, pulsar, ... }.
 
 require "LosNuestros/LN_Tema"
+require "LosNuestros/LN_Canal"
 
 local Tema = LN.Tema
 local C = Tema.COLOR
@@ -88,6 +89,17 @@ function Filas.accion(f, d, encima)
     Tema.dibujarIcono(f, d.icono, Tema.margen, (f.height - Tema.icono) / 2, Tema.icono, viva and C.acento or C.apagado)
     local w = Tema.texto(f, d.nombre, x, (f.height - Tema.FH) / 2, f.width - x - Tema.margen, viva and C.texto or C.apagado)
     if d.detalle then Tema.textoDerecha(f, d.detalle, f.width - Tema.margen, (f.height - Tema.FH) / 2, f.width - x - w - Tema.margen * 2, viva and C.regular or C.apagado) end
+end
+
+--- Añade un botón que envía un pedido y repinta. Textos: clave y clave_ayuda.
+function Filas.boton(t, icono, clave, pedido, alCambiar, detalle)
+    t[#t + 1] = {
+        dibujar = Filas.accion, icono = icono, nombre = LN.T(clave), ayuda = LN.T(clave .. "_ayuda"), detalle = detalle,
+        pulsar = function()
+            LN.Canal.pedir(pedido)
+            alCambiar()
+        end,
+    }
 end
 
 return Filas

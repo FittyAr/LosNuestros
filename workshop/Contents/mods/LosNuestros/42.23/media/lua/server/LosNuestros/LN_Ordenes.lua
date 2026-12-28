@@ -10,6 +10,7 @@ require "LosNuestros/LN_Busqueda"
 require "LosNuestros/LN_Base"
 require "LosNuestros/LN_Misiones"
 require "LosNuestros/LN_PuenteKnox"
+require "LosNuestros/LN_Refugio"
 
 local Ordenes = {}
 LN.Ordenes = Ordenes
@@ -60,6 +61,12 @@ local function relevando(personas, mandar)
     return n, rechazo, nota
 end
 
+-- Una orden tuya vale más que la alarma y que el refugio.
+local function soltar(id)
+    LN.Puente.dejarAlarma(id)
+    LN.Refugio.dejar(id)
+end
+
 -- Se marca la zona y, al confirmar, sale quien aún pueda recibir la orden.
 function VIAS.mapa(o, ids, jugador)
     local exigir = LN.Config.valor("ExigirContacto")
@@ -68,7 +75,7 @@ function VIAS.mapa(o, ids, jugador)
         for _, id in ipairs(LN.Puente.miembros()) do sigue[id] = true end
         for _, id in ipairs(ids) do if sigue[id] then personas[#personas + 1] = LN.Puente.integrante(id, jugador) end end
         local e = Ordenes.evaluar(o, personas, #personas, exigir)
-        for _, id in ipairs(e.pueden) do LN.Puente.dejarAlarma(id) end
+        for _, id in ipairs(e.pueden) do soltar(id) end
         relevando(personas, function() return LN.Misiones.salir(e.pueden, zona, hora) end)
     end)
     return abierto and #ids or 0
@@ -113,20 +120,38 @@ function VIAS.radio(_, ids, jugador)
     return unoPorUno(ids, function(id) return LN.Puente.darRadio(id, jugador) end)
 end
 
--- El rol solo cuenta mientras se trabaja en la base. Quien esté en ella sin nada que hacer se pone
--- a ello; la nota explica al jugador por qué alguien no lo hará todavía.
-function VIAS.rol(o, ids, jugador, vias)
-    local n, rechazo = unoPorUno(ids, function(id) return LN.Comunidad.asignar(id, o.kind, true) end)
+-- El rol y lo primero de cada uno solo cuentan mientras se trabaja en la base. Quien esté en ella sin
+-- nada que hacer, o con una sola tarea, se pone a ello; la nota dice por qué alguien no lo hará todavía.
+local function alTrabajo(ids, jugador, vias, n, rechazo)
     local van, nota = {}, nil
     if LN.Config.valor("RolAlTrabajo") then
-        for _, id in ipairs(ids) do if vias[id] and LN.Puente.ociosoEnBase(id) then van[#van + 1] = id end end
+        for _, id in ipairs(ids) do if vias[id] and not LN.Refugio.esta(id) and LN.Puente.ociosoEnBase(id) then van[#van + 1] = id end end
         if #van > 0 and LN.Puente.aLaBase(van, jugador) then nota = "aTrabajar" end
     end
     for _, id in ipairs(ids) do
-        if LN.Puente.enAlarma(id) then return n, rechazo, "alarma" end
+        if LN.Puente.enAlarma(id) or LN.Refugio.esta(id) then return n, rechazo, "alarma" end
         if not LN.Puente.trabajaEnBase(id) then nota = LN.Puente.hayBase() and "otraOrden" or "sinBase" end
     end
     return n, rechazo, nota
+end
+
+function VIAS.rol(o, ids, jugador, vias)
+    local n, rechazo = unoPorUno(ids, function(id) return LN.Comunidad.asignar(id, o.kind, true) end)
+    return alTrabajo(ids, jugador, vias, n, rechazo)
+end
+
+local function centrado(o, primeras)
+    for _, cat in ipairs(o.categorias) do if not primeras[cat] then return false end end
+    return true
+end
+
+-- Interruptor: si ya es lo primero de todos los elegidos, deja de serlo.
+function VIAS.foco(o, ids, jugador, vias)
+    local quitar = true
+    for _, id in ipairs(ids) do quitar = quitar and centrado(o, LN.Puente.primeras(id)) end
+    local n, rechazo = unoPorUno(ids, function(id) return LN.Comunidad.centrar(id, o.categorias, not quitar) end)
+    if quitar then return n, rechazo end
+    return alTrabajo(ids, jugador, vias, n, rechazo)
 end
 
 function VIAS.salida(o, ids, jugador, vias)
@@ -149,7 +174,7 @@ Ordenes.VIAS = VIAS
 -- Vías que valen para alguien lejano (sin cuerpo en el mundo) si no se exige contacto.
 local SIN_CUERPO = { orden = true, base = true, conducta = true, salida = true, asignar = true, mapa = true, regresar = true }
 -- Decisiones de organización: no hace falta que te oigan.
-local SIN_CONTACTO = { rol = true, liberar = true, turno = true }
+local SIN_CONTACTO = { rol = true, foco = true, liberar = true, turno = true }
 
 -- Vías que sacan a alguien de donde está.
 local MUEVE = { orden = true, base = true, asignar = true, salida = true, mapa = true, descanso = true }
@@ -229,7 +254,7 @@ function Ordenes.dar(idOrden, ids, jugador)
     end)
     local e = Ordenes.evaluar(o, personas, #miembros, LN.Config.valor("ExigirContacto"))
     if not e.ok then return { ok = false, motivo = e.motivo, enviados = 0, pedidos = #personas } end
-    if MUEVE[o.via] and o.via ~= "mapa" then for _, id in ipairs(e.pueden) do LN.Puente.dejarAlarma(id) end end
+    if MUEVE[o.via] and o.via ~= "mapa" then for _, id in ipairs(e.pueden) do soltar(id) end end
     local n, rechazo, nota = relevando(MUEVE[o.via] and o.via ~= "mapa" and personas or {}, function() return VIAS[o.via](o, e.pueden, jugador, vias) end)
     LN.info("Orden %s: %d de %d", o.id, n, #personas)
     return {
@@ -246,15 +271,57 @@ function Ordenes.rotarConducta(jugador)
     return r
 end
 
+-- Si una persona ya está con esa orden, rol, conducta...
+local ACTUAL = {
+    orden = function(o, p) return not p.refugio and p.orden == (o.resulta or o.kind) end,
+    rol = function(o, p) return p.rol == o.kind end,
+    foco = function(o, p) return centrado(o, p.primeras) end,
+    salida = function(_, p) return p.salida == "lista" end,
+    mapa = function(_, p) return p.salida == "mision" end,
+    asignar = function(_, p) return p.asignada == true end,
+    turno = function(o, p) return p.turno == o.kind end,
+    conducta = function(o, p) return p.conducta == o.kind end,
+}
+ACTUAL.ventana = ACTUAL.orden
+
+local function leer(id, jugador)
+    local ok, p = LN.intentar("Leer integrante", LN.Puente.integrante, id, jugador)
+    if not ok or not p then return nil end
+    p.rol, p.conducta, p.salida = LN.Comunidad.rolDe(id), LN.Conducta.de(id), fuera(id)
+    p.asignada, p.turno = LN.Base.asignada(id), LN.Puente.turno(id)
+    p.primeras, p.refugio = LN.Puente.primeras(id), LN.Refugio.esta(id)
+    if p.refugio then p.actividad = LN.T("Haciendo_refugio") end
+    return p
+end
+
+--- La página del equipo: cada integrante con las órdenes que ya cumple y por qué no puede con otras.
+-- celdas: ids de órdenes.
+function Ordenes.equipo(celdas, jugador)
+    local t, exigir = {}, LN.Config.valor("ExigirContacto")
+    for _, id in ipairs(LN.Puente.miembros()) do
+        local p = leer(id, jugador)
+        if p then
+            p.activas, p.no = {}, {}
+            for _, c in ipairs(celdas) do
+                local o = LN.Catalogo.porId[c]
+                -- Asignado es una condición; aquí importa si está en la base trabajando.
+                p.activas[c] = o.via == "asignar" and p.orden == o.kind or o.via ~= "asignar" and ACTUAL[o.via](o, p) or nil
+                p.no[c] = porPersona(o, p, exigir)
+            end
+            p.primeras = nil
+            t[#t + 1] = p
+        end
+    end
+    return { integrantes = t }
+end
+
 --- Lo que muestra el panel: integrantes y estado de cada orden para la selección.
 function Ordenes.panel(ids, jugador, secciones)
     local elegido, integrantes, seleccion = {}, {}, {}
     for _, id in ipairs(ids or {}) do elegido[id] = true end
     for _, id in ipairs(LN.Puente.miembros()) do
-        local ok, p = LN.intentar("Leer integrante", LN.Puente.integrante, id, jugador)
-        if ok and p then
-            p.rol, p.conducta, p.salida = LN.Comunidad.rolDe(id), LN.Conducta.de(id), fuera(id)
-            p.asignada, p.turno = LN.Base.asignada(id), LN.Puente.turno(id)
+        local p = leer(id, jugador)
+        if p then
             integrantes[#integrantes + 1] = p
             if elegido[id] then seleccion[#seleccion + 1] = p end
         end
@@ -264,22 +331,8 @@ function Ordenes.panel(ids, jugador, secciones)
         local ok, e = false, nil
         if not secciones or secciones[o.seccion] then ok, e = LN.intentar("Evaluar " .. o.id, Ordenes.evaluar, o, seleccion, #integrantes, exigir) end
         e = ok and e or { ok = false, motivo = "noDisponible", pueden = {} }
-        local actual, anotada = 0, o.resulta or o.kind
-        if o.via == "orden" or o.via == "ventana" then
-            for _, p in ipairs(seleccion) do if p.orden == anotada then actual = actual + 1 end end
-        elseif o.via == "rol" then
-            for _, p in ipairs(seleccion) do if p.rol == o.kind then actual = actual + 1 end end
-        elseif o.via == "salida" then
-            for _, p in ipairs(seleccion) do if p.salida == "lista" then actual = actual + 1 end end
-        elseif o.via == "mapa" then
-            for _, p in ipairs(seleccion) do if p.salida == "mision" then actual = actual + 1 end end
-        elseif o.via == "asignar" then
-            for _, p in ipairs(seleccion) do if p.asignada then actual = actual + 1 end end
-        elseif o.via == "turno" then
-            for _, p in ipairs(seleccion) do if p.turno == o.kind then actual = actual + 1 end end
-        elseif o.via == "conducta" then
-            for _, p in ipairs(seleccion) do if p.conducta == o.kind then actual = actual + 1 end end
-        end
+        local actual, es = 0, ACTUAL[o.via]
+        if es then for _, p in ipairs(seleccion) do if es(o, p) then actual = actual + 1 end end end
         ordenes[o.id] = { ok = e.ok, motivo = e.motivo, pueden = #e.pueden, de = #seleccion, actual = actual }
     end
     return { integrantes = integrantes, ordenes = ordenes }

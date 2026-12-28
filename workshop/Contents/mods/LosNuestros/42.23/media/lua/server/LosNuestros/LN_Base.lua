@@ -4,7 +4,9 @@
 require "LosNuestros/LN_Estado"
 require "LosNuestros/LN_Salidas"
 require "LosNuestros/LN_Comunidad"
-require "LosNuestros/LN_PuenteTrabajo"
+require "LosNuestros/LN_PuenteCocina"
+require "LosNuestros/LN_Lugares"
+require "LosNuestros/LN_Refugio"
 
 local Base = {}
 LN.Base = Base
@@ -157,9 +159,12 @@ function Base.luces()
     return LN.Puente.fijarLuces(l[1], l[2])
 end
 
+function Base.coches() LN.Puente.vaciarCoches() end
+
 function Base.empezar()
     proximaCuenta = 0
     Base.luces()
+    Base.coches()
     LN.Salidas.alCerrar.base = alCerrar
 end
 
@@ -170,7 +175,9 @@ function Base.ver(jugador)
     local t = { base = base, almacen = almacen, automatico = LN.Puente.automatico(), contado = d.existencias ~= nil, reservas = {}, salidas = {}, informes = LN.copiar(LN.Salidas.informes()) }
     for _, c in ipairs(LN.Categorias.LISTA) do t.reservas[#t.reservas + 1] = { id = c.id, minimo = d.reservas[c.id] or 0, hay = d.existencias and d.existencias[c.id] or 0 } end
     for _, s in ipairs(LN.Salidas.abiertas()) do t.salidas[#t.salidas + 1] = LN.Salidas.ver(s) end
-    t.alarma, t.trabajo, t.cocina, t.coches = LN.Puente.hayAlarma(), {}, LN.Puente.cocina(), LN.Puente.cochesBase()
+    t.alarma, t.trabajo, t.coches = LN.Puente.hayAlarma(), {}, LN.Puente.cochesBase()
+    t.cocina, t.fuego = LN.Puente.cocina()
+    t.lugares, t.refugio = LN.Lugares.ver(jugador), LN.Refugio.ver()
     for _, id in ipairs(LN.Puente.miembros()) do t.trabajo[#t.trabajo + 1] = { id = id, estado = LN.Puente.trabajo(id) } end
     local _, motivo = Base.elegir(jugador)
     t.motivo = motivo or "saldran"

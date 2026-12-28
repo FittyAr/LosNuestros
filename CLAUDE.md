@@ -36,15 +36,17 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
-                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuenteKnox (adaptador)
+                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuenteCocina,
+                       LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteAvanzado, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
                        LN_Busqueda (lista)   LN_Salidas (quién está fuera y qué lleva)   LN_Base (reservas)
+                       LN_Refugio (horda y helicóptero)   LN_Lugares (puntos de quema y refugio)
                        LN_Misiones (zona, peligro y grupos)   LN_Viajes (coche de la misión)
   client/LosNuestros/  LN_Tema   LN_Componentes   LN_Panel (páginas)   LN_Filas (comunes)
-                       LN_FilasComunidad   LN_FilasBusqueda   LN_FilasBase   LN_FilasMisiones   LN_FilasAjustes
+                       LN_FilasEquipo (tabla: primera página)   LN_FilasComunidad   LN_FilasBusqueda   LN_FilasBase   LN_FilasMisiones   LN_FilasAjustes
                        LN_FilasGuia (página Ayuda: temas y primeros pasos, como datos)
-                       LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)
+                       LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)   LN_MenuSuelo (clic derecho)
                        LN_VentanaTrato   LN_Pestana (riesgo, en un borde)   LN_Marcas (iconos sobre ellos)
                        LN_Aviso   LN_Entrada (teclas y vigilancia)
 ```
@@ -70,6 +72,18 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Trabajo.** Solo se trabaja con la orden `chores`; el rol y «Trabajo automático» no la dan por sí solos.
   La alarma de Enhanced guarda la orden anterior en `losAutoPreRally` y la repone al acabar: quien dé una
   orden nueva llama antes a `Puente.dejarAlarma`. `LucesBase` escribe en `Auto.cfg()` de la partida.
+- **Foco.** Las órdenes con `via = "foco"` ponen prioridad 1 a unas categorías de Enhanced y lo anotan en
+  `roles[id].aplicadas`, para que un cambio de rol lo sustituya. No son exclusivas; las de `oficio` sí.
+- **Refugio.** `losAutoAvoid` y `losAutoRallyRole = "shelter"` hacen que Enhanced no mande a nadie a pelear. La
+  orden anterior se guarda en el estado y solo se repone si la actual sigue llevando `lnRefugio`. Quien dé una
+  orden nueva pasa por `soltar` (LN_Ordenes), que saca de la alarma y del refugio.
+- **Quema.** LOS solo mira `bodySpot`. Con varios puntos se envuelven `Corpses.spot`, `spotNear` y `step`; antes
+  de cada `step` se pone la pila lista más cercana y se marcan en `corpseSkip` los cuerpos ya colocados.
+- **Vehículos de la base.** `Storage.cars` se sustituye solo mientras `Auto.Trunk` elige cuál vaciar. Si se
+  cambia siempre, el menú de LOS deja de ofrecer marcar uno.
+- **Microondas.** Se prepara `br.cookJob` y LOS lo termina, pero al limpiar no lo reconoce: por eso lleva
+  temporizador. Nada de metal dentro: arde.
+- **Avanzado.** No se incrusta la ventana de LOS: dibuja en el mundo, y Enhanced la cambia casi a diario.
 - **Misiones.** Una misión es una salida con `zona`, `hora` y `peligro`; `Salidas.alRevisar` aplica la
   conducta en cada repaso. La zona se marca con una capa que deriva de `LOSMapPick`. Para hacer volver a
   alguien, el motivo de `endRun` tiene que estar en el `NO_RESTART` de LOS o saldrá solo al día siguiente.
@@ -127,6 +141,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 0.9.0 | Integración opcional con Knox Dominion |
 | 1.0.0 | Equilibrio, rendimiento, guía en el juego y ficha del Workshop |
 | 1.1.0 | Quién trabaja y por qué no, luces, alarma, cocina y vehículos de la base |
-| 1.2.0 | Otros idiomas |
+| 1.2.0 | Tabla del equipo, lo primero de cada uno, refugio, puntos de quema, microondas y modo avanzado |
+| 1.3.0 | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.
