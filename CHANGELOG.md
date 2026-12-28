@@ -2,6 +2,14 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.4.1 (2026-12-28)
+
+- Corregido: quien solo llevaba armas de fuego y tenía orden de no disparar se quedaba parado mirando a los zombis
+  caídos. Pasaba con «No provocar», con «Defender» y con la orden que Knox Dominion da a todos. Ahora los remata:
+  con un arma cuerpo a cuerpo si la tiene o, si no, a pisotones, y antes empuja al que siga de pie.
+- Si en doce segundos no puede con ellos (una valla, el agotamiento), los deja y sigue con lo suyo. Si uno lo tiene
+  agarrado, dispara. Falta comprobarlo dentro del juego.
+
 ## 1.4.0 (2026-12-28)
 
 Guardias, despensa y una flecha hasta lo que buscas. Probado con simulaciones; falta comprobarlo dentro del juego.

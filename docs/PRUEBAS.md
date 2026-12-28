@@ -122,6 +122,12 @@ Haz una copia de la partida antes.
    zona: al medio minuto la comida debe volver a la nevera.
 5. Al terminar de cocinar debe salir el aviso. Haz clic en «Comida hecha»: una flecha lleva al contenedor.
 
+## Zombis caídos
+
+1. Deja a alguien solo con una pistola, sin nada para golpear, en «No provocar». Derriba dos zombis a su lado.
+2. Debe acercarse y pisarlos, o empujar antes al que siga de pie. No debe quedarse mirando.
+3. Repite con los zombis al otro lado de una valla: a los doce segundos debe dejarlos y volver contigo.
+
 ## Guardias, despensa y señales
 
 1. Pon un puesto de guardia bajo una luz y otro a oscuras, con clic derecho en el suelo. El segundo debe avisar.

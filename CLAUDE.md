@@ -64,6 +64,9 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Conducta.** LOS decide en una lista ordenada (`Behaviours.of("danger")`). `LN_PuenteCombate` envuelve
   `target` para descartar zombis y `stayBack` para que no se alejen; huir o curarse van antes y no se
   tocan. Corre en cada pensamiento de cada integrante: rápido y sin crear más tablas de las necesarias.
+- **Atasco.** Con `holdFire`, un arma de fuego y nada para golpear, la conducta `holdFire` de LOS mira al zombi caído
+  sin fin. Knox Dominion pone `holdFire` a todos. `rematar` va antes que ella y `noAtascarse` pone un límite de
+  tiempo a toda la situación, no a cada zombi: con dos que se alternan, un reloj por zombi no acabaría nunca.
 - **Salidas.** Todo el que busca algo pertenece a una salida (`LN_Salidas`), sea por la lista, la base o
   una misión. LOS mueve y registra; `LN_PuenteSalidas` cambia el `haul` de `Scavenge.pick/find` por
   nuestra lista. Lo contado se marca en el `modData` del objeto (`lnSalida`), que LOS conserva.
@@ -159,6 +162,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.2.1 | Corrige la ventana de comercio (error de Enhanced) |
 | 1.3.0 | Linternas, prudencia a oscuras, comida hecha, microondas vigilado y grupos en las listas |
 | 1.4.0 | Guardias de noche, zonas a oscuras, despensa y señalar lo guardado |
+| 1.4.1 | Nadie se queda parado mirando a un zombi caído |
 | 1.5.0 | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

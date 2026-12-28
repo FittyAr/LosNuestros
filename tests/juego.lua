@@ -338,9 +338,21 @@ function J.mods()
         { name = "molotovDead", run = function(c) if L.molotov and c.target then return hace("molotov")(c) end return false end },
         { name = "flee", run = function(c) if c.target and c.huye then return hace("huye")(c) end return false end },
         { name = "stayBack", run = function(c) if c.target and c.br.stayBack and c.td > 2.5 then return hace("contigo")(c) end return false end },
+        -- Como el de LOS: con un arma de fuego y sin disparar, empuja al que está de pie y al caído solo lo mira.
+        { name = "holdFire", run = function(c)
+            if not (c.target and not c.human and c.ranged and c.br.holdFire) then return false end
+            return hace(c.td <= 1.5 and not L.isDown(c.target) and "empuja" or "mira")(c)
+        end },
         { name = "engage", run = function(c) if c.target then return hace(c.br.holdFire and "golpea" or "ataca")(c) end return false end },
         { name = "help", run = hace("ayuda") }, { name = "radioCall", run = hace("acude") }, { name = "noise", run = hace("investiga") },
     }
+    L.isDown = function(z) return z.caido == true end
+    L.deadOnLevel = function() return true end
+    L.notOneOfTheDead = function() return false end
+    L.Loadout = { backupMelee = function(npc) return npc.palo end }
+    L.Bodies.equip = function(npc, w) anota("empuna", npc.id, w) npc.arma = w end
+    ISTimedActionQueue = { clear = function() end, add = function(a) anota(a.que, a.a) end }
+    LOSStomp = { new = function(_, _, z) return { que = "pisa", a = z } end }
     L.Behaviours = { of = function(capa) return capa == "danger" and lista or {} end, add = function(b) L.propia = b end }
     --- Una vuelta del cerebro de id viendo a ve. Devuelve lo que hizo.
     function J.pensar(id, ve, extra)

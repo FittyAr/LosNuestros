@@ -459,6 +459,27 @@ prueba("conducta: por defecto defiende y no va a buscar problemas", function()
     LN.Config.fijar("DefensaCallada", false) igual(J.pensar(1, zombi(5, 4, J.jugador, 4)), "ataca")
 end)
 
+prueba("conducta: nadie se queda mirando a un zombi caido", function()
+    conConducta() local npc, br = L.Bodies.byId[1], {} L.Brain.state[1] = br dar("conductapasiva", { 1 })
+    local function z(d, caido, victima) local t = zombi(d, d, victima, d) t.getX, t.getY = function() return npc:getX() + d end, function() return 0 end t.caido, t.isDead, t.getZ, t.getCurrentSquare = caido, function(yo) return yo.muerto == true end, function() return 0 end, function() return J.casilla(d, 0) end return t end
+    local pistola = {} local function piensa(q, ms) J.reloj = J.reloj + (ms or 1000) J.llamadas = {} return J.pensar(1, q, { ranged = true, w = pistola }) end
+    local caido = z(2, true) J.zombis = { caido }
+    igual(piensa(caido), nil) igual(llamadas("camina")[1][4], "lnRematar", "se acerca") caido.d = 1.2 caido.DistTo = function() return 1.2 end
+    piensa(caido) igual(#llamadas("pisa"), 1, "lo pisa") piensa(caido, 100) igual(#llamadas("pisa"), 0, "de uno en uno")
+    npc.palo = "martillo" piensa(caido) igual(llamadas("empuna")[1][3], "martillo", "mejor con algo en la mano") igual(br.quietGun, pistola, "luego vuelve al arma") npc.palo = nil
+    local otro = z(1.4) J.zombis = { caido, otro } igual(piensa(caido), "empuja", "primero el que esta de pie")
+    -- Pase lo que pase, no dura para siempre: lo deja y te sigue. Al rato lo vuelve a intentar.
+    J.zombis = { caido } for _ = 1, 14 do piensa(caido) end igual(#llamadas("pisa"), 0) igual(#llamadas("camina"), 0) igual(piensa(caido), nil, "lo deja") piensa(caido, 16000) igual(#llamadas("pisa"), 1)
+    -- Dos que se alternan tampoco lo engañan, y matar a uno cuenta como avance.
+    local a, b = z(2, true), z(2, true) J.zombis = { a, b } br.lnAtasco, br.lnDejados = nil, nil for i = 1, 13 do piensa(i % 2 == 0 and a or b) end igual(#llamadas("camina"), 0)
+    br.lnAtasco, br.lnDejados = nil, nil for _ = 1, 8 do piensa(a) end a.muerto = true J.zombis = { b } for _ = 1, 8 do piensa(b) end igual(#llamadas("camina"), 1, "vuelve a contar")
+    -- Si a él lo tienen agarrado y no puede con ello, dispara.
+    local muerde = z(1, true, npc) J.zombis = { muerde } br.lnAtasco = nil for _ = 1, 12 do piensa(muerde) end igual(piensa(muerde), "golpea", "llega al combate de verdad")
+    -- Lo mismo con la orden de otro mod, aunque su conducta sea atacar.
+    LN.Conducta.fijar(1, "libre") br.holdFire, br.lnCallado, br.lnAtasco, br.lnDejados = true, nil, nil, nil J.zombis = { b } b.d = 1 piensa(b) igual(#llamadas("pisa"), 1)
+    br.holdFire = nil igual(piensa(b), "ataca", "sin esa orden no se toca nada") J.zombis = nil
+end)
+
 prueba("conducta: pasiva, libre y a quien no se aplica", function()
     conConducta()
     igual(dar("conductapasiva", { 1, 2, 3, 4 }).enviados, 3, "Caro no te oye")

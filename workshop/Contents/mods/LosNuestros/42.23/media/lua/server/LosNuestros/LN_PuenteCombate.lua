@@ -52,6 +52,109 @@ local function envolver(nombre, hacer)
     return false
 end
 
+-- Nadie se queda mirando ------------------------------------------------------------------------
+-- Con un arma de fuego en la mano y orden de no disparar (la nuestra, la tuya o la que da Knox Dominion a todos),
+-- LOS solo empuja. Ante un zombi caído al que no llega el pisotón, o con otro de pie al lado, se queda mirándolo
+-- sin fin. Aquí se remata y, si pasa el tiempo sin resolverse, se deja en paz o se permite disparar.
+
+local ALCANCE, PISOTON = 1.6, 1.35    -- Casillas a las que un zombi agarra y a las que llega el pisotón de LOS.
+local ALREDEDOR = 2.5
+local PACIENCIA_MS, OLVIDO_MS, HUECO_MS = 12000, 15000, 3000
+local PISAR_MS, PASO_MS, CAMBIO_MS = 900, 1000, 5000
+
+local function sinDisparar(c)
+    return c.role == "companion" and c.target ~= nil and not c.human and c.ranged and c.br.holdFire == true
+end
+
+-- El zombi de pie más cercano, sin contar los que ya se han dejado.
+local function dePie(c, dejados)
+    local L, npc, mejor, cerca = los(), c.npc, nil, ALREDEDOR
+    local lista = getCell():getZombieList()
+    for i = 0, lista:size() - 1 do
+        local z = lista:get(i)
+        local d = npc:DistTo(z)
+        if d <= cerca and not z:isDead() and not (dejados and dejados[z]) and not L.isDown(z) and L.deadOnLevel(npc:getZ(), z, npc) and not L.notOneOfTheDead(z) then
+            mejor, cerca = z, d
+        end
+    end
+    return mejor, cerca
+end
+
+-- Si ese zombi ya tiene agarrado a alguien del grupo, y a quién.
+local function agarra(z, jugador)
+    local victima = los().targetOf(z)
+    if delGrupo(victima, jugador) and z:DistTo(victima) <= ALCANCE then return victima end
+    return nil
+end
+
+--- Tras elegir objetivo: cuenta cuánto lleva así y, si es demasiado, cambia de idea.
+local function noAtascarse(c)
+    local br, now = c.br, c.now
+    c.lnDispara = nil
+    if not sinDisparar(c) then return end
+    local z, t = c.target, br.lnAtasco
+    local victima = agarra(z, c.player)
+    local dejados = br.lnDejados
+    if dejados and dejados[z] then
+        if now < dejados[z] and not victima then
+            c.target, c.td = dePie(c, dejados)
+            return
+        end
+        dejados[z] = nil
+    end
+    -- Matar a uno es avanzar: se empieza a contar de nuevo.
+    if not t or now - t.visto > HUECO_MS or t.z ~= z and t.z:isDead() then
+        t = { desde = now }
+        br.lnAtasco = t
+    end
+    t.z, t.visto = z, now
+    if now - t.desde < PACIENCIA_MS then return end
+    if victima == c.npc then
+        c.lnDispara, br.nextGunStomp = true, now + PASO_MS
+    elseif not victima then
+        LN.info("Combate: %s deja un zombi con el que no podia", tostring(c.id))
+        local quedan = { [z] = now + OLVIDO_MS }
+        for otro, hasta in pairs(dejados or {}) do if hasta > now then quedan[otro] = hasta end end
+        dejados = quedan
+        br.lnDejados, br.lnAtasco = dejados, nil
+        c.target, c.td = dePie(c, dejados)
+    end
+end
+
+--- Remata al caído. true si ya se ha ocupado.
+local function rematar(c)
+    local L, npc, br, now, cur = los(), c.npc, c.br, c.now, c.cur
+    if not sinDisparar(c) or not L.isDown(c.target) or L.Team and L.Team.helping and L.Team.helping(br, c.target, now) then return false end
+    if cur and (cur.Type == "LOSStomp" or cur.Type == "LOSShove") then return true end
+    local palo = now >= (br.weaponHoldUntil or 0) and L.Loadout.backupMelee(npc, true)
+    if palo then
+        br.quietGun, br.weaponHoldUntil = c.w, now + CAMBIO_MS
+        ISTimedActionQueue.clear(npc)
+        L.Bodies.equip(npc, palo)
+        return true
+    end
+    local otro, d = dePie(c)
+    if otro then
+        c.target, c.td = otro, d -- Primero el que está de pie: LOS lo empuja.
+        return false
+    end
+    if c.td <= PISOTON then
+        if now >= (br.nextGunStomp or 0) and LOSStomp then
+            br.nextGunStomp = now + PISAR_MS
+            ISTimedActionQueue.clear(npc)
+            ISTimedActionQueue.add(LOSStomp:new(npc, c.target))
+        end
+        return true
+    end
+    local sq = c.target:getCurrentSquare()
+    if sq and (not cur or cur.tag ~= "lnRematar" or now >= (br.lnPaso or 0)) then
+        br.lnPaso = now + PASO_MS
+        if L.Brain.ctx.standUp(npc, br, "lnRematar") then return true end
+        L.Brain.ctx.orderMove(npc, sq, false, "lnRematar")
+    end
+    return true
+end
+
 --- activa(id, { orden, distancia }) -> conducta, evitaDisparar. ataca(conducta, zombi) -> boolean.
 -- Un fallo nuestro deja a LOS actuar como siempre.
 function Puente.vigilarConducta(activa, ataca)
@@ -65,12 +168,22 @@ function Puente.vigilarConducta(activa, ataca)
         callar(c, conducta ~= nil and evita == true and zombi ~= nil)
         c.lnDejar = conducta ~= nil and zombi ~= nil and not ataca(conducta, mirar(zombi, c.td or 0, c.br, jugador, c.now))
     end
+    local remata = Puente.tiene("rematar")
     envolver("target", function(c, original)
         c.lnConducta, c.lnDejar = nil, nil
         local r = original(c)
         LN.cada("Conducta", decidir, c)
+        if remata then LN.cada("Atasco", noAtascarse, c) end
         return r
     end)
+    if remata then
+        envolver("holdFire", function(c, original)
+            if c.lnDispara then return false end
+            local ok, hecho = LN.cada("Rematar", rematar, c)
+            if ok and hecho then return true end
+            return original(c)
+        end)
+    end
     envolver("stayBack", function(c, original)
         if not c.lnDejar then return original(c) end
         local antes = c.br.stayBack
