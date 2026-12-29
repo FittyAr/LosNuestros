@@ -1,0 +1,190 @@
+-- Adaptador, parte de la radio: qué le pasa a la de cada uno y la emisora de la base. LOS solo da contacto por
+-- la radio que lleva cada persona: aquí, quien está en la base usa también la emisora que haya en ella.
+
+require "LosNuestros/LN_PuenteKnox"
+
+local Puente = LN.Puente
+local function los() return LastOnesStanding end
+
+local VOZ = 15          -- Casillas a las que se puede tocar la radio de alguien, las mismas que alcanza la voz.
+local PILA = "Base.Battery"
+local POCA = 0.1
+
+local function cuerpo(id)
+    local npc = los().Bodies.byId[id]
+    if npc and not npc:isDead() then return npc end
+    return nil
+end
+
+local function leer(dd)
+    local r = { encendida = dd:getIsTurnedOn(), canal = dd:getChannel(), alcance = dd:getTransmitRange() }
+    if dd:getIsBatteryPowered() then r.pila = dd:getHasBattery() and dd:getPower() or 0 end
+    return r
+end
+
+local function deDosVias(e) return e.radio ~= nil and e.radio.twoWay == true end
+
+--- La radio que lleva: { encendida, canal, alcance, pila }. pila: de 0 a 1, nil si no usa. nil si no lleva.
+local function radioDe(id)
+    local npc = cuerpo(id)
+    if npc then
+        local it = los().Radio.carriedRadio(npc)
+        return it and leer(it:getDeviceData()) or nil
+    end
+    local rec = los().Records.get(id)
+    local e = rec and los().Records.kitFind(rec, deDosVias)
+    if not e then return nil end
+    local r = e.radio
+    return { encendida = r.on == true, canal = r.ch, alcance = r.range or 0, pila = r.batteryPowered and (r.battery and r.power or 0) or nil }
+end
+
+local function sitioDe(id)
+    local npc, rec = cuerpo(id), los().Records.get(id)
+    if npc then return npc:getX(), npc:getY() end
+    if rec and rec.x then return rec.x + 0.5, rec.y + 0.5 end
+    return nil
+end
+
+-- La emisora ------------------------------------------------------------------------------------------
+
+local emisora = nil -- fn() -> lo último que se supo de ella: { x, y, z, alcance, canal, lista } o nil.
+
+local function conCorriente(dd)
+    if dd:getIsBatteryPowered() then return dd:getHasBattery() and dd:getPower() > 0 end
+    return dd:canBePoweredHere()
+end
+
+--- Busca una emisora de dos vías en la base cargada: la que funciona o, si no, la primera.
+-- Devuelve { x, y, z, alcance, canal, lista, corriente } o false si no hay.
+function Puente.buscarEmisora()
+    local L, hallada = los(), false
+    L.eachSquare(L.Storage.base().parts, function(sq)
+        local cosas = sq:getObjects()
+        for i = 0, cosas:size() - 1 do
+            local o = cosas:get(i)
+            local dd = instanceof(o, "IsoWaveSignal") and o:getDeviceData()
+            if dd and dd:getIsTwoWay() and not (hallada and hallada.lista) then
+                local corriente = conCorriente(dd)
+                local lista = corriente and dd:getIsTurnedOn()
+                if lista or not hallada then
+                    hallada = { x = sq:getX(), y = sq:getY(), z = sq:getZ(), alcance = dd:getTransmitRange(), canal = dd:getChannel(), lista = lista, corriente = corriente }
+                end
+            end
+        end
+        return hallada and hallada.lista or false
+    end)
+    return hallada
+end
+
+-- La emisora que puede usar: la de la base o una mesa de mando de Knox Dominion. Quien está en ella la pone en
+-- el canal del grupo.
+local function conEmisora(id)
+    local rec = los().Records.get(id)
+    if not rec or rec.role ~= "companion" or rec.lost then return nil end
+    local x, y = sitioDe(id)
+    if not x then return nil end
+    local e = emisora and emisora()
+    local alcance = e and e.lista and los().Storage.inBase(x, y) and e.alcance or Puente.mesaDeMando(x, y)
+    if not alcance then return nil end
+    local canal = los().Radio.groupChannel()
+    if not canal then
+        local mia = los().Radio.playerRadio(getSpecificPlayer(0))
+        canal = mia and mia:getChannel() or e and e.canal
+    end
+    return canal and { channel = canal, range = alcance } or nil
+end
+
+--- fn(): los datos de la emisora de la base.
+function Puente.vigilarRadio(fn)
+    emisora = fn
+    local Rd = los().Radio
+    if not Puente.tiene("radios") or Rd.lnEmisora then return end
+    Rd.lnEmisora = true
+    local suya = Rd.companionRadio
+    Rd.companionRadio = function(id)
+        local ok, r = LN.cada("Emisora", conEmisora, id)
+        return ok and r or suya(id)
+    end
+end
+
+-- Diagnóstico --------------------------------------------------------------------------------------------
+
+--- La radio del jugador: { canal, alcance, pila, grupo } si funciona. Si no, { falta = "sin"|"apagada"|"sinPila" }.
+function Puente.miRadio(jugador)
+    local Rd = los().Radio
+    local dd = Rd.playerRadio(jugador)
+    if dd then
+        local r = leer(dd)
+        r.grupo = Rd.groupChannel()
+        return r
+    end
+    local it = Rd.carriedRadio(jugador)
+    if not it then return { falta = "sin" } end
+    return { falta = conCorriente(it:getDeviceData()) and "apagada" or "sinPila" }
+end
+
+--- Cómo está la radio de alguien: estado y datos. mia: la del jugador.
+-- "bien", "emisora", "poca", "sin", "sinPila", "apagada", "otroCanal" o "fuera".
+function Puente.estadoRadio(id, jugador, mia)
+    if conEmisora(id) then return "emisora" end
+    local r = radioDe(id)
+    if not r then return "sin" end
+    if r.pila and r.pila <= 0 then return "sinPila", r end
+    if not r.encendida then return "apagada", r end
+    if mia.canal and r.canal ~= mia.canal then return "otroCanal", r end
+    local x, y = sitioDe(id)
+    if mia.canal and x and IsoUtils.DistanceTo(jugador:getX(), jugador:getY(), x, y) > math.min(mia.alcance, r.alcance) then return "fuera", r end
+    if r.pila and r.pila <= POCA then return "poca", r end
+    return "bien", r
+end
+
+--- Si está a la distancia de la voz, que es a la que se le puede dar algo.
+function Puente.alLado(id, jugador)
+    local npc = cuerpo(id)
+    return npc ~= nil and npc:DistTo(jugador) <= VOZ
+end
+
+-- Arreglos ---------------------------------------------------------------------------------------------------
+
+local function pila(it) return it:getFullType() == PILA and it:getCurrentUsesFloat() > POCA end
+
+--- Cambia la pila por una que lleve encima o, con jugador, por una suya. Devuelve si pudo.
+function Puente.pilaDeRadio(id, jugador)
+    local npc = cuerpo(id)
+    local it = npc and los().Radio.carriedRadio(npc)
+    local dd = it and it:getDeviceData()
+    if not dd or not dd:getIsBatteryPowered() then return false end
+    local nueva = npc:getInventory():getFirstEvalRecurse(pila) or jugador and jugador:getInventory():getFirstEvalRecurse(pila)
+    if not nueva then return false end
+    if dd:getHasBattery() then dd:getBattery(npc:getInventory()) end
+    dd:addBattery(nueva)
+    dd:setIsTurnedOn(true)
+    return true
+end
+
+--- Enciende la radio que lleva. Devuelve si pudo.
+function Puente.encenderRadio(id)
+    local npc = cuerpo(id)
+    local it = npc and los().Radio.carriedRadio(npc)
+    local dd = it and it:getDeviceData()
+    if not dd or not conCorriente(dd) then return false end
+    dd:setIsTurnedOn(true)
+    return true
+end
+
+--- Si le falta pila a la radio que lleva: entonces la toma del almacén, como la de la linterna.
+function Puente.radioSinPila(id)
+    if not Puente.tiene("radios") or not cuerpo(id) then return false end
+    local r = radioDe(id)
+    return r ~= nil and r.pila ~= nil and r.pila <= POCA
+end
+
+--- El grupo pasa a tu canal: los que te oyen, ya; el resto, cuando se acerque.
+function Puente.ponerCanal(jugador)
+    local Rd = los().Radio
+    if not Rd.playerRadio(jugador) then return false end
+    Rd.setGroupChannel(jugador)
+    return true
+end
+
+return Puente

@@ -2,6 +2,22 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.12.0 (2026-12-29)
+
+La radio se entiende y se arregla, y la base aprovecha mejor lo que tiene. Probado con simulaciones; falta comprobarlo dentro del juego.
+
+- **Radio**, sección nueva en «Base»: qué le falta a cada uno para oírte (radio, pila, encenderla, canal o alcance) y un botón para
+  darle una, cambiarle la pila, encenderla o pasar el grupo a tu canal. En «Equipo», una línea dice cuántos te oyen.
+- **Emisora de la base**: con una radio de aficionado encendida y con corriente, hablas con quien esté en la base aunque no lleve walkie.
+- **Knox Dominion**: tu mesa de mando también sirve de emisora, y los mensajes sin leer se ven y se abren desde «Radio».
+- **Cuidan de su radio**: la encienden y le cambian la pila si llevan una o la hay en el almacén.
+- **Últimos avisos**, en «Base»: los iguales no se repiten en 3 horas y todos quedan en una lista. Los de peligro salen siempre.
+- **Lo que sobra**: las armas rotas y lo que pasa de 10 prendas o armas iguales va al cubo de basura. Se quedan las mejores y lo
+  favorito. No se borra nada.
+- **Camas compartidas**: quien vigila de noche usa la cama de quien duerme de noche, y las parejas duermen juntas.
+- **Comer en grupo**: cuando alguien come de la mesa, quien trabaja cerca y tiene algo de hambre se acerca también.
+- **Ajustes**: todo lo anterior se puede cambiar o desactivar.
+
 ## 1.11.0 (2026-12-29)
 
 La comida se sirve en la mesa, lo podrido se aprovecha y piden cada cosa por su nombre. Probado con simulaciones; falta comprobarlo dentro del juego.

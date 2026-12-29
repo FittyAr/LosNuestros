@@ -73,7 +73,7 @@ local function basura()
     local d = datos()
     if not d.basura then d.basura = LN.Puente.ponerBasura() end
     if LN.Puente.marcarCubos(d.cubos) > 0 then avisar("cubos", LN.T("Almacen_Cubos")) end
-    LN.Puente.contarBotellas(valor("BotellasMinimo"))
+    LN.Puente.contarBotellas(valor("BotellasMinimo"), valor("DesecharResto") and { ropa = valor("TopeRopa"), armas = valor("TopeArmas") } or nil)
 end
 
 -- Camas ----------------------------------------------------------------------------------------------

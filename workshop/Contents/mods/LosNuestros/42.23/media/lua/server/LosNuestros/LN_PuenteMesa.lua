@@ -16,6 +16,7 @@ local PIXELES = 96             -- Alto de una planta en la textura del juego: as
 local MIRAR_MS = 1000
 local LEJOS_COMER = 40
 local ESPERA_COMER, ESPERA_FALLO, ESPERA_CARGA = 10000, 120000, 20000
+local JUNTOS = 30000           -- Tiempo en el que otros se apuntan a comer.
 local LOTE, LOMBRICES = 6, 5   -- Cosas por viaje, y lombrices con las que vale la pena uno.
 local PESO = 0.56              -- Justo por encima de las tareas de la base: es un momento.
 
@@ -195,23 +196,39 @@ local function masCerca(npc)
     return mejor
 end
 
+local ANIMA = 0.1 -- Hambre con la que se apunta quien ve comer a otro. LOS come desde 0,25.
+local comio = 0
+
+local function hambre(npc) return npc:getStats():get(CharacterStat.HUNGER) end
+
+-- Si alguien está comiendo de la mesa ahora, quien trabaja en la base y tiene algo de hambre va también.
+local function seApunta(npc, rec, ahora)
+    return LN.Config.valor("ComerJuntos") and ahora - comio < JUNTOS and hambre(npc) >= ANIMA and los().Orders.of(rec).kind == "chores"
+end
+
+-- Come lo que acaba de tomar, allí mismo. LOS reconoce la acción y no la interrumpe.
+local function probar(npc, it)
+    local parte = math.min(1, (hambre(npc) + 0.05) / math.max(0.01, -it:getHungChange()))
+    ISTimedActionQueue.add(ISEatFoodAction:new(npc, it, parte))
+end
+
 local function trabajo(npc, sq)
     local de = los().Scavenge.standingSquare(npc, sq)
     return de and { sq = sq, stand = de, at = getTimestampMs(), tries = 0 } or nil
 end
 
 --- Devuelve true mientras va a la mesa. Con false, LOS sigue como siempre y busca en los almacenes.
-local function comer(_, npc, br, _, role, cur, ahora, ctx)
+local function comer(_, npc, br, rec, role, cur, ahora, ctx)
     local N, job = los().Needs, br.lnComer
     if cur then return job ~= nil and cur.tag == "lnComer" end
     if not job then
         if ahora < (br.lnComerEn or 0) or br.resupplyJob then return false end
         br.lnComerEn = ahora + ESPERA_COMER
-        if not N.isHungry(npc) or N.readyFood(npc) then return false end
+        if not N.isHungry(npc) and not seApunta(npc, rec, ahora) or N.readyFood(npc) then return false end
         local s = masCerca(npc)
         job = s and trabajo(npc, s.sq)
         if not job then return false end
-        br.lnComer = job
+        br.lnComer, comio = job, N.isHungry(npc) and ahora or comio
     end
     local r = los().Objectives.walkTo(npc, br, role, ahora, ctx, job, "lnComer", "to the table")
     if r == "busy" then return true end
@@ -222,7 +239,10 @@ local function comer(_, npc, br, _, role, cur, ahora, ctx)
     end
     -- Pudo comérsela otro por el camino.
     for _, s in ipairs(lista()) do
-        if claveDe(s.sq) == claveDe(job.sq) and comible(s.it) then return recoger(npc, s) end
+        if claveDe(s.sq) == claveDe(job.sq) and comible(s.it) and recoger(npc, s) then
+            probar(npc, s.it)
+            return true
+        end
     end
     return false
 end

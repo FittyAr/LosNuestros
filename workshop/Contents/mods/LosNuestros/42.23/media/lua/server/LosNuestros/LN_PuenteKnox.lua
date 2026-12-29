@@ -72,6 +72,46 @@ function Puente.puestoDe(id)
     return nil
 end
 
+-- La radio de mando ------------------------------------------------------------------------------
+
+local EN_MESA, ALCANCE_MESA = 15, 7500 -- Casillas alrededor de la mesa, y el alcance de una emisora corriente.
+
+-- Distancia a tu mesa de mando más cercana, o nil.
+local function mesaCercana(F, x, y)
+    local mejor = nil
+    for zs, d in pairs(F.state().desks or {}) do
+        if d.x and F.ownerOf(tonumber(zs) or zs) == F.PLAYER then
+            local lejos = IsoUtils.DistanceTo(x, y, d.x, d.y)
+            if not mejor or lejos < mejor then mejor = lejos end
+        end
+    end
+    return mejor
+end
+
+--- El alcance de la radio de tu mesa de mando, si está junto a una. nil si no.
+function Puente.mesaDeMando(x, y)
+    local F = knox()
+    local d = F and mesaCercana(F, x, y)
+    return d and d <= EN_MESA and ALCANCE_MESA or nil
+end
+
+--- Los mensajes de Knox Dominion: { mensajes, puede }. nil sin el mod o sin ninguna mesa tuya.
+-- puede: tu radio funciona y alcanza una mesa, lo mismo que pide su propio menú.
+function Puente.mandoKnox(jugador, mia)
+    local F = knox()
+    local d = F and mesaCercana(F, jugador:getX(), jugador:getY())
+    if not d then return nil end
+    return { mensajes = F.unread(), puede = d <= EN_MESA or mia.alcance ~= nil and d <= mia.alcance }
+end
+
+--- Abre su radio de mando. Devuelve si pudo.
+function Puente.abrirMando(jugador)
+    local m = Puente.mandoKnox(jugador, Puente.miRadio(jugador))
+    if not m or not m.puede then return false end
+    knox().openRadio(jugador, "regions", nil, true)
+    return true
+end
+
 --- Deja libre su puesto, como al llamarlo desde la radio de Knox Dominion.
 function Puente.dejarPuesto(id)
     local F = knox()

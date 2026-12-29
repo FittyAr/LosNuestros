@@ -43,8 +43,10 @@ end
 function J.plato(tipo, d)
     local it, md = J.comida(tipo, d), {}
     it.getModData, it.getWorldItem, it.getType = function() return md end, function() return it.wo end, function() return tipo end
+    it.getHungChange = function() return -0.3 end
     return it
 end
+ISEatFoodAction = { new = function(_, _, it) return { que = "come", a = it } end }
 
 --- Herida. d: { sangra, vendada, sucia, cristal, bala, profunda, cosida, rota, ferula, infectada, limpia }.
 function J.herida(d)

@@ -7,7 +7,7 @@ local Estado = {}
 LN.Estado = Estado
 
 local ETIQUETA = "LosNuestros"
-Estado.ESQUEMA = 14
+Estado.ESQUEMA = 15
 
 -- Paso N: lleva los datos del esquema N-1 al N.
 Estado.MIGRACIONES = {
@@ -52,6 +52,10 @@ Estado.MIGRACIONES = {
     [14] = function(d)
         d.lugares.servir = d.lugares.servir or {}  -- donde quiere el jugador que sirvan la comida
         d.despensa.mesas = d.despensa.mesas or {}  -- ["x,y,z"] = casillas con comida servida
+    end,
+    [15] = function(d)
+        d.avisos = d.avisos or {} -- ver LN_Avisos
+        d.radio = d.radio or {}   -- emisora: lo último que se supo de la de la base
     end,
 }
 

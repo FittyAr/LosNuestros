@@ -190,5 +190,19 @@
     "Sandbox_LosNuestros_UsarPodrida": "Aprovechar lo podrido",
     "Sandbox_LosNuestros_UsarPodrida_tooltip": "Lo podrido va al compostador, si hay uno en la base, y guardan las lombrices que salen. Desactivado, va a la basura.",
     "Sandbox_LosNuestros_PedirConcreto": "Pedir medicina por su nombre",
-    "Sandbox_LosNuestros_PedirConcreto_tooltip": "Dicen qué necesita cada herida, y solo si no hay en la base. Tampoco piden balas ni armas que la base ya tenga."
+    "Sandbox_LosNuestros_PedirConcreto_tooltip": "Dicen qué necesita cada herida, y solo si no hay en la base. Tampoco piden balas ni armas que la base ya tenga.",
+    "Sandbox_LosNuestros_ComerJuntos": "Comer en grupo",
+    "Sandbox_LosNuestros_ComerJuntos_tooltip": "Cuando alguien come de la mesa, quien trabaja en la base y tiene algo de hambre se acerca también.",
+    "Sandbox_LosNuestros_DesecharResto": "Desechar lo que sobra",
+    "Sandbox_LosNuestros_DesecharResto_tooltip": "Llevan al cubo de basura las armas rotas y lo que pasa de los topes de ropa y armas. Lo favorito se queda. No se borra: sigue en el cubo.",
+    "Sandbox_LosNuestros_TopeRopa": "Prendas iguales que guardar",
+    "Sandbox_LosNuestros_TopeRopa_tooltip": "De cada prenda se quedan las que estén mejor. 0: todas.",
+    "Sandbox_LosNuestros_TopeArmas": "Armas iguales que guardar",
+    "Sandbox_LosNuestros_TopeArmas_tooltip": "De cada arma o herramienta se quedan las que estén mejor. 0: todas.",
+    "Sandbox_LosNuestros_CamasCompartidas": "Compartir camas",
+    "Sandbox_LosNuestros_CamasCompartidas_tooltip": "Quien vigila de noche usa la cama de quien duerme de noche, y las parejas duermen juntas si hay una cama doble.",
+    "Sandbox_LosNuestros_RadioSola": "Cuidan de su radio",
+    "Sandbox_LosNuestros_RadioSola_tooltip": "La encienden y le cambian la pila si llevan una o la hay en la base.",
+    "Sandbox_LosNuestros_AvisosRepetir": "Horas sin repetir un aviso",
+    "Sandbox_LosNuestros_AvisosRepetir_tooltip": "Un aviso igual no vuelve a salir en ese tiempo, pero queda en «Últimos avisos», en «Base». Los de peligro salen siempre. 0: se repiten todos."
 }

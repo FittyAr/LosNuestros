@@ -5,6 +5,7 @@ return function(J)
 function J.cosa(tipo, clase, peso, extra)
     local it = { tipo = tipo, clase = clase, peso = peso or 1 }
     it.getFullType = function() return tipo end
+    it.isFavorite, it.isBroken, it.getCondition = function() return it.favorito == true end, function() return it.estado == 0 end, function() return it.estado or 10 end
     for k, v in pairs(extra or {}) do it[k] = v end
     return it
 end
@@ -78,12 +79,26 @@ function J.almacenes(L)
         A.GearBarricade._intervalAdded = true
         A.registerInterval("gear_autoequip", 1000, function(it, npc) for _, e in ipairs(St.containers()) do if e.c:hasRoomFor(npc, it) then e.c:AddItem(it) return true end end return false end, true)
     end
+    local faccion = L.Orders.playerFaction
+    L.Orders.playerFaction = function()
+        local f = faccion()
+        f.beds = {}
+        for _, b in ipairs(L.camas or {}) do f.beds[b.key] = b end
+        return f
+    end
     -- Camas: { key, sleeps, ids, mine, sick }.
     L.camas = nil -- Sin definir, todos tienen cama.
     local function cama(k) for _, b in ipairs(L.camas or {}) do if b.key == k then return b end end end
     L.Beds = {
         scan = function() return L.camas or {} end, sleepers = function(k) return cama(k).ids, cama(k).mine == true end, isSickBed = function(k) return cama(k).sick == true end,
         bedOf = function(id) if not L.camas then return "suya" end for _, b in ipairs(L.camas) do for _, i in ipairs(b.ids) do if i == id then return b.key end end end end,
+        assign = function(id, k, caben)
+            L.Beds.unassign(id)
+            local ids = cama(k).ids
+            if #ids >= caben then table.remove(ids, 1) end
+            ids[#ids + 1] = id
+        end,
+        unassign = function(id) for _, b in ipairs(L.camas) do for i = #b.ids, 1, -1 do if b.ids[i] == id then table.remove(b.ids, i) end end end end,
         fill = function(camas)
             local n = 0
             for _, id in ipairs(L.grupo) do if not L.Beds.bedOf(id) then for _, b in ipairs(camas) do

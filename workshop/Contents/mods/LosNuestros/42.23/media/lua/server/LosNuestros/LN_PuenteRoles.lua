@@ -1,6 +1,7 @@
 -- Adaptador, parte de los roles: capacidades en LOS y prioridades en Enhanced.
 
 require "LosNuestros/LN_Puente"
+require "LosNuestros/LN_Avisos"
 require "LosNuestros/LN_Roles"
 
 local Puente = LN.Puente
@@ -107,8 +108,9 @@ function Puente.alUnirse(fn)
     los().Hooks.on("joined", function(ev) LN.intentar("Rol al unirse", fn, ev.id) end)
 end
 
---- Texto breve sobre el jugador.
-function Puente.anunciar(texto)
+--- Texto breve sobre el jugador. Uno igual a otro reciente solo se apunta, salvo con siempre.
+function Puente.anunciar(texto, siempre)
+    if not LN.Avisos.anotar(texto, siempre) then return end
     local j = getSpecificPlayer(0)
     if j and HaloTextHelper then HaloTextHelper.addGoodText(j, texto) end
 end

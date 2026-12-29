@@ -307,18 +307,40 @@ local function vacia(it)
     return f ~= nil and f ~= false and f:isEmpty() == true
 end
 
+-- Ropa y armas por tipo, para el tope. Lo roto sobra siempre; lo favorito, nunca.
+local function apuntar(it, tipos)
+    local arma = instanceof(it, "HandWeapon")
+    if not arma and not instanceof(it, "Clothing") or it:isFavorite() then return end
+    if arma and it:isBroken() then
+        sobran[it] = "resto"
+        return
+    end
+    local t = tipos[it:getFullType()] or {}
+    tipos[it:getFullType()] = t
+    t[#t + 1] = it
+end
+
 --- Las botellas vacías que pasan del mínimo cuentan como basura; el resto se queda para llenarlas de agua.
-function Puente.contarBotellas(minimo)
+-- topes: { ropa, armas } iguales que se guardan (0: todas); sin él no se miran. Se quedan las mejores.
+function Puente.contarBotellas(minimo, topes)
     if not Puente.tiene("basura") or not los().Auto.hasBase() then return 0 end
     for it in pairs(sobran) do sobran[it] = nil end
-    local quedan, n = minimo, 0
+    local quedan, n, tipos = minimo, 0, {}
     for _, b in ipairs(cajas()) do
         local cosas = b.c:getItems()
         for i = 0, cosas:size() - 1 do
             local it = cosas:get(i)
             if vacia(it) then
                 if quedan > 0 then quedan = quedan - 1 else sobran[it], n = true, n + 1 end
-            end
+            elseif topes then apuntar(it, tipos) end
+        end
+    end
+    for clase, t in pairs(tipos) do
+        local tope = instanceof(t[1], "Clothing") and topes.ropa or topes.armas
+        if tope > 0 and #t > tope then
+            table.sort(t, function(a, b) return a:getCondition() > b:getCondition() end)
+            for i = tope + 1, #t do sobran[t[i]] = "resto" end
+            LN.info("Almacen: sobran %d de %s", #t - tope, clase)
         end
     end
     return n
@@ -331,7 +353,7 @@ function Puente.vigilarBotellas()
     -- Si la llenaron después de contarla, ya no es basura.
     los().Auto.isTrashItem = function(it)
         if original(it) then return not (instanceof(it, "Food") and Puente.paraCompost(it)) end
-        return it ~= nil and sobran[it] == true and vacia(it)
+        return it ~= nil and (sobran[it] == "resto" or sobran[it] == true and vacia(it))
     end
 end
 

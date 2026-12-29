@@ -54,6 +54,7 @@ end
 
 dofile(aqui .. "/almacen.lua")(J)
 dofile(aqui .. "/mesa.lua")(J)
+dofile(aqui .. "/radio.lua")(J)
 local L = J.mods()
 dofile(aqui .. "/carros.lua")(J)
 for _, m in ipairs({ "Nucleo", "Rodar", "Tecla" }) do require("LosNuestrosCarros/LNC_" .. m) end
@@ -218,7 +219,7 @@ prueba("si falta una funcion solo cae su parte", function()
     L.Commands.give = nil
     LN.Puente.revisarContrato()
     igual(dar("retirada", { 1 }).motivo, "noDisponible") igual(dar("seguir", { 1 }).ok, true)
-    igual(LN.Puente.partesRotas()[1], "combate")
+    igual(table.concat(LN.Puente.partesRotas(), " "), "combate")
     grupo() LN.Puente.revisarContrato() igual(#LN.Puente.partesRotas(), 0)
 end)
 
@@ -867,8 +868,12 @@ prueba("mesa: se sirve, comen de ella y se recoge", function()
     J.reloj = J.reloj + 5000 local c = LN.Canal.pedir("base") igual(c.comida.total, 2) igual(c.comida.lugar.x, 15) igual(c.comida.lugar.nombre, "la mesa") igual(c.lugares.servir[1].platos, 2)
     -- Quien tiene hambre va a la mesa antes que a la nevera.
     local function come() J.reloj = J.reloj + 11000 J.llamadas = {} return L.Objectives.resupply(2, npc, br, L.fichas[2], "companion", nil, J.reloj, L.Brain.ctx) end
-    igual(come(), false) igual(#llamadas("abastece"), 1, "sin hambre, como siempre") npc.hambriento = true igual(come(), true) igual(llamadas("va")[1][2], 15) igual(come(), true) igual(npc:getInventory():contains(guiso), true) igual(guiso:getModData().LOS_Placed, nil) igual(#J.enSuelo["15,5"], 1)
+    igual(come(), false) igual(#llamadas("abastece"), 1, "sin hambre, como siempre") npc.hambriento = true igual(come(), true) igual(llamadas("va")[1][2], 15) igual(come(), true) igual(#llamadas("come"), 1, "come alli mismo") igual(npc:getInventory():contains(guiso), true) igual(guiso:getModData().LOS_Placed, nil) igual(#J.enSuelo["15,5"], 1)
     igual(come(), false, "ya lleva comida") npc:getInventory():Remove(guiso) L.falla = true igual(come(), false) L.falla = nil igual(come(), false, "un rato sin insistir") npc.hambriento = nil
+    -- Quien trabaja al lado se apunta aunque tenga poca hambre.
+    local otra, br1 = L.Bodies.byId[1], {} L.Brain.state[1], L.fichas[1].order = br1, { kind = "chores" }
+    local function acompana() J.llamadas = {} return L.Objectives.resupply(1, otra, br1, L.fichas[1], "companion", nil, J.reloj, L.Brain.ctx) end
+    J.reloj = J.reloj + 31000 igual(acompana(), false, "ahora no come nadie") br.lnComerEn, npc.hambriento = nil, true igual(come(), true) npc.hambriento = nil br1.lnComerEn = nil igual(acompana(), true) br.lnComer, br1.lnComer = nil, nil
     -- Lo que sobra, a la nevera; lo podrido, al compostador.
     local k, montones = L.propias.carga, J.bolsa("composter") L.fichas[2].order = { kind = "chores" }
     local function recoge() J.reloj = J.reloj + 21000 local x = { id = 2, npc = npc, br = br, rec = L.fichas[2], role = "companion", now = J.reloj } local n = 0 while k.wants(x) and n < 9 do k.run(x) n = n + 1 end return n end
@@ -1570,8 +1575,8 @@ prueba("coste con doce personas", function()
     end
     local function pide(nombre, maximo, d) limite(nombre, maximo, function() LN.Canal.pedir(nombre, d) end) end
     limite("iconos, en cada fotograma", 120, LN.Marcas.dibujar) limite("conducta, en cada pensamiento", 3, function() LN.Conducta.activa(1, { orden = "follow", distancia = 3 }) end)
-    pide("estados", 175) pide("resumen", 45) pide("ajustes", 55) pide("panel", 445, { ids = todos, secciones = panel.abiertas })
-    pide("equipo", 400, { celdas = LN.UI.FilasEquipo.CELDAS }) pide("misiones", 25, { ids = todos }) pide("base", 65) pide("busqueda", 10)
+    pide("estados", 175) pide("resumen", 45) pide("ajustes", 62) pide("panel", 445, { ids = todos, secciones = panel.abiertas })
+    pide("equipo", 400, { celdas = LN.UI.FilasEquipo.CELDAS }) pide("misiones", 25, { ids = todos }) pide("base", 115) pide("busqueda", 10)
 end)
 
 prueba("solo se evaluan las secciones abiertas", function()
@@ -1607,11 +1612,12 @@ end)
 -- Knox Dominion -------------------------------------------------------------------------
 
 local function knox(sin)
-    local estado = { owners = { ["1"] = "player", ["2"] = "convicts" }, desks = { ["1"] = { stationed = { 2 } } } }
+    local estado = { owners = { ["1"] = "player", ["2"] = "convicts" }, desks = { ["1"] = { stationed = { 2 }, x = 300, y = 0 } } }
     FactionWar = {
         PLAYER = "player", on = function() return J.sinComienzo ~= true end, state = function() return estado end, zoneAt = function(x) return x < 100 and 1 or x < 1000 and 2 or 3 end,
         zone = function(z) return { name = "Region" .. z } end, zoneName = function(n) return n end, ownerOf = function(z) return estado.owners[tostring(z)] end,
         ownerName = function(o) return o == "player" and "Los mios" or "The Convicts" end, isRebel = function() return false end, hostileToPlayer = function(o) return o == "convicts" end,
+        unread = function() return J.mensajes or 0 end, openRadio = function(_, tab, _, lejos) table.insert(J.llamadas, { "mando", tab, lejos }) end,
         releasePerson = function(id, rec) table.insert(J.llamadas, { "releva", id }) rec.fwLeaderOf = nil end,
     }
     if sin then FactionWar[sin] = nil end
@@ -1632,6 +1638,65 @@ prueba("knox: regiones", function()
     L.oyen = { { key = "f9", dist = 3, owner = { id = 9 }, speaker = { fwFaction = "convicts" } } } igual(LN.Puente.contactosRadio(J.jugador)[1].nombre, "The Convicts") L.oyen = {}
     dar("mision", { 1 }) L.capa.rect = ZONA L.capa:recount() assert(string.find(L.capa.warn, "The Convicts")) L.capa.rect = { x1 = 1, x2 = 9, y1 = 1, y2 = 9 } L.capa.warn = nil L.capa:recount() igual(L.capa.warn, nil)
     FactionWar = nil
+end)
+
+prueba("radio: que le falta a cada uno y como se arregla", function()
+    grupo() J.conRadio(nil) LN.Radio.empezar()
+    local function ver() local v = LN.Canal.pedir("vistazo").radio local t = {} for _, p in ipairs(v.gente) do t[p.id] = p end return v, t end
+    local function lleva(id) return L.Bodies.byId[id]:getInventory() end
+    local v, g = ver() igual(v.mia.falta, "sin") igual(g[1].estado, "sin") igual(g[1].arreglo, "dar") igual(g[3].arreglo, nil, "lejos no se le puede dar") igual(v.total, 4)
+    local mia = J.walkie({ canal = 90000, pila = 1 }) J.conRadio(mia)
+    lleva(1):AddItem(J.walkie({ canal = 90000, pila = 0.8 })) lleva(2):AddItem(J.walkie({ canal = 95000, pila = 0.8 })) L.fichas[3].kit = { { radio = { twoWay = true, on = true, ch = 90000, range = 100, batteryPowered = true, battery = true, power = 1 } } }
+    v, g = ver() igual(g[1], nil) igual(v.oyen, 1) igual(g[2].estado, "otroCanal") igual(g[2].arreglo, "canal") igual(g[3].estado, "fuera")
+    igual(LN.Canal.pedir("radio", { que = "canal" }).ok, true) igual(L.canal, 90000)
+    -- Pila: la suya, la tuya o ninguna. La gastada no se pierde.
+    local w = J.walkie({ canal = 90000, pila = 0 }) lleva(2).t[1] = w v, g = ver() igual(g[2].estado, "sinPila") igual(LN.Canal.pedir("radio", { que = "pila", id = 2 }).ok, false)
+    J.jugador:getInventory():AddItem(J.pila(0.9)) igual(LN.Canal.pedir("radio", { que = "pila", id = 2 }).ok, true) igual(w.d.pila, 0.9) igual(#lleva(2).t, 2, "guarda la gastada") igual(LN.Canal.pedir("radio", { que = "pila", id = 3 }).texto, "Acércate más")
+    w.d.apagado = true v, g = ver() igual(g[2].arreglo, "encender") LN.Radio.repasar(J.jugador) igual(w.d.apagado, false, "la enciende por su cuenta") w.d.pila = 0.05 v, g = ver() igual(g[2].pila, 5) lleva(2):AddItem(J.pila(1)) LN.Radio.repasar(J.jugador) igual(w.d.pila, 1)
+    -- Con linterna y la radio sin pila, del almacén toma la pila y no otra linterna.
+    LN.Luz.empezar() lleva(2):AddItem(J.linterna(1)) w.d.pila = 0 local caja, nueva = J.bolsa("crate"), J.pila(1) caja:AddItem(J.linterna(1)) caja:AddItem(nueva)
+    igual(L.Storage.needs(L.Bodies.byId[2]).lnLuz, 1) local toma = L.Storage.resupplyPicks(L.Bodies.byId[2], caja, { lnLuz = 1 }) igual(#toma, 1) igual(toma[1], nueva) w.d.pila = 1 igual(L.Storage.needs(L.Bodies.byId[2]), nil)
+    LN.Config.fijar("RadioSola", false) w.d.apagado = true LN.Radio.repasar(J.jugador) igual(w.d.apagado, true) LN.Config.fijar("RadioSola", true)
+    J.conRadio(nil) L.canal = nil
+end)
+
+prueba("radio: la emisora de la base y la mesa de Knox", function()
+    base() LN.Radio.empezar() local mia = J.walkie({ canal = 90000, pila = 1, alcance = 5000 }) J.conRadio(mia)
+    local aparato = J.emisora({ enchufe = true, luz = true, apagado = true, canal = 70000, alcance = 7500 }) L.objetos = { ["6,6"] = { J.emisora({ unaVia = true }), aparato } }
+    L.eachSquare = function(_, f) for x = 0, 10 do for y = 0, 10 do if f(J.casilla(x, y)) then return end end end end
+    local function e() LN.Radio.repasar(J.jugador) return LN.Canal.pedir("vistazo").radio.emisora end
+    local v = e() igual(v.hay, true) igual(v.lista, false) igual(v.corriente, true) igual(L.Radio.companionRadio(1), nil)
+    aparato.d.apagado = false igual(e().lista, true) local r = L.Radio.companionRadio(1) igual(r.channel, 90000, "en tu canal") igual(r.range, 7500) igual(L.Radio.companionRadio(3), nil, "fuera de la base no")
+    L.canal = 80000 igual(L.Radio.companionRadio(1).channel, 80000, "o en el del grupo") L.canal = nil L.fichas[1].role = "survivor" igual(L.Radio.companionRadio(1), nil, "los ajenos no") L.fichas[1].role = "companion"
+    aparato.d.luz = false igual(e().lista, false) igual(L.Radio.companionRadio(1), nil) L.objetos = nil igual(e().hay, false)
+    igual(LN.Canal.pedir("vistazo").radio.mando, nil) knox() J.mensajes = 3 local m = LN.Canal.pedir("vistazo").radio.mando igual(m.mensajes, 3) igual(m.puede, true) igual(L.Radio.companionRadio(4).range, 7500, "junto a la mesa")
+    J.llamadas = {} igual(LN.Canal.pedir("radio", { que = "mando" }).ok, true) igual(llamadas("mando")[1][3], true) J.conRadio(nil) igual(LN.Canal.pedir("radio", { que = "mando" }).ok, false) FactionWar, J.mensajes = nil, nil
+    fueraBase()
+end)
+
+prueba("avisos: sin repetir y con historial", function()
+    grupo() J.hora = 100 J.llamadas = {} for _ = 1, 3 do LN.Puente.anunciar("hola") end igual(#llamadas("halo"), 1)
+    LN.Puente.anunciar("peligro", true) LN.Puente.anunciar("peligro", true) igual(#llamadas("halo"), 3) local a = LN.Avisos.ver() igual(a[1].texto, "peligro") igual(a[1].n, 2) igual(a[2].n, 3)
+    J.hora = 104 LN.Puente.anunciar("hola") igual(#llamadas("halo"), 4, "pasadas las horas, si") LN.Config.fijar("AvisosRepetir", 0) LN.Puente.anunciar("hola") igual(#llamadas("halo"), 5)
+    for i = 1, 30 do LN.Puente.anunciar("n" .. i) end igual(#LN.Avisos.ver(), 6) igual(#LN.Estado.datos().avisos, 20) LN.Config.fijar("AvisosRepetir", 3) J.hora = nil
+end)
+
+prueba("camas: por turnos y en pareja", function()
+    base() L.fichas[1].shift, L.camas = "night", { { key = "a", sleeps = 1, ids = { 2 } } }
+    igual(LN.Puente.repartirCamas(true), 1) igual(#L.camas[1].ids, 2, "el de noche usa la del de dia") igual(#LN.Puente.sinCama(), #L.grupo - 2, "nadie mas cabe")
+    L.fichas[1].shift = nil LN.Puente.repartirCamas(true) igual(#L.camas[1].ids, 1, "si cambia el turno se separan")
+    LN.Config.fijar("CamasCompartidas", false) L.camas[1].ids, L.fichas[1].shift = { 2 }, "night" igual(LN.Puente.repartirCamas(true), 0) LN.Config.fijar("CamasCompartidas", true) L.fichas[1].shift = nil
+    L.fichas[1].partner, L.fichas[2].partner, L.camas = 2, 1, { { key = "a", sleeps = 1, ids = { 1 } }, { key = "b", sleeps = 2, ids = { 2 } } } LN.Puente.repartirCamas(true) igual(L.Beds.bedOf(1), "b") igual(L.Beds.bedOf(2), "b")
+    L.camas = { { key = "a", sleeps = 1, ids = { 1 } }, { key = "c", sleeps = 1, ids = { 2 } }, { key = "d", sleeps = 2, ids = {} } } LN.Puente.repartirCamas(true) igual(L.Beds.bedOf(1), "d") igual(L.Beds.bedOf(2), "d") fueraBase()
+end)
+
+prueba("almacen: se desecha lo roto y lo que pasa del tope", function()
+    base() local ropa = J.mueble("wardrobe", 3, 0, 99) for i = 1, 12 do ropa.c:AddItem(J.cosa("Base.Camisa", "clothing", 0.1, { es = "Clothing", estado = i })) end
+    local rota, buena, suya = J.cosa("Base.Axe", "weapon", 0.1, { es = "HandWeapon", estado = 0 }), J.cosa("Base.Axe", "weapon", 0.1, { es = "HandWeapon" }), J.cosa("Base.Axe", "weapon", 0.1, { es = "HandWeapon", estado = 0, favorito = true })
+    for _, it in ipairs({ rota, buena, suya }) do ropa.c:AddItem(it) end J.deposito(L, { ropa }) LN.Almacen.empezar() L.basura = L.basura or {}
+    local function mira() LN.Puente.contarBotellas(10, LN.Config.valor("DesecharResto") and { ropa = LN.Config.valor("TopeRopa"), armas = LN.Config.valor("TopeArmas") } or nil) local n = 0 for _, it in ipairs(ropa.c.t) do if L.Auto.isTrashItem(it) then n = n + 1 end end return n end
+    igual(mira(), 3) igual(L.Auto.isTrashItem(ropa.c.t[1]), true, "la peor") igual(L.Auto.isTrashItem(ropa.c.t[12]), false) igual(L.Auto.isTrashItem(rota), true) igual(L.Auto.isTrashItem(suya), false, "la favorita se queda") igual(L.Auto.isTrashItem(buena), false)
+    LN.Config.fijar("TopeRopa", 0) igual(mira(), 1) LN.Config.fijar("DesecharResto", false) igual(mira(), 0) LN.Config.fijar("DesecharResto", true) LN.Config.fijar("TopeRopa", 10) fueraBase()
 end)
 
 prueba("grupos guardados", function()
@@ -1727,7 +1792,7 @@ prueba("panel: secciones, ajustes y tamano", function()
     local p = LN.Panel.instancia
     local antes = #p.listaOrdenes.dataSource
     clic(filaCon(p.listaOrdenes, "Moverse y descansar")) assert(#p.listaOrdenes.dataSource < antes)
-    clic(boton(p, "ajustes")) igual(p.pagina.id, "ajustes") igual(p.lista.visible, false) p:setHeight(3600) J.pintar(p)
+    clic(boton(p, "ajustes")) igual(p.pagina.id, "ajustes") igual(p.lista.visible, false) p:setHeight(4200) J.pintar(p)
     local f = filaCon(p.listaOrdenes, "Opacidad del panel")
     clic(f, f.width - 10) igual(LN.Config.valor("Opacidad"), 95) J.pintar(p)
     clic(filaCon(p.listaOrdenes, "Que conteste solo uno")) igual(LN.Config.valor("UnaVoz"), false)
@@ -1769,10 +1834,11 @@ prueba("panel: pagina de la base", function()
             if d.dibujar == U.seccion or d.dibujar == U.titulo then dentro = true igual(d.nivel, 0) else igual(d.nivel > 0, dentro, "lo que va tras una cabecera se sangra: " .. b.pagina.id) end
         end
     end
-    clic(boton(p, "base")) J.pintar(p)
+    p.cerradas.radio = true clic(boton(p, "base")) J.pintar(p)
     clic(filaCon(p.listaOrdenes, "Asignar a la base")) igual(LN.Base.asignada(1), true)
     local f = filaCon(p.listaOrdenes, "Comida") clic(f, f.width - 10) igual(LN.Estado.datos().base.reservas.comida, 1)
     clic(filaCon(p.listaOrdenes, "Trabajo automático")) igual(L.automatico, true)
+    p:irA("equipo") f = filaCon(p.tabla, "Radio") clic(f, f.width - 10) igual(p.pagina.id, "base") igual(p.cerradas.radio, nil) clic(filaCon(p.listaOrdenes, "Tu radio")) p.cerradas.avisos = nil p.cerradas.radio = true p:actualizar() J.pintar(p)
     J.coche(7, 10) J.alarma() p:actualizar() J.pintar(p) clic(filaCon(p.listaOrdenes, "Van: 0 objetos")) igual(LN.Canal.pedir("base").coches[1].marcado, false)
     clic(filaCon(p.listaOrdenes, "Terminar la alarma de la base")) igual(L.datos.losAutoRally, nil)
     L.fichas[2].order = { kind = "follow" } p:actualizar() clic(filaCon(p.listaOrdenes, "Beto Perez")) igual(L.fichas[2].order.kind, "chores", "con un clic se pone a trabajar")
@@ -1958,7 +2024,14 @@ if arg[5] then
             J.objetos["Base.SutureNeedle"] = { "medical", "FirstAid", "Aguja" }
             LN.Pedidos.repasar(J.jugador) LN.Pedidos.buscar("aguja") LN.Almacen.repasar(J.jugador)
         end
-        p:irA("base") if arg[7] then p.cerradas = { trabajo = true, peligro = true, lugarguardia = true, falta = arg[7] == "lugares" } p:actualizar() end
+        if arg[7] == "radio" then
+            J.hora = 100 J.conRadio(J.walkie({ canal = 98600, pila = 0.8 })) L.canal = 91200
+            LN.Puente.anunciar("Beto trae 6 cosas") LN.Puente.anunciar("Ana cocinó 4 raciones: están en la mesa") LN.Puente.anunciar("Ana cocinó 4 raciones: están en la mesa") J.hora = 102 LN.Puente.anunciar("Faltan camas para 2 personas")
+            L.Bodies.byId[1]:getInventory():AddItem(J.walkie({ canal = 98600, pila = 0.6 })) L.Bodies.byId[2]:getInventory():AddItem(J.walkie({ canal = 98600, pila = 0 }))
+            LN.Estado.datos().radio.emisora = { lista = false, corriente = true, x = 1, y = 1, z = 0, canal = 98600, alcance = 7500 } LN.Radio.empezar()
+            knox() J.mensajes = 3 p.mensaje = nil
+        end
+        p:irA("base") if arg[7] then p.cerradas = { trabajo = true, peligro = true, lugarguardia = true, falta = arg[7] ~= "comida", lugares = arg[7] == "radio", coches = arg[7] == "radio", reservas = arg[7] == "radio", turnos = true, radio = arg[7] ~= "radio" } p:actualizar() end
     end
     if arg[6] == "ayuda" then p.temas = { panel = true, conducta = true } p:irA("ayuda") end
     if arg[6] == "misiones" then

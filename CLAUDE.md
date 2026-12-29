@@ -37,16 +37,16 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
-                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos,
+                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio,
                        LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteLuz, LN_PuenteGuardia, LN_PuenteAvanzado, LN_PuenteCarros, LN_PuenteInventario, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
                        LN_Busqueda (lista)   LN_Salidas (quién está fuera y qué lleva)   LN_Base (reservas)
                        LN_Refugio (horda y helicóptero)   LN_Lugares (quema, guardia, aparcamiento, mesas y refugio)   LN_Luz (la noche)   LN_Guardia (turnos)
                        LN_Misiones (zona, peligro y grupos)   LN_Viajes (coche de un viaje)   LN_Vehiculos (de quién es cada uno)   LN_Regresos (volver en coche)   LN_Carros (quién lleva uno)
-                       LN_Almacen (sitio, basura, camas, agua y qué falta en la base)   LN_Pedidos (qué cura le falta a cada herido)
+                       LN_Almacen (sitio, basura, camas, agua y qué falta en la base)   LN_Pedidos (qué cura le falta a cada herido)   LN_Radio (diagnóstico y emisora)   LN_Avisos (historial)
   client/LosNuestros/  LN_Tema   LN_Componentes   LN_Panel (páginas)   LN_Filas (comunes)
-                       LN_FilasEquipo (tabla: primera página)   LN_FilasComunidad   LN_FilasBusqueda   LN_FilasBase   LN_FilasMisiones   LN_FilasInventario   LN_FilasAjustes
+                       LN_FilasEquipo (tabla: primera página)   LN_FilasComunidad   LN_FilasBusqueda   LN_FilasBase   LN_FilasRadio   LN_FilasMisiones   LN_FilasInventario   LN_FilasAjustes
                        LN_FilasGuia (página Ayuda: temas y primeros pasos, como datos)
                        LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)   LN_MenuSuelo (clic derecho)
                        LN_VentanaTrato   LN_Pestana (riesgo, en un borde)   LN_Marcas (iconos sobre ellos)
@@ -107,6 +107,12 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   `contains` que pone la comida sobre el mueble. `LOS_Placed` evita que la ordenen; `lnServido` es la hora. Las casillas con
   platos se guardan en `despensa.mesas`: no se recorre la base para buscarlas.
 - **Pedidos.** `callarPedidos` tapa `Trade.shortOf` solo mientras corre `Mind.step`; al comerciar cuenta como siempre.
+- **Radio.** Todo contacto de LOS y Enhanced pasa por `Radio.companionRadio(id)`: se envuelve para que quien está en la base
+  o junto a una mesa de Knox tenga la emisora, en el canal del grupo. No se enciende la emisora sola: hace ruido.
+- **Avisos.** `Puente.anunciar(texto, siempre)` pasa por `LN_Avisos`; `siempre` es solo para el peligro.
+- **Sobrantes.** `contarBotellas` marca en `sobran` lo que `Auto.isTrashItem` dará por basura. Va al cubo, nunca se borra.
+- **Camas.** LOS no admite más gente que plazas: para los turnos se escribe en `playerFaction().beds[clave].ids`, y `separar` lo
+  deshace si dejan de ser opuestos.
 - **Capturas.** `tools/captura.py` no ejecuta las pruebas, así que la escena de `prueba.lua` prepara todo lo que enseña.
 - **Almacén.** Enhanced ordena bien (`BaseSort`), pero al guardar equipo o cargas acaba en cualquier contenedor con hueco. Sus tareas
   de equipo son locales: `prepararEquipo` borra `GearBarricade._intervalAdded` antes de OnGameStart para que las registre otra
@@ -215,6 +221,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.9.0 | Cada cosa en su sitio, basura, camas repartidas y qué falta en la base |
 | 1.10.0 | Una sola tabla de prioridades, inventario, árbol, ventana plegable y panel rápido translúcido |
 | 1.11.0 | Comida servida en la mesa, compostador y medicina pedida por su nombre |
+| 1.12.0 | Radio diagnosticada, emisora de la base, avisos con historial, sobrantes y camas compartidas |
 | 1.13.0 | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

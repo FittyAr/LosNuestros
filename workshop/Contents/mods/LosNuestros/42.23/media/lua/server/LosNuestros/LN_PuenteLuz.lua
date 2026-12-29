@@ -66,8 +66,9 @@ end
 
 -- Lo que le sirve de un contenedor: una linterna con carga o, si ya tiene una apagada, una pila.
 local function deAqui(npc, c)
-    local it = c:getFirstEvalRecurse(sirve)
-    if not it and npc:getInventory():getFirstEvalRecurse(linterna) then it = c:getFirstEvalRecurse(pila) end
+    -- Quien ya ve viene por la pila de su radio.
+    local it = Puente.linterna(los().idOf(npc)) ~= "lista" and c:getFirstEvalRecurse(sirve) or nil
+    if not it and (npc:getInventory():getFirstEvalRecurse(linterna) or Puente.radioSinPila(los().idOf(npc))) then it = c:getFirstEvalRecurse(pila) end
     if it and npc:getInventory():hasRoomFor(npc, it) and it:getUnequippedWeight() <= los().Storage.carryRoom(npc) then return it end
     return nil
 end
@@ -98,7 +99,7 @@ function Puente.repartirLinternas(quiere)
     local needs, picks, source = St.needs, St.resupplyPicks, St.resupplySource
     local function falta(npc)
         local id = L.idOf(npc)
-        return id ~= nil and Puente.esNuestro(id) and quiere() and Puente.linterna(id) ~= "lista"
+        return id ~= nil and Puente.esNuestro(id) and (quiere() and Puente.linterna(id) ~= "lista" or LN.Config.valor("RadioSola") and Puente.radioSinPila(id))
     end
     St.needs = function(npc)
         local t = needs(npc)

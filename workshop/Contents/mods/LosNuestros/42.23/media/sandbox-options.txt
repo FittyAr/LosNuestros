@@ -93,6 +93,12 @@ option LosNuestros.UsarPodrida
     page = LosNuestros, translation = LosNuestros_UsarPodrida,
 }
 
+option LosNuestros.VaciarCoches
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_VaciarCoches,
+}
+
 option LosNuestros.LimpiarSuciedad
 {
     type = boolean, default = true,
@@ -109,6 +115,12 @@ option LosNuestros.RolAlTrabajo
 {
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_RolAlTrabajo,
+}
+
+option LosNuestros.RadioSola
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_RadioSola,
 }
 
 option LosNuestros.ReservasAuto
@@ -286,6 +298,12 @@ option LosNuestros.Refresco
     page = LosNuestros, translation = LosNuestros_Refresco,
 }
 
+option LosNuestros.AvisosRepetir
+{
+    type = integer, min = 0, max = 24, default = 3,
+    page = LosNuestros, translation = LosNuestros_AvisosRepetir,
+}
+
 option LosNuestros.AvisarDependencias
 {
     type = boolean, default = true,
@@ -322,12 +340,6 @@ option LosNuestros.CalmaRefugio
 {
     type = integer, min = 10, max = 120, default = 30,
     page = LosNuestros, translation = LosNuestros_CalmaRefugio,
-}
-
-option LosNuestros.VaciarCoches
-{
-    type = boolean, default = true,
-    page = LosNuestros, translation = LosNuestros_VaciarCoches,
 }
 
 option LosNuestros.Microondas
@@ -389,6 +401,12 @@ option LosNuestros.ServidaHoras
 {
     type = integer, min = 1, max = 24, default = 6,
     page = LosNuestros, translation = LosNuestros_ServidaHoras,
+}
+
+option LosNuestros.ComerJuntos
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_ComerJuntos,
 }
 
 option LosNuestros.CaducaDias
@@ -469,10 +487,34 @@ option LosNuestros.BasuraSola
     page = LosNuestros, translation = LosNuestros_BasuraSola,
 }
 
+option LosNuestros.DesecharResto
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_DesecharResto,
+}
+
+option LosNuestros.TopeRopa
+{
+    type = integer, min = 0, max = 40, default = 10,
+    page = LosNuestros, translation = LosNuestros_TopeRopa,
+}
+
+option LosNuestros.TopeArmas
+{
+    type = integer, min = 0, max = 40, default = 10,
+    page = LosNuestros, translation = LosNuestros_TopeArmas,
+}
+
 option LosNuestros.CamasSolas
 {
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_CamasSolas,
+}
+
+option LosNuestros.CamasCompartidas
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_CamasCompartidas,
 }
 
 option LosNuestros.AvisarCama

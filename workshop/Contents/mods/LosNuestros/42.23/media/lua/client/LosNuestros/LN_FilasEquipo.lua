@@ -272,6 +272,16 @@ function Filas.linternas(v)
     }
 end
 
+--- Cuántos te oyen por radio y, si hay, los mensajes de Knox Dominion. El detalle está en «Base».
+local function lineaRadio(t, r, h)
+    local n = r.mando and r.mando.mensajes or 0
+    local mal = r.mia.falta and "Radio_Sin" or n > 0 and "Radio_OyenMensajes" or "Radio_Oyen"
+    t[#t + 1] = {
+        dibujar = Comun.detalle, parte = 0.35, icono = "radio", color = r.mia.falta and C.mal or (n > 0 or r.oyen < r.total) and C.regular or C.bien, nombre = LN.T("Radio_Titulo"),
+        detalle = LN.T(mal, tostring(r.oyen), tostring(r.total), tostring(n)), ayuda = LN.T("Radio_Ver_ayuda"), boton = LN.T("Radio_Ver"), pulsar = h.radio,
+    }
+end
+
 --- Estado de la cocina en una frase, con lo que se usa si está lista.
 function Filas.cocina(v)
     local s = LN.T("Cocina_" .. v.cocina)
@@ -279,7 +289,7 @@ function Filas.cocina(v)
 end
 
 --- r: respuesta de "equipo". v: respuesta de "vistazo".
--- h: { ordenar(orden, ids), nivelar(orden, ids), inventario(id), abrir(ids), repartir(), actualizar(), irA(pagina) }.
+-- h: { ordenar(orden, ids), nivelar(orden, ids), inventario(id), abrir(ids), repartir(), actualizar(), irA(pagina), radio() }.
 function Filas.crear(r, v, h)
     local t, gente = {}, r.integrantes
     if #gente == 0 then
@@ -306,12 +316,12 @@ function Filas.crear(r, v, h)
         }, h)
     end
     t[#t + 1] = { dibujar = Comun.accion, icono = "repartir", nombre = LN.T("Equipo_Repartir"), ayuda = LN.T("Equipo_Repartir_ayuda"), pulsar = h.repartir }
-    if not v.base then
-        t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Base_SinBase") }
-        return t
+    if not v.base then t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Base_SinBase") } end
+    if v.base then estadoBase(t, v) end
+    if v.radio then lineaRadio(t, v.radio, h) end
+    if v.base then
+        if not peligro.motivo then Comun.boton(t, "refugio", "Refugio_Pedir", "refugio", h.actualizar) end
     end
-    estadoBase(t, v)
-    if not peligro.motivo then Comun.boton(t, "refugio", "Refugio_Pedir", "refugio", h.actualizar) end
     return t
 end
 

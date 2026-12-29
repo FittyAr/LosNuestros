@@ -28,7 +28,7 @@ local PAGINAS = {
     { id = "equipo", icono = "integrantes", sola = true, tabla = true, filas = function(p, r)
         return UI.FilasEquipo.crear(r, LN.Canal.pedir("vistazo"), {
             ordenar = function(orden, ids) p:ordenar(orden, { ok = true }, ids) end, actualizar = function() p:actualizar() end, irA = function(pagina) p:irA(pagina) end,
-            nivelar = function(orden, ids) p:nivelar(orden, ids) end, repartir = function() p:repartir() end, inventario = function(id) p:inventario(id) end,
+            nivelar = function(orden, ids) p:nivelar(orden, ids) end, radio = function() p.cerradas.radio = nil p:irA("base") end, repartir = function() p:repartir() end, inventario = function(id) p:inventario(id) end,
             abrir = function(ids)
                 p:irA("ordenes")
                 p:elegirA(ids)
@@ -89,7 +89,7 @@ function Panel:new()
     o.elegidos = nil
     o.abiertas = { mover = true, buscar = true }
     o.temas = { panel = true }
-    o.cerradas = { turnos = true }
+    o.cerradas = { turnos = true, avisos = true }
     o.integrantes, o.ordenes = {}, {}
     o.proxima = 0
     return o

@@ -549,6 +549,7 @@ function J.mods()
     end
     J.almacenes(L)
     J.mesas(L)
+    J.radios(L)
     J.llamadas = {}
     return L
 end

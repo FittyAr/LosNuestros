@@ -7,6 +7,7 @@ require "LosNuestros/LN_FilasComunidad"
 require "LosNuestros/LN_FilasAjustes"
 require "LosNuestros/LN_FilasEquipo"
 require "LosNuestros/LN_MenuSuelo"
+require "LosNuestros/LN_FilasRadio"
 
 local C = LN.Tema.COLOR
 local Comun, Busqueda, Comunidad = LN.UI.Filas, LN.UI.FilasBusqueda, LN.UI.FilasComunidad
@@ -42,19 +43,13 @@ local SECCION = {}
 -- Lo que falta: icono de cada línea. Las que tienen solución la aplican con un clic; el resto dice qué hacer.
 local FALTA = { agua = "agua", camas = "sincama", camaslibres = "cama", sitio = "almacen", cubo = "basura", cubolleno = "basura", fuera = "ordenar", cura = "catmedicina", curapedida = "catmedicina", compost = "podrida" }
 
-local function pedirYDecir(pedido, d, h)
-    local r = LN.Canal.pedir(pedido, d)
-    if r then h.decir(r.texto, r.ok and C.bien or C.regular) end
-    h.actualizar()
-end
-
 function SECCION.falta(t, datos, _, h)
     local o = datos.orden
     for _, x in ipairs(o.faltas) do
         t[#t + 1] = {
             dibujar = Comun.detalle, parte = 0.68, icono = FALTA[x.id], color = x.nivel == "mal" and C.mal or C.regular, nombre = LN.T("Falta_" .. x.id, x.dato or ""),
             boton = LN.T((x.puede or x.id == "curapedida") and "Falta_" .. x.id .. "_boton" or "Falta_Como"), ayuda = LN.T("Falta_" .. x.id .. "_ayuda", x.quienes or ""),
-            pulsar = x.id == "curapedida" and function() h.irA("busqueda") end or function() pedirYDecir("resolver", { id = x.id, cual = x.cual }, h) end,
+            pulsar = x.id == "curapedida" and function() h.irA("busqueda") end or function() Comun.pedirYDecir("resolver", { id = x.id, cual = x.cual }, h) end,
         }
     end
     if #o.faltas == 0 then t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T(o.mirado and "Falta_Nada" or "Falta_SinMirar") } end
@@ -66,7 +61,7 @@ function SECCION.falta(t, datos, _, h)
     end
     t[#t + 1] = {
         dibujar = Comun.accion, icono = "ordenar", nombre = LN.T("Almacen_Reordenar"), ayuda = LN.T("Almacen_Reordenar_ayuda"),
-        pulsar = function() pedirYDecir("reordenar", nil, h) end,
+        pulsar = function() Comun.pedirYDecir("reordenar", nil, h) end,
     }
     for _, p in ipairs(o.puestas) do
         t[#t + 1] = {
@@ -230,11 +225,15 @@ function SECCION.reservas(t, datos, _, h)
     for _, x in ipairs(datos.reservas) do t[#t + 1] = reserva(x, datos.contado, h.actualizar) end
 end
 
+function SECCION.radio(t, datos, _, h) if datos.radio then LN.UI.FilasRadio.radio(t, datos.radio, h) end end
+function SECCION.avisos(t, datos) LN.UI.FilasRadio.avisos(t, datos.avisos) end
+
 local ORDEN = {
-    { id = "falta", icono = "falta", texto = "Falta_Titulo", base = true },
+    { id = "falta", icono = "falta", texto = "Falta_Titulo", base = true }, { id = "radio", icono = "radio", texto = "Radio_Titulo" },
     { id = "trabajo", icono = "integrantes", texto = "Trabajo_Titulo", base = true }, { id = "peligro", icono = "horda", texto = "Grupo_Peligro", base = true },
     { id = "lugares", icono = "zona", texto = "Lugar_Titulo", base = true }, { id = "coches", icono = "maletero", texto = "CocheBase_Titulo", base = true },
     { id = "reservas", icono = "reserva", texto = "Reserva_Titulo" }, { id = "turnos", icono = "asignar", texto = "Seccion_asignacion" },
+    { id = "avisos", icono = "aviso", texto = "Avisos_Titulo" },
 }
 
 --- datos: respuesta de "base". r: respuesta de "panel" para la selección. cerradas: { [sección] = true }.

@@ -68,7 +68,7 @@ function Vigilancia.avisarAgotados(jugador)
         if c and c < REPUESTO then avisados[id] = nil
         elseif c and c >= AGOTADO and not p.duerme and not avisados[id] then
             avisados[id] = true
-            LN.Puente.anunciar(LN.T("Agotado_Aviso", LN.Puente.nombre(id)))
+            LN.Puente.anunciar(LN.T("Agotado_Aviso", LN.Puente.nombre(id)), true)
         end
     end
 end

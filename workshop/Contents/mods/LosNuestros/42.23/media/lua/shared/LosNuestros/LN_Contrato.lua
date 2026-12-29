@@ -38,7 +38,7 @@ LN.CONTRATO = {
         "Auto.BaseSort.invalidate", "Auto.registerInterval", "Auto.Trunk.step", "Auto.Trunk.checkAuto",
     },
     basura = { "Auto.isTrashItem", "Auto.setTrashItemType", "Storage.markOf", "Storage.mark", "Storage.isPrivate", "Storage.base", "eachSquare", "Auto.hasBase" },
-    camas = { "Beds.scan", "Beds.fill", "Beds.sleepers", "Beds.isSickBed", "Beds.bedOf", "Records.get", "Auto.hasBase" },
+    camas = { "Beds.scan", "Beds.fill", "Beds.sleepers", "Beds.isSickBed", "Beds.bedOf", "Beds.assign", "Beds.unassign", "Orders.playerFaction", "Records.get", "Auto.hasBase" },
     mesa = {
         "Cook.step", "Objectives.resupply", "Objectives.walkTo", "Needs.isHungry", "Needs.readyFood", "Needs.foodProblem", "Needs.trivial", "Take.fromFloor",
         "Behaviours.add", "Brain.standUp", "Scavenge.standingSquare", "Storage.inBase", "Storage.placeFor", "Storage.typeOf", "Compost.list", "Compost.placeFor",
@@ -46,6 +46,10 @@ LN.CONTRATO = {
     },
     pedidos = {
         "Mind.step", "Trade.shortOf", "SelfCare.kit", "Storage.resupplySource", "sayRaw", "Auto.hasBase", "Auto.isNearBase",
+    },
+    radios = {
+        "Radio.companionRadio", "Radio.carriedRadio", "Radio.playerRadio", "Radio.groupChannel", "Radio.setGroupChannel", "Records.kitFind", "Records.get",
+        "Storage.inBase", "Storage.base", "eachSquare",
     },
     congelar = { "Storage.coldPlaces", "Storage.containers", "Cook.fetchSkip", "Cook.thawBatch", "Auto.getPriority", "Brain.calm", "Sleep.wants" },
     guardias = { "Sleep.wants", "Sleep.wake", "Auto.Jobs.release", "Auto.isNearBase", "Orders.of", "isDark" },
@@ -126,7 +130,7 @@ LN.CONTRATO = {
 -- Knox Dominion es opcional: sin alguna de estas funciones, el mod sigue como si no estuviera.
 LN.CONTRATO_KNOX = {
     "FactionWar.on", "FactionWar.state", "FactionWar.zoneAt", "FactionWar.zone", "FactionWar.zoneName", "FactionWar.ownerOf", "FactionWar.ownerName",
-    "FactionWar.isRebel", "FactionWar.hostileToPlayer", "FactionWar.releasePerson",
+    "FactionWar.isRebel", "FactionWar.hostileToPlayer", "FactionWar.releasePerson", "FactionWar.unread", "FactionWar.openRadio",
 }
 
 -- Aftermath también: la basura que reparte por el mundo.

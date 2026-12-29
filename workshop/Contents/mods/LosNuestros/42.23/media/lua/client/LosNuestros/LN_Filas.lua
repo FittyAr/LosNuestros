@@ -58,6 +58,13 @@ function Filas.base(f, d, encima)
     return m + lado + Tema.margen, (f.height - Tema.FH) / 2
 end
 
+--- Pide algo que responde { ok, texto }, lo dice en el pie y rehace la página. h: { decir, actualizar }.
+function Filas.pedirYDecir(pedido, d, h)
+    local r = LN.Canal.pedir(pedido, d)
+    if r then h.decir(r.texto, r.ok and C.bien or C.regular) end
+    h.actualizar()
+end
+
 function Filas.titulo(f, d)
     local y = f.height - Tema.FH - 4
     Tema.dibujarIcono(f, d.icono, Tema.margen, y - (Tema.icono - Tema.FH) / 2, Tema.icono, C.acento)
