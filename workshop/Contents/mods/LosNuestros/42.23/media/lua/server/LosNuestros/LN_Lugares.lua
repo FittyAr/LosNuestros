@@ -1,5 +1,5 @@
--- Sitios de la base que elige el jugador: puntos de quema para los cuerpos, puestos de guardia
--- y dónde refugiarse.
+-- Sitios de la base que elige el jugador: puntos de quema para los cuerpos, puestos de guardia,
+-- aparcamientos y dónde refugiarse.
 
 require "LosNuestros/LN_Estado"
 require "LosNuestros/LN_PuenteLugares"
@@ -11,10 +11,13 @@ local MAXIMO = 5
 local JUNTOS = 6 -- Dos puntos más cerca que esto serían la misma pila.
 local PUESTOS, PEGADOS, FUERA = 6, 3, 20 -- Puestos de guardia: cuántos, separación y lejanía de la base.
 
+local PLAZAS, ANCHO, CERCA_BASE = 5, 3, 60 -- Aparcamientos: cuántos, separación y lejanía de la base.
+
 local function datos() return LN.Estado.datos().lugares end
 
 function Lugares.quema() return datos().quema end
 function Lugares.guardia() return datos().guardia end
+function Lugares.aparcar() return datos().aparcar end
 
 local function aplicar() return LN.Puente.fijarQuema(datos().quema[1]) end
 
@@ -33,6 +36,16 @@ local function ponerGuardia(p)
     return { ok = true, motivo = LN.Puente.iluminado(p) == false and "puestoOscuro" or nil }
 end
 
+local function ponerAparcar(p)
+    local t = datos().aparcar
+    if not LN.Puente.tiene("aparcar") then return { ok = false, motivo = "noDisponible" } end
+    if #t >= PLAZAS then return { ok = false, motivo = "muchosAparcamientos" } end
+    for _, q in ipairs(t) do if IsoUtils.DistanceTo(p.x, p.y, q.x, q.y) < ANCHO then return { ok = false, motivo = "aparcamientoCerca" } end end
+    if not LN.Puente.cercaDeBase(p, CERCA_BASE) then return { ok = false, motivo = "fueraBase" } end
+    t[#t + 1] = p
+    return { ok = true }
+end
+
 --- Añade un punto en d.x, d.y, d.z o, sin ellos, donde está el jugador. Devuelve { ok, motivo }.
 function Lugares.poner(jugador, d)
     local p = aqui(jugador, d)
@@ -41,6 +54,7 @@ function Lugares.poner(jugador, d)
         return { ok = true }
     end
     if d.cual == "guardia" then return ponerGuardia(p) end
+    if d.cual == "aparcar" then return ponerAparcar(p) end
     if d.cual ~= "quema" or not LN.Puente.tiene("quema") then return { ok = false, motivo = "noDisponible" } end
     local t = datos().quema
     if #t >= MAXIMO then return { ok = false, motivo = "muchosPuntos" } end
@@ -51,13 +65,13 @@ function Lugares.poner(jugador, d)
     return { ok = true, motivo = fallo and "quema" .. fallo or nil }
 end
 
---- Quita un punto de quema o un puesto de guardia por su número, o el refugio. Sin puntos, vuelve a elegir LOS.
+--- Quita un punto de quema, un puesto de guardia o un aparcamiento por su número, o el refugio. Sin puntos, vuelve a elegir LOS.
 function Lugares.quitar(d)
     if d.cual == "refugio" then
         datos().refugio = nil
         return true
     end
-    if d.cual == "guardia" then return table.remove(datos().guardia, d.n) ~= nil end
+    if d.cual == "guardia" or d.cual == "aparcar" then return table.remove(datos()[d.cual], d.n) ~= nil end
     if d.cual ~= "quema" or not datos().quema[d.n] then return false end
     table.remove(datos().quema, d.n)
     return aplicar()
@@ -65,11 +79,12 @@ end
 
 local function distancia(jugador, p) return math.floor(IsoUtils.DistanceTo(jugador:getX(), jugador:getY(), p.x + 0.5, p.y + 0.5) + 0.5) end
 
---- Lo que hay en una casilla, para el menú del suelo: { quema = número, guardia = número, refugio, despensas }.
+--- Lo que hay en una casilla, para el menú del suelo: { quema, guardia y aparcar = número, refugio, despensas }.
 function Lugares.en(d)
     local t, r = {}, datos().refugio
     for i, p in ipairs(datos().quema) do if IsoUtils.DistanceTo(d.x, d.y, p.x, p.y) < JUNTOS then t.quema = i end end
     for i, p in ipairs(datos().guardia) do if IsoUtils.DistanceTo(d.x, d.y, p.x, p.y) < PEGADOS then t.guardia = i end end
+    for i, p in ipairs(datos().aparcar) do if IsoUtils.DistanceTo(d.x, d.y, p.x, p.y) < ANCHO then t.aparcar = i end end
     t.despensas = LN.Puente.despensasEn(d.x, d.y, d.z)
     t.refugio = r ~= nil and IsoUtils.DistanceTo(d.x, d.y, r.x, r.y) < 2
     return t
@@ -77,8 +92,9 @@ end
 
 --- Para la interfaz.
 function Lugares.ver(jugador)
-    local t, d = { quema = {}, guardia = {}, zonas = LN.Puente.zonasOscuras(jugador) }, datos()
+    local t, d = { quema = {}, guardia = {}, aparcar = {}, zonas = LN.Puente.zonasOscuras(jugador) }, datos()
     for i, p in ipairs(d.guardia) do t.guardia[i] = { distancia = distancia(jugador, p), quien = LN.Guardia.en(p), luz = LN.Puente.iluminado(p) } end
+    for i, p in ipairs(d.aparcar) do t.aparcar[i] = { distancia = distancia(jugador, p), x = p.x, y = p.y } end
     if d.refugio then t.refugio = { distancia = distancia(jugador, d.refugio) } end
     if not LN.Puente.tiene("quema") then return t end
     for i, p in ipairs(d.quema) do t.quema[i] = { distancia = distancia(jugador, p), cuerpos = LN.Puente.cuerposEn(p), fallo = LN.Puente.falloQuema(p) } end

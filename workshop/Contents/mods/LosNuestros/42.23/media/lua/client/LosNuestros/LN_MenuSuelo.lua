@@ -1,4 +1,4 @@
--- Clic derecho en el suelo o en un contenedor: guardias, puntos de quema, refugio y dónde se deja la comida
+-- Clic derecho en el suelo o en un contenedor: guardias, aparcamientos, puntos de quema, refugio y dónde se deja la comida
 -- hecha, sin pasar por el panel.
 
 require "LosNuestros/LN_Canal"
@@ -51,6 +51,8 @@ function Menu.llenar(jugador, menu, objetos, prueba)
     else sub:addOption(LN.T("Lugar_Poner_refugio"), { cual = "refugio", x = x, y = y, z = z }, elegir) end
     if que.guardia then sub:addOption(LN.T("Lugar_Quitar_guardia"), { cual = "guardia", n = que.guardia }, quitar)
     else sub:addOption(LN.T("Lugar_Poner_guardia"), { cual = "guardia", x = x, y = y, z = z }, elegir) end
+    if que.aparcar then sub:addOption(LN.T("Lugar_Quitar_aparcar"), { cual = "aparcar", n = que.aparcar }, quitar)
+    else sub:addOption(LN.T("Lugar_Poner_aparcar"), { cual = "aparcar", x = x, y = y, z = z }, elegir) end
 end
 
 Events.OnFillWorldObjectContextMenu.Add(function(...) LN.intentar("Menu del suelo", Menu.llenar, ...) end)

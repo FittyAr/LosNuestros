@@ -67,7 +67,7 @@ prueba("dependencias correctas", function()
     grupo()
     local lista, grave = LN.Dependencias.revisar()
     igual(grave, false)
-    for _, r in ipairs(lista) do igual(r.estado, r.id == "KnoxDominion" and "ausente" or "ok", r.id) end
+    for _, r in ipairs(lista) do igual(r.estado, (r.id == "KnoxDominion" or r.id == "RiotAftermath") and "ausente" or "ok", r.id) end
     igual(LN.Dependencias.juego().estado, "ok")
     J.version = "42.24.1 x" igual(LN.Dependencias.juego().estado, "nueva") J.version = nil
 end)
@@ -1069,7 +1069,7 @@ end)
 
 prueba("coche: si no hay manera, a pie", function()
     local v, s = enCoche({ 1, 2 }) paso() J.sentar(1, v, 0) paso(60000) igual(#llamadas("conduce"), 1, "no espera mas") igual(L.fichas[2].order.kind, "expedition") igual(L.Convoy.rideFor(2), nil)
-    J.finTrayecto(1, false, "gave up") igual(s.viaje.fase, "apie") igual(L.fichas[1].order.kind, "expedition") paso() paso() igual(#llamadas("volante"), 1)
+    LN.Config.fijar("SalirSinConducir", false) J.finTrayecto(1, false, "gave up") paso() igual(s.viaje.fase, "apie") igual(L.fichas[1].order.kind, "expedition") paso() paso() igual(#llamadas("volante"), 1)
     igual(#J.coches, 1)
     v, s = enCoche({ 1 }) L.niega = nil paso() L.volantes[1] = nil paso() paso() igual(s.viaje.fase, "subiendo", "tras cargar la partida vuelve a subir")
 end)
@@ -1166,7 +1166,7 @@ prueba("volver en vehiculo: con otro enganchado", function()
     igual(#LN.Regresos.abiertos(), 0) igual(#LN.Estado.datos().coches, 2, "los dos esperan") igual(de(8).x, 1000) igual(de(7).x, 1000)
     J.aLaVista = nil local mundo = getCell getCell = function() return { getGridSquare = function(_, x, y) return J.casilla(x, y) end } end
     regreso() getCell = mundo igual(#J.coches, 2) igual(J.coches[1].x, 1000) igual(J.coches[2].x, 1000) regreso() igual(#J.coches, 2, "ninguno repetido") igual(#LN.Estado.datos().coches, 0)
-    a = par() dar("volver", { 1 }) sentar(a) a.x = 60 J.finTrayecto(1, false, "gave up") regreso() igual(#J.coches, 2, "si se atascan, queda junto al coche") igual(J.coches[2].x, 60)
+    a = par() LN.Config.fijar("SalirSinConducir", false) dar("volver", { 1 }) sentar(a) a.x = 60 J.finTrayecto(1, false, "gave up") regreso() igual(#J.coches, 2, "si se atascan, queda junto al coche") igual(J.coches[2].x, 60)
     a = par() dar("volver", { 1 }) sentar(a) a.x = 40 dar("seguir", { 1 }) regreso() igual(#J.coches, 2, "con otra orden, tambien") igual(J.coches[2].x, 40)
     a = par() dar("volver", { 1 }) igual(#J.coches, 2) dar("seguir", { 1 }) regreso() igual(#J.coches, 2) igual(a:getVehicleTowing() ~= nil, true, "si no llegan a salir, sigue enganchado")
     par({ animales = { {} } }) igual(dar("volver", { 1 }).nota, "pieanimales")
@@ -1175,10 +1175,60 @@ prueba("volver en vehiculo: con otro enganchado", function()
     par() marca(8, "mio") igual(dar("volver", { 1 }).nota, "pieremolca", "el de atras es solo tuyo") igual(LN.Canal.pedir("volveren", { coche = 7, ids = { 1 } }).nota, "enVehiculo", "salvo que se lo pidas")
 end)
 
+local function enMundo(fn) local antes = getCell getCell = function() return { getGridSquare = function(_, x, y) return J.casilla(x, y) end } end local ok, e = pcall(fn) getCell, J.calle, J.aLaVista = antes, nil, nil assert(ok, e) end
+
+prueba("volver en vehiculo: salir sin esperar", function()
+    local function sale(vias) lejos() local v = J.coche(7, 10) marca(7, "grupo") J.vias = vias dar("volver", { 1, 2 }) J.sentar(1, v, 0) J.sentar(2, v, 1) regreso() J.vias = nil return v, LN.Regresos.abiertos()[1] end
+    local v, s = sale({ { 100, -10, 8, 60 }, { 400, 0, 8, 8 } }) igual(#llamadas("conduce"), 1) igual(llamadas("conduce")[1][3], 106, "a la carretera cercana, no a 1000 casillas") igual(llamadas("conduce")[1][4], 0)
+    regreso() igual(#llamadas("conduce"), 1) v.x = 60 regreso() igual(#llamadas("conduce"), 2, "antes de acabar, el tramo siguiente") igual(llamadas("conduce")[2][3], 1000, "sin carretera cerca, hasta el final")
+    v.x = 70 for i = 1, 2 do L.Bodies.byId[i].getX = function() return 70 end end J.finTrayecto(1, true, "there") regreso() igual(s.viaje.fase, "subiendo", "si el tramo se acaba, siguen")
+    v, s = sale() for _ = 1, 10 do regreso() end igual(#J.coches, 1) regreso() igual(#J.coches, 0, "no se mueven: salen sin conducir") igual(L.Bodies.byId[1], nil) igual(L.fichas[1].x, 80, "donde ya no se les ve") igual(L.fichas[2].convoyCar, 1)
+    igual(#llamadas("halo"), 1) igual(L.fichas[1].order.kind, "chores") assert(LN.Canal.esSimple(LN.Canal.pedir("misiones"))) igual(de(7).minutos, 1)
+    v, s = sale() J.aLaVista = true for _ = 1, 25 do regreso() end igual(#J.coches, 1, "si los ves, esperan mas") for _ = 1, 7 do regreso() end igual(#J.coches, 0)
+    J.aLaVista = nil v, s = sale() v.x = 50 J.finTrayecto(1, false, "gave up") igual(#J.coches, 1) regreso() igual(#J.coches, 0, "atascados, tambien") igual(s.viaje.fase, "fuera")
+    v, s = sale() v.datos.roto = true J.finTrayecto(1, false, "gave up") regreso() regreso() igual(#LN.Regresos.abiertos(), 0) igual(#J.coches, 1, "roto se queda") igual(#llamadas("halo"), 1, "y se avisa")
+end)
+
+prueba("volver en vehiculo: la zona se descarga antes", function()
+    lejos() local v = J.coche(7, 10) marca(7, "grupo") dar("volver", { 1 }) J.sentar(1, v, 0) regreso()
+    J.coches = {} J.alejar(1, 70) J.finTrayecto(1, false, "the car is gone") igual(LN.Regresos.abiertos()[1].viaje.fase, "fuera") igual(L.fichas[1].convoyCar, 1, "sigue en el vehiculo")
+end)
+
+prueba("volver en vehiculo: la velocidad", function()
+    lejos() local v = J.coche(7, 10) marca(7, "grupo") dar("volver", { 1 }) J.sentar(1, v, 0) regreso() J.alejar(1, 200) J.finTrayecto(1, false, "the driver is gone")
+    regreso(2000) L.fichas[1].x = 200 regreso(2000) igual(L.fichas[1].x, 216, "80 km/h menos los 50 de LOS, dos segundos") regreso(600000) igual(L.fichas[1].x, 257, "una pausa no cuenta")
+    LN.Config.fijar("VelocidadViaje", 50) regreso(2000) igual(L.fichas[1].x, 257) L.fichas[1].x = 30 LN.Config.fijar("VelocidadViaje", 120) regreso(2000) igual(L.fichas[1].x, 30, "cerca de ti los lleva LOS")
+end)
+
+prueba("aparcar: el hueco entero", function()
+    enMundo(function()
+        lejos() local v = J.coche(7, 10) local function poner(veces, x, y) local d = {} L.Cars.capture(d, v) v:permanentlyRemove() for i = 1, veces do J.reloj = J.reloj + 2500 if LN.Puente.ponerCoche(d, x or 1000, y or 0) then return i end end end
+        J.calle = function(x) return x >= 1010 and x <= 1016 end igual(poner(1), 1) assert(v.x >= 1011 and v.x <= 1015, v.x) assert(v.x < 1013 or v.x > 1013, "junto al borde")
+        J.calle = function() return false end igual(poner(30), 11, "sin calle, espera y usa cualquier hueco") igual(v.x, 1000) LN.Config.fijar("AparcarEn", 2) igual(poner(1), 1) igual(v.x, 1000)
+        local antes = J.casilla J.casilla = function(x, y) local q = antes(x, y) q.isFree = function() return not (x == 1001 and y == 1) end return q end igual(poner(1), 1) assert(v.x ~= 1000 or v.y ~= 0, "lo que hay en la punta tambien cuenta") J.casilla = antes
+        LN.Config.fijar("AparcarEn", 1) J.calle = nil L.Auto.baseParts = nil local puesto = LN.Lugares.aparcar() puesto[1] = { x = 990, y = 5, z = 0 } igual(poner(1), 1) igual(v.x, 990) igual(v.y, 5)
+        J.aLaVista = true igual(poner(30), nil, "nunca ante tus ojos") J.aLaVista = nil
+        v.datos.techo = 0 igual(poner(1), 1) LN.Puente.enderezarRecientes(J.reloj + 5000) igual(v.datos.techo, 1, "si cae mal, se endereza")
+        v.datos.techo = 0 igual(LN.Canal.pedir("vehiculo", { id = 7 }).volcado, true) igual(LN.Canal.pedir("enderezar", { id = 7 }), true) igual(LN.Canal.pedir("enderezar", { id = 7 }), false)
+    end)
+end)
+
+prueba("aparcar: marcar el sitio", function()
+    lejos() L.Auto.isNearBase = function(x) return x < 40 end local m = J.menu() local sq = J.casilla(5, 5)
+    igual(LN.Canal.pedir("lugar", { cual = "aparcar", x = 5, y = 5, z = 0 }).ok, true) igual(LN.Canal.pedir("lugar", { cual = "aparcar", x = 6, y = 5, z = 0 }).motivo, "aparcamientoCerca")
+    igual(LN.Canal.pedir("menulugar", { x = 5, y = 5, z = 0 }).aparcar, 1) igual(LN.Canal.pedir("base").lugares.aparcar[1].x, 5) igual(LN.Canal.pedir("quitarlugar", { cual = "aparcar", n = 1 }), true) igual(#LN.Lugares.aparcar(), 0)
+end)
+
+prueba("vehiculos: cerrados con la llave dentro", function()
+    lejos() local v = J.coche(7, 10, { sinLlave = true, cerrada = true }) marca(7, "grupo") igual(v.puerta.cerrada, true, "la llave no esta") v.datos.enGuantera = {} LN.Vehiculos.abrir() igual(v.puerta.cerrada, false)
+    local b, c = J.coche(8, 990, { cerrada = true, enGuantera = {} }), J.coche(9, 500, { cerrada = true, enGuantera = {} }) LN.Vehiculos.abrir() igual(b.puerta.cerrada, false, "en la base, sin marcar") igual(c.puerta.cerrada, true, "uno cualquiera, no")
+    v.puerta.cerrada, v.puerta.rota = true, true local d = {} L.Cars.capture(d, v) v.puerta.rota = false d.modelo = v L.Cars.makeCar(d, J.casilla(20, 0), 20, 0, true) igual(v.puerta.cerrada, false, "vuelve abierto") igual(v.puerta.rota, true)
+end)
+
 prueba("vehiculos: lo que se conserva al guardarlos", function()
     lejos() local v = J.coche(7, 10, { sinLlave = true }) v.isHotwired = function() return true end v:getPartById("Battery").pieza.uso = 0.3
     local d = {} L.Cars.capture(d, v) igual(#(d.parts[2].items or {}), 0, "sin llave puesta no aparece ninguna") v:getPartById("Battery").pieza.uso = 0.9 v:getPartById("Engine").pieza = nil v:getPartById("GasTank").pieza.tipo = "Base.Otro"
-    local antes = instanceItem instanceItem = function(t) return { tipo = t } end L.Cars.makeCar(d, { x = 20 }, 20, 0, true) instanceItem = antes
+    local antes = instanceItem instanceItem = function(t) return { tipo = t } end L.Cars.makeCar(d, J.casilla(20, 0), 20, 0, true) instanceItem = antes
     igual(v:getPartById("Battery").pieza.uso, 0.3) igual(v:getPartById("Engine").pieza.tipo, "Base.Engine") igual(v:getPartById("GasTank").pieza.tipo, "Base.GasTank") igual(v.motor[1], 50) igual(v.puente, true)
     for _, r in ipairs({ 0, 4, 10, 14, 37, 51, 100 }) do igual(math.floor(math.ceil(r * 2.7 + 0.01) * 0.37037), r, "mismo ruido") end igual(v.motor[2], 28)
     d = { key = "f1" } L.Cars.capture(d, v) igual(d.ln, nil, "los de otros grupos, como estaban")
@@ -1193,6 +1243,44 @@ prueba("menu del vehiculo", function()
     o[3].elegir() o = menu() igual(o[3].marcada, true) igual(o[1].marcada, false) o[4].elegir() igual(de(7).gente, "Ana Perez, Beto Perez") menu()[3].elegir() menu()[4].elegir() igual(de(7).uso, nil)
     o = menu() igual(#o, 2 + 4 + 3) J.llamadas = {} o[8].elegir() igual(#llamadas("volante"), 1, "sin marcar, pero lo elegiste tu") igual(L.fichas[1].order.kind, "follow") igual(L.fichas[2].order.kind, "follow", "su orden de antes") igual(L.fichas[2].order.lnViaje, nil)
     J.apuntado = nil local m = J.menu() J.emitir("OnFillWorldObjectContextMenu", 0, m, {}, false) igual(#m.opciones, 0)
+end)
+
+-- Basura de Aftermath --------------------------------------------------------------------
+
+--- sucias: { "x,y" = trozos }.
+local function conBasura(sucias)
+    grupo() L.base = true
+    RiotAftermath = { Tidy = {
+        trash = function(sq) local t = {} for x = sq:getX() - 1, sq:getX() + 1 do for y = sq:getY() - 1, sq:getY() + 1 do for _ = 1, sucias[x .. "," .. y] or 0 do t[#t + 1] = { J.casilla(x, y), {} } end end end return t end,
+        cleanUp = function(sq) for x = sq:getX() - 1, sq:getX() + 1 do for y = sq:getY() - 1, sq:getY() + 1 do sucias[x .. "," .. y] = nil end end end,
+    } }
+    RiotAftermathCleanUp = { new = function(_, _, sq) return { complete = function() RiotAftermath.Tidy.cleanUp(sq) end } end }
+    L.eachSquare = function(_, f) for x = 0, 20 do for y = 0, 4 do f(J.casilla(x, y)) end end end
+    LN.Puente.vigilarSuciedad()
+    local ahora = 100000
+    return function() for _ = 1, 12 do LN.Puente.buscarSuciedad(ahora) end ahora = ahora + 61000 J.reloj = math.max(J.reloj, ahora) end
+end
+local function limpia(id, br) return L.Auto.Jobs.step(id, L.Bodies.byId[id], br, L.fichas[id], "companion", nil, J.reloj, { setState = function() end }) end
+
+prueba("basura de Aftermath: encontrarla y limpiarla", function()
+    local sucias = { ["3,2"] = 4, ["4,2"] = 1, ["15,1"] = 2 } local buscar = conBasura(sucias)
+    igual(LN.Puente.suciedad(), 0) LN.Puente.buscarSuciedad(100000) igual(LN.Puente.suciedad(), 0, "de a pocas casillas") buscar() igual(LN.Puente.suciedad(), 2, "lo que esta junto es un sitio")
+    for id = 1, 2 do L.Bodies.byId[id].getZ, L.Bodies.byId[id].faceLocation = function() return 0 end, function() end end L.Bodies.equip = function(_, it) L.enMano = it end
+    local br = {} L.deseos.bleach = { n = 1 } J.llamadas = {} limpia(1, br) igual(sucias["3,2"], nil, "sin lejia tambien") igual(L.deseos.bleach.n, 1, "sigue en la lista") igual(#llamadas("sangre"), 0) igual(LN.Puente.suciedad(), 1)
+    L.deseos.bleach, L.hayLejia, L.manchas = nil, true, 3 limpia(1, br) igual(sucias["15,1"], 2, "la sangre va primero") igual(#llamadas("sangre"), 1) L.hayLejia, L.manchas = nil, nil
+    L.crudos = { { hasTag = function(_, e) return e == ItemTag.CLEAR_ASHES end, isBroken = function() return false end, getModData = function(it) it.md = it.md or {} return it.md end, getContainer = function(it) return it.caja end } }
+    local caja = J.bolsa("crate", L.crudos[1]) L.Storage.containers = function() return { { obj = {}, sq = J.casilla(3, 0), c = caja } } end
+    igual(limpia(2, br), true, "antes, la escoba") igual(#caja.t, 0) limpia(2, br) igual(sucias["15,1"], nil) igual(L.enMano, L.crudos[1]) igual(L.crudos[1].md.LOS_Haul, true) igual(LN.Puente.suciedad(), 0)
+    igual(limpia(1, br), false) L.crudos = nil
+end)
+
+prueba("basura de Aftermath: cuando no", function()
+    local sucias = { ["3,2"] = 4 } local buscar = conBasura(sucias) buscar() igual(LN.Puente.suciedad(), 1)
+    for id = 1, 2 do L.Bodies.byId[id].getZ, L.Bodies.byId[id].faceLocation = function() return 0 end, function() end end
+    L.falla = true limpia(1, {}) igual(LN.Puente.suciedad(), 0, "si no se llega, se deja un rato") L.falla = nil J.reloj = J.reloj + 500000 igual(LN.Puente.suciedad(), 1)
+    J.reloj = J.reloj + 11000 igual(LN.Canal.pedir("vistazo").pendiente.basura, 1) LN.Config.fijar("LimpiarSuciedad", false) igual(LN.Puente.suciedad(), nil) limpia(1, {}) igual(sucias["3,2"], 4)
+    LN.Config.fijar("LimpiarSuciedad", true) RiotAftermath.Tidy.trash = nil igual(LN.Puente.suciedad(), nil, "si cambia, se desactiva") RiotAftermath, RiotAftermathCleanUp = nil, nil igual(LN.Puente.hayAftermath(), false)
+    grupo() local antes = L.Clean.need LN.Puente.vigilarSuciedad() igual(L.Clean.need, antes, "sin el mod no se toca nada")
 end)
 
 -- Rendimiento ---------------------------------------------------------------------------

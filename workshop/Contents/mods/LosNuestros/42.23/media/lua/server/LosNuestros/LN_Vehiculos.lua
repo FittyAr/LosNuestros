@@ -4,7 +4,9 @@
 
 require "LosNuestros/LN_Estado"
 require "LosNuestros/LN_Config"
-require "LosNuestros/LN_PuenteCoches"
+require "LosNuestros/LN_PuentePiezas"
+require "LosNuestros/LN_PuenteTrayecto"
+require "LosNuestros/LN_PuenteAparcar"
 
 local Vehiculos = {}
 LN.Vehiculos = Vehiculos
@@ -35,6 +37,7 @@ function Vehiculos.marcar(clave, uso, ids)
         for _, id in ipairs(ids or {}) do if LN.Puente.esNuestro(id) then quienes[tostring(id)], hay = true, true end end
         if not hay then uso = nil end
     end
+    if v and uso then LN.Puente.abrirOlvidado(clave) end
     if v and (uso == "mio" or (f and f.uso == "mio")) then LN.Puente.respetarCoche(clave, uso == "mio") end
     fichas()[clave] = uso and { uso = uso, ids = quienes, nombre = v and v.nombre or f.nombre, x = v and v.x or f.x, y = v and v.y or f.y } or nil
     return true
@@ -69,6 +72,21 @@ function Vehiculos.repasar()
     return cargados
 end
 
+--- Abre los marcados y los de la base que se quedaron cerrados con la llave dentro.
+function Vehiculos.abrir()
+    for clave, v in pairs(LN.Puente.cochesCargados()) do
+        if fichas()[clave] or LN.Puente.juntoABase(v.x, v.y) then LN.Puente.abrirOlvidado(clave) end
+    end
+end
+
+-- Minutos que le faltan al que viaja como dato. nil si va por el mundo o no va a ninguna parte.
+local function faltan(viaje)
+    local meta = viaje.datos and viaje[viaje.pagado or viaje.meta or "casa"]
+    local en = meta and LN.Puente.dondeEsta(viaje.conductor)
+    if not en then return nil end
+    return math.max(1, math.floor(LN.Puente.duracion(IsoUtils.DistanceTo(en.x, en.y, meta.x, meta.y)) / 60 + 0.5))
+end
+
 local function nombres(f)
     local t = {}
     for _, id in ipairs(LN.Puente.miembros()) do if f.ids[tostring(id)] then t[#t + 1] = LN.Puente.nombre(id) end end
@@ -78,12 +96,13 @@ end
 --- Los marcados, estén donde estén, y los que funcionan cerca del jugador.
 function Vehiculos.ver(jugador)
     local t, ya, cargados = {}, {}, Vehiculos.repasar()
-    local enViaje = {}
+    local enViaje, minutos = {}, {}
     for _, lista in ipairs({ LN.Salidas.abiertas(), LN.Regresos.abiertos() }) do
         for _, s in ipairs(lista) do
             if s.viaje and s.viaje.fase ~= "apie" then
                 local lleva = LN.Puente.nombre(s.viaje.conductor)
                 enViaje[LN.Puente.claveViaje(s.viaje)] = lleva
+                minutos[LN.Puente.claveViaje(s.viaje)] = s.regreso and faltan(s.viaje) or nil
                 if s.viaje.remolque then enViaje[LN.Puente.claveViaje(s.viaje.remolque)] = lleva end
             end
         end
@@ -93,7 +112,7 @@ function Vehiculos.ver(jugador)
         ya[clave] = true
         t[#t + 1] = {
             clave = clave, nombre = nombre, uso = f and f.uso, gente = f and f.uso == "gente" and nombres(f) or nil, cerca = cerca, x = x, y = y,
-            distancia = math.floor(IsoUtils.DistanceTo(jugador:getX(), jugador:getY(), x, y)), lleva = enViaje[clave],
+            distancia = math.floor(IsoUtils.DistanceTo(jugador:getX(), jugador:getY(), x, y)), lleva = enViaje[clave], minutos = minutos[clave],
         }
     end
     for clave, f in pairs(fichas()) do
@@ -122,7 +141,7 @@ function Vehiculos.menu(cocheId, jugador)
             volveria = volveria, impide = volveria and LN.Regresos.impide({ id }, jugador, cocheId) or nil,
         }
     end
-    return { clave = v.clave, nombre = v.nombre, uso = f and f.uso, gente = gente }
+    return { clave = v.clave, nombre = v.nombre, uso = f and f.uso, gente = gente, volcado = LN.Puente.estaVolcado(cocheId) }
 end
 
 function Vehiculos.empezar() LN.Puente.vigilarPermisos(Vehiculos.puede) end

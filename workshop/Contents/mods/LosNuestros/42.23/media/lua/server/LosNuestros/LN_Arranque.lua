@@ -108,6 +108,7 @@ C.atender("marcarvehiculo", function(d)
     if d.persona then return LN.Vehiculos.alternar(d.clave, d.persona) end
     return LN.Vehiculos.marcar(d.clave, d.uso, d.ids)
 end)
+C.atender("enderezar", function(d) return conCoches() and LN.Puente.enderezar(d.id) end)
 C.atender("volveren", function(d, jugador)
     if not conCoches() then return { ok = false, motivo = "noDisponible" } end
     -- Si elegiste ese vehículo y no pueden usarlo, no se van andando: se quedan y se dice por qué.
@@ -171,6 +172,7 @@ local function ponerEnMarcha()
     LN.intentar("Luz", LN.Luz.empezar)
     LN.intentar("Guardias", LN.Guardia.empezar)
     LN.intentar("Misiones", LN.Misiones.empezar)
+    LN.intentar("Suciedad", LN.Puente.vigilarSuciedad)
     if enMarcha then return end
     enMarcha = true
     Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)
@@ -191,9 +193,14 @@ local function ponerEnMarcha()
     end
     if LN.Puente.tiene("congelar") then Events.OnTick.Add(function() LN.cada("Congelar", LN.Puente.congelarSobrante) end) end
     if LN.Puente.tiene("guardias") then Events.OnTick.Add(function() LN.cada("Guardias", LN.Guardia.vigilar) end) end
+    if LN.Puente.hayAftermath() then Events.OnTick.Add(function() LN.cada("Suciedad", LN.Puente.buscarSuciedad, getTimestampMs()) end) end
     if LN.Puente.tiene("coches") then
         Events.OnTick.Add(function() LN.cada("Regresos", LN.Regresos.paso, getTimestampMs()) end)
-        Events.EveryTenMinutes.Add(function() LN.cada("Vehiculos", LN.Vehiculos.repasar) end)
+        Events.EveryTenMinutes.Add(function()
+            LN.cada("Vehiculos", LN.Vehiculos.repasar)
+            LN.cada("Cerraduras", LN.Vehiculos.abrir)
+        end)
+        if LN.Puente.tiene("aparcar") then Events.OnTick.Add(function() LN.cada("Aparcados", LN.Puente.enderezarRecientes, getTimestampMs()) end) end
     end
     Events.OnTick.Add(function() LN.cada("Senal", LN.Puente.vigilarSenal, getSpecificPlayer(0)) end)
     if LN.Puente.tiene("salidas") then Events.OnTick.Add(function() LN.cada("Salidas", LN.Salidas.paso, getTimestampMs()) end) end

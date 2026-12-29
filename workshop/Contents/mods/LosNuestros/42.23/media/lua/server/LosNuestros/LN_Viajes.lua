@@ -1,19 +1,24 @@
 -- El coche de una misión. Cerca de ti suben y conducen de verdad; cuando se alejan, el coche se guarda y
 -- viaja como dato hasta que alguien del grupo vuelve a aparecer cerca.
---   viaje = { clave, modelo, nombre, conductor, ids, casa, zona, fase, meta, datos, maletero, remolque }
+--   viaje = { clave, modelo, nombre, conductor, ids, casa, zona, fase, meta, datos, maletero, remolque, tramo, marcha, reloj }
 -- Fases: "fuera" (nadie al volante), "subiendo", "conduciendo" y "apie" (ya no se usa el coche).
 
 require "LosNuestros/LN_Config"
 require "LosNuestros/LN_Salidas"
 require "LosNuestros/LN_PuenteCoches"
 require "LosNuestros/LN_PuentePiezas"
+require "LosNuestros/LN_PuenteTrayecto"
+require "LosNuestros/LN_PuenteAparcar"
 require "LosNuestros/LN_Vehiculos"
+require "LosNuestros/LN_Lugares"
 
 local Viajes = {}
 LN.Viajes = Viajes
 
 local CERCA = 40        -- Por menos de esto no merece la pena el coche.
 local INTENTOS = 3
+local QUIETO = 4          -- Moverse menos casillas que estas es seguir parado.
+local PASOS_OCULTO, PASOS_VISTO = 10, 30 -- Repasos de dos segundos sin moverse antes de salir sin conducir.
 local SE_FUERON = { ["the driver is gone"] = true, ["the car is gone"] = true }
 
 local function gente(s)
@@ -43,12 +48,15 @@ local function dejarRemolque(v, en)
     if not r then return end
     en = en or v.datos or v[v.meta or "zona"]
     table.insert(pendientes(), { datos = r.datos, x = en.x, y = en.y })
+    r.datos.lnMeta = v.datos and LN.copiar(v.datos.lnMeta) or nil
     v.remolque = nil
     LN.Vehiculos.anotar(LN.Puente.claveViaje(r), en.x, en.y)
 end
 
-local function aPie(s, porque)
+-- callado: ya se ha dicho, o no es noticia.
+local function aPie(s, porque, callado)
     s.viaje.fase = "apie"
+    if not callado then LN.Puente.anunciar(LN.T("Viaje_APie")) end
     dejarRemolque(s.viaje, LN.Puente.cocheEn(s.viaje))
     LN.info("%s %d: siguen a pie (%s)", s.regreso and "Regreso" or "Mision", s.n, tostring(porque))
 end
@@ -66,6 +74,35 @@ local function guardar(s, meta)
     if meta then gastar(v, meta) end
     v.datos.x, v.datos.y = v[meta or "zona"].x, v[meta or "zona"].y
     v.pagado = meta
+    -- Una misión lo devuelve donde estaba; quien vuelve a la base lo aparca donde convenga.
+    v.datos.lnMeta = { x = v.casa.x, y = v.casa.y, mismo = not s.regreso or nil }
+    return true
+end
+
+--- Se han perdido de vista: el coche se guarda y siguen como datos.
+local function seVan(s, meta)
+    local v = s.viaje
+    if not guardar(s, meta) then return aPie(s, "no se pudo guardar el coche") end
+    local van = {}
+    for _, id in ipairs(gente(s)) do van[id] = true end
+    LN.Puente.viajan(v, v.ids, van)
+    if s.regreso and LN.Config.valor("AvisarSalidas") then
+        local en = LN.Puente.dondeEsta(v.conductor)
+        local s2 = en and LN.Puente.duracion(IsoUtils.DistanceTo(en.x, en.y, v.casa.x, v.casa.y)) or 0
+        LN.Puente.anunciar(LN.T("Regreso_Sale", v.nombre, tostring(math.max(1, math.floor(s2 / 60 + 0.5)))))
+    end
+end
+
+--- No arrancan o se han atascado: siguen el viaje como si ya se hubieran alejado. Devuelve si pudo ser.
+local function salirSinConducir(s, meta)
+    local v = s.viaje
+    if not (LN.Config.valor("SalirSinConducir") and LN.Puente.tiene("salir") and LN.Puente.cocheArranca(v)) then return false end
+    local p = LN.Puente.puntoDeSalida(v, v[meta].x, v[meta].y)
+    if not p then return false end
+    LN.Puente.recogerRemolque(v)
+    for _, id in ipairs(gente(s)) do if LN.Puente.tieneCuerpo(id) and not LN.Puente.llevar(id, p) then return false end end
+    LN.info("%s %d: salen sin conducir desde %d,%d", s.regreso and "Regreso" or "Mision", s.n, p.x, p.y)
+    seVan(s, meta)
     return true
 end
 
@@ -75,18 +112,15 @@ local function alTerminar(s, ok, motivo)
     local meta = v.meta
     bajar(s)
     v.fase = "fuera"
-    if SE_FUERON[motivo] and not LN.Puente.tieneCuerpo(v.conductor) then
-        if guardar(s, meta) then
-            local van = {}
-            for _, id in ipairs(gente(s)) do van[id] = true end
-            LN.Puente.viajan(v, v.ids, van)
-        else
-            aPie(s, "no se pudo guardar el coche")
-        end
-    elseif not ok then
-        local en = LN.Puente.cocheEn(v) -- Aparcar mal delante de la meta no es noticia.
-        if not en or IsoUtils.DistanceTo(en.x, en.y, v[meta].x, v[meta].y) > CERCA * 2 then LN.Puente.anunciar(LN.T("Viaje_APie")) end
-        aPie(s, motivo)
+    if SE_FUERON[motivo] then return seVan(s, meta) end
+    local en = LN.Puente.cocheEn(v)
+    local llego = en ~= nil and IsoUtils.DistanceTo(en.x, en.y, v[meta].x, v[meta].y) <= CERCA * 2
+    if ok then
+        if not llego then v.intentos = 0 end -- Acabó un tramo: vuelven a subir para el siguiente.
+    elseif en and not llego and LN.Puente.tieneCuerpo(v.conductor) then
+        v.atascado = motivo -- LOS todavía está cerrando el trayecto: se decide en el próximo repaso.
+    else
+        aPie(s, motivo, llego) -- Aparcar mal delante de la meta no es noticia.
     end
 end
 
@@ -118,10 +152,32 @@ local function subiendo(s)
         LN.Puente.bajarA(p.id)
         LN.Puente.reponerOrden(p.id, p.orden)
         p.viajando, p.orden = nil, nil
+        p.andando = s.regreso or nil -- Que el coche no reaparezca a su lado.
     end
-    v.fase = "conduciendo"
+    v.fase, v.marcha = "conduciendo", nil
     LN.Puente.recogerRemolque(v)
     LN.Puente.conducir(v, v[v.meta].x, v[v.meta].y)
+end
+
+--- Pide el tramo siguiente y, si no se mueven, los da por salidos.
+local function conduciendo(s)
+    local v, en = s.viaje, LN.Puente.cocheEn(s.viaje)
+    local meta = v[v.meta]
+    if not en then return end
+    LN.Puente.seguirTramo(v, meta.x, meta.y)
+    local m = v.marcha
+    if not m or IsoUtils.DistanceTo(m.x, m.y, en.x, en.y) > QUIETO then
+        v.marcha = { x = en.x, y = en.y, pasos = 0 }
+        return
+    end
+    m.pasos = m.pasos + 1
+    if m.pasos < (LN.Puente.cocheALaVista(v) and PASOS_VISTO or PASOS_OCULTO) or IsoUtils.DistanceTo(en.x, en.y, meta.x, meta.y) <= CERCA * 2 then return end
+    m.pasos = 0
+    if not (LN.Config.valor("SalirSinConducir") and LN.Puente.puntoDeSalida(v, meta.x, meta.y)) then return end
+    local cual = v.meta
+    bajar(s)
+    v.fase = "fuera"
+    if not salirSinConducir(s, cual) then aPie(s, "no arrancan") end
 end
 
 --- Hacia dónde van todos: "zona", "casa" o nil si alguno está en otra cosa.
@@ -152,6 +208,7 @@ local function lejos(s, ids, meta)
     local van = {}
     if meta then for _, id in ipairs(ids) do van[id] = true end end
     LN.Puente.viajan(v, v.ids, van)
+    if meta and LN.Puente.tiene("salir") then LN.Puente.adelantar(v, ids, v[meta], getTimestampMs()) end
 end
 
 --- Se llama cada dos segundos por cada salida que lleva coche.
@@ -167,7 +224,13 @@ function Viajes.paso(s)
             bajar(s)
             v.fase = "fuera"
         elseif v.fase == "subiendo" then return subiendo(s)
-        else return end
+        else return conduciendo(s) end
+    end
+    if v.atascado then
+        local motivo, cual = v.atascado, v.meta
+        v.atascado = nil
+        if v.fase == "fuera" and salirSinConducir(s, cual) then return end
+        return aPie(s, motivo)
     end
     local ids, presentes = gente(s), {}
     if #ids == 0 then return end
@@ -235,6 +298,7 @@ end
 function Viajes.empezar()
     LN.Puente.vigilarViajes()
     LN.Puente.vigilarPiezas()
+    LN.Puente.vigilarAparcar(LN.Lugares.aparcar)
     LN.Salidas.alCerrar.viajes, LN.Salidas.alCargar = Viajes.alCerrar, Viajes.cargar
 end
 

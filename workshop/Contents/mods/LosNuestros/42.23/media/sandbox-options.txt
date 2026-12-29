@@ -87,6 +87,12 @@ option LosNuestros.LucesBase
     valueTranslation = LosNuestros_LucesBase,
 }
 
+option LosNuestros.LimpiarSuciedad
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_LimpiarSuciedad,
+}
+
 option LosNuestros.RolAlTrabajo
 {
     type = boolean, default = true,
@@ -383,6 +389,24 @@ option LosNuestros.VolverEnCoche
 {
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_VolverEnCoche,
+}
+
+option LosNuestros.VelocidadViaje
+{
+    type = integer, min = 50, max = 120, default = 80,
+    page = LosNuestros, translation = LosNuestros_VelocidadViaje,
+}
+
+option LosNuestros.SalirSinConducir
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_SalirSinConducir,
+}
+
+option LosNuestros.AparcarEn
+{
+    type = enum, numValues = 2, default = 1,
+    page = LosNuestros, translation = LosNuestros_AparcarEn,
 }
 
 option LosNuestros.LlevarRemolque

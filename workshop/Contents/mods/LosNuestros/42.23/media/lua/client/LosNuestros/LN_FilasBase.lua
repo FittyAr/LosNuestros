@@ -111,6 +111,10 @@ function SECCION.lugares(t, datos, _, h)
         sitio(t, "puesto", LN.T("Lugar_Guardia", tostring(i)), detalle, g.luz == false, { cual = "guardia", n = i }, h, "Lugar_Guardia_ayuda")
     end
     poner(t, "guardia", h)
+    for i, p in ipairs(l.aparcar) do
+        sitio(t, "aparcar", LN.T("Lugar_Aparcar", tostring(i)), LN.T("Panel_Distancia", tostring(p.distancia)), false, { cual = "aparcar", n = i }, h, "Lugar_Aparcar_ayuda")
+    end
+    poner(t, "aparcar", h)
     for i, q in ipairs(l.quema) do
         local lejos = LN.T("Panel_Distancia", tostring(q.distancia))
         sitio(t, "fuego", LN.T("Lugar_Quema", tostring(i)), q.fallo and Comunidad.motivo("quema" .. q.fallo) or LN.T("Lugar_Cuerpos", tostring(q.cuerpos), lejos), q.fallo, { cual = "quema", n = i }, h)

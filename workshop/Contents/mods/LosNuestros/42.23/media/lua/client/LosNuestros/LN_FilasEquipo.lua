@@ -145,6 +145,7 @@ local function estadoBase(t, v)
         linea(t, "ordenar", "Pendiente_ordenar", not p.ordenar, LN.T(p.ordenar and "Pendiente_ordenar_si" or "Pendiente_ordenar_no"))
         local falta = p.manchas > 0 and (not p.lejia and "Pendiente_sinLejia" or not p.fregona and "Pendiente_sinFregona") or nil
         linea(t, "limpiar", "Pendiente_limpiar", p.manchas == 0, falta and LN.T(falta) or p.manchas > 0 and LN.T("Pendiente_manchas", tostring(p.manchas)) or LN.T("Pendiente_limpia"))
+        if p.basura then linea(t, "limpiar", "Pendiente_basura", p.basura == 0, p.basura == 0 and LN.T("Pendiente_sinBasura") or LN.T("Pendiente_montones", tostring(p.basura))) end
     end
     if v.cocina then linea(t, "cocinar", "Cocina", v.cocina == "lista", Filas.cocina(v), LN.T("Cocina_" .. v.cocina .. "_ayuda")) end
     t[#t + 1] = Filas.comida(v)

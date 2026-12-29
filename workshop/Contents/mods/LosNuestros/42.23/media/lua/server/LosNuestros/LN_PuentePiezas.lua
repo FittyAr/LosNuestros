@@ -1,8 +1,9 @@
 -- Lo que LOS olvida al guardar un vehículo y volver a ponerlo: crea uno nuevo del mismo modelo y le repone
 -- la carga, el color y el desgaste, pero no la llave del contacto, la batería, el tipo de cada pieza ni el motor.
---   coche.ln = { piezas = { [id] = { tipo, carga } }, motor = { calidad, ruido, potencia }, puente }
+--   coche.ln = { piezas = { [id] = { tipo, carga } }, motor = { calidad, ruido, potencia }, puente, rotas = { [id] = true } }
+-- Un coche nuevo puede salir con las puertas cerradas y con alarma. Vuelve abierto: la llave está dentro.
 
-require "LosNuestros/LN_Puente"
+require "LosNuestros/LN_PuenteCoches"
 
 local Puente = LN.Puente
 
@@ -27,16 +28,30 @@ local function guardarLlave(coche, v)
     table.insert(e.items, llave and los().Items.save(llave) or { type = "Base.CarKey", keyId = v:getKeyId() })
 end
 
+local function puertas(v, fn)
+    for i = 0, v:getPartCount() - 1 do
+        local p = v:getPartByIndex(i)
+        local puerta = p:getDoor()
+        if puerta then fn(puerta, p:getId()) end
+    end
+end
+
+local function abrir(v)
+    puertas(v, function(puerta) puerta:setLocked(false) end)
+    v:setAlarmed(false)
+end
+
 local function anotar(coche, v)
     guardarLlave(coche, v)
-    local piezas = {}
+    local piezas, rotas = {}, {}
+    puertas(v, function(puerta, id) rotas[id] = puerta:isLockBroken() or nil end)
     for i = 0, v:getPartCount() - 1 do
         local p = v:getPartByIndex(i)
         local it = p:getInventoryItem()
         if it then piezas[p:getId()] = { tipo = it:getFullType(), carga = instanceof(it, "DrainableComboItem") and it:getCurrentUsesFloat() or nil } end
     end
     coche.ln = {
-        piezas = piezas, puente = v:isHotwired() or nil,
+        piezas = piezas, rotas = rotas, puente = v:isHotwired() or nil,
         motor = { calidad = v:getEngineQuality(), ruido = v:getEngineLoudness(), potencia = v:getEnginePower() },
     }
 end
@@ -62,6 +77,22 @@ local function reponer(coche, v)
     -- setEngineFeature reduce el ruido a 0.37037 del que recibe; se le da el que deja el mismo de antes.
     if m.calidad > 0 then v:setEngineFeature(m.calidad, math.ceil(m.ruido * 2.7 + 0.01), m.potencia) end
     if coche.ln.puente then v:setHotwired(true) end
+    local rotas = coche.ln.rotas or {} -- Los guardados antes de la 1.7.0 no lo llevan.
+    puertas(v, function(puerta, id) if rotas[id] then puerta:setLockBroken(true) end end)
+    abrir(v)
+end
+
+--- Abre uno de los nuestros si está cerrado con la llave dentro: así quedaban hasta la 1.6.0.
+function Puente.abrirOlvidado(clave)
+    local v = Puente.buscarCoche(function(o) return Puente.claveCoche(o) == clave end)
+    if not v or not Puente.llaveDentro(v) then return false end
+    local cerrada = false
+    puertas(v, function(puerta) cerrada = cerrada or puerta:isLocked() end)
+    if cerrada then
+        abrir(v)
+        LN.info("%s estaba cerrado con la llave dentro: queda abierto", clave)
+    end
+    return cerrada
 end
 
 --- Completa lo que LOS guarda de los vehículos del grupo, también los que van detrás de ti.

@@ -36,12 +36,12 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
-                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteCocina, LN_PuenteDespensa,
+                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa,
                        LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteLuz, LN_PuenteGuardia, LN_PuenteAvanzado, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
                        LN_Busqueda (lista)   LN_Salidas (quién está fuera y qué lleva)   LN_Base (reservas)
-                       LN_Refugio (horda y helicóptero)   LN_Lugares (quema, guardia y refugio)   LN_Luz (la noche)   LN_Guardia (turnos)
+                       LN_Refugio (horda y helicóptero)   LN_Lugares (quema, guardia, aparcamiento y refugio)   LN_Luz (la noche)   LN_Guardia (turnos)
                        LN_Misiones (zona, peligro y grupos)   LN_Viajes (coche de un viaje)   LN_Vehiculos (de quién es cada uno)   LN_Regresos (volver en coche)
   client/LosNuestros/  LN_Tema   LN_Componentes   LN_Panel (páginas)   LN_Filas (comunes)
                        LN_FilasEquipo (tabla: primera página)   LN_FilasComunidad   LN_FilasBusqueda   LN_FilasBase   LN_FilasMisiones   LN_FilasAjustes
@@ -118,6 +118,15 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   cualquier manera (`dejarRemolque`). Toda salida nueva de un viaje tiene que pasar por ahí o se pierde.
 - **Piezas.** `Cars.makeCar` crea un coche nuevo; `LN_PuentePiezas` guarda en `coche.ln` lo que LOS no conserva. Sin nadie
   al volante el juego no pone la llave en el contacto (va a la guantera), y `setEngineFeature` rebaja el ruido.
+- **Trayecto.** `Drive.go` calcula la ruta entera antes de arrancar: se le pide un tramo de unas 110 casillas hasta una zona `Nav` del mapa y,
+  a 50 del final, el siguiente. Si no se mueven, `salirSinConducir` los despide como si se hubieran alejado. LOS mueve a
+  todos a 14 casillas por segundo (`TILES_S`, global: no lo cambies); `Puente.adelantar` añade el resto lejos del jugador.
+- **Vehículo descargado.** Con la zona descargada ya no sale en `LOS.vehicles()`, pero `permanentlyRemove` sobre el
+  objeto lo borra también de la partida. Por eso `enUso` guarda la referencia mientras dura el viaje.
+- **Aparcar.** `Cars.spotNear` mira una casilla. Se envuelve `Cars.makeCar`, por donde pasan LOS y nosotros: con `ours` y sin
+  `car.key`, elige el sitio `LN_PuenteAparcar`; si devuelve nil, quien llama vuelve a intentarlo.
+- **Aftermath.** Opcional, con `LN.CONTRATO_AFTERMATH`. Enhanced puntúa «clean» con 0 si el grupo echa en falta lejía o
+  fregona: se quitan de `groupWants` solo mientras decide `Jobs.step`. Buscar la basura es caro: pocas casillas por paso.
 - **Regresos.** La orden sigue siendo `chores` (Enhanced mueve a quien está lejos); solo mientras van sentados es
   `follow` con `lnViaje`. Si la orden pierde esa marca, el jugador dio otra: no se repone la anterior.
 - **Knox Dominion.** Opcional: `LN_PuenteKnox` responde nil si falta, si le falta una función de
@@ -179,6 +188,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.5.0 | De quién es cada vehículo y volver a la base en él |
 | 1.5.1 | Dice por qué un vehículo no sirve para volver |
 | 1.6.0 | Se llevan también lo que el vehículo remolque |
-| 1.7.0 | Otros idiomas |
+| 1.7.0 | Viajes por tramos, aparcamientos, cerraduras y basura de Aftermath |
+| 1.8.0 | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

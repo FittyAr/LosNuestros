@@ -17,6 +17,7 @@ Dep.LISTA = {
     { id = "LastOnesStandingEnhancedAddon", taller = "3861069662", nombre = "Last Ones Standing: Enhanced", minimo = "1.13.0", probado = "1.13.0", obligatorio = true,
       global = { "LastOnesStanding", "Auto", "VERSION" } },
     { id = "KnoxDominion", taller = "3861883568", nombre = "Knox Dominion", minimo = "3.8", probado = "3.8", obligatorio = false },
+    { id = "RiotAftermath", taller = "3861471562", nombre = "Aftermath", minimo = "1.33.0", probado = "1.33.0", obligatorio = false },
 }
 
 Dep.CONFLICTOS = {

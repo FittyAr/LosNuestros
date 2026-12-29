@@ -22,6 +22,8 @@ local function marcar(d)
     if LN.Canal.pedir("marcarvehiculo", d) then decir(LN.T("Vehiculo_Hecho")) else decir(LN.T("Motivo_sinCoche"), true) end
 end
 
+local function enderezar(d) if LN.Canal.pedir("enderezar", d) then decir(LN.T("Vehiculo_Enderezado")) end end
+
 local function volver(d)
     local r = LN.Canal.pedir("volveren", d)
     if not r or not r.ok then return decir(LN.UI.FilasComunidad.motivo(r and r.motivo or "rechazada"), true) end
@@ -37,6 +39,7 @@ function Menu.llenar(jugador, menu, _, prueba)
     if not que then return end
     local sub = ISContextMenu:getNew(menu)
     menu:addSubMenu(menu:addOption(LN.T("Vehiculo_Menu", LN.T("Vehiculo_Es_" .. (que.uso or "nadie")))), sub)
+    if que.volcado then sub:addOption(LN.T("Vehiculo_Enderezar"), { id = v:getId() }, enderezar) end
     casilla(sub, LN.T("Vehiculo_Poner_grupo"), { clave = que.clave, uso = que.uso ~= "grupo" and "grupo" or nil }, que.uso == "grupo")
     casilla(sub, LN.T("Vehiculo_Poner_mio"), { clave = que.clave, uso = que.uso ~= "mio" and "mio" or nil }, que.uso == "mio")
     local vuelven = {}

@@ -46,6 +46,10 @@ LN.CONTRATO = {
         "Records.data", "Storage.containers", "wantTests.lighter",
     },
     pendiente = { "Clean.need", "Auto.BaseSort.hasWork", "Storage.containers", "wantTests.bleach", "wantTests.scrubber" },
+    suciedad = {
+        "Clean.need", "Clean.step", "Steps.start", "Steps.step", "Steps.current", "Scavenge.standingSquare", "Storage.base", "Storage.containers",
+        "eachSquare", "groupWants", "Bodies.equip", "Auto.Jobs.step", "Auto.hasBase",
+    },
     avanzado = { "StoragePlan.open", "Auto.hasBase" },
     rueda = { "Talk.addOptions", "Auto.Trunk.hasVehicle" },
     alarma = { "Auto.Alert.isRallied", "Auto.Alert.allClear" },
@@ -56,6 +60,8 @@ LN.CONTRATO = {
         "vehicles", "inView", "Drive.takeWheel", "Drive.go", "Drive.isDriver", "Drive.endNow", "Convoy.rideFor", "Cars.capture", "Cars.makeCar", "Cars.spotNear",
         "Ages.mayDrive", "Drive.driverOf", "Auto.hasBase", "Auto.baseAnchor", "Auto.isNearBase",
     },
+    aparcar = { "Cars.makeCar", "Cars.standsOn", "Roads.isStreet", "inView" },
+    salir = { "Bodies.despawn", "Records.moved", "inView" },
     piezas = { "Cars.capture", "Cars.makeCar", "Items.save" },
     permisos = { "seatDoorSpot", "Drive.driverOf", "Drive.isDriver" },
     grupos = { "Auto.Squad.listSquads", "Auto.Squad.squadOf", "Auto.Squad.setSquadOf", "Auto.Squad.createSquad" },
@@ -101,5 +107,8 @@ LN.CONTRATO_KNOX = {
     "FactionWar.on", "FactionWar.state", "FactionWar.zoneAt", "FactionWar.zone", "FactionWar.zoneName", "FactionWar.ownerOf", "FactionWar.ownerName",
     "FactionWar.isRebel", "FactionWar.hostileToPlayer", "FactionWar.releasePerson",
 }
+
+-- Aftermath también: la basura que reparte por el mundo.
+LN.CONTRATO_AFTERMATH = { "RiotAftermath.Tidy.trash", "RiotAftermath.Tidy.cleanUp" }
 
 return LN.CONTRATO

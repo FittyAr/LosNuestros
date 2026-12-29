@@ -31,7 +31,7 @@ local function vehiculo(v, elegidos, p)
     local donde = LN.T("Panel_Distancia", tostring(v.distancia))
     return {
         dibujar = Comun.numero, icono = "coche", color = COLOR_USO[uso], nombre = v.nombre, textoValor = v.gente or LN.T("Vehiculo_Es_" .. uso), colorValor = COLOR_USO[uso],
-        ayuda = v.lleva and LN.T("Vehiculo_Lleva", v.lleva) or LN.T("Vehiculo_Ayuda_" .. uso, donde),
+        ayuda = v.minutos and LN.T("Vehiculo_LlevaTiempo", v.lleva, tostring(v.minutos)) or v.lleva and LN.T("Vehiculo_Lleva", v.lleva) or LN.T("Vehiculo_Ayuda_" .. uso, donde),
         pulsar = function(fila, x, ancho)
             local sentido = Comun.parteNumero(fila, x, ancho)
             if not sentido then

@@ -88,7 +88,7 @@ local function revisar(s)
     for _, p in ipairs(gente) do
         local en = LN.Puente.esNuestro(p.id) and LN.Puente.dondeEsta(p.id)
         if en then s.x, s.y = en.x, en.y end
-        if not en then sacar(s, p)
+        if not en or p.andando then sacar(s, p)
         elseif p.viajando then if not LN.Puente.sigueDeViaje(p.id) then sacar(s, p) end
         elseif not LN.Puente.trabajaEnBase(p.id) then sacar(s, p)
         elseif LN.Puente.juntoABase(en.x, en.y) then

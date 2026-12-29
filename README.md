@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.6.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.7.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -19,6 +19,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 | [Last Ones Standing](https://steamcommunity.com/sharedfiles/filedetails/?id=3830310103) | 1.5 | Obligatorio |
 | [Last Ones Standing: Enhanced](https://steamcommunity.com/sharedfiles/filedetails/?id=3861069662) | 1.13.0 | Obligatorio |
 | [Knox Dominion](https://steamcommunity.com/sharedfiles/filedetails/?id=3861883568) | 3.8 | Opcional |
+| [Aftermath](https://steamcommunity.com/sharedfiles/filedetails/?id=3861471562) | 1.33.0 | Opcional: recogen la basura que deja |
 
 Solo para un jugador. No es compatible con Bandits, que usa otro sistema de personajes.
 

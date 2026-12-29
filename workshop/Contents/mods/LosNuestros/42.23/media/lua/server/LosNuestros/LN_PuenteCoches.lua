@@ -10,6 +10,7 @@ local function los() return LastOnesStanding end
 local CERCA_COCHE = 40
 local LITROS_CASILLA = 0.0018 -- El consumo de LOS.Cars si no lo publica.
 local embarcados = {}
+local enUso = {} -- [clave] = vehículo de un viaje en marcha: sigue sirviendo cuando su zona se descarga.
 local puede = function() return true end -- (clave, id, solo): lo decide LN_Vehiculos.
 
 local function cuerpo(id)
@@ -63,6 +64,7 @@ Puente.buscarCoche, Puente.nombreCoche = buscar, nombre
 -- El número de la llave y el modelo se conservan al guardar un vehículo y volver a ponerlo; sus otros números, no.
 local function claveDe(llave, modelo) return string.format("%d:%s", llave, modelo) end
 local function clave(v) return claveDe(v:getKeyId(), v:getScriptName()) end
+Puente.claveCoche = clave
 
 function Puente.claveViaje(viaje) return claveDe(viaje.clave, viaje.modelo) end
 
@@ -120,6 +122,8 @@ local function llaveDentro(v)
     end
     return false
 end
+
+Puente.llaveDentro = llaveDentro
 
 --- Cómo podría arrancarlo: "propio", "tuya" (con la llave que llevas tú) o nil.
 local function comoArranca(npc, v, jugador)
@@ -273,7 +277,7 @@ end
 
 --- LOS deja subir y seguir sentado a quien va en un convoy: los nuestros cuentan como tal.
 function Puente.vigilarViajes()
-    embarcados = {}
+    embarcados, enUso = {}, {}
     local C = los().Convoy
     if C.lnViajes then return end
     C.lnViajes = true
@@ -285,6 +289,7 @@ end
 function Puente.subir(viaje, ids, alTerminar)
     local v = real(viaje)
     if not v then return false end
+    enUso[clave(v)] = v
     for _, id in ipairs(ids) do
         los().Records.get(id).order = { kind = "follow", lnViaje = true }
         if id ~= viaje.conductor then embarcados[id] = v end
@@ -294,6 +299,12 @@ function Puente.subir(viaje, ids, alTerminar)
     end }) == true
 end
 
+--- ¿Funciona todavía el coche del viaje?
+function Puente.cocheArranca(viaje)
+    local v = real(viaje)
+    return v ~= nil and arranca(v)
+end
+
 --- ¿Está sentado en el coche del viaje?
 function Puente.sentado(viaje, id)
     local npc = cuerpo(id)
@@ -301,7 +312,6 @@ function Puente.sentado(viaje, id)
     return v ~= nil and v:getKeyId() == viaje.clave
 end
 
-function Puente.conducir(viaje, x, y) return los().Drive.go(viaje.conductor, x, y) == true end
 function Puente.alVolante(viaje) return los().Drive.isDriver(viaje.conductor) == true end
 
 function Puente.bajar(viaje, ids)
@@ -354,7 +364,8 @@ end
 
 --- Quita el coche del mundo y lo guarda en el viaje con sus piezas y su carga.
 function Puente.guardarCoche(viaje)
-    local v = real(viaje)
+    -- Si su zona ya se descargó, el juego lo quita de la lista, pero el objeto vale y borrarlo lo borra también de la partida.
+    local v = real(viaje) or enUso[Puente.claveViaje(viaje)]
     if not v then return false end
     for a = 0, v:getMaxPassengers() - 1 do
         local quien = v:getCharacter(a)
@@ -369,6 +380,7 @@ function Puente.guardarCoche(viaje)
     end
     if not v:isRemovedFromWorld() and v:isEngineRunning() then v:shutOff() end
     v:permanentlyRemove()
+    enUso[Puente.claveViaje(viaje)] = nil
     viaje.datos = datos
     LN.info("%s guardado en %d,%d", viaje.modelo, math.floor(datos.x), math.floor(datos.y))
     return true
@@ -416,7 +428,9 @@ end
 --- Pone un coche guardado cerca de un punto, si está cargado y no lo ves aparecer.
 function Puente.ponerCoche(datos, x, y)
     x, y = math.floor(x), math.floor(y)
-    if not getCell():getGridSquare(x, y, 0) then return false end
+    local sq = getCell():getGridSquare(x, y, 0)
+    if not sq then return false end
+    if Puente.tiene("aparcar") then return los().Cars.makeCar(datos, sq, x, y, true) ~= nil end -- Elige el sitio LN_PuenteAparcar.
     local sitio = los().Cars.spotNear(x, y, true)
     if not sitio or los().inView(sitio) then return false end
     return los().Cars.makeCar(datos, sitio, x, y, true) ~= nil

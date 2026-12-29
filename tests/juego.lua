@@ -54,11 +54,11 @@ SandboxVars = { LosNuestros = {}, FoodRotSpeed = 3, FridgeFactor = 3 }
 UIFont = { Small = 1, Medium = 2 }
 Keyboard = { KEY_F7 = 65, KEY_F9 = 67, KEY_CAPITAL = 58, KEY_ESCAPE = 1, KEY_1 = 2, KEY_TAB = 15 }
 function getKeyName(k) return ({ [65] = "F7", [67] = "F9", [58] = "CAPITAL" })[k] or tostring(k) end
-ItemTag = { HAS_METAL = 1 }
+ItemTag = { HAS_METAL = 1, CLEAR_ASHES = 2 }
 Perks = setmetatable({}, { __index = function(_, k) return k end })
 function ZombRand(n) return math.min(n - 1, J.azar or 0) end
 function instanceof(o, que) if o and o.es then return o.es == que end return o ~= nil and o ~= false and que ~= "Food" and que ~= "InventoryContainer" and que ~= "IsoStove" and que ~= "IsoZombie" and que ~= "DrainableComboItem" and (que ~= "HandWeapon" or not o.clase or o.clase == "melee") end
-function getGameTime() return { getWorldAgeHours = function() return J.hora or 100 end, getHour = function() return (J.hora or 100) % 24 end } end
+function getGameTime() return { getWorldAgeHours = function() return J.hora or 100 end, getHour = function() return (J.hora or 100) % 24 end, getTrueMultiplier = function() return 1 end } end
 function getCell() return { getZombieList = function() return J.lista(J.zombis or {}) end, getGridSquare = function(_, x, y) return math.abs(x) <= 70 and J.casilla(x, y) or nil end } end
 function isHelicopterActive() return J.helicoptero == true end
 --- J.tapadas(x, y): si está bajo techo; J.muertos["x,y"]: cuerpos en esa casilla.
@@ -68,15 +68,16 @@ function J.coche(id, x, datos)
     datos = datos or {}
     local v = { id = id, x = x, datos = datos, asientos = {}, litros = datos.litros or 20, maletero = {} }
     local function parte(nombre, extra)
-        local p = { getId = function() return nombre end, getCondition = function() return datos.roto and 0 or 80 end, getItemContainer = function() return nil end }
+        local p = { getDoor = function() return nil end, getId = function() return nombre end, getCondition = function() return datos.roto and 0 or 80 end, getItemContainer = function() return nil end }
         p.pieza = { es = nombre == "Battery" and "DrainableComboItem" or nil, tipo = "Base." .. nombre, uso = 0.8, getFullType = function(i) return i.tipo end, getCurrentUsesFloat = function(i) return i.uso end, setUsedDelta = function(i, u) i.uso = u end }
         p.getInventoryItem, p.setInventoryItem, p.setCondition = function() return p.pieza end, function(_, i) p.pieza = i end, function() end
         for k, f in pairs(extra or {}) do p[k] = f end
         return p
     end
+    v.puerta = { cerrada = datos.cerrada == true, isLocked = function(d) return d.cerrada end, setLocked = function(d, si) d.cerrada = si end, isLockBroken = function(d) return d.rota == true end, setLockBroken = function(d, si) d.rota = si end }
     local partes = {
         GasTank = parte("GasTank", { getContainerContentAmount = function() return v.litros end, getContainerCapacity = function() return 40 end }), Engine = parte("Engine"),
-        Battery = parte("Battery"),
+        Battery = parte("Battery", { getDoor = function() return v.puerta end }),
         TruckBed = parte("TruckBed", { getItemContainer = function() return { getCapacity = function() return datos.cabe or 50 end, getItems = function() return J.lista(v.maletero) end, haveThisKeyId = function() return datos.enGuantera end } end }),
     }
     local orden = { partes.GasTank, partes.Engine, partes.Battery, partes.TruckBed }
@@ -87,7 +88,7 @@ function J.coche(id, x, datos)
         getPartCount = function() return #orden end, getPartByIndex = function(_, i) return orden[i + 1] end, getEngineQuality = function() return 50 end, getEngineLoudness = function() return 10 end, getEnginePower = function() return 100 end, setEngineFeature = function(_, ...) v.motor = { ... } end, setHotwired = function(_, si) v.puente = si end,
         getCurrentKey = function() return datos.llave end, getAnimals = function() return J.lista(datos.animales or {}) end, getVehicleTowing = function() return datos.remolca end,
         getVehicleTowedBy = function() return datos.remolcado end, isKeysInIgnition = function() return datos.sinLlave ~= true end, isHotwired = function() return false end, isHotwiredBroken = function() return false end,
-        getDriver = function() return v.asientos[0] end, isRemovedFromWorld = function() return false end, isEngineRunning = function() return false end,
+        getDriver = function() return v.asientos[0] end, isRemovedFromWorld = function() return false end, setAlarmed = function() end, getUpVectorDot = function() return datos.techo or 1 end, flipUpright = function() datos.techo = 1 end, isEngineRunning = function() return false end,
         permanentlyRemove = function() for _, o in ipairs(J.coches) do if o.datos.remolca == v then o.datos.remolca = nil end end datos.remolcado = nil for i, o in ipairs(J.coches) do if o == v then table.remove(J.coches, i) end end end,
     }
     for k, f in pairs(m) do v[k] = f end
@@ -141,6 +142,7 @@ function J.contenedor(...)
     return { getItems = function() return J.lista(t) end, t = t }
 end
 local guion = {
+    getVehicle = function() return { getExtents = function() return { x = function() return 2.2 end, z = function() return 5 end } end } end,
     FindItem = function(_, tipo) return J.objetos[tipo] and { getActualWeight = function() return 1 end } end,
     getAllItems = function()
         local t = {}
@@ -152,7 +154,16 @@ local guion = {
     end,
 }
 function getScriptManager() return guion end
-function getWorld() return { getMetaGrid = function() return { getBuildingAt = function(_, x, y)
+--- J.vias: carreteras del mapa, { x, y, ancho, alto }.
+function getWorld() return { getMetaGrid = function() return { getZonesIntersecting = function(_, x, y, _, w, h)
+    local t = {}
+    for _, v in ipairs(J.vias or {}) do
+        if v[1] < x + w and v[1] + v[3] > x and v[2] < y + h and v[2] + v[4] > y then
+            t[#t + 1] = { getType = function() return "Nav" end, isRectangle = function() return true end, getX = function() return v[1] end, getY = function() return v[2] end, getWidth = function() return v[3] end, getHeight = function() return v[4] end }
+        end
+    end
+    return J.lista(t)
+end, getBuildingAt = function(_, x, y)
     return { getX = function() return math.floor(x / 10) * 10 end, getY = function() return math.floor(y / 10) * 10 end,
         getRooms = function() local t = {} for _, n in ipairs(J.salas or {}) do t[#t + 1] = { getName = function() return n end } end return J.lista(t) end }
 end } end } end
@@ -232,7 +243,7 @@ function J.mods()
     L.T = function(s) return s .. " [t]" end
     L.hp = function() return 0.8 end
     L.say = function(_, s) anota("say", s) end
-    L.Bodies = { byId = {} }
+    L.Bodies = { byId = {}, despawn = function(id) L.Bodies.byId[id] = nil end }
     L.Brain = { state = {}, calm = function(br) return br.peligro ~= true end }
     J.coches, J.misCosas = {}, J.bolsa()
     L.vehicles = function() return J.lista(J.coches) end
@@ -253,9 +264,11 @@ function J.mods()
     L.Items = { save = function(it) return { type = it.tipo, keyId = it.llave } end }
     L.Cars = {
         FUEL_TILE = 0.0018, capture = function(d, v) d.script, d.keyId, d.fuel, d.x, d.y, d.modelo, d.parts, d.maletero = "Base.Van", v:getKeyId(), v.litros, v.x, 0, v, { { id = "GasTank" }, { id = "TruckBed" } }, v.maletero end,
-        spotNear = function(x) return { x = x } end, makeCar = function(d, s) d.modelo.x, d.modelo.litros, d.modelo.asientos = s.x, d.fuel, {} table.insert(J.coches, d.modelo) return d.modelo end,
+        TILES_S = 14, standsOn = function(sq) return sq:isFree() and sq:isOutside() end,
+        spotNear = function(x) return J.casilla(x, 0) end, makeCar = function(d, s) d.modelo.x, d.modelo.y, d.modelo.litros, d.modelo.asientos = s:getX(), s:getY(), d.fuel, {} table.insert(J.coches, d.modelo) return d.modelo end,
     }
-    L.Records = { get = function(id) return L.fichas[id] end, data = function() return L.datos end }
+    L.Roads = { isStreet = function(sq) return not J.calle or J.calle(sq:getX(), sq:getY()) end }
+    L.Records = { get = function(id) return L.fichas[id] end, moved = function(rec) anota("movido", rec.x, rec.y) end, data = function() return L.datos end }
     L.datos = { searched = { player = {} }, searchedPlaces = { player = {} } }
     L.Storage = { typeOf = function(it) return it.clase end, hauling = function() return L.almacen end, anyStore = function() return L.almacen end,
         eachStore = function(f) if L.guardado then f(L.guardado) return 1 end return 0 end }
@@ -267,7 +280,22 @@ function J.mods()
     L.Storage.cars = function() local t = {} for id in pairs(L.marcados) do t[#t + 1] = { id = 500 + id } end return t end
     L.notOneOfTheDead = function(z) return z.vivo == true end
     L.wantTests = { bleach = function(it) return it.lejia end, scrubber = function(it) return it.fregona end, lighter = function(it) return it.mechero end }
-    L.Clean = { need = function() return 1, L.manchas or 0 end }
+    L.Clean = { need = function() return (L.manchas or 0) > 0 and 0.5 or 0, L.manchas or 0 end, step = function(id) anota("sangre", id) return L.hayLejia == true end }
+    --- Los pasos de LOS, sin andar: cada llamada hace el que toca. L.falla: no llega.
+    L.Steps = {
+        current = function(br, tipo) return br.steps and br.steps.kind == tipo and br.steps or nil end,
+        start = function(_, br, run) run.i, br.steps = 1, run end,
+        step = function(npc, br)
+            local run = br.steps
+            local p = run.steps[run.i]
+            local a = not L.falla and (p.move == "use" and p.make(run, p, npc) or p.move == "fetch" and p.items(run, p, npc))
+            if not a then br.steps = nil run.cleanup(run, npc, "failed") return false end
+            if p.move == "use" then a:complete() else for _, it in ipairs(a) do p.c:Remove(it) npc:getInventory():AddItem(it) end end
+            run.i = run.i + 1
+            if run.steps[run.i] then return true end
+            br.steps = nil run.cleanup(run, npc, "done") return false
+        end,
+    }
     L.Cook = { fetchSkip = function(it) return it.reservado end, step = function() end }
     L.Talk = { addOptions = function(m) if L.Auto.Trunk.hasVehicle() then return m:getX() end return true end }
     L.quema = nil
@@ -320,8 +348,10 @@ function J.mods()
         if L.niega == id then return false, "held back: trust" end
         L.fichas[id].order = { kind = "expedition", phase = "out", area = zona } return true
     end, explore = function(id) anota("explore", id) if L.sinEdificios then return false end L.fichas[id].order = { kind = "expedition", phase = "out" } return true end }
-    L.groupWants = function() return { "want" } end
+    L.deseos = { "want" }
+    L.groupWants = function() return L.deseos end
     L.Scavenge = {
+        standingSquare = function(_, sq) return sq end,
         SEARCH_AGAIN_HOURS = 168,
         haulKind = function(it) return it.clase end, focusHaul = function(it) if it.clase == "dryfood" then return "food", 1 end end,
         pick = function(_, c, _, haul)
@@ -463,7 +493,9 @@ function J.mods()
             L.prioridades[k][c] = v
         end,
         getPriority = function(id, c) return (L.prioridades[tostring(id)] or {})[c] or 3 end,
-        Jobs = { release = function(id) anota("suelta trabajo", id) end }, BaseSort = { hasWork = function() return L.desorden == true end },
+        Jobs = { release = function(id) anota("suelta trabajo", id) end,
+            -- Como Enhanced: sin lejía ni fregona no se pregunta si hay que limpiar.
+            step = function(id, npc, br, ...) return not (L.deseos.bleach or L.deseos.scrubber) and L.Clean.need(0) > 0 and L.Clean.step(id, npc, br, ...) end }, BaseSort = { hasWork = function() return L.desorden == true end },
         Trunk = {
             hasVehicle = function() return #L.Storage.cars() > 0 end, findDesignatedCar = function() return #L.Storage.cars() end, checkAuto = function() anota("vacia", #L.Storage.cars()) end,
         },

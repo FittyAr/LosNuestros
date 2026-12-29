@@ -2,6 +2,24 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.7.0 (2026-12-28)
+
+Viajes en vehículo y limpieza. Probado con simulaciones; falta comprobarlo dentro del juego.
+
+- **Salen enseguida**: Last Ones Standing calculaba la ruta entera antes de moverse, y con la base lejos tardaba más de un
+  minuto. Ahora van por tramos cortos. Si aun así no se mueven o se atascan, el vehículo desaparece y siguen el viaje.
+- **Velocidad de viaje** configurable, 80 km/h al principio. Al salir se avisa de cuánto tardarán, y «Misiones» muestra
+  lo que falta.
+- **Aparcar bien**: antes de poner un vehículo se comprueba todo lo que ocupa, no una sola casilla. Lo dejan en los
+  aparcamientos que marques (hasta cinco, en «Base» o con clic derecho en el suelo) o en la calle más cercana.
+  Si vuelca al aparecer, se endereza solo; cualquier otro, con clic derecho.
+- **Limpian la basura de Aftermath**, si usas ese mod, como parte de «limpiar». No hace falta lejía, y con una escoba en el
+  almacén tardan menos. Se puede desactivar.
+- Corregido: si la zona se descargaba antes que ellos, el vehículo se quedaba atrás y seguían a pie sin avisar.
+- Corregido: un vehículo guardado volvía con las puertas cerradas y la llave dentro. Los de la base y los marcados que
+  estén así se abren solos.
+- Corregido: quien no llegaba a subir hacía que el vehículo reapareciera a su lado.
+
 ## 1.6.0 (2026-12-28)
 
 - **Llevarse lo que esté enganchado**: si el vehículo remolca otro, se van con los dos. El de atrás desaparece cuando

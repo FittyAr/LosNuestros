@@ -22,6 +22,7 @@ description=[list]
 description=[*]Project Zomboid 42.23 o posterior, para un jugador.
 description=[*]NeatUI Framework, Last Ones Standing y Last Ones Standing: Enhanced.
 description=[*]Opcional: Knox Dominion. Muestra regiones y puestos, y no saca a nadie del suyo.
+description=[*]Opcional: Aftermath. Recogen la basura que deja en la base.
 description=[/list]
 description=No es compatible con Bandits ni con el modo multijugador.
 description=

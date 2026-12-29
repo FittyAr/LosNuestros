@@ -8,6 +8,7 @@ require "LosNuestros/LN_Estado"
 local Config = {}
 LN.Config = Config
 
+-- mod: el ajuste solo se muestra con ese mod activo.
 Config.LISTA = {
     { id = "ExigirContacto", tipo = "boolean", defecto = true, icono = "radio", grupo = "Ordenes" },
     { id = "UnaVoz", tipo = "boolean", defecto = true, icono = "voz", grupo = "Ordenes" },
@@ -20,6 +21,9 @@ Config.LISTA = {
     { id = "MisionesEnMapa", tipo = "boolean", defecto = true, icono = "mision", grupo = "Salidas" },
     { id = "RespetarPuestos", tipo = "boolean", defecto = true, icono = "region", grupo = "Salidas" },
     { id = "VolverEnCoche", tipo = "boolean", defecto = true, icono = "volver", grupo = "Salidas" },
+    { id = "VelocidadViaje", tipo = "integer", min = 50, max = 120, paso = 10, defecto = 80, icono = "velocidad", grupo = "Salidas" },
+    { id = "SalirSinConducir", tipo = "boolean", defecto = true, icono = "coche", grupo = "Salidas" },
+    { id = "AparcarEn", tipo = "enum", opciones = 2, defecto = 1, icono = "aparcar", grupo = "Salidas" },
     { id = "LlevarRemolque", tipo = "boolean", defecto = true, icono = "coche", grupo = "Salidas" },
     { id = "UsarSinMarcar", tipo = "boolean", defecto = false, icono = "llave", grupo = "Salidas" },
     { id = "RadioCoche", tipo = "integer", min = 10, max = 60, paso = 10, defecto = 30, icono = "coche", grupo = "Salidas" },
@@ -42,6 +46,7 @@ Config.LISTA = {
     { id = "AvisarComida", tipo = "boolean", defecto = true, icono = "catcomida", grupo = "Base" },
     { id = "CaducaDias", tipo = "integer", min = 0, max = 7, paso = 1, defecto = 2, icono = "caduca", grupo = "Base" },
     { id = "CrudaFuera", tipo = "integer", min = 0, max = 40, paso = 5, defecto = 10, icono = "congelar", grupo = "Base" },
+    { id = "LimpiarSuciedad", tipo = "boolean", defecto = true, icono = "limpiar", grupo = "Base", mod = "RiotAftermath" },
     { id = "RolAlTrabajo", tipo = "boolean", defecto = true, icono = "rol", grupo = "Base" },
     { id = "ReservasAuto", tipo = "boolean", defecto = true, icono = "reserva", grupo = "Base" },
     { id = "SalidaDesde", tipo = "integer", min = 5, max = 12, paso = 1, defecto = 7, icono = "turnodia", grupo = "Base" },

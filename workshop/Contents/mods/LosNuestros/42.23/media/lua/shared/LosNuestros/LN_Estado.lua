@@ -7,7 +7,7 @@ local Estado = {}
 LN.Estado = Estado
 
 local ETIQUETA = "LosNuestros"
-Estado.ESQUEMA = 9
+Estado.ESQUEMA = 10
 
 -- Paso N: lleva los datos del esquema N-1 al N.
 Estado.MIGRACIONES = {
@@ -44,6 +44,7 @@ Estado.MIGRACIONES = {
         d.vehiculos = d.vehiculos or {}                 -- ver LN_Vehiculos
         d.regresos = d.regresos or { abiertos = {} }    -- ver LN_Regresos
     end,
+    [10] = function(d) d.lugares.aparcar = d.lugares.aparcar or {} end, -- aparcamientos de la base
 }
 
 function Estado.datos()

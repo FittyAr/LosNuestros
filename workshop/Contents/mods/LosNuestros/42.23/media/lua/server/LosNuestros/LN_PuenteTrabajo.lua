@@ -3,6 +3,7 @@
 
 require "LosNuestros/LN_PuenteBase"
 require "LosNuestros/LN_PuenteCoches"
+require "LosNuestros/LN_PuenteSuciedad"
 require "LosNuestros/LN_Estado"
 require "LosNuestros/LN_Catalogo"
 
@@ -244,14 +245,14 @@ local function hayEnAlmacen(prueba)
     return false
 end
 
---- { manchas, lejia, fregona, ordenar }: qué falta por limpiar, con qué, y si hay cosas fuera de su sitio.
+--- { manchas, lejia, fregona, basura, ordenar }: qué falta por limpiar, con qué, y si hay cosas fuera de su sitio.
 function Puente.porHacer()
     local L, ahora = los(), getTimestampMs()
     if not Puente.tiene("pendiente") or not L.Auto.hasBase() then return nil end
     if ahora < proxima and pendiente then return pendiente end
     proxima = ahora + PENDIENTE_MS
     local _, manchas = L.Clean.need(ahora)
-    pendiente = { manchas = manchas or 0, ordenar = L.Auto.BaseSort.hasWork(ahora) == true }
+    pendiente = { manchas = manchas or 0, basura = Puente.suciedad(), ordenar = L.Auto.BaseSort.hasWork(ahora) == true }
     if pendiente.manchas > 0 then pendiente.lejia, pendiente.fregona = hayEnAlmacen(L.wantTests.bleach), hayEnAlmacen(L.wantTests.scrubber) end
     return pendiente
 end

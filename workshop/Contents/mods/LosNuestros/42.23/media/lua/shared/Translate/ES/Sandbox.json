@@ -153,5 +153,15 @@
     "Sandbox_LosNuestros_VolverEnCoche": "Volver a la base en vehículo",
     "Sandbox_LosNuestros_VolverEnCoche_tooltip": "Al mandarlos a la base desde lejos, usan un vehículo cercano que tengan permitido. Si no hay, van a pie.",
     "Sandbox_LosNuestros_UsarSinMarcar": "Usar vehículos sin marcar",
-    "Sandbox_LosNuestros_UsarSinMarcar_tooltip": "Para volver a la base también sirven los que no has marcado. Los marcados «Solo mío» no los usa nadie."
+    "Sandbox_LosNuestros_UsarSinMarcar_tooltip": "Para volver a la base también sirven los que no has marcado. Los marcados «Solo mío» no los usa nadie.",
+    "Sandbox_LosNuestros_VelocidadViaje": "Velocidad de viaje (km/h)",
+    "Sandbox_LosNuestros_VelocidadViaje_tooltip": "A qué velocidad van en vehículo cuando no los ves. A pie hacen unos 7 km/h.",
+    "Sandbox_LosNuestros_SalirSinConducir": "Salir aunque no arranquen",
+    "Sandbox_LosNuestros_SalirSinConducir_tooltip": "Si el vehículo no se mueve o se atasca, desaparece y siguen el viaje como si ya se hubieran alejado. Sin esto, van a pie.",
+    "Sandbox_LosNuestros_AparcarEn": "Dónde aparcan al volver",
+    "Sandbox_LosNuestros_AparcarEn_tooltip": "Primero se usan los aparcamientos que marques en la base. Esto decide qué hacer si no hay o están ocupados.",
+    "Sandbox_LosNuestros_AparcarEn_option1": "En la calle más cercana",
+    "Sandbox_LosNuestros_AparcarEn_option2": "Lo más cerca posible",
+    "Sandbox_LosNuestros_LimpiarSuciedad": "Recoger la basura de Aftermath",
+    "Sandbox_LosNuestros_LimpiarSuciedad_tooltip": "Quien se encarga de limpiar recoge también la basura que ese mod deja en la base. Sin el mod no hace nada."
 }

@@ -57,7 +57,7 @@ function Filas.crear(alCambiar)
             grupo = d.grupo
             t[#t + 1] = { dibujar = Comun.titulo, icono = "ajustes", nombre = LN.T("Grupo_" .. grupo) }
         end
-        t[#t + 1] = Filas.opcion(d, valores[d.id], alCambiar)
+        if not d.mod or getActivatedMods():contains(d.mod) then t[#t + 1] = Filas.opcion(d, valores[d.id], alCambiar) end
     end
     t[#t + 1] = {
         dibujar = Comun.detalle, icono = "refresco", nombre = LN.T("Ajustes_Restablecer"), detalle = "", color = C.tenue,

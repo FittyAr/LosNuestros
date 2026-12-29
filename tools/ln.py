@@ -20,6 +20,8 @@ GAME = "108600"
 # EN es el idioma de reserva del juego. Hasta que haya traducciones, lleva el español:
 # mejor eso que mostrar claves.
 COPIAS = ("EN",)
+# Mods opcionales con contrato propio: tabla global -> (id, nombre corto que le dan en su código).
+OPCIONALES = {"FactionWar": ("KnoxDominion", "FW"), "RiotAftermath": ("RiotAftermath", "RA")}
 
 
 def steam_libraries():
@@ -76,10 +78,12 @@ def rutas_contrato():
 
 def definida(ruta, codigo):
     """¿Algún archivo define LastOnesStanding.<ruta>? Resuelve los alias locales de cada archivo."""
-    knox = ruta.startswith("FactionWar.")
-    *tabla, funcion = ruta.removeprefix("FactionWar.").split(".")
+    raiz = next((r for r in OPCIONALES if ruta.startswith(r + ".")), "LastOnesStanding")
+    *tabla, funcion = ruta.removeprefix(raiz + ".").split(".")
     for texto in codigo:
-        alias = {"FW", "FactionWar"} if knox else {"LOS", "LastOnesStanding"}
+        if funcion not in texto:
+            continue
+        alias = {raiz, OPCIONALES[raiz][1] if raiz in OPCIONALES else "LOS"}
         for paso in tabla:
             nuevos = set()
             for a in alias:
@@ -112,10 +116,10 @@ def cmd_contrato():
             continue
         version = re.search(r"(?m)^modversion=(.*)$", (carpeta / "mod.info").read_text(encoding="utf-8", errors="replace"))
         print(f"[OK] {d['nombre']}: {version[1].strip() if version else '?'} (probado {d['probado']})")
-        if mod_id.startswith("LastOnesStanding") or mod_id == "KnoxDominion":
+        if mod_id.startswith("LastOnesStanding") or mod_id in [o[0] for o in OPCIONALES.values()]:
             instalados.add(mod_id)
             codigo += [f.read_text(encoding="utf-8", errors="replace") for f in (carpeta / "media/lua").rglob("*.lua")]
-    rutas = [r for r in rutas_contrato() if "KnoxDominion" in instalados or not r.startswith("FactionWar.")]
+    rutas = [r for r in rutas_contrato() if r.split(".")[0] not in OPCIONALES or OPCIONALES[r.split(".")[0]][0] in instalados]
     faltan = [r for r in rutas if not definida(r, codigo)]
     for r in faltan:
         print(f"[!!] Falta {r}")
