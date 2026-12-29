@@ -487,6 +487,12 @@ option LosNuestros.BasuraSola
     page = LosNuestros, translation = LosNuestros_BasuraSola,
 }
 
+option LosNuestros.QuemarBasura
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_QuemarBasura,
+}
+
 option LosNuestros.DesecharResto
 {
     type = boolean, default = true,

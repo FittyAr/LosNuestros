@@ -63,7 +63,8 @@ function getCell() return { getZombieList = function() return J.lista(J.zombis o
 function isHelicopterActive() return J.helicoptero == true end
 --- J.tapadas(x, y): si está bajo techo; J.muertos["x,y"]: cuerpos en esa casilla.
 function J.casilla(x, y) return { getX = function() return x end, getY = function() return y end, getZ = function() return 0 end, isFree = function() return true end, isOutside = function() return not (J.tapadas and J.tapadas(x, y)) end, getDeadBodys = function() return J.lista((J.muertos or {})[x .. "," .. y] or {}) end, getObjects = function() return J.lista((LastOnesStanding.objetos or {})[x .. "," .. y] or {}) end,
-    getWorldObjects = function() return J.lista(J.objetosEn and J.objetosEn(x, y) or {}) end, hasNaturalFloor = function() return J.tierra == true end, HasStairs = function() return false end,
+    getWorldObjects = function() return J.lista(J.objetosEn and J.objetosEn(x, y) or {}) end, haveFire = function() return J.fuego ~= nil and J.fuego[x .. "," .. y] == true end,
+    hasNaturalFloor = function() return J.tierra == true end, HasStairs = function() return false end,
     -- J.pared(x, y, x2, y2): si hay pared. J.puerta(x, y, x2, y2): la puerta entre dos casillas.
     isBlockedTo = function(_, b) return J.pared ~= nil and J.pared(x, y, b:getX(), b:getY()) == true end, getDoorTo = function(_, b) return J.puerta and J.puerta(x, y, b:getX(), b:getY()) or nil end, getBuilding = function() return J.edificio and J.edificio(x) or nil end } end
 --- Un vehículo aparcado. Se conduce "solo": la prueba dice cuándo llega o se pierde de vista.
@@ -110,6 +111,7 @@ function J.bolsa(tipo, ...)
     b = { t = t, AddItem = function(_, it) t[#t + 1] = it it.caja = b end, getItems = function() return J.lista(t) end, getType = function() return tipo or "none" end, getCapacityWeight = function() return #t end,
         getCustomName = function() return b.titulo end, hasRoomFor = function() return b.llena ~= true end, isPowered = function() return true end,
         Remove = function(_, it) for i, x in ipairs(t) do if x == it then table.remove(t, i) return end end end,
+        containsRecursive = function(_, it) return b:contains(it) end,
         contains = function(_, it) for _, x in ipairs(t) do if x == it then return true end end return false end,
         getFirstEvalRecurse = function(_, f) for _, it in ipairs(t) do if f(it) then return it end end end, haveThisKeyId = function(_, k) for _, it in ipairs(t) do if it.llave == k then return it end end end }
     for _, it in ipairs(t) do it.caja = b end
@@ -312,7 +314,7 @@ function J.mods()
         step = function(id) anota("cuerpos", id, L.datos.bodySpot and L.datos.bodySpot.x) return true end,
     }
     L.Burn = {
-        ground = function() return L.falloSuelo end,
+        ground = function() return L.falloSuelo end, safe = function() return L.falloSuelo == nil and not J.estorba end,
         pile = function(p) local c = (J.muertos or {})[p.x .. "," .. p.y] or {} return #c > 0 and { { sq = J.casilla(p.x, p.y), count = #c } } or {}, #c end,
     }
     L.StoragePlan = { open = function(modo) anota("plan", modo) if L.base then L.StoragePlan.instance = ISCollapsableWindow:new(0, 0, 600, 400) L.StoragePlan.instance:initialise() end end }
@@ -406,7 +408,7 @@ function J.mods()
     ISTimedActionQueue = { clear = function() end, add = function(a) anota(a.que, a.a) if a.hacer then a.hacer() end end }
     LOSStomp = { new = function(_, _, z) return { que = "pisa", a = z } end }
     L.propias = {}
-    L.Behaviours = { of = function(capa) return capa == "danger" and lista or {} end, add = function(b) if b.name == "lnCarro" then L.propias.carro = b elseif b.name == "lnCarga" then L.propias.carga = b elseif b.name == "lnTrapos" then L.propias.trapos = b else L.propia = b end end }
+    L.Behaviours = { waiting = function(br) br.espera = true end, of = function(capa) return capa == "danger" and lista or {} end, add = function(b) if b.name == "lnCarro" then L.propias.carro = b elseif b.name == "lnCarga" then L.propias.carga = b elseif b.name == "lnTrapos" then L.propias.trapos = b elseif b.name == "lnQuemar" then L.propias.quemar = b else L.propia = b end end }
     --- Una vuelta del cerebro de id viendo a ve. Devuelve lo que hizo.
     function J.pensar(id, ve, extra)
         J.hizo = {}

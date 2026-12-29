@@ -12,6 +12,8 @@ require "LosNuestros/LN_PuenteMesa"
 require "LosNuestros/LN_Pedidos"
 require "LosNuestros/LN_PuenteTrapos"
 require "LosNuestros/LN_Accesos"
+require "LosNuestros/LN_PuenteQuema"
+require "LosNuestros/LN_Lugares"
 
 local Almacen = {}
 LN.Almacen = Almacen
@@ -114,9 +116,11 @@ local function mirar(cuantos, jugador)
     basura()
     local f = LN.Puente.revisarAlmacen()
     local dados = f and darSitio(f, cuantos) or 0
-    if f and f.cubos > 0 and f.cubosLlenos == f.cubos and valor("BasuraSola") then avisar("cubolleno", LN.T("Almacen_CuboLleno")) end
+    local quema = f and valor("QuemarBasura") and valor("BasuraSola") and LN.Puente.encargarQuema() or nil
+    if f and f.cubos > 0 and f.cubosLlenos == f.cubos and quema ~= "pronto" and valor("BasuraSola") then avisar("cubolleno", LN.T("Almacen_CuboLleno")) end
     LN.Accesos.mirar()
     foto = f or {}
+    foto.quema = quema
     foto.libres = camas()
     local comida = LN.Puente.comidaHecha(jugador)
     foto.podrida = comida and comida.podrida and comida.podrida.total or 0
@@ -162,7 +166,10 @@ function Almacen.faltas()
     if sin > 0 then pon((f.libres or 0) > 0 and "camaslibres" or "camas", "mal", sin, (f.libres or 0) > 0) end
     if f.sinSitio and #f.sinSitio > 0 then pon("sitio", "mal", table.concat(f.sinSitio, ", ")) end
     for _, a in ipairs(LN.Accesos.ver()) do t[#t + 1] = { id = "acceso", nivel = "regular", dato = a.nombre, causa = a.causa, lugar = LN.copiar(a.lugar), puede = true } end
-    if f.cubos == 0 then pon("cubo", "regular", f.basura) elseif f.cubos and f.cubosLlenos == f.cubos then pon("cubolleno", "regular") end
+    if f.cubos == 0 then pon("cubo", "regular", f.basura) elseif f.cubos and f.cubosLlenos == f.cubos then
+        pon("cubolleno", "regular")
+        t[#t].causa = f.quema
+    end
     if (f.podrida or 0) > 0 and valor("UsarPodrida") and LN.Puente.hayCompost() == false then pon("compost", "regular", f.podrida) end
     if (f.fuera or 0) > 0 then pon("fuera", "regular", f.fuera, true) end
     return t
@@ -182,6 +189,7 @@ function Almacen.resolver(id, jugador, cual)
         foto.libres = libres
         return dadas > 0, LN.T("Camas_Repartidas", tostring(dadas))
     end
+    if id == "cubolleno" and foto and foto.quema then return foto.quema == "pronto", LN.T("Quema_" .. foto.quema) end
     return false, LN.T("Falta_" .. tostring(id) .. "_ayuda")
 end
 
@@ -199,6 +207,7 @@ function Almacen.empezar()
     LN.Puente.guardarCargas()
     LN.Puente.vigilarBotellas()
     LN.Puente.vigilarTrapos()
+    LN.Puente.vigilarBasura(LN.Lugares.quema)
     LN.Accesos.empezar()
 end
 

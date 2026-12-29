@@ -66,6 +66,10 @@ LN.CONTRATO = {
         "Corpses.setSpot", "Corpses.clearSpot", "Corpses.spotSet", "Corpses.spot", "Corpses.spotNear", "Corpses.step", "Burn.ground", "Burn.pile",
         "Records.data", "Storage.containers", "wantTests.lighter",
     },
+    quemabasura = {
+        "Burn.ground", "Burn.safe", "Auto.isTrashItem", "Behaviours.add", "Behaviours.waiting", "Objectives.walkTo", "Scavenge.standingSquare", "Scavenge.weightRoom", "Storage.containers",
+        "wantTests.lighter", "walkableSquare", "isNight", "Orders.of", "Auto.isNearBase",
+    },
     pendiente = { "Clean.need", "Auto.BaseSort.hasWork", "Storage.containers", "wantTests.bleach", "wantTests.scrubber" },
     suciedad = {
         "Clean.need", "Clean.step", "Steps.start", "Steps.step", "Steps.current", "Scavenge.standingSquare", "Storage.base", "Storage.containers",

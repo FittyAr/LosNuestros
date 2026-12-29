@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.13.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.14.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -78,6 +78,7 @@ luces.
 - **Basura y camas:** los cubos de la base se usan solos y las camas libres se reparten entre quienes no tienen.
   Quien vigila de noche comparte cama con quien duerme de noche, y las parejas duermen juntas. Las armas rotas y lo que pasa
   de un tope de prendas o armas iguales va al cubo. La ropa de tela se rasga antes, si faltan trapos.
+  Con el cubo lleno, queman la basura en tu punto de quema.
 - **Si no llegan a algo:** dicen por qué (puerta con llave, tapiada, muebles delante) y un botón señala dónde.
 - **Radio:** qué le falta a cada uno para oírte y un botón para arreglarlo. Con una radio de aficionado encendida en la base,
   te oye quien esté en ella aunque no lleve walkie. Con Knox Dominion, tu mesa de mando también sirve.

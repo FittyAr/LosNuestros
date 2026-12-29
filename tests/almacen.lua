@@ -4,6 +4,18 @@ return function(J)
 ItemTag = { RIP_CLOTHING_COTTON = "tela" }
 ArrayList = { new = function() local t = {} return { add = function(_, x) t[#t + 1] = x end, t = t } end }
 
+Fluid, ZomboidGlobals, CharacterActionAnims = { Petrol = "gasolina" }, { BurnCorpsePetrolAmount = 0.2 }, { Pour = "vierte" }
+IsoFireManager = { StartFire = function(_, sq) J.fuego = J.fuego or {} J.fuego[sq:getX() .. "," .. sq:getY()] = true end }
+--- Las acciones propias se hacen al momento. J.corta: las interrumpen.
+ISBaseTimedAction = {
+    derive = function(_, tipo) return { Type = tipo } end, perform = function() end,
+    new = function(clase, npc)
+        local a = { character = npc, que = clase.Type }
+        a.hacer = function() if not J.corta and clase.isValid(a) then clase.perform(a) end end
+        return a
+    end,
+}
+
 --- Una cosa con su categoría y su peso.
 function J.cosa(tipo, clase, peso, extra)
     local it = { tipo = tipo, clase = clase, peso = peso or 1 }
@@ -11,6 +23,7 @@ function J.cosa(tipo, clase, peso, extra)
     it.isFavorite, it.isBroken, it.getCondition = function() return it.favorito == true end, function() return it.estado == 0 end, function() return it.estado or 10 end
     local md = {}
     it.getModData = function() return md end
+    it.getUnequippedWeight, it.getFluidContainer, it.getContainer, it.UseAndSync = function() return it.peso end, function() end, function() return it.caja end, function() it.usos = (it.usos or 0) + 1 end
     it.hasTag = function(_, t) return it.etiqueta == t end
     for k, v in pairs(extra or {}) do it[k] = v end
     return it
@@ -96,6 +109,8 @@ function J.almacenes(L)
             end end
         end }
     end
+    L.isNight, L.walkableSquare = function() return J.noche == true end, function(x, y) return J.casilla(x, y) end
+    L.Scavenge.weightRoom = function() return L.caben or 20 end
     L.Steps.noReach = function(_, br, sq) br.apartado = sq end
     local faccion = L.Orders.playerFaction
     L.Orders.playerFaction = function()

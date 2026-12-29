@@ -207,6 +207,13 @@ function Puente.revisarAlmacen()
     return f
 end
 
+--- Los contenedores de basura de la base sin hueco.
+function Puente.cubosLlenos()
+    local t = {}
+    for _, b in ipairs(cajas()) do if b.tipos and b.tipos.trash and not conHueco(b.c) then t[#t + 1] = b end end
+    return t
+end
+
 function Puente.nombreTipo(tipo) return los().Storage.typeLabel(tipo) end
 
 -- Dar más sitio -------------------------------------------------------------------------------------

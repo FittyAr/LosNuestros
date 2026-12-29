@@ -53,6 +53,7 @@ Config.LISTA = {
     { id = "AlmacenOrdenado", tipo = "boolean", defecto = true, icono = "almacen", grupo = "Almacen" },
     { id = "AmpliarAlmacen", tipo = "boolean", defecto = true, icono = "ordenar", grupo = "Almacen" },
     { id = "BasuraSola", tipo = "boolean", defecto = true, icono = "basura", grupo = "Almacen" },
+    { id = "QuemarBasura", tipo = "boolean", defecto = true, icono = "quema", grupo = "Almacen" },
     { id = "BotellasMinimo", tipo = "integer", min = 0, max = 40, paso = 5, defecto = 10, icono = "agua", grupo = "Almacen" },
     { id = "DesecharResto", tipo = "boolean", defecto = true, icono = "sinarma", grupo = "Almacen" },
     { id = "TopeRopa", tipo = "integer", min = 0, max = 40, paso = 5, defecto = 10, icono = "catropa", grupo = "Almacen" },

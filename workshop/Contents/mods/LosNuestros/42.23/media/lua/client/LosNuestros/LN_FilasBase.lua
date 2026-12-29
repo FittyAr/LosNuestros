@@ -51,7 +51,7 @@ function SECCION.falta(t, datos, _, h)
             boton = LN.T("Falta_acceso_boton"), ayuda = LN.T("Acceso_" .. x.causa .. "_ayuda"), pulsar = function() Comun.senalar(x.lugar) end,
         } or {
             dibujar = Comun.detalle, parte = 0.68, icono = FALTA[x.id], color = x.nivel == "mal" and C.mal or C.regular, nombre = LN.T("Falta_" .. x.id, x.dato or ""),
-            boton = LN.T((x.puede or x.id == "curapedida") and "Falta_" .. x.id .. "_boton" or "Falta_Como"), ayuda = LN.T("Falta_" .. x.id .. "_ayuda", x.quienes or ""),
+            boton = LN.T((x.puede or x.id == "curapedida") and "Falta_" .. x.id .. "_boton" or "Falta_Como"), ayuda = x.causa and LN.T("Quema_" .. x.causa) or LN.T("Falta_" .. x.id .. "_ayuda", x.quienes or ""),
             pulsar = x.id == "curapedida" and function() h.irA("busqueda") end or function() Comun.pedirYDecir("resolver", { id = x.id, cual = x.cual }, h) end,
         }
     end

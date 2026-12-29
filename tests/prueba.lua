@@ -1718,6 +1718,33 @@ prueba("trapos: la ropa de tela que sobra se rasga", function()
     for _ = 1, 5 do ropa.c:AddItem(J.cosa("Base.RippedSheets", "medical", 0.1)) end igual(mira(5), 0) igual(mira(6), 1) fueraBase()
 end)
 
+prueba("basura: con el cubo lleno la queman", function()
+    base() L.Auto.isNearBase = function() return true end J.fuego, J.hora = nil, (J.hora or 0) + 30
+    local cubo, armario = J.mueble("bin", 9, 0, 10), J.mueble("crate", 3, 0, 99) J.deposito(L, { cubo, armario }) L.Storage.mark(cubo, 0, "trash", true) L.Storage.mark(armario, 0, "tools", true)
+    LN.Estado.datos().quema = {} LN.Lugares.empezar() LN.Almacen.empezar() L.basura = { ["Base.Lata"] = true }
+    local function lata(extra) return J.cosa("Base.Lata", "misc", 1, extra) end for _ = 1, 8 do cubo.c:AddItem(lata()) end
+    local mia, tesoro, bolsa = lata({ favorito = true }), J.cosa("Base.Reloj", "misc", 0.5), lata({ es = "InventoryContainer", getInventory = function() return J.bolsa("x", {}) end }) for _, it in ipairs({ mia, tesoro, bolsa }) do cubo.c:AddItem(it) end
+    local function manda() return LN.Puente.encargarQuema() end
+    igual(manda(), "punto") LN.Canal.pedir("lugar", { cual = "quema", x = 30, y = 3, z = 0 }) igual(manda(), "material") L.falloSuelo = "spread" igual(manda(), "sitio") L.falloSuelo = nil
+    local litros = 5 local gas, luz = J.cosa("Base.PetrolCan", "tools", 1, { getFluidContainer = function() return { contains = function(_, f) return f == Fluid.Petrol end, getAmount = function() return litros end, adjustAmount = function(_, n) litros = n end } end }), J.cosa("Base.Lighter", "tools", 0.1, { mechero = true })
+    armario.c:AddItem(gas) igual(manda(), "material", "falta el mechero") armario.c:AddItem(luz) igual(manda(), "pronto")
+    local npc, br, k = L.Bodies.byId[2], {}, L.propias.quemar L.Brain.state[2], L.fichas[2].order = br, { kind = "chores" } local inv = npc:getInventory()
+    local function hace() J.reloj = J.reloj + 31000 J.llamadas = {} local x = { id = 2, npc = npc, br = br, rec = L.fichas[2], role = "companion", now = J.reloj } local n = 0 while k.wants(x) and n < 60 do k.run(x) J.reloj, x.now, n = J.reloj + 3000, J.reloj + 3000, n + 1 end return #llamadas("LNPrenderBasura") end
+    J.noche = true igual(hace(), 0, "de noche no") J.noche = nil LN.Config.fijar("QuemarBasura", false) igual(hace(), 0) LN.Config.fijar("QuemarBasura", true)
+    -- Caben 5 por viaje: con uno el cubo baja de la mitad.
+    L.caben = 5 igual(hace(), 1) igual(J.fuego["30,3"], true) igual(#cubo.c.t, 6) igual(litros, 4.8) igual(luz.usos, 1) igual(br.lnQuemar, nil) igual(gas:getModData().LOS_Haul, true, "la gasolina vuelve al almacén") igual(#llamadas("dice"), 1)
+    for _, it in ipairs({ mia, tesoro, bolsa }) do igual(cubo.c:contains(it), true, "no es basura") end igual(hace(), 0, "ya hay sitio")
+    -- Varios viajes con la misma gasolina, esperando a que se apague el fuego.
+    for _ = 1, 5 do cubo.c:AddItem(lata()) end for _, it in ipairs({ gas, luz }) do inv:Remove(it) armario.c:AddItem(it) end igual(manda(), "pronto") igual(hace(), 0, "aún arde") J.fuego = nil L.caben = 2 br.lnQuemarEn = nil
+    local prende = IsoFireManager.StartFire IsoFireManager.StartFire = function() J.llamadas[#J.llamadas + 1] = { "fuego" } end igual(hace(), 3) IsoFireManager.StartFire = prende igual(#cubo.c.t, 5)
+    -- Si lo interrumpen o hay gente al lado, no se pierde nada: la basura se devuelve.
+    for _, corta in ipairs({ "corta", "estorba" }) do for _, it in ipairs({ gas, luz }) do inv:Remove(it) armario.c:Remove(it) armario.c:AddItem(it) end for _ = 1, 5 do cubo.c:AddItem(lata()) end L.caben, br.lnQuemarEn = 5, nil manda() J[corta] = true hace() J[corta] = nil igual(br.lnQuemar, nil) local n = 0 for _, it in ipairs(inv.t) do if it.tipo == "Base.Lata" then n = n + 1 igual(it:getModData().LOS_Haul, true) end end igual(n, 5) for i = #inv.t, 1, -1 do inv:Remove(inv.t[i]) end end
+    -- Lleno de cosas que no son basura.
+    for i = #cubo.c.t, 1, -1 do if cubo.c.t[i].tipo == "Base.Lata" and cubo.c.t[i] ~= mia then cubo.c:Remove(cubo.c.t[i]) end end for _ = 1, 9 do cubo.c:AddItem(J.cosa("Base.Reloj", "misc", 1)) end igual(manda(), "ajeno")
+    LN.Canal.pedir("reordenar") local f for _, x in ipairs(LN.Canal.pedir("base").orden.faltas) do if x.id == "cubolleno" then f = x end end igual(f.causa, "ajeno") igual(LN.Canal.pedir("resolver", { id = "cubolleno" }).texto, "Los cubos están llenos de cosas que no son basura. Sácalas o coloca otro cubo.")
+    LN.Canal.pedir("quitarlugar", { cual = "quema", n = 1 }) L.caben, J.fuego = nil, nil fueraBase()
+end)
+
 prueba("accesos: a que no llegan y por que", function()
     base() L.Storage.inBase = function() return true end local armario = J.mueble("wardrobe", 3, 0, 99) armario.c.titulo = "Armario" J.deposito(L, { armario }) LN.Almacen.empezar()
     local npc, br, sq = L.Bodies.byId[2], {}, J.casilla(3, 0) L.Brain.state[2] = br
@@ -1832,7 +1859,7 @@ prueba("panel: secciones, ajustes y tamano", function()
     local p = LN.Panel.instancia
     local antes = #p.listaOrdenes.dataSource
     clic(filaCon(p.listaOrdenes, "Moverse y descansar")) assert(#p.listaOrdenes.dataSource < antes)
-    clic(boton(p, "ajustes")) igual(p.pagina.id, "ajustes") igual(p.lista.visible, false) p:setHeight(4400) J.pintar(p)
+    clic(boton(p, "ajustes")) igual(p.pagina.id, "ajustes") igual(p.lista.visible, false) p:setHeight(4500) J.pintar(p)
     local f = filaCon(p.listaOrdenes, "Opacidad del panel")
     clic(f, f.width - 10) igual(LN.Config.valor("Opacidad"), 95) J.pintar(p)
     clic(filaCon(p.listaOrdenes, "Que conteste solo uno")) igual(LN.Config.valor("UnaVoz"), false)

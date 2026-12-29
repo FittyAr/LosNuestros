@@ -37,7 +37,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
-                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteAccesos,
+                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteAccesos,
                        LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteLuz, LN_PuenteGuardia, LN_PuenteAvanzado, LN_PuenteCarros, LN_PuenteInventario, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
@@ -110,9 +110,12 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Radio.** Todo contacto de LOS y Enhanced pasa por `Radio.companionRadio(id)`: se envuelve para que quien está en la base
   o junto a una mesa de Knox tenga la emisora, en el canal del grupo. No se enciende la emisora sola: hace ruido.
 - **Avisos.** `Puente.anunciar(texto, siempre)` pasa por `LN_Avisos`; `siempre` es solo para el peligro.
-- **Sobrantes.** `contarBotellas` marca en `sobran` lo que `Auto.isTrashItem` dará por basura. Va al cubo, nunca se borra. Lo
+- **Sobrantes.** `contarBotellas` marca en `sobran` lo que `Auto.isTrashItem` dará por basura. Va al cubo; solo se destruye al quemarla. Lo
   marcado como "trapos" no es basura: lo rasga la conducta `lnTrapos`. La receta elige sola la prenda entre las que lleva
   sueltas, así que `llevaOtra` lo impide si tiene otra que se pueda rasgar.
+- **Quemar basura.** `lnQuemar`: material, cubo, punto y apartarse. El fuego se prende antes de retirar los objetos, para no perder nada
+  si falla. `seQuema` decide qué se destruye: no lo amplíes sin pensar en lo que el jugador guarde en un cubo. Quien espera sin
+  acción en cola llama a `Behaviours.waiting`, o LOS lo da por atascado a los 40 segundos.
 - **Accesos.** LOS solo apunta que no llegó (`Steps.noReach`, `resupplyAvoid`); `porQueNoLlega` recorre las casillas desde el
   contenedor hasta dar con la puerta cerrada. Es caro: solo tras un fallo, y cada diez minutos con lo que sigue pendiente.
 - **Pesos.** En la capa `life` de LOS los pesos van de 0 a 1. Uno mayor taparía comer y dormir.
@@ -228,6 +231,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.11.0 | Comida servida en la mesa, compostador y medicina pedida por su nombre |
 | 1.12.0 | Radio diagnosticada, emisora de la base, avisos con historial, sobrantes y camas compartidas |
 | 1.13.0 | Ropa a trapos y por qué no llegan a algo |
-| 1.14.0 | Otros idiomas |
+| 1.14.0 | Queman la basura cuando el cubo se llena |
+| 1.15.0 | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

@@ -2,6 +2,18 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.14.0 (2026-12-29)
+
+La basura se quema sola. Probado con simulaciones; falta comprobarlo dentro del juego.
+
+- **Quemar la basura**: con un cubo lleno, alguien que trabaje en la base la lleva de día a tu punto de quema más cercano y la quema,
+  hasta dejar el cubo a la mitad. Gasta un poco de gasolina por viaje y usa un mechero o cerillas del almacén, que después devuelve.
+- **Qué no se quema**: lo favorito, las bolsas con algo dentro y lo que haya en el cubo y no sea basura.
+- **Seguridad**: no encienden sobre hierba ni cerca de edificios, vehículos o personas, y se apartan del fuego.
+- **Si no pueden**, «Qué falta en la base» dice por qué: no hay punto de quema, el fuego se extendería, falta gasolina o mechero, o lo
+  que llena el cubo no es basura.
+- **Ajuste** «Quemar la basura» para desactivarlo. Lo quemado se pierde para siempre.
+
 ## 1.13.0 (2026-12-29)
 
 Completa dos detalles que habían quedado fuera. Probado con simulaciones; falta comprobarlo dentro del juego.
