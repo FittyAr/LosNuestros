@@ -39,6 +39,47 @@ local PENDIENTE = { alarma = true, contigo = true, otra = true }
 
 local SECCION = {}
 
+-- Lo que falta: icono de cada línea. Las que tienen solución la aplican con un clic; el resto dice qué hacer.
+local FALTA = { agua = "agua", camas = "sincama", camaslibres = "cama", sitio = "almacen", cubo = "basura", cubolleno = "basura", fuera = "ordenar" }
+
+local function pedirYDecir(pedido, d, h)
+    local r = LN.Canal.pedir(pedido, d)
+    if r then h.decir(r.texto, r.ok and C.bien or C.regular) end
+    h.actualizar()
+end
+
+function SECCION.falta(t, datos, _, h)
+    local o = datos.orden
+    for _, x in ipairs(o.faltas) do
+        t[#t + 1] = {
+            dibujar = Comun.detalle, parte = 0.68, icono = FALTA[x.id], color = x.nivel == "mal" and C.mal or C.regular, nombre = LN.T("Falta_" .. x.id, x.dato or ""),
+            detalle = LN.T(x.puede and "Falta_" .. x.id .. "_boton" or "Falta_Como"), colorDetalle = x.puede and C.acento or C.tenue, ayuda = LN.T("Falta_" .. x.id .. "_ayuda"),
+            pulsar = function() pedirYDecir("resolver", { id = x.id }, h) end,
+        }
+    end
+    if #o.faltas == 0 then t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T(o.mirado and "Falta_Nada" or "Falta_SinMirar") } end
+    if o.agua and o.agua.estado ~= "pronto" then
+        t[#t + 1] = {
+            dibujar = Comun.detalle, parte = 0.5, icono = "agua", color = o.agua.estado == "bien" and C.bien or C.tenue, nombre = LN.T("Agua_Titulo"),
+            detalle = LN.T("Agua_" .. o.agua.estado, tostring(o.agua.dias or "")), ayuda = LN.T("Agua_ayuda"),
+        }
+    end
+    t[#t + 1] = {
+        dibujar = Comun.accion, icono = "ordenar", nombre = LN.T("Almacen_Reordenar"), ayuda = LN.T("Almacen_Reordenar_ayuda"),
+        pulsar = function() pedirYDecir("reordenar", nil, h) end,
+    }
+    for _, p in ipairs(o.puestas) do
+        t[#t + 1] = {
+            dibujar = Comun.detalle, parte = 0.5, icono = "almacen", color = C.tenue, nombre = LN.T("Almacen_Puesta", p.nombre), detalle = p.tipos, ayuda = LN.T("Almacen_Puesta_ayuda"),
+            pulsar = function()
+                LN.Canal.pedir("quitarsitio", { clave = p.clave })
+                h.decir(LN.T("Almacen_Puesta_Quitada", p.nombre), C.bien)
+                h.actualizar()
+            end,
+        }
+    end
+end
+
 function SECCION.trabajo(t, datos, r, h)
     local de = {}
     for _, p in ipairs(r.integrantes) do de[p.id] = p end
@@ -160,6 +201,7 @@ function SECCION.reservas(t, datos, _, h)
 end
 
 local ORDEN = {
+    { id = "falta", icono = "falta", texto = "Falta_Titulo", base = true },
     { id = "trabajo", icono = "integrantes", texto = "Trabajo_Titulo", base = true }, { id = "peligro", icono = "horda", texto = "Grupo_Peligro", base = true },
     { id = "lugares", icono = "fuego", texto = "Lugar_Titulo", base = true }, { id = "coches", icono = "maletero", texto = "CocheBase_Titulo", base = true },
     { id = "reservas", icono = "reserva", texto = "Reserva_Titulo" }, { id = "turnos", icono = "asignar", texto = "Seccion_asignacion" },

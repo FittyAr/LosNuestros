@@ -199,6 +199,7 @@ function Base.ver(jugador)
     t.comida, t.linternas = LN.Puente.comidaHecha(jugador), LN.Luz.ver()
     t.lugares, t.refugio = LN.Lugares.ver(jugador), LN.Refugio.ver()
     for _, id in ipairs(LN.Puente.miembros()) do t.trabajo[#t.trabajo + 1] = { id = id, estado = LN.Puente.trabajo(id) } end
+    t.orden = LN.Almacen and LN.Almacen.ver()
     local _, motivo = Base.elegir(jugador)
     t.motivo = motivo or "saldran"
     return t

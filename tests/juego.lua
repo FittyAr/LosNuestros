@@ -117,6 +117,7 @@ end
 function J.comida(tipo, d)
     d = d or {}
     local it = { es = "Food", d = d }
+    it.getContainer = function() return it.caja end
     for k, v in pairs({ getFullType = tipo, isCookable = d.cocido ~= nil and not d.cocido or d.cocido == nil, isCooked = d.cocido == true, isBurnt = false, isRotten = d.podrido == true, isFrozen = d.congelado == true,
         canBeFrozen = not d.nocongela, getAge = d.edad or 0, getOffAgeMax = d.dura or 10 }) do it[k] = function() return v end end
     return it
@@ -537,6 +538,7 @@ function J.mods()
             r.losAutoPreRally, r.order = { order = r.order }, { kind = "guard", losAutoRally = true }
         end
     end
+    J.almacenes(L)
     J.llamadas = {}
     return L
 end

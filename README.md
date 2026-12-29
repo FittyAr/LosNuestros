@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.8.2.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.9.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -68,8 +68,10 @@ Marca la base y el almacén con el menú de Last Ones Standing. Nadie trabaja mi
 trabaja» ves qué hace cada uno y, con un clic, lo pones a ello. En «Ajustes» decides si pueden tocar las
 luces.
 
-- **Orden:** llevan lo del almacén principal a los contenedores que tengan un tipo asignado, lo que se hace
-  en «Avanzado».
+- **Qué falta en la base:** camas, sitio, cubo de basura o agua, con lo que hay que hacer en cada caso.
+- **Orden:** llevan cada cosa al contenedor de su categoría, que se elige en «Avanzado». Si una se llena, el mod le
+  dedica uno vacío. «Reordenar la base» lo pone en marcha ya.
+- **Basura y camas:** los cubos de la base se usan solos y las camas libres se reparten entre quienes no tienen.
 - **Vehículos:** vacían el maletero de todo lo aparcado en la base, salvo el que desmarques.
 - **De quién es cada vehículo:** clic derecho en él, o en «Misiones», y elige: del grupo, solo tuyo o de las
   personas que digas. Con «Vuelve a la base», quien esté lejos va en uno cercano que tenga permitido.

@@ -69,6 +69,7 @@ local function avisos(f, p, x)
     elseif p.via == "radio" then poner("radio", C.radio)
     elseif p.via ~= "voz" then poner("sincontacto", C.apagado) end
     if p.duerme then poner("duerme", C.radio) end
+    if p.sinCama then poner("sincama", C.regular) end
     if (p.heridas or 0) > 0 then poner(p.sangra and "sangra" or "herida", p.sangra and C.mal or C.regular)
     elseif (p.salud or 1) < 0.65 then poner("salud", Tema.colorNivel(p.salud)) end
     if (p.hambre or 0) > 0.35 then poner("hambre", Tema.colorNivel(1 - p.hambre)) end

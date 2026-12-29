@@ -165,5 +165,22 @@
     "Sandbox_LosNuestros_AparcarEn_option1": "En la calle más cercana",
     "Sandbox_LosNuestros_AparcarEn_option2": "Lo más cerca posible",
     "Sandbox_LosNuestros_LimpiarSuciedad": "Recoger la basura de Aftermath",
-    "Sandbox_LosNuestros_LimpiarSuciedad_tooltip": "Quien se encarga de limpiar recoge también la basura que ese mod deja en la base. Sin el mod no hace nada."
+    "Sandbox_LosNuestros_LimpiarSuciedad_tooltip": "Quien se encarga de limpiar recoge también la basura que ese mod deja en la base. Sin el mod no hace nada.",
+    "Sandbox_LosNuestros_AlmacenOrdenado": "Guardar cada cosa en su sitio",
+    "Sandbox_LosNuestros_AlmacenOrdenado_tooltip": "Al guardar equipo o vaciar un maletero no usan heladeras ni contenedores de otra categoría, aunque el suyo esté lleno.",
+    "Sandbox_LosNuestros_AmpliarAlmacen": "Dedicar más contenedores a lo que no cabe",
+    "Sandbox_LosNuestros_AmpliarAlmacen_tooltip": "Si una categoría se queda sin hueco, se le asigna un contenedor vacío de la base que no hayas marcado. Se avisa y se puede deshacer.",
+    "Sandbox_LosNuestros_BasuraSola": "Tirar la basura",
+    "Sandbox_LosNuestros_BasuraSola_tooltip": "Los cubos de la base se usan para los desechos, y se añaden a la lista de basura latas y botellas inservibles, recibos y bolsas de semillas vacías.",
+    "Sandbox_LosNuestros_BotellasMinimo": "Botellas vacías que se guardan",
+    "Sandbox_LosNuestros_BotellasMinimo_tooltip": "Las que pasan de esta cantidad se tiran. El resto queda para llenarlas de agua.",
+    "Sandbox_LosNuestros_CamasSolas": "Repartir las camas",
+    "Sandbox_LosNuestros_CamasSolas_tooltip": "Quien no tiene cama recibe una libre de la base. No se cambian las que asignaste ni la tuya.",
+    "Sandbox_LosNuestros_AvisarCama": "Avisar de quien no tiene cama",
+    "Sandbox_LosNuestros_AvisarCama_tooltip": "Aviso cuando faltan camas e icono sobre quien no tiene.",
+    "Sandbox_LosNuestros_AguaCorte": "Corte del agua corriente",
+    "Sandbox_LosNuestros_AguaCorte_tooltip": "Qué se cuenta del día en que se corta el agua.",
+    "Sandbox_LosNuestros_AguaCorte_option1": "Decir los días que quedan",
+    "Sandbox_LosNuestros_AguaCorte_option2": "Solo avisar cuando falte poco",
+    "Sandbox_LosNuestros_AguaCorte_option3": "No decir nada"
 }

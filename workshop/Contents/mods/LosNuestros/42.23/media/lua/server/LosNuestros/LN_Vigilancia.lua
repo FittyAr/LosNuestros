@@ -34,6 +34,7 @@ function Vigilancia.de(p, a, arma, conducta, sinLuz)
         necesidad("hambre", p.hambre, umbral)
         necesidad("cansancio", p.cansancio, math.max(umbral, CANSANCIO))
     end
+    if a.IconosNecesidades and p.sinCama then pon("sincama", "regular") end
     if p.duerme then pon("duerme", "info") end
     if a.IconosConducta and conducta then pon("conducta" .. conducta, "info") end
     return t

@@ -32,6 +32,13 @@ LN.CONTRATO = {
         "Storage.containers", "Storage.coldPlaces", "Storage.targetFor", "Storage.inBase", "Storage.cooksIn", "Storage.isPrivate", "Storage.markOf", "Storage.mark",
         "Auto.hasBase",
     },
+    almacen = {
+        "Storage.containers", "Storage.coldPlaces", "Storage.looseBoxes", "Storage.markedNearest", "Storage.mains", "Storage.mainOf", "Storage.placeFor",
+        "Storage.typeOf", "Storage.typeLabel", "Storage.markOf", "Storage.mark", "Storage.clearMark", "Auto.isTrashItem", "Auto.hasBase",
+        "Auto.BaseSort.invalidate", "Auto.registerInterval", "Auto.Trunk.step", "Auto.Trunk.checkAuto",
+    },
+    basura = { "Auto.isTrashItem", "Auto.setTrashItemType", "Storage.markOf", "Storage.mark", "Storage.isPrivate", "Storage.base", "eachSquare", "Auto.hasBase" },
+    camas = { "Beds.scan", "Beds.fill", "Beds.sleepers", "Beds.isSickBed", "Beds.bedOf", "Records.get", "Auto.hasBase" },
     congelar = { "Storage.coldPlaces", "Storage.containers", "Cook.fetchSkip", "Cook.thawBatch", "Auto.getPriority", "Brain.calm", "Sleep.wants" },
     guardias = { "Sleep.wants", "Sleep.wake", "Auto.Jobs.release", "Auto.isNearBase", "Orders.of", "isDark" },
     zonas = { "lightAt", "isDark", "eachSquare", "Storage.base", "Auto.hasBase" },

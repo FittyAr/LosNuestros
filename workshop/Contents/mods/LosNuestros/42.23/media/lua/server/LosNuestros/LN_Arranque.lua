@@ -9,6 +9,7 @@ require "LosNuestros/LN_PuenteAvanzado"
 require "LosNuestros/LN_Luz"
 require "LosNuestros/LN_Guardia"
 require "LosNuestros/LN_Carros"
+require "LosNuestros/LN_Almacen"
 
 local revision = nil
 
@@ -75,6 +76,17 @@ C.atender("base", function(_, jugador)
     if not jugador or not listaBase() then return nil end
     return LN.Base.ver(jugador)
 end, true)
+C.atender("reordenar", function(_, jugador)
+    if not listaBase() or not jugador then return nil end
+    local ok, texto = LN.Almacen.reordenar(jugador)
+    return { ok = ok, texto = texto }
+end)
+C.atender("resolver", function(d, jugador)
+    if not listaBase() or not jugador then return nil end
+    local ok, texto = LN.Almacen.resolver(d.id, jugador)
+    return { ok = ok, texto = texto }
+end)
+C.atender("quitarsitio", function(d) return listo() and LN.Almacen.deshacer(d.clave) end)
 C.atender("reserva", function(d) return listaBase() and LN.Base.fijarReserva(d.id, d.cantidad) end)
 C.atender("automatico", function(d, jugador) return listaBase() and LN.Puente.fijarAutomatico(d.valor == true, jugador) end)
 
@@ -176,12 +188,14 @@ local function ponerEnMarcha()
     LN.intentar("Misiones", LN.Misiones.empezar)
     LN.intentar("Suciedad", LN.Puente.vigilarSuciedad)
     LN.intentar("Carros", LN.Carros.empezar)
+    LN.intentar("Almacen", LN.Almacen.empezar)
     if enMarcha then return end
     enMarcha = true
     Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)
     if listaBase() then Events.EveryTenMinutes.Add(function() LN.cada("Reservas", LN.Base.repasar, getSpecificPlayer(0)) end) end
     Events.EveryTenMinutes.Add(function() LN.cada("Agotados", LN.Vigilancia.avisarAgotados, getSpecificPlayer(0)) end)
     Events.OnTick.Add(function() LN.cada("Treguas", LN.Tregua.paso, getSpecificPlayer(0), getTimestampMs()) end)
+    Events.EveryTenMinutes.Add(function() LN.cada("Almacen", LN.Almacen.repasar, getSpecificPlayer(0)) end)
     if LN.Puente.hayCarros() then Events.EveryTenMinutes.Add(function() LN.cada("Carros", LN.Carros.repasar) end) end
     if LN.Puente.tiene("refugio") then Events.OnTick.Add(function() LN.cada("Refugio", LN.Refugio.vigilar) end) end
     if LN.Puente.tiene("microondas") then
@@ -209,6 +223,9 @@ local function ponerEnMarcha()
     Events.OnTick.Add(function() LN.cada("Senal", LN.Puente.vigilarSenal, getSpecificPlayer(0)) end)
     if LN.Puente.tiene("salidas") then Events.OnTick.Add(function() LN.cada("Salidas", LN.Salidas.paso, getTimestampMs()) end) end
 end
+
+-- Antes de que Enhanced registre sus tareas, que es en OnGameStart.
+Events.OnInitGlobalModData.Add(function() LN.intentar("Guardar el equipo", LN.Puente.prepararEquipo) end)
 
 Events.OnGameStart.Add(function()
     LN.info("Los Nuestros %s", LN.VERSION)

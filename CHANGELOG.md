@@ -2,6 +2,23 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.9.0 (2026-12-29)
+
+La base se ordena sola. Probado con simulaciones; falta comprobarlo dentro del juego.
+
+- **Cada cosa en su sitio**: al cambiarse de equipo o vaciar un maletero ya no usan heladeras ni contenedores de otra
+  categoría cuando el suyo está lleno. Enhanced guardaba en el primero que tuviera hueco.
+- **Más sitio para lo que no cabe**: si una categoría se llena, el mod le dedica un contenedor vacío de la base que no hayas
+  marcado. Avisa, y se deshace con un clic.
+- **«Qué falta en la base»**, al principio de la página: camas, sitio, cubo de basura, agua corriente y cosas fuera de lugar,
+  con un botón para lo que se puede resolver o la explicación de cómo hacerlo.
+- **«Reordenar la base»**: vacían las heladeras de lo que no es comida y llevan cada cosa a su contenedor, andando.
+- **Basura**: los cubos de la base se usan solos. Van ahí latas y botellas inservibles, recibos, bolsas de semillas vacías y
+  ratas muertas, además de lo podrido. Se guardan diez botellas para agua. La lista se cambia con clic derecho en un objeto.
+- **Camas**: se reparten solas entre quienes no tienen, sin tocar las que asignaste. Si faltan, avisa y pone un icono sobre
+  quien no tiene.
+- **Agua corriente**: dice cuántos días quedan según las opciones de la partida y avisa tres días antes. Se puede ocultar.
+
 ## 1.8.2 (2026-12-29)
 
 - Corregido: un error de Enhanced 1.13.0 cuando alguien iba a coser, que impedía arreglar la ropa rota.

@@ -37,13 +37,14 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
-                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa,
+                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteAlmacen, LN_PuenteCamas,
                        LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteLuz, LN_PuenteGuardia, LN_PuenteAvanzado, LN_PuenteCarros, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
                        LN_Busqueda (lista)   LN_Salidas (quién está fuera y qué lleva)   LN_Base (reservas)
                        LN_Refugio (horda y helicóptero)   LN_Lugares (quema, guardia, aparcamiento y refugio)   LN_Luz (la noche)   LN_Guardia (turnos)
                        LN_Misiones (zona, peligro y grupos)   LN_Viajes (coche de un viaje)   LN_Vehiculos (de quién es cada uno)   LN_Regresos (volver en coche)   LN_Carros (quién lleva uno)
+                       LN_Almacen (sitio, basura, camas, agua y qué falta en la base)
   client/LosNuestros/  LN_Tema   LN_Componentes   LN_Panel (páginas)   LN_Filas (comunes)
                        LN_FilasEquipo (tabla: primera página)   LN_FilasComunidad   LN_FilasBusqueda   LN_FilasBase   LN_FilasMisiones   LN_FilasAjustes
                        LN_FilasGuia (página Ayuda: temas y primeros pasos, como datos)
@@ -100,6 +101,10 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Despensa.** Un solo recorrido del almacén cada tres segundos (`mirarTodo`) sirve para la comida, la búsqueda y
   los avisos: no añadas otro. Congelar es el `cookJob.thaw` de LOS al revés: recoge de la nevera y deja en el
   congelador, sin cocina de por medio. Dónde va la comida hecha es la marca `usefirst` de LOS.
+- **Almacén.** Enhanced ordena bien (`BaseSort`), pero al guardar equipo o cargas acaba en cualquier contenedor con hueco. Sus tareas
+  de equipo son locales: `prepararEquipo` borra `GearBarricade._intervalAdded` antes de OnGameStart para que las registre otra
+  vez, ya envueltas. Los filtros de `Storage` solo duran lo que dura esa función: `resupply` de LOS usa las mismas.
+  `BaseSort` solo mueve si el destino tiene hueco; por eso `ampliar` va antes de `ordenarYa`.
 - **Guardias.** Usan la orden `guard` de LOS con `lnGuardia`. LOS acuesta a quien no tenga turno de noche, así que
   se envuelve `Sleep.wants`. La orden anterior espera en `guardia.gente`; quien recibe otra orden (`soltar`) queda
   libre hasta el amanecer.
@@ -200,6 +205,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.8.0 | Carros de carga para ti y para ellos (mod aparte sobre Unified Carts) |
 | 1.8.1 | Corrige el error de la cocina que hacía fallar a otros mods |
 | 1.8.2 | Rodea un error de Enhanced al coser |
-| 1.9.0 | Otros idiomas |
+| 1.9.0 | Cada cosa en su sitio, basura, camas repartidas y qué falta en la base |
+| 1.13.0 | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

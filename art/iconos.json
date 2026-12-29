@@ -47,5 +47,5 @@
 
     "ayuda": "help_circle",
 
-    "horda": "skull_crossbones", "helicoptero": "helicopter", "refugio": "home_lock", "avanzado": "tune", "masopciones": "dots_horizontal"
+    "horda": "skull_crossbones", "helicoptero": "helicopter", "refugio": "home_lock", "avanzado": "tune", "masopciones": "dots_horizontal", "almacen": "warehouse", "basura": "trash_can", "cama": "bed", "sincama": "bed_empty", "falta": "clipboard_alert"
 }

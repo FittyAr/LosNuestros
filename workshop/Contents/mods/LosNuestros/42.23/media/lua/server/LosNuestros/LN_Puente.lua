@@ -165,6 +165,7 @@ function Puente.integrante(id, jugador)
     }
     if not t.oficio then t.oficio = nil end
     t.puesto, t.region = Puente.puestoDe(id)
+    t.sinCama = not t.perdido and Puente.leFaltaCama(id)
     if npc then
         local st = npc:getStats()
         t.salud = los().hp(npc)

@@ -426,3 +426,46 @@ option LosNuestros.UsarSinMarcar
     type = boolean, default = false,
     page = LosNuestros, translation = LosNuestros_UsarSinMarcar,
 }
+
+option LosNuestros.AlmacenOrdenado
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AlmacenOrdenado,
+}
+
+option LosNuestros.AmpliarAlmacen
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AmpliarAlmacen,
+}
+
+option LosNuestros.BasuraSola
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_BasuraSola,
+}
+
+option LosNuestros.CamasSolas
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_CamasSolas,
+}
+
+option LosNuestros.AvisarCama
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AvisarCama,
+}
+
+option LosNuestros.BotellasMinimo
+{
+    type = integer, min = 0, max = 40, default = 10,
+    page = LosNuestros, translation = LosNuestros_BotellasMinimo,
+}
+
+option LosNuestros.AguaCorte
+{
+    type = enum, numValues = 3, default = 1,
+    page = LosNuestros, translation = LosNuestros_AguaCorte,
+    valueTranslation = LosNuestros_AguaCorte,
+}
