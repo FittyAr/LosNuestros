@@ -4,7 +4,7 @@
 
 LN = LN or {}
 LN.ID = "LosNuestros"
-LN.VERSION = "1.8.0"
+LN.VERSION = "1.8.1"
 
 local ARCHIVO = "LosNuestros.log"
 -- El almacén pertenece al mod que lo pide: hay que pedirlo al cargar este archivo.
@@ -58,16 +58,19 @@ end
 
 local pausas = {}
 --- Como LN.intentar, para lo que corre a cada instante. El juego escribe en su registro cada
--- fallo aunque se capture: tras uno se espera un segundo, y el doble cada vez que se repite.
+-- fallo aunque se capture y, si un tipo de dato no le vale, estropea la llamada siguiente de cualquier otro mod.
+-- Tras un fallo se espera un segundo, y el doble cada vez que se repite. Lo que falla solo a veces tampoco se
+-- libra: la cuenta se olvida cuando lleva un minuto sin fallar.
+local MAXIMO_MS, OLVIDO_MS = 300000, 60000
 function LN.cada(que, fn, ...)
     local p, ahora = pausas[que], getTimestampMs()
     if p and ahora < p.hasta then return false, nil end
     local ok, a, b, c = LN.intentar(que, fn, ...)
     if ok then
-        if p then pausas[que] = nil end
+        if p and ahora - p.hasta >= OLVIDO_MS then pausas[que] = nil end
         return true, a, b, c
     end
-    local espera = p and math.min(p.espera * 2, 60000) or 1000
+    local espera = p and math.min(p.espera * 2, MAXIMO_MS) or 1000
     pausas[que] = { espera = espera, hasta = ahora + espera }
     return false, nil
 end

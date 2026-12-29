@@ -171,7 +171,9 @@ local function atendido(h)
         local job = br and br.cookJob
         if job and job.stove == h.obj and (job.stage == "watch" or job.stage == "takeback") then
             if job.stage == "watch" then L.Cook.noteLeft(h.casilla, id) end
-            if npc and not npc:isDead() and not br.asleep and npc:DistTo(h.obj) <= ATENDER then return true end
+            -- DistTo del juego solo admite personajes, no muebles.
+            local lejos = npc and IsoUtils.DistanceTo(npc:getX(), npc:getY(), h.casilla:getX() + 0.5, h.casilla:getY() + 0.5)
+            if npc and not npc:isDead() and not br.asleep and lejos <= ATENDER then return true end
         end
     end
     return false

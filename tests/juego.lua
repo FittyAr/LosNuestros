@@ -210,7 +210,7 @@ function J.persona(id, nombre, x, datos)
     local cosas = J.bolsa()
     LastOnesStanding.Bodies.byId[id] = {
         id = id, getInventory = function() return cosas end, getVehicle = function(yo) return yo.coche end, isDead = function() return datos.muerto == true end, getX = function() return x end, getY = function() return 0 end,
-        DistTo = function(_, o) return math.abs(o:getX() - x) end, getPerkLevel = function(_, h) return datos.habilidades and datos.habilidades[h] or 0 end,
+        DistTo = function(_, o) assert(o.isDead or o.DistTo or o.caido ~= nil or o.vivo ~= nil, "DistTo solo admite personajes") return math.abs(o:getX() - x) end, getPerkLevel = function(_, h) return datos.habilidades and datos.habilidades[h] or 0 end,
         isSneaking = function() return false end, isSpeaking = function() return datos.habla == true end, getZ = function() return 0 end,
         getStats = function() return { get = function(_, k) return ({ h = 0.2, s = 0.1, c = datos.cansancio or 0.5 })[k] end } end,
         getBodyDamage = function() return { getBodyParts = function() return J.lista({ {

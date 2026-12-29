@@ -2,6 +2,14 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.8.1 (2026-12-29)
+
+- Corregido: un error continuo cuando alguien de la base cocinaba en una cocina o un microondas. Cada vez estropeaba además
+  la acción siguiente de otro mod: por eso fallaban a ratos sacar o guardar el arma, cocinar o abrir un menú.
+- Corregido: con ese error, la comida olvidada en la cocina no se recogía.
+- Si algo del mod falla a ratos, ahora se reintenta cada vez menos en lugar de insistir.
+- Comprobado con Aftermath 1.37.0.
+
 ## 1.8.0 (2026-12-28)
 
 Carros de carga, carretillas y carritos de compras. Probado con simulaciones; falta comprobarlo dentro del juego.

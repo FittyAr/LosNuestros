@@ -543,6 +543,9 @@ prueba("un fallo repetido se espacia y se recupera", function()
     falla = false J.reloj = J.reloj + 60000
     local ok, r = LN.cada("espaciado", f) igual(ok, true) igual(r, "bien") n = 0
     LN.cada("espaciado", f) LN.cada("espaciado", f) igual(n, 2, "sin pausa cuando va bien")
+    -- Lo que falla una de cada dos veces tambien se espacia.
+    n = 0 local function g() n = n + 1 if n % 2 == 1 then error("aviso de prueba") end end
+    for _ = 1, 600 do J.reloj = J.reloj + 100 LN.cada("a ratos", g) end assert(n <= 14, "intentos en un minuto: " .. n)
 end)
 
 -- Búsqueda ---------------------------------------------------------------------------

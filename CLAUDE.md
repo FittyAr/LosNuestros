@@ -155,6 +155,8 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   con `LN.cada`, que se espacia al fallar; lo demás, con `LN.intentar`.
 - Al copiar un uso de una función del juego, que sea de una línea activa: hay ejemplos comentados y
   obsoletos, y la simulación de `tests/juego.lua` no conoce las firmas de Java.
+- **Un argumento de tipo equivocado a una función con varias firmas** (`DistTo` con un mueble) no solo falla: rompe la llamada
+  siguiente de cualquier mod, con `"callFrame" because "a" is null`. Si sale ese error, la causa es la excepción de justo antes.
 - `getModStorage()` se pide al cargar el archivo, no después.
 - Orden de carga: `shared`, `client` y, al entrar en la partida, `server`. Un archivo de `client` no
   puede usar NeatUI ni `LN.Puente` mientras se carga, solo dentro de funciones.
@@ -196,6 +198,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.6.0 | Se llevan también lo que el vehículo remolque |
 | 1.7.0 | Viajes por tramos, aparcamientos, cerraduras y basura de Aftermath |
 | 1.8.0 | Carros de carga para ti y para ellos (mod aparte sobre Unified Carts) |
+| 1.8.1 | Corrige el error de la cocina que hacía fallar a otros mods |
 | 1.9.0 | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

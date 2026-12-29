@@ -19,7 +19,7 @@ Dep.LISTA = {
     { id = "UnifiedCarts", taller = "3841311674", nombre = "Unified Carts", minimo = "0.87.1", probado = "0.87.1", obligatorio = true },
     { id = "LosNuestrosCarros", taller = "", nombre = "Los Nuestros: carros", minimo = "1.0.0", probado = "1.0.0", obligatorio = true },
     { id = "KnoxDominion", taller = "3861883568", nombre = "Knox Dominion", minimo = "3.8", probado = "3.8", obligatorio = false },
-    { id = "RiotAftermath", taller = "3861471562", nombre = "Aftermath", minimo = "1.33.0", probado = "1.33.0", obligatorio = false },
+    { id = "RiotAftermath", taller = "3861471562", nombre = "Aftermath", minimo = "1.33.0", probado = "1.37.0", obligatorio = false },
 }
 
 Dep.CONFLICTOS = {
