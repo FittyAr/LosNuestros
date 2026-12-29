@@ -110,9 +110,9 @@ function Puente.cocinero()
         local npc, br, rec = L.Bodies.byId[id], L.Brain.state[id], L.Records.get(id)
         if br and br.cookJob then return nil end -- De uno en uno: el microondas es pequeño.
         local orden = rec and L.Orders.of(rec).kind
-        local prioridad = L.Auto.getPriority(id, "food")
+        local prioridad = Puente.nivel(id, "food")
         -- Quien está a punto de acostarse dejaría la comida a medias.
-        if npc and br and not npc:isDead() and not br.asleep and not L.Sleep.wants(npc, rec, rec.role) and prioridad and (orden == "chores" or orden == "cook")
+        if npc and br and not npc:isDead() and not br.asleep and not L.Sleep.wants(npc, rec, rec.role) and prioridad > 0 and (orden == "chores" or orden == "cook")
             and L.Auto.isNearBase(npc:getX(), npc:getY(), 0) and L.Brain.calm(br, getTimestampMs()) then
             local n = npc:getPerkLevel(Perks.Cooking) - prioridad * 20 + (orden == "cook" and 100 or 0)
             if not nota or n > nota then elegido, nota = id, n end

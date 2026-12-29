@@ -23,26 +23,81 @@ function Puente.capacidades(id)
     return t
 end
 
---- Pasa el rol a las prioridades de Enhanced y devuelve las que quedan puestas.
--- aplicadas: las que puso el rol anterior. Lo que cambiaste a mano se respeta, salvo
--- la tarea principal del rol cuando lo eliges tú (aProposito).
-function Puente.aplicarRol(id, rol, aplicadas, aProposito)
-    local A, rec = los().Auto, los().Records.get(id)
-    local tabla = A.prioritiesTable()
-    local nuevas = {}
-    if not (rec and tabla) then return nuevas end
-    for _, cat in ipairs(A.CATEGORY_ORDER or {}) do
-        local fila = tabla[tostring(id)]
-        local ahora = fila and fila[cat]
-        local quiere = rol and LN.Roles.prioridad(rol, cat) or nil
-        if quiere and not A.categoryAllowedFor(rec, cat) then quiere = nil end
-        local nuestra = ahora == nil or ahora == aplicadas[cat]
-        if nuestra or (aProposito and quiere == 1) then
-            if ahora ~= quiere then A.setPriority(id, cat, quiere) end
-            nuevas[cat] = quiere
+-- Prioridades ------------------------------------------------------------------------------
+-- La única tabla es la de Enhanced: aquí se lee y se escribe, no se guarda copia. Así da igual en qué
+-- ventana se cambie algo.
+
+local MATRIZ_MS = 1500
+local matriz, caduca = nil, 0
+
+-- Lo que Enhanced reparte solo. Mirar las habilidades de todos cuesta: se guarda un momento.
+local function reparto()
+    local ahora = getTimestampMs()
+    if not matriz or ahora >= caduca then matriz, caduca = los().Auto.computeAutoMatrix(), ahora + MATRIZ_MS end
+    return matriz
+end
+
+--- Si puede dedicarse a eso (un menor no hace guardias, por ejemplo).
+function Puente.puedeCategoria(id, cat)
+    local rec = los().Records.get(id)
+    return rec ~= nil and los().Auto.categoryAllowedFor(rec, cat) == true
+end
+
+--- Nivel de 1 (lo primero) a 4, o 0 si no lo hace, y si está fijado a mano.
+function Puente.nivel(id, cat)
+    if not Puente.tiene("roles") then return 0, false end
+    local v, mano = los().Auto.getPriority(id, cat, reparto())
+    return tonumber(v) or 0, mano == true
+end
+
+--- Todos sus niveles en números, que se copian rápido: { categoria = nivel }, más 10 si está fijado a mano.
+-- Falta la categoría que no puede hacer.
+function Puente.niveles(id)
+    local t = {}
+    if not Puente.tiene("roles") then return t end
+    local A, m, rec = los().Auto, reparto(), los().Records.get(id)
+    for _, cat in ipairs(A.CATEGORY_ORDER) do
+        if A.categoryAllowedFor(rec, cat) then
+            local v, mano = A.getPriority(id, cat, m)
+            t[cat] = (v or 0) + (mano and 10 or 0)
         end
     end
-    return nuevas
+    return t
+end
+
+--- valor: de 1 a 4, false para que no lo haga o nil para que lo decida Enhanced. Falso si no puede.
+function Puente.ponerPrioridad(id, cat, valor)
+    if not Puente.puedeCategoria(id, cat) then return false end
+    los().Auto.setPriority(id, cat, valor)
+    matriz = nil
+    return true
+end
+
+--- Lo que tiene fijado a mano: { categoria = valor }, solo para leer. nil si lo reparte todo Enhanced.
+function Puente.fijadas(id)
+    local fila = (los().Auto.prioritiesTable() or {})[tostring(id)]
+    for _ in pairs(fila or {}) do return fila end
+    return nil
+end
+
+--- El mismo botón que tiene Enhanced: olvida lo fijado y reparte según habilidades.
+function Puente.repartirSolo()
+    if not Puente.tiene("roles") then return false end
+    los().Auto.autoAssignAll()
+    matriz = nil
+    return true
+end
+
+--- Escribe la plantilla de un rol en la tabla de Enhanced, en lugar de lo que hubiera.
+function Puente.aplicarRol(id, rol)
+    if not los().Records.get(id) then return false end
+    los().Auto.clearMemberPriorities(id)
+    for _, cat in ipairs(los().Auto.CATEGORY_ORDER or {}) do
+        local quiere = LN.Roles.prioridad(rol, cat)
+        if quiere then Puente.ponerPrioridad(id, cat, quiere) end
+    end
+    matriz = nil
+    return true
 end
 
 --- fn(id) cuando alguien se une al grupo.

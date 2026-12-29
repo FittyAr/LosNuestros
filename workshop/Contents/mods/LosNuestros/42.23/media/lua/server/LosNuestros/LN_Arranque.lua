@@ -10,6 +10,7 @@ require "LosNuestros/LN_Luz"
 require "LosNuestros/LN_Guardia"
 require "LosNuestros/LN_Carros"
 require "LosNuestros/LN_Almacen"
+require "LosNuestros/LN_PuenteInventario"
 
 local revision = nil
 
@@ -53,6 +54,15 @@ end, true)
 C.atender("orden", function(d, jugador)
     if not listo() then return { ok = false, motivo = "noDisponible" } end
     return LN.Ordenes.dar(d.orden, d.ids, jugador)
+end)
+
+C.atender("nivelar", function(d) return listo() and LN.Ordenes.nivelar(d.orden, d.ids) or nil end)
+C.atender("repartir", function() return listo() and LN.Puente.repartirSolo() end)
+-- Cerca abre su inventario junto al tuyo; lejos, o con d.leer, devuelve la lista.
+C.atender("inventario", function(d, jugador)
+    if not listo() or not jugador then return nil end
+    if not d.leer and LN.Puente.abrirInventario(d.id, jugador) then return { abierto = true } end
+    return LN.Puente.inventario(d.id, jugador)
 end)
 
 -- Lo que hace falta para empezar, para la guía del panel.

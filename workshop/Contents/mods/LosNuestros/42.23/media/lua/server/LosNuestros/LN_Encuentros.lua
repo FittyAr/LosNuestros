@@ -67,7 +67,7 @@ local function accionesMios(g, jugador)
         if a.en.mios then
             local e = a.orden and LN.Ordenes.evaluar(LN.Catalogo.porId[a.orden], personas, #personas, exigir) or { ok = true }
             local o = a.orden and LN.Catalogo.porId[a.orden]
-            t[#t + 1] = { id = a.id, ok = e.ok, motivo = not e.ok and e.motivo or nil, actual = o ~= nil and o.via == "conducta" and o.kind == conducta }
+            t[#t + 1] = { id = a.id, ok = e.ok, motivo = not e.ok and e.motivo or nil, de = a.de or 1, actual = o ~= nil and o.via == "conducta" and o.kind == conducta }
         end
     end
     return t

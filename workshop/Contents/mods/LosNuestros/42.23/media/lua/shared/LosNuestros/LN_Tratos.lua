@@ -5,6 +5,8 @@
 --   riesgo   se marca como arriesgada
 --   orden    orden de LN.Catalogo para todo tu grupo
 --   abre     ventana que abre la interfaz, sin pasar por la lógica
+--   de       hoja en la que está; sin decirlo, en la 1
+--   hoja     cambia a esa hoja
 --   aparece  condición extra para mostrarse (campo del contacto)
 -- El orden fija el número de cada acción dentro de su situación.
 
@@ -52,17 +54,22 @@ Tratos.LISTA = {
     { id = "radiodonde", en = { radio = true }, parte = "radioAjena", pregunta = "where" },
     { id = "radioayuda", en = { radio = true }, parte = "radioAjena", pregunta = "help" },
 
-    -- Tu grupo entero
+    -- Tu grupo entero: lo de cada momento a la vista y el resto detrás de "Más" (hoja 2).
     { id = "miosseguir", en = { mios = true }, orden = "seguir" },
     { id = "miosesperar", en = { mios = true }, orden = "esperar" },
-    { id = "miosvigilar", en = { mios = true }, orden = "vigilar" },
     { id = "miosvolver", en = { mios = true }, orden = "volver" },
-    { id = "miosconmigo", en = { mios = true }, orden = "conmigo" },
     { id = "miosretirada", en = { mios = true }, orden = "retirada" },
     { id = "miospasiva", en = { mios = true }, orden = "conductapasiva" },
     { id = "miosdefender", en = { mios = true }, orden = "conductadefender" },
     { id = "mioslibre", en = { mios = true }, orden = "conductalibre" },
-    { id = "abrirpanel", en = { mios = true }, abre = "panel", icono = "integrantes" },
+    { id = "masmios", en = { mios = true }, hoja = 2, icono = "masopciones" },
+    { id = "miosvigilar", en = { mios = true }, de = 2, orden = "vigilar" },
+    { id = "miosdescansar", en = { mios = true }, de = 2, orden = "descansar" },
+    { id = "miosagacharse", en = { mios = true }, de = 2, orden = "agacharse" },
+    { id = "mioslevantarse", en = { mios = true }, de = 2, orden = "levantarse" },
+    { id = "miosaltofuego", en = { mios = true }, de = 2, orden = "altofuego" },
+    { id = "abrirpanel", en = { mios = true }, de = 2, abre = "panel", icono = "integrantes" },
+    { id = "menosmios", en = { mios = true }, de = 2, hoja = 1, icono = "anterior" },
 }
 
 Tratos.MAXIMO = 10 -- Teclas 1 a 9 y 0.

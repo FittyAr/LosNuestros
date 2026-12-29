@@ -93,11 +93,11 @@ end
 --- Para la interfaz.
 function Lugares.ver(jugador)
     local t, d = { quema = {}, guardia = {}, aparcar = {}, zonas = LN.Puente.zonasOscuras(jugador) }, datos()
-    for i, p in ipairs(d.guardia) do t.guardia[i] = { distancia = distancia(jugador, p), quien = LN.Guardia.en(p), luz = LN.Puente.iluminado(p) } end
-    for i, p in ipairs(d.aparcar) do t.aparcar[i] = { distancia = distancia(jugador, p), x = p.x, y = p.y } end
-    if d.refugio then t.refugio = { distancia = distancia(jugador, d.refugio) } end
+    for i, p in ipairs(d.guardia) do t.guardia[i] = { distancia = distancia(jugador, p), x = p.x, y = p.y, z = p.z, quien = LN.Guardia.en(p), luz = LN.Puente.iluminado(p) } end
+    for i, p in ipairs(d.aparcar) do t.aparcar[i] = { distancia = distancia(jugador, p), x = p.x, y = p.y, z = p.z or 0 } end
+    if d.refugio then t.refugio = { distancia = distancia(jugador, d.refugio), x = d.refugio.x, y = d.refugio.y, z = d.refugio.z } end
     if not LN.Puente.tiene("quema") then return t end
-    for i, p in ipairs(d.quema) do t.quema[i] = { distancia = distancia(jugador, p), cuerpos = LN.Puente.cuerposEn(p), fallo = LN.Puente.falloQuema(p) } end
+    for i, p in ipairs(d.quema) do t.quema[i] = { distancia = distancia(jugador, p), x = p.x, y = p.y, z = p.z, cuerpos = LN.Puente.cuerposEn(p), fallo = LN.Puente.falloQuema(p) } end
     if #d.quema > 0 then t.para = LN.Puente.paraQuemar() end
     return t
 end

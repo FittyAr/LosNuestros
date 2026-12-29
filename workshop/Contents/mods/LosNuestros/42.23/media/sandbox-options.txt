@@ -202,10 +202,10 @@ option LosNuestros.OpacidadPestana
     page = LosNuestros, translation = LosNuestros_OpacidadPestana,
 }
 
-option LosNuestros.OpacidadRapida
+option LosNuestros.OpacidadRapidas
 {
-    type = integer, min = 40, max = 100, default = 90,
-    page = LosNuestros, translation = LosNuestros_OpacidadRapida,
+    type = integer, min = 20, max = 100, default = 65,
+    page = LosNuestros, translation = LosNuestros_OpacidadRapidas,
 }
 
 option LosNuestros.Iconos

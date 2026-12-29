@@ -29,11 +29,11 @@ local function reserva(r, contado, alCambiar)
     }
 end
 
--- Estado de cada uno -> icono y color. Con clic, quien no trabaja queda asignado a la base.
+-- Estado de cada uno -> icono y color. Quien no trabaja lleva un botón para asignarlo a la base.
 local ESTADO = {
-    trabaja = { "marcada", C.bien }, alDia = { "marcada", C.bien }, defiende = { "marcada", C.bien }, guardia = { "puesto", C.bien }, duerme = { "duerme", C.radio },
+    trabaja = { "oficio", C.bien }, alDia = { "relajarse", C.bien }, defiende = { "conductadefender", C.bien }, guardia = { "puesto", C.bien }, duerme = { "duerme", C.radio },
     necesidades = { "hambre", C.regular }, sinMaterial = { "aviso", C.regular }, sinAlmacen = { "aviso", C.mal }, sinTareas = { "aviso", C.mal },
-    alarma = { "alerta", C.mal }, contigo = { "sinmarcar", C.regular }, otra = { "sinmarcar", C.tenue },
+    alarma = { "alerta", C.mal }, contigo = { "seguir", C.radio }, otra = { "mover", C.tenue },
 }
 local PENDIENTE = { alarma = true, contigo = true, otra = true }
 
@@ -53,7 +53,7 @@ function SECCION.falta(t, datos, _, h)
     for _, x in ipairs(o.faltas) do
         t[#t + 1] = {
             dibujar = Comun.detalle, parte = 0.68, icono = FALTA[x.id], color = x.nivel == "mal" and C.mal or C.regular, nombre = LN.T("Falta_" .. x.id, x.dato or ""),
-            detalle = LN.T(x.puede and "Falta_" .. x.id .. "_boton" or "Falta_Como"), colorDetalle = x.puede and C.acento or C.tenue, ayuda = LN.T("Falta_" .. x.id .. "_ayuda"),
+            boton = LN.T(x.puede and "Falta_" .. x.id .. "_boton" or "Falta_Como"), ayuda = LN.T("Falta_" .. x.id .. "_ayuda"),
             pulsar = function() pedirYDecir("resolver", { id = x.id }, h) end,
         }
     end
@@ -70,7 +70,7 @@ function SECCION.falta(t, datos, _, h)
     }
     for _, p in ipairs(o.puestas) do
         t[#t + 1] = {
-            dibujar = Comun.detalle, parte = 0.5, icono = "almacen", color = C.tenue, nombre = LN.T("Almacen_Puesta", p.nombre), detalle = p.tipos, ayuda = LN.T("Almacen_Puesta_ayuda"),
+            dibujar = Comun.detalle, parte = 0.5, icono = "almacen", color = C.tenue, nombre = LN.T("Almacen_Puesta", p.nombre), detalle = p.tipos, boton = LN.T("Lugar_Quitar"), ayuda = LN.T("Almacen_Puesta_ayuda"),
             pulsar = function()
                 LN.Canal.pedir("quitarsitio", { clave = p.clave })
                 h.decir(LN.T("Almacen_Puesta_Quitada", p.nombre), C.bien)
@@ -90,6 +90,7 @@ function SECCION.trabajo(t, datos, r, h)
             local propio = q.estado ~= "trabaja" and q.estado ~= "otra" and LN.T("Trabajo_" .. q.estado)
             t[#t + 1] = {
                 dibujar = Comun.detalle, parte = 0.45, icono = e[1], color = e[2], nombre = p.nombre, detalle = propio or p.actividad,
+                boton = PENDIENTE[q.estado] and LN.T("Trabajo_Boton") or nil,
                 ayuda = LN.T(PENDIENTE[q.estado] and "Trabajo_Asignar" or "Trabajo_" .. q.estado .. "_ayuda"),
                 pulsar = PENDIENTE[q.estado] and function() h.ordenar("asignar", { ok = true }, { q.id }) end or nil,
             }
@@ -115,10 +116,13 @@ function SECCION.peligro(t, datos, _, h)
     end
 end
 
-local function sitio(t, icono, nombre, detalle, mal, pedido, h, ayuda)
+-- Un lugar puesto por el jugador: el botón lo quita y el resto de la fila lleva hasta él con una flecha.
+local function sitio(t, icono, nombre, detalle, mal, pedido, h, l)
     t[#t + 1] = {
-        dibujar = Comun.detalle, parte = 0.5, icono = icono, color = mal and C.mal or C.bien, nombre = nombre, detalle = detalle, ayuda = LN.T(ayuda or "Lugar_Quitar_ayuda"),
-        pulsar = function()
+        dibujar = Comun.detalle, hondo = true, parte = 0.4, icono = icono, color = mal and C.mal or C.bien, nombre = nombre, detalle = detalle,
+        boton = LN.T("Lugar_Quitar"), ayuda = LN.T("Lugar_ayuda"),
+        pulsar = function(d, x, ancho)
+            if not Comun.enBoton(d, x, ancho) then return Comun.senalar({ x = l.x, y = l.y, z = l.z, nombre = nombre }) end
             LN.Canal.pedir("quitarlugar", pedido)
             h.actualizar()
         end,
@@ -127,7 +131,7 @@ end
 
 local function poner(t, cual, h)
     t[#t + 1] = {
-        dibujar = Comun.accion, icono = "mas", nombre = LN.T("Lugar_Aqui_" .. cual), ayuda = LN.T("Lugar_Aqui_" .. cual .. "_ayuda"),
+        dibujar = Comun.accion, hondo = true, icono = "mas", nombre = LN.T("Lugar_Anadir"), ayuda = LN.T("Lugar_Aqui_" .. cual .. "_ayuda"),
         pulsar = function()
             local ok, texto = LN.UI.MenuSuelo.poner({ cual = cual })
             h.decir(texto, ok and C.bien or C.mal)
@@ -136,36 +140,59 @@ local function poner(t, cual, h)
     }
 end
 
+local function aDistancia(l) return LN.T("Panel_Distancia", tostring(l.distancia)) end
+
+-- Tipos de lugar, cada uno con los suyos dentro. detalle(l) devuelve el texto y si algo va mal.
+local LUGARES = {
+    { id = "guardia", icono = "puesto", detalle = function(l)
+        local quien = l.quien or LN.T("Lugar_Guardia_Nadie")
+        return l.luz == false and LN.T("Lugar_Guardia_Oscuro", quien) or LN.T("Lugar_Guardia_Cubierto", quien, aDistancia(l)), l.luz == false
+    end },
+    { id = "aparcar", icono = "aparcar", detalle = function(l) return aDistancia(l), false end },
+    { id = "quema", icono = "quema", detalle = function(l)
+        return l.fallo and Comunidad.motivo("quema" .. l.fallo) or LN.T("Lugar_Cuerpos", tostring(l.cuerpos), aDistancia(l)), l.fallo ~= nil
+    end },
+    { id = "refugio", icono = "refugio", uno = true, detalle = function(l) return aDistancia(l), false end },
+}
+
 function SECCION.lugares(t, datos, _, h)
     local l = datos.lugares
+    for _, q in ipairs(LUGARES) do
+        local puestos, clave = l[q.id] or {}, "lugar" .. q.id
+        if q.uno then puestos = l[q.id] and { l[q.id] } or {} end
+        local mal = false
+        for _, x in ipairs(puestos) do
+            local _, falla = q.detalle(x)
+            mal = mal or falla
+        end
+        local abierta = not h.cerradas[clave]
+        t[#t + 1] = {
+            dibujar = Comun.padre, icono = q.icono, color = mal and C.mal or #puestos > 0 and C.bien or C.apagado, nombre = LN.T("Lugar_Tipo_" .. q.id), abierta = abierta,
+            detalle = #puestos == 0 and LN.T("Lugar_Ninguno") or tostring(#puestos), colorDetalle = mal and C.mal or nil, ayuda = LN.T("Lugar_Aqui_" .. q.id .. "_ayuda"),
+            pulsar = function()
+                h.cerradas[clave] = abierta
+                h.actualizar()
+            end,
+        }
+        if abierta then
+            for i, x in ipairs(puestos) do
+                local detalle, falla = q.detalle(x)
+                sitio(t, q.icono, LN.T("Lugar_Uno_" .. q.id, tostring(i)), detalle, falla, { cual = q.id, n = not q.uno and i or nil }, h, x)
+            end
+            if q.id == "quema" and l.para and not (l.para.gasolina and l.para.mechero) then
+                t[#t + 1] = { dibujar = Comun.nota, hondo = true, nombre = LN.T(l.para.gasolina and "Lugar_SinMechero" or l.para.mechero and "Lugar_SinGasolina" or "Lugar_SinNada") }
+            end
+            if not (q.uno and #puestos > 0) then poner(t, q.id, h) end
+        end
+    end
     if l.zonas then
         local z = l.zonas.lugar
         t[#t + 1] = {
             dibujar = Comun.detalle, parte = 0.4, icono = z and "zonaoscura" or "luz", color = z and C.regular or C.bien, nombre = LN.T("Lugar_Zonas"), ayuda = LN.T("Lugar_Zonas_ayuda"),
-            detalle = z and LN.T("Lugar_Zonas_Cuantas", tostring(l.zonas.oscuras), tostring(l.zonas.total), LN.T("Panel_Distancia", tostring(z.distancia))) or LN.T("Lugar_Zonas_Ninguna"),
+            detalle = z and LN.T("Lugar_Zonas_Cuantas", tostring(l.zonas.oscuras), tostring(l.zonas.total), aDistancia(z)) or LN.T("Lugar_Zonas_Ninguna"),
             pulsar = z and function() Comun.senalar({ x = z.x, y = z.y, z = z.z, nombre = LN.T("Senal_Zona") }) end or nil,
         }
     end
-    for i, g in ipairs(l.guardia) do
-        local quien = g.quien or LN.T("Lugar_Guardia_Nadie")
-        local detalle = g.luz == false and LN.T("Lugar_Guardia_Oscuro", quien) or LN.T("Lugar_Guardia_Cubierto", quien, LN.T("Panel_Distancia", tostring(g.distancia)))
-        sitio(t, "puesto", LN.T("Lugar_Guardia", tostring(i)), detalle, g.luz == false, { cual = "guardia", n = i }, h, "Lugar_Guardia_ayuda")
-    end
-    poner(t, "guardia", h)
-    for i, p in ipairs(l.aparcar) do
-        sitio(t, "aparcar", LN.T("Lugar_Aparcar", tostring(i)), LN.T("Panel_Distancia", tostring(p.distancia)), false, { cual = "aparcar", n = i }, h, "Lugar_Aparcar_ayuda")
-    end
-    poner(t, "aparcar", h)
-    for i, q in ipairs(l.quema) do
-        local lejos = LN.T("Panel_Distancia", tostring(q.distancia))
-        sitio(t, "fuego", LN.T("Lugar_Quema", tostring(i)), q.fallo and Comunidad.motivo("quema" .. q.fallo) or LN.T("Lugar_Cuerpos", tostring(q.cuerpos), lejos), q.fallo, { cual = "quema", n = i }, h)
-    end
-    if l.para and not (l.para.gasolina and l.para.mechero) then
-        t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T(l.para.gasolina and "Lugar_SinMechero" or l.para.mechero and "Lugar_SinGasolina" or "Lugar_SinNada") }
-    end
-    poner(t, "quema", h)
-    if l.refugio then sitio(t, "refugio", LN.T("Lugar_Refugio"), LN.T("Panel_Distancia", tostring(l.refugio.distancia)), false, { cual = "refugio" }, h)
-    else poner(t, "refugio", h) end
 end
 
 function SECCION.coches(t, datos, _, h)
@@ -203,7 +230,7 @@ end
 local ORDEN = {
     { id = "falta", icono = "falta", texto = "Falta_Titulo", base = true },
     { id = "trabajo", icono = "integrantes", texto = "Trabajo_Titulo", base = true }, { id = "peligro", icono = "horda", texto = "Grupo_Peligro", base = true },
-    { id = "lugares", icono = "fuego", texto = "Lugar_Titulo", base = true }, { id = "coches", icono = "maletero", texto = "CocheBase_Titulo", base = true },
+    { id = "lugares", icono = "zona", texto = "Lugar_Titulo", base = true }, { id = "coches", icono = "maletero", texto = "CocheBase_Titulo", base = true },
     { id = "reservas", icono = "reserva", texto = "Reserva_Titulo" }, { id = "turnos", icono = "asignar", texto = "Seccion_asignacion" },
 }
 
@@ -211,6 +238,7 @@ local ORDEN = {
 -- h: { ordenar(orden, estado, ids), actualizar(), decir(texto, color), valores }.
 function Filas.crear(datos, r, cerradas, h)
     local t = {}
+    h.cerradas = cerradas
     if not datos.base or not datos.almacen then t[1] = { dibujar = Comun.nota, nombre = LN.T(datos.base and "Base_SinAlmacen" or "Base_SinBase") } end
     for _, s in ipairs(ORDEN) do
         if datos.base or not s.base then

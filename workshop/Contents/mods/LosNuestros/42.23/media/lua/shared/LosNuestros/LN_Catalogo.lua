@@ -5,7 +5,7 @@
 --   resulta  nombre con el que queda anotada, si es distinto
 --   parte    grupo de LN.CONTRATO que necesita
 --   cuantos  "varios" (por defecto), "uno", "unoOTodos" o "todos"
---   categorias  tipos de trabajo de Enhanced que pasan a ser lo primero (via "foco")
+--   categoria  tipo de trabajo de Enhanced que pasa a ser lo primero (via "foco")
 --   cerca    exige que la persona esté presente
 
 require "LosNuestros/LN_Nucleo"
@@ -67,17 +67,19 @@ Catalogo.ORDENES = {
     { id = "turnonoche", seccion = "asignacion", via = "turno", kind = "night", parte = "turnos" },
 
     -- Lo primero de cada uno en la base. No es exclusivo: cuando no queda nada de eso, hace el resto.
-    { id = "focoordenar", seccion = "base", via = "foco", categorias = { "logistics" }, icono = "ordenar", parte = "roles" },
-    { id = "focolimpiar", seccion = "base", via = "foco", categorias = { "cleanup" }, icono = "limpiar", parte = "roles" },
-    { id = "focococinar", seccion = "base", via = "foco", categorias = { "food" }, icono = "cocinar", parte = "roles" },
-    { id = "fococultivar", seccion = "base", via = "foco", categorias = { "farming" }, icono = "cultivar", parte = "roles" },
-    { id = "focolena", seccion = "base", via = "foco", categorias = { "woodwork" }, icono = "lena", parte = "roles" },
-    { id = "focotapiar", seccion = "base", via = "foco", categorias = { "defense" }, icono = "tapiar", parte = "roles" },
-    { id = "focogenerador", seccion = "base", via = "foco", categorias = { "utilities" }, icono = "generador", parte = "roles" },
-    { id = "focotaller", seccion = "base", via = "foco", categorias = { "crafts" }, icono = "vehiculos", parte = "roles" },
-    { id = "focotrampas", seccion = "base", via = "foco", categorias = { "outdoors", "forage" }, icono = "trampas", parte = "roles" },
-    { id = "fococurar", seccion = "base", via = "foco", categorias = { "medical" }, icono = "rolmedico", parte = "roles" },
-    { id = "focovigilar", seccion = "base", via = "foco", categorias = { "patrol" }, icono = "patrullar", parte = "roles" },
+    { id = "focoordenar", seccion = "base", via = "foco", categoria = "logistics", icono = "ordenar", parte = "roles" },
+    { id = "focolimpiar", seccion = "base", via = "foco", categoria = "cleanup", icono = "limpiar", parte = "roles" },
+    { id = "focococinar", seccion = "base", via = "foco", categoria = "food", icono = "cocinar", parte = "roles" },
+    { id = "fococultivar", seccion = "base", via = "foco", categoria = "farming", icono = "cultivar", parte = "roles" },
+    { id = "focolena", seccion = "base", via = "foco", categoria = "woodwork", icono = "lena", parte = "roles" },
+    { id = "focotapiar", seccion = "base", via = "foco", categoria = "defense", icono = "tapiar", parte = "roles" },
+    { id = "focogenerador", seccion = "base", via = "foco", categoria = "utilities", icono = "generador", parte = "roles" },
+    { id = "focotaller", seccion = "base", via = "foco", categoria = "crafts", icono = "vehiculos", parte = "roles" },
+    { id = "focotrampas", seccion = "base", via = "foco", categoria = "outdoors", icono = "trampas", parte = "roles" },
+    { id = "focorecolectar", seccion = "base", via = "foco", categoria = "forage", icono = "recolectar", parte = "roles" },
+    { id = "focosaquear", seccion = "base", via = "foco", categoria = "scavenge", icono = "rolsaqueador", parte = "roles" },
+    { id = "fococurar", seccion = "base", via = "foco", categoria = "medical", icono = "rolmedico", parte = "roles" },
+    { id = "focovigilar", seccion = "base", via = "foco", categoria = "patrol", icono = "patrullar", parte = "roles" },
 
     -- Solo una tarea: deja todo lo demás hasta que le des otra orden.
     { id = "ordenar", seccion = "oficio", via = "orden", kind = "tidy" },
@@ -118,6 +120,7 @@ Catalogo.ORDENES = {
 
     { id = "informe", seccion = "trato", via = "informe", parte = "informe" },
     { id = "intercambiar", seccion = "trato", via = "ventana", parte = "intercambiar", cuantos = "uno", cerca = true },
+    { id = "ficha", seccion = "trato", via = "ventana", parte = "ficha", cuantos = "uno" },
     { id = "darradio", seccion = "trato", via = "radio", parte = "darRadio", cuantos = "uno", cerca = true },
 }
 

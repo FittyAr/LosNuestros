@@ -110,7 +110,7 @@ local function vigilar()
     LN.cada("Pestana", LN.Pestana.vigilar, ajustes)
     LN.Marcas.vigilar(ajustes)
     local v = LN.VentanaTrato.instancia
-    if v and ajustes then v.opacidad = ajustes.OpacidadRapida / 100 end
+    if v and ajustes then v.opacidad = ajustes.OpacidadRapidas / 100 end
 end
 
 Events.OnKeyPressed.Add(alPulsarTecla)

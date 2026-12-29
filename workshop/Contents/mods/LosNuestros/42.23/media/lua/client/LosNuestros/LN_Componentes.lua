@@ -35,6 +35,12 @@ end
 
 function Fila:onMouseUpOutside() self.pulsada = false end
 
+-- dato.pulsarDerecho(dato, x, ancho), en las filas que lo usan.
+function Fila:onRightMouseUp(x)
+    if self.dato and self.dato.pulsarDerecho then LN.intentar("Pulsar una fila", self.dato.pulsarDerecho, self.dato, x, self.width) end
+    return true
+end
+
 -- Lista: NIVirtualScrollView que solo crea las filas que caben.
 local Lista = {}
 LN.UI.Lista = Lista

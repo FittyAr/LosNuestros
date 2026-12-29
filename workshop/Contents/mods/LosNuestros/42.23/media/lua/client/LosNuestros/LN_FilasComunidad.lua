@@ -60,7 +60,7 @@ local function dibujarPersona(f, d, encima)
         cx = cx - Tema.textoDerecha(f, LN.T("Panel_Distancia", tostring(p.distancia)), cx, m, ancho / 3, C.apagado) - 6
     end
     local w = Tema.texto(f, p.nombre, x, m, (cx - x) * 0.65, C.texto)
-    local rol = p.rol and LN.T("Orden_rol" .. p.rol) or LN.TO("Oficio_" .. tostring(p.oficio)) or LN.T("Oficio_ninguno")
+    local rol = p.rol and (LN.TO("Orden_rol" .. p.rol) or LN.T("Rol_Propio")) or LN.TO("Oficio_" .. tostring(p.oficio)) or LN.T("Oficio_ninguno")
     Tema.texto(f, rol, x + w + 8, m, cx - x - w - 8, C.acento)
     Tema.texto(f, p.actividad, x, m + FH + 1, ancho, p.perdido and C.mal or C.tenue)
     local y, cuarto = m * 2 + FH * 2, math.floor(ancho / 4)
@@ -102,7 +102,7 @@ local function dibujarOrden(f, d, encima)
     if nota and queda > Tema.FH * 2 then Tema.textoDerecha(f, nota, f.width - m, y, queda, e.ok and C.regular or C.apagado) end
 end
 
-local NOTA = { rol = "Panel_SuRol", conducta = "Panel_SuConducta", turno = "Panel_SuTurno", asignar = "Panel_EnBase" }
+local NOTA = { rol = "Panel_SuRol", conducta = "Panel_SuConducta", turno = "Panel_SuTurno", asignar = "Panel_EnBase", foco = "Panel_LoPrimero" }
 
 --- Fila de una orden. estado: el que da el panel. alOrdenar(id, estado).
 function Filas.orden(o, estado, alOrdenar)

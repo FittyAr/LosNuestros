@@ -9,22 +9,43 @@ local Filas = {}
 LN.UI = LN.UI or {}
 LN.UI.Filas = Filas
 
---- Marca como hijas las filas que van detrás de una cabecera: se dibujan sangradas y unidas por una línea,
--- para ver de qué grupo son. La llama el panel con todas las páginas.
+--- Coloca las filas en árbol, para ver de un vistazo qué hay dentro de qué. Tras una cabecera van en el primer
+-- nivel; las que llevan d.hondo, dentro de la última que no lo lleva. La llama el panel con todas las páginas.
 function Filas.agrupar(t)
     local dentro = false
     for _, d in ipairs(t) do
-        if d.dibujar == Filas.seccion or d.dibujar == Filas.titulo then dentro = true else d.hija = dentro end
+        if d.dibujar == Filas.seccion or d.dibujar == Filas.titulo then d.nivel, dentro = 0, true
+        else d.nivel = dentro and (d.hondo and 2 or 1) or 0 end
+    end
+    -- De abajo arriba: si más abajo queda otra del mismo nivel, la línea sigue.
+    local uno, dos = false, false
+    for i = #t, 1, -1 do
+        local d = t[i]
+        d.sigueUno, d.sigue = uno, uno
+        if d.nivel == 0 then uno, dos = false, false
+        elseif d.nivel == 1 then uno, dos = true, false
+        else d.sigue, dos = dos, true end
     end
     return t
 end
 
---- Dibuja la línea del grupo y devuelve cuánto se sangra la fila.
+local GROSOR, CODO = 2, 6
+
+--- Dibuja la rama que une la fila con su grupo y devuelve cuánto se sangra.
 function Filas.sangrar(f, d)
-    if not d.hija then return 0 end
-    local c = C.acento
-    f:drawRect(Tema.margen, 0, 2, f.height + Tema.hueco, 0.6, c.r, c.g, c.b)
-    return Tema.sangria
+    local nivel = d.nivel or 0
+    if nivel == 0 then return 0 end
+    local c, alto, h = C.acento, f.height, Tema.hueco
+    local function trazo(x, y, w, l) f:drawRect(x, y, w, l, 0.45, c.r, c.g, c.b) end
+    if nivel == 2 and d.sigueUno then trazo(Tema.margen, -h, GROSOR, alto + h) end
+    local x, medio = Tema.margen + (nivel - 1) * Tema.sangria, math.floor(alto / 2)
+    trazo(x, -h, GROSOR, (d.sigue and alto or medio - CODO) + h)
+    -- Codo redondeado.
+    trazo(x + 1, medio - CODO, GROSOR, 3)
+    trazo(x + 2, medio - 3, GROSOR, 2)
+    trazo(x + 4, medio - 1, GROSOR, GROSOR)
+    trazo(x + CODO, medio, nivel * Tema.sangria - x - CODO, GROSOR)
+    return nivel * Tema.sangria
 end
 
 --- Fondo e icono de una fila. Devuelve dónde empieza el texto.
@@ -105,7 +126,7 @@ end
 --- Valor con - y +. d.quitar: el icono de la izquierda sirve para quitar la fila.
 function Filas.numero(f, d, encima)
     local quitando = d.quitar and encima
-    local x, y = Filas.base(f, quitando and { icono = "quitar", color = C.mal, pulsar = d.pulsar, hija = d.hija } or d, encima)
+    local x, y = Filas.base(f, quitando and { icono = "quitar", color = C.mal, pulsar = d.pulsar, nivel = d.nivel, sigue = d.sigue, sigueUno = d.sigueUno } or d, encima)
     local vx, vw = zonaValor(f.width)
     local lado = Tema.iconoMini
     Tema.dibujarIcono(f, "menos", vx, (f.height - lado) / 2, lado, C.texto)
@@ -118,17 +139,44 @@ end
 
 --- Qué se pulsó en una fila de valor: -1, 1, "quitar" o nil.
 function Filas.parteNumero(d, x, ancho)
-    if d.quitar and x < (d.hija and Tema.sangria or 0) + Tema.margen * 2 + Tema.icono then return "quitar" end
+    if d.quitar and x < (d.nivel or 0) * Tema.sangria + Tema.margen * 2 + Tema.icono then return "quitar" end
     local vx, vw = zonaValor(ancho)
     if x < vx then return nil end
     return x < vx + vw / 2 and -1 or 1
 end
 
---- Nombre a la izquierda y detalle a la derecha.
+-- Botón con texto al final de una fila; lo comparten el dibujo y el clic. Nunca más de media fila.
+local function zonaBoton(texto, ancho)
+    local w = math.min(math.floor(ancho / 2), getTextManager():MeasureStringX(UIFont.Small, texto) + Tema.margen * 3)
+    return ancho - w - 3, w
+end
+
+--- Si se pulsó el botón de la fila.
+function Filas.enBoton(d, x, ancho)
+    return d.boton ~= nil and x >= zonaBoton(d.boton, ancho)
+end
+
+--- Nombre a la izquierda y detalle a la derecha. d.boton: texto de un botón al final.
 function Filas.detalle(f, d, encima)
     local x, y = Filas.base(f, d, encima)
-    local w = Tema.texto(f, d.nombre, x, y, (f.width - x) * (d.parte or 0.6), d.apagada and C.apagado or d.colorNombre or C.texto)
-    Tema.textoDerecha(f, d.detalle or "", f.width - Tema.margen, y, f.width - x - w - Tema.margen * 3, d.colorDetalle or d.color or C.tenue)
+    local fin = f.width
+    if d.boton then
+        local bx, bw = zonaBoton(d.boton, f.width)
+        Tema.panel(f, Tema.TEX.tarjeta, bx, 3, bw, f.height - 6, encima and getMouseX() - f:getAbsoluteX() >= bx and C.encima or C.elegida, 1)
+        Tema.texto(f, d.boton, bx + Tema.margen * 1.5, y, bw - Tema.margen * 2, C.texto)
+        fin = bx
+    end
+    local w = Tema.texto(f, d.nombre, x, y, (fin - x) * (d.parte or 0.6), d.apagada and C.apagado or d.colorNombre or C.texto)
+    Tema.textoDerecha(f, d.detalle or "", fin - Tema.margen, y, fin - x - w - Tema.margen * 3, d.colorDetalle or d.color or C.tenue)
+end
+
+--- Fila que contiene a las que van debajo (con hondo) y se pliega.
+function Filas.padre(f, d, encima)
+    local x, y = Filas.base(f, d, encima)
+    local lado = Tema.iconoMini
+    Tema.dibujarIcono(f, d.abierta and "abierta" or "cerrada", f.width - Tema.margen - lado, (f.height - lado) / 2, lado, C.acento)
+    local w = Tema.texto(f, d.nombre, x, y, (f.width - x) * 0.6, C.texto)
+    Tema.textoDerecha(f, d.detalle, f.width - Tema.margen * 2 - lado, y, f.width - x - w - lado - Tema.margen * 4, d.colorDetalle or C.tenue)
 end
 
 --- Botón que ocupa toda la fila.

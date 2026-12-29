@@ -2,6 +2,26 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.10.0 (2026-12-29)
+
+Un solo sistema de prioridades y ventanas más cómodas. Probado con simulaciones; falta comprobarlo dentro del juego.
+
+- **Prioridades**: «Equipo» muestra y cambia la misma tabla que «Prioridades» de Enhanced, con sus 13 tareas y su nivel. Lo
+  que cambies en una ventana se ve en la otra, y «Autoasignar» ya no deja la nuestra desactualizada. Un punto marca lo que
+  fijaste tú. Clic: lo primero o automático. Clic derecho: cambia el nivel.
+- **«Repartir el trabajo solo»** hace lo mismo que «Autoasignar todo» de Enhanced.
+- **Roles**: ahora son plantillas que rellenan esa tabla, en lugar de lo que hubiera. Si cambias algo a mano, el rol pasa a
+  «A tu gusto»; «Ayudante» se llama «Automático».
+- **Inventario**: un botón por persona. Cerca se abre junto al tuyo; lejos se ve lo que lleva. También su ficha completa.
+- **Quién trabaja**: sin tildes verdes. El icono y el texto dicen qué hace cada uno, y un botón asigna a la base a quien no trabaja.
+- **Sin contacto**: la fila dice el motivo y, al señalarla, cómo se arregla.
+- **Lugares de la base** en árbol: guardias, aparcamientos, puntos de quema y refugio, cada tipo con los suyos dentro, su
+  número y «Añadir donde estoy». Clic en uno para llegar hasta él; «Quitar» lo borra.
+- **La ventana** se puede arrastrar más allá de los bordes y se pliega con doble clic en el título. Se recuerda al volver.
+- **Ventana rápida** más estrecha y translúcida (65 %), con siete órdenes y el resto en «Más».
+- **«Sígueme»** hace también lo de «¡Conmigo!»: despierta a quien duerme, detiene a quien huye y, si hay zombis, corren hacia ti.
+  «Espera aquí» y «Vigila este punto» explican en qué se diferencian.
+
 ## 1.9.0 (2026-12-29)
 
 La base se ordena sola. Probado con simulaciones; falta comprobarlo dentro del juego.

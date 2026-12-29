@@ -1,8 +1,10 @@
 -- Página del equipo: una fila por persona y un botón por cosa que puede hacer. Lo habitual se cambia
--- con un clic, sin elegir antes a nadie ni abrir secciones. Cada celda es una orden del catálogo.
+-- con un clic, sin elegir antes a nadie ni abrir secciones. Casi todas las celdas son órdenes del catálogo.
 
 require "LosNuestros/LN_Filas"
 require "LosNuestros/LN_FilasComunidad"
+require "LosNuestros/LN_Conductas"
+require "LosNuestros/LN_Pestana"
 
 local Tema = LN.Tema
 local C = Tema.COLOR
@@ -10,16 +12,30 @@ local Comun, Comunidad = LN.UI.Filas, LN.UI.FilasComunidad
 local Filas = {}
 LN.UI.FilasEquipo = Filas
 
+-- Las celdas que no son órdenes: cambiar la conducta, ver el inventario y abrir todas las órdenes.
 local GRUPOS = {
-    { id = "hace", celdas = { "seguir", "esperar", "asignar", "buscarlista", "mision", "carro" } },
-    { id = "primero", celdas = { "focoordenar", "focolimpiar", "focococinar", "fococultivar", "focolena", "focotapiar", "focogenerador", "focotaller", "focotrampas", "fococurar", "focovigilar" } },
-    { id = "zombis", celdas = { "conductapasiva", "conductadefender", "conductalibre" } },
+    { id = "hace", celdas = { "seguir", "esperar", "asignar", "buscarlista", "mision", "carro", "conducta" } },
+    { id = "primero", celdas = {
+        "fococurar", "focoordenar", "focolimpiar", "focococinar", "fococultivar", "focolena", "focotapiar", "focogenerador",
+        "focotaller", "focotrampas", "focorecolectar", "focosaquear", "focovigilar",
+    } },
+    { id = "ver", celdas = { "inventario", "mas" } },
 }
-local MAS = "mas" -- La última celda no es una orden: abre todas las de esa persona.
+local PROPIAS = {
+    conducta = { icono = "conducta", nombre = "Equipo_Conducta", ayuda = "Equipo_Conducta_ayuda" },
+    inventario = { icono = "inventario", nombre = "Equipo_Inventario", ayuda = "Equipo_Inventario_ayuda" },
+    mas = { icono = "masopciones", nombre = "Equipo_Mas", ayuda = "Equipo_Mas_ayuda" },
+}
 
 --- Las órdenes que se ven aquí, para pedirlas de una vez.
 Filas.CELDAS = {}
-for _, g in ipairs(GRUPOS) do for _, id in ipairs(g.celdas) do Filas.CELDAS[#Filas.CELDAS + 1] = id end end
+local cuantas = 0
+for _, g in ipairs(GRUPOS) do
+    for _, id in ipairs(g.celdas) do
+        cuantas = cuantas + 1
+        if not PROPIAS[id] then Filas.CELDAS[#Filas.CELDAS + 1] = id end
+    end
+end
 
 -- Medidas ------------------------------------------------------------------------------
 
@@ -28,20 +44,23 @@ local medidas = nil
 local function medir(ancho)
     if medidas and medidas.ancho == ancho and medidas.FH == Tema.FH then return medidas end
     local m = Tema.margen
-    local datos = math.max(Tema.FH * 9, math.floor(ancho * 0.29))
+    local datos = math.max(Tema.FH * 9, math.floor(ancho * 0.27))
     local hueco = m * 2
-    local lado = math.floor((ancho - datos - hueco * #GRUPOS - m) / (#Filas.CELDAS + 1))
+    local lado = math.floor((ancho - datos - hueco * (#GRUPOS - 1) - m) / cuantas)
     medidas = { ancho = ancho, FH = Tema.FH, datos = datos, lado = lado, celdas = {}, grupos = {} }
     local x = datos
     for _, g in ipairs(GRUPOS) do
         medidas.grupos[#medidas.grupos + 1] = { id = g.id, x = x, ancho = lado * #g.celdas }
         for _, id in ipairs(g.celdas) do
-            medidas.celdas[#medidas.celdas + 1] = { id = id, x = x, icono = LN.Catalogo.porId[id].icono, nombre = LN.T("Orden_" .. id), ayuda = LN.T("Ayuda_" .. id) }
+            local q, o = PROPIAS[id], LN.Catalogo.porId[id]
+            medidas.celdas[#medidas.celdas + 1] = {
+                id = id, x = x, propia = q ~= nil, icono = q and q.icono or o.icono, nivel = g.id == "primero",
+                nombre = LN.T(q and q.nombre or "Orden_" .. id), ayuda = LN.T(q and q.ayuda or "Ayuda_" .. id),
+            }
             x = x + lado
         end
         x = x + hueco
     end
-    medidas.celdas[#medidas.celdas + 1] = { id = MAS, x = x, icono = "masopciones", nombre = LN.T("Equipo_Mas"), ayuda = LN.T("Equipo_Mas_ayuda") }
     return medidas
 end
 
@@ -78,6 +97,35 @@ local function avisos(f, p, x)
     return x
 end
 
+-- Color de cada nivel de prioridad: cuanto antes se hace, más se ve.
+local NIVEL = { C.acento, C.texto, C.tenue, C.apagado, [0] = C.apagado }
+
+-- Una tarea: icono y, debajo, su nivel. El punto dice que lo fijaste tú y no Enhanced.
+local function dibujarNivel(f, c, q, no, lado, ancho)
+    q = q or {}
+    local alto = lado + Tema.FH
+    local y = math.floor((f.height - alto) / 2)
+    local color = no and C.apagado or q.n and NIVEL[q.n] or C.tenue
+    Tema.dibujarIcono(f, c.icono, c.x + (ancho - lado) / 2, y, lado, color, (no or q.n == 0) and 0.45 or 1)
+    if no or not q.n then return end
+    local medio = c.x + ancho / 2
+    f:drawTextCentre(q.n == 0 and "-" or tostring(q.n), medio, y + lado, color.r, color.g, color.b, 1, UIFont.Small)
+    if q.mano then f:drawRect(math.floor(medio + Tema.FH * 0.4), y + lado + math.floor(Tema.FH * 0.4), 3, 3, 1, C.regular.r, C.regular.g, C.regular.b) end
+end
+
+-- Nombre junto al cursor y explicación al pie.
+local function explicar(d, c)
+    local q = c.nivel and d.niveles[c.id]
+    if q and not d.no[c.id] then
+        local cual = q.n == nil and "Nivel_varios" or q.n == 0 and "Nivel_apagado" or "Nivel_" .. q.n
+        return LN.T("Equipo_Nivel", c.nombre, LN.T(cual), LN.T(q.mano and "Nivel_mano" or "Nivel_solo")), LN.T("Equipo_Nivel_ayuda") .. " " .. c.ayuda
+    end
+    if c.id == "conducta" and d.conducta then
+        return LN.T("Equipo_ConductaEs", d.conducta == "mixta" and LN.T("Pestana_Mixta") or LN.T("Orden_" .. LN.Conductas.porId[d.conducta].orden)), c.ayuda
+    end
+    return c.nombre, d.no[c.id] or c.ayuda
+end
+
 local function dibujar(f, d, encima)
     local g, m = medir(f.width), Tema.margen
     local mx = encima and getMouseX() - f:getAbsoluteX() or -1
@@ -87,21 +135,24 @@ local function dibujar(f, d, encima)
     if d.persona then
         local hasta = avisos(f, d.persona, g.datos - m)
         Tema.texto(f, d.nombre, m, m, hasta - m * 2, C.texto)
-        Tema.texto(f, d.detalle, m, m * 2 + Tema.FH, g.datos - m * 2, d.persona.refugio and C.regular or C.tenue)
+        Tema.texto(f, d.detalle, m, m * 2 + Tema.FH, g.datos - m * 2, (d.aislado or d.persona.refugio) and C.regular or C.tenue)
     else
         Tema.dibujarIcono(f, "todos", m, (f.height - Tema.icono) / 2, Tema.icono, C.acento)
         Tema.texto(f, d.nombre, m * 2 + Tema.icono, (f.height - Tema.FH) / 2, g.datos - m * 4 - Tema.icono, C.acento)
     end
     local lado = math.min(Tema.icono, g.lado - 4)
     for _, c in ipairs(g.celdas) do
-        local activa, no = d.activas[c.id], d.no[c.id]
+        local activa, no = d.activas[c.id] or c.nivel and d.niveles[c.id] and d.niveles[c.id].n == 1, d.no[c.id]
         if activa then Tema.panel(f, Tema.TEX.tarjeta, c.x + 1, 3, g.lado - 2, f.height - 6, C.elegida, 1) end
         if c == bajo then Tema.panel(f, Tema.TEX.tarjeta, c.x + 1, 3, g.lado - 2, f.height - 6, C.encima, activa and 0.5 or 1) end
-        Tema.dibujarIcono(f, c.icono, c.x + (g.lado - lado) / 2, (f.height - lado) / 2, lado, activa and C.acento or no and C.apagado or c == bajo and C.texto or C.tenue)
+        if c.nivel then dibujarNivel(f, c, d.niveles[c.id], no, lado, g.lado)
+        else
+            local icono, color = c.icono, activa and C.acento or no and C.apagado or c == bajo and C.texto or C.tenue
+            if c.id == "conducta" and d.conducta then icono, color = LN.Pestana.aspecto(d.conducta) end
+            Tema.dibujarIcono(f, icono, c.x + (g.lado - lado) / 2, (f.height - lado) / 2, lado, color)
+        end
     end
-    -- El nombre sale junto al cursor y la explicación, al pie.
-    if bajo then d.globo, d.ayuda = bajo.nombre, d.no[bajo.id] or bajo.ayuda
-    else d.globo, d.ayuda = nil, d.explica end
+    if bajo then d.globo, d.ayuda = explicar(d, bajo) else d.globo, d.ayuda = nil, d.explica end
 end
 
 -- Filas --------------------------------------------------------------------------------
@@ -112,27 +163,53 @@ local function motivos(no)
     return t
 end
 
-local function fila(d, alOrdenar, alAbrir)
+local function fila(d, h)
     d.dibujar = dibujar
+    if #d.ids > 1 then d.no.inventario = Comunidad.motivo("soloUno") end
     d.pulsar = function(_, x, ancho)
         local c = celdaEn(ancho, x)
-        if c and c.id ~= MAS then alOrdenar(c.id, d.ids) elseif c or x < medir(ancho).datos then alAbrir(d.ids) end
+        if not c then
+            if x < medir(ancho).datos then h.abrir(d.ids) end
+        elseif c.id == "mas" then h.abrir(d.ids)
+        elseif c.id == "inventario" then if not d.no.inventario then h.inventario(d.ids[1]) end
+        elseif c.id == "conducta" then h.ordenar(LN.Conductas.porId[LN.Conductas.siguiente(d.conducta)].orden, d.ids)
+        else h.ordenar(c.id, d.ids) end
+    end
+    d.pulsarDerecho = function(_, x, ancho)
+        local c = celdaEn(ancho, x)
+        if c and c.nivel then h.nivelar(c.id, d.ids) end
     end
     return d
 end
 
--- La fila de todos: una celda está encendida si lo está en cada persona.
+-- De los números que llegan a { n, mano }. Ver Puente.niveles.
+local function leerNiveles(niveles)
+    local t = {}
+    for id, v in pairs(niveles) do t[id] = { n = v % 10, mano = v >= 10 } end
+    return t
+end
+
+-- La fila de todos: una celda está encendida si lo está en cada persona, y muestra el nivel si coincide.
 local function deTodos(gente)
-    local ids, activas, no = {}, {}, {}
-    for _, p in ipairs(gente) do ids[#ids + 1] = p.id end
+    local d = { ids = {}, activas = {}, no = {}, niveles = {}, conducta = gente[1].conducta }
+    for _, p in ipairs(gente) do
+        d.ids[#d.ids + 1] = p.id
+        if p.conducta ~= d.conducta then d.conducta = "mixta" end
+    end
     for _, id in ipairs(Filas.CELDAS) do
-        local si, falta = true, true
+        local si, falta, q = true, true, nil
         for _, p in ipairs(gente) do
             si, falta = si and p.activas[id] == true, falta and p.no[id]
+            local v = p.niveles[id]
+            if v then
+                q = q or { n = v % 10, mano = true }
+                if v % 10 ~= q.n then q.n = nil end
+                q.mano = q.mano and v >= 10
+            end
         end
-        activas[id], no[id] = si, falta or nil
+        d.activas[id], d.no[id], d.niveles[id] = si, falta or nil, q
     end
-    return ids, activas, no
+    return d
 end
 
 local function linea(t, icono, clave, bien, detalle, ayuda)
@@ -202,7 +279,7 @@ function Filas.cocina(v)
 end
 
 --- r: respuesta de "equipo". v: respuesta de "vistazo".
--- h: { ordenar(orden, ids), abrir(ids), actualizar(), irA(pagina) }.
+-- h: { ordenar(orden, ids), nivelar(orden, ids), inventario(id), abrir(ids), repartir(), actualizar(), irA(pagina) }.
 function Filas.crear(r, v, h)
     local t, gente = {}, r.integrantes
     if #gente == 0 then
@@ -215,13 +292,20 @@ function Filas.crear(r, v, h)
     if v.alarma then Comun.boton(t, "alerta", "Trabajo_FinAlarma", "finalarma", h.actualizar) end
     if peligro.motivo then Comun.boton(t, "refugio", "Refugio_Terminar", "finrefugio", h.actualizar, LN.T("Refugio_Motivo_" .. peligro.motivo)) end
     if #gente > 1 then
-        local ids, activas, no = deTodos(gente)
-        t[#t + 1] = fila({ nombre = LN.T("Panel_Todos"), explica = LN.T("Equipo_Todos_ayuda"), ids = ids, activas = activas, no = motivos(no) }, h.ordenar, h.abrir)
+        local d = deTodos(gente)
+        d.nombre, d.explica, d.no = LN.T("Panel_Todos"), LN.T("Equipo_Todos_ayuda"), motivos(d.no)
+        t[#t + 1] = fila(d, h)
     end
     for _, p in ipairs(gente) do
-        local contacto = p.via and LN.T("Contacto_" .. p.via) or Comunidad.motivo(p.perdido and "perdido" or p.motivo)
-        t[#t + 1] = fila({ persona = p, nombre = p.nombre, detalle = p.actividad, explica = contacto .. " " .. LN.T("Equipo_Mas_ayuda"), ids = { p.id }, activas = p.activas, no = motivos(p.no) }, h.ordenar, h.abrir)
+        -- Quien no puede recibir órdenes dice por qué y cómo se arregla, en lugar de solo apagar los botones.
+        local motivo = p.perdido and "perdido" or not p.via and p.no.seguir and p.motivo or nil
+        local contacto = motivo and (LN.TO("Solucion_" .. motivo) or Comunidad.motivo(motivo)) or p.via and LN.T("Contacto_" .. p.via) or Comunidad.motivo(p.motivo)
+        t[#t + 1] = fila({
+            persona = p, nombre = p.nombre, detalle = motivo and Comunidad.motivo(motivo) or p.actividad, aislado = motivo ~= nil, explica = motivo and contacto or contacto .. " " .. LN.T("Equipo_Mas_ayuda"),
+            ids = { p.id }, activas = p.activas, no = motivos(p.no), niveles = leerNiveles(p.niveles), conducta = p.conducta,
+        }, h)
     end
+    t[#t + 1] = { dibujar = Comun.accion, icono = "repartir", nombre = LN.T("Equipo_Repartir"), ayuda = LN.T("Equipo_Repartir_ayuda"), pulsar = h.repartir }
     if not v.base then
         t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Base_SinBase") }
         return t

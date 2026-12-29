@@ -16,7 +16,7 @@ local Ventana = ISUIElement:derive("LN_VentanaTrato")
 LN.VentanaTrato = Ventana
 
 local REFRESCO_MS, MENSAJE_MS, MOVER = 250, 6000, 5
-local LINEAS_PIE = 3
+local LINEAS_PIE = 4
 
 local ASPECTO = {
     hostil = { "hostil", C.mal }, pidiendo = { "hora", C.regular }, tregua = { "paz", C.regular },
@@ -25,10 +25,10 @@ local ASPECTO = {
 
 function Ventana:new()
     Tema.medir()
-    local ancho = Tema.FH * 21
+    local ancho = Tema.FH * 14
     local sw, sh = getCore():getScreenWidth(), getCore():getScreenHeight()
     local o = ISUIElement.new(self, math.floor(math.min(sw * 0.6, sw - ancho - 10)), math.floor(sh * 0.28), ancho, Tema.FH * 10)
-    o.datos, o.proxima, o.opacidad = { contactos = {}, acciones = {} }, 0, 0.9
+    o.datos, o.proxima, o.opacidad = { contactos = {}, acciones = {} }, 0, 0.65
     o:setWantKeyEvents(true)
     return o
 end
@@ -43,7 +43,11 @@ end
 function Ventana:actualizar()
     self.proxima = getTimestampMs() + REFRESCO_MS
     self.datos = LN.Canal.pedir("encuentro", { contacto = self.elegido }) or { contactos = {} }
-    self.datos.acciones = self.datos.acciones or {}
+    -- Las acciones de tu grupo van en dos hojas.
+    local todas, t = self.datos.acciones or {}, {}
+    for _, a in ipairs(todas) do if not a.de or a.de == (self.hoja or 1) then t[#t + 1] = a end end
+    self.datos.acciones = t
+    self:setWidth(self:anchoJusto())
     -- Se fija el elegido: si se acerca otro, la acción no cambia de destino.
     self.elegido = self.datos.elegido
     local m = Tema.margen
@@ -60,11 +64,22 @@ function Ventana:actualizar()
     end
 end
 
+-- Lo justo para el texto más largo, sin que la ventana baile al cambiar una nota.
+function Ventana:anchoJusto()
+    local w, m, tm = Tema.FH * 14, Tema.margen, getTextManager()
+    for _, a in ipairs(self.datos.acciones) do
+        local d = LN.Tratos.porId[a.id]
+        local nota = d.en.mios and 0 or Tema.FH * 5
+        w = math.max(w, m * 7 + Tema.FH + Tema.icono + tm:MeasureStringX(UIFont.Small, LN.T(d.texto)) + nota)
+    end
+    return math.min(w, Tema.FH * 20)
+end
+
 function Ventana:cambiar(paso)
     local lista = self.datos.contactos
     local _, i = self:contacto()
     if not i or #lista < 2 then return end
-    self.elegido = lista[(i - 1 + paso + #lista) % #lista + 1].clave
+    self.elegido, self.hoja = lista[(i - 1 + paso + #lista) % #lista + 1].clave, 1
     self:actualizar()
 end
 
@@ -80,6 +95,10 @@ function Ventana:hacer(n)
     local d = LN.Tratos.porId[a.id]
     local nombre = LN.T(d.texto)
     if not a.ok then return self:decir(LN.T("Resultado_No", nombre, motivoDe(a.motivo)), C.mal) end
+    if d.hoja then
+        self.hoja = d.hoja
+        return self:actualizar()
+    end
     if d.abre == "panel" then
         self:setVisible(false)
         return LN.Panel.abrir()
@@ -115,7 +134,6 @@ function Ventana:dibujarCabecera(c, i)
     local varios = #self.datos.contactos > 1
     local lado, x = Tema.icono, m * 2
     local a = ASPECTO[c.situacion]
-    Tema.panel(self, Tema.TEX.titulo, 0, 0, w, alto + m, C.hundido, self.opacidad)
     if varios then
         Tema.dibujarIcono(self, "anterior", m, (alto - lado) / 2 + m / 2, lado, C.texto)
         Tema.dibujarIcono(self, "cerrada", w - m - lado, (alto - lado) / 2 + m / 2, lado, C.texto)
@@ -147,7 +165,8 @@ end
 function Ventana:dibujarAccion(n, a, y, encima)
     local m, w, alto = Tema.margen, self.width, Tema.filaOrden
     local d = LN.Tratos.porId[a.id]
-    Tema.panel(self, Tema.TEX.tarjeta, m, y + 1, w - m * 2, alto - 2, encima and a.ok and C.encima or a.actual and C.elegida or C.tarjeta, (a.ok and 1 or 0.5) * self.opacidad)
+    -- Un solo fondo para toda la ventana: solo se rellena lo que señalas o lo que está activo.
+    if a.ok and (encima or a.actual) then Tema.panel(self, Tema.TEX.tarjeta, m, y + 1, w - m * 2, alto - 2, encima and C.encima or C.elegida, math.min(1, self.opacidad + 0.2)) end
     local color, ty = a.ok and C.texto or C.apagado, y + math.floor((alto - Tema.FH) / 2)
     self:drawTextCentre(tostring(n % 10), m * 2 + Tema.FH / 2, ty, C.acento.r, C.acento.g, C.acento.b, a.ok and 1 or 0.4, UIFont.Small)
     local x = m * 3 + Tema.FH
@@ -274,7 +293,7 @@ function Ventana.alternar()
     end
     v:setVisible(true)
     -- Al abrirla se elige lo más urgente: el enemigo más cercano.
-    v.elegido, v.mensaje = nil, nil
+    v.elegido, v.mensaje, v.hoja = nil, nil, 1
     v:actualizar()
     v:bringToTop()
 end

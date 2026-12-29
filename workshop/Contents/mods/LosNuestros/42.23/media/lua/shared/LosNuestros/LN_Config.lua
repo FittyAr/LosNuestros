@@ -74,7 +74,7 @@ Config.LISTA = {
     { id = "PestanaZombis", tipo = "boolean", defecto = true, icono = "zombi", grupo = "Pestana" },
     { id = "PestanaPulso", tipo = "boolean", defecto = true, icono = "alerta", grupo = "Pestana" },
     { id = "OpacidadPestana", tipo = "integer", min = 20, max = 100, paso = 5, defecto = 70, icono = "opacidad", grupo = "Pestana" },
-    { id = "OpacidadRapida", tipo = "integer", min = 40, max = 100, paso = 5, defecto = 90, icono = "opacidad", grupo = "Pestana" },
+    { id = "OpacidadRapidas", tipo = "integer", min = 20, max = 100, paso = 5, defecto = 65, icono = "opacidad", grupo = "Pestana" },
     { id = "Iconos", tipo = "boolean", defecto = true, icono = "salud", grupo = "Iconos" },
     { id = "IconosHeridas", tipo = "boolean", defecto = true, icono = "herida", grupo = "Iconos" },
     { id = "IconosNecesidades", tipo = "boolean", defecto = true, icono = "hambre", grupo = "Iconos" },

@@ -12,6 +12,7 @@ require "LosNuestros/LN_FilasBase"
 require "LosNuestros/LN_FilasMisiones"
 require "LosNuestros/LN_FilasAjustes"
 require "LosNuestros/LN_FilasGuia"
+require "LosNuestros/LN_FilasInventario"
 
 local Tema, UI = LN.Tema, LN.UI
 local C = Tema.COLOR
@@ -27,6 +28,7 @@ local PAGINAS = {
     { id = "equipo", icono = "integrantes", sola = true, tabla = true, filas = function(p, r)
         return UI.FilasEquipo.crear(r, LN.Canal.pedir("vistazo"), {
             ordenar = function(orden, ids) p:ordenar(orden, { ok = true }, ids) end, actualizar = function() p:actualizar() end, irA = function(pagina) p:irA(pagina) end,
+            nivelar = function(orden, ids) p:nivelar(orden, ids) end, repartir = function() p:repartir() end, inventario = function(id) p:inventario(id) end,
             abrir = function(ids)
                 p:irA("ordenes")
                 p:elegirA(ids)
@@ -38,6 +40,12 @@ local PAGINAS = {
             p.abiertas[s] = not p.abiertas[s]
             p:actualizar()
         end, function(o, estado) p:ordenar(o, estado) end)
+    end },
+    { id = "inventario", icono = "integrantes", de = "equipo", sola = true, filas = function(p)
+        local function abrir(orden) p:ordenar(orden, { ok = true }, { p.persona }) end
+        return UI.FilasInventario.crear(LN.Canal.pedir("inventario", { id = p.persona, leer = true }), {
+            abrir = function() abrir("intercambiar") end, ficha = function() abrir("ficha") end, volver = function() p:irA("equipo") end,
+        })
     end },
     { id = "busqueda", icono = "buscar", buscador = true, filas = function(p, r)
         local datos = LN.Canal.pedir("busqueda")
@@ -70,12 +78,13 @@ Panel.PAGINAS = PAGINAS
 
 function Panel:new()
     Tema.medir()
-    local w, h = Tema.FH * 52, Tema.FH * 34
+    local w, h = Tema.FH * 56, Tema.FH * 34
     local sw, sh = getCore():getScreenWidth(), getCore():getScreenHeight()
     w, h = math.min(w, sw - 40), math.min(h, sh - 80)
     local o = ISCollapsableWindow.new(self, math.floor((sw - w) / 2), math.floor((sh - h) / 2), w, h)
-    o.minimumWidth, o.minimumHeight = math.min(w, Tema.FH * 38), math.min(h, Tema.FH * 18)
+    o.minimumWidth, o.minimumHeight = math.min(w, Tema.FH * 44), math.min(h, Tema.FH * 18)
     o.title = LN.T("Panel_Titulo")
+    o.keepOnScreen = false -- El juego no la dejaría pasar de los bordes; el límite lo ponen setX y setY.
     o.pagina = PAGINAS[1]
     o.elegidos = nil
     o.abiertas = { mover = true, buscar = true }
@@ -86,8 +95,38 @@ function Panel:new()
     return o
 end
 
+-- Se puede arrastrar más allá de los bordes, pero siempre queda a mano un trozo de la barra del título.
+function Panel:setX(x)
+    local queda = Tema.FH * 6
+    ISCollapsableWindow.setX(self, math.max(queda - self.width, math.min(getCore():getScreenWidth() - queda, x)))
+end
+function Panel:setY(y)
+    ISCollapsableWindow.setY(self, math.max(0, math.min(getCore():getScreenHeight() - self:titleBarHeight(), y)))
+end
+
+--- Plegada solo deja la barra del título, y se abre al pasar el ratón por encima. Se recuerda al volver a entrar.
+function Panel:plegar(si)
+    if si then
+        ISCollapsableWindow.collapse(self)
+        self.isCollapsed = true
+        self:setMaxDrawHeight(self:titleBarHeight())
+    else
+        ISCollapsableWindow.pin(self)
+        self.isCollapsed = false
+        self:clearMaxDrawHeight()
+    end
+end
+
+function Panel:onMouseDoubleClick(_, y)
+    if y <= self:titleBarHeight() then self:plegar(self.pin) end
+end
+
 function Panel:createChildren()
     ISCollapsableWindow.createChildren(self)
+    for b, icono in pairs({ [self.collapseButton] = "plegar", [self.pinButton] = "fijar" }) do
+        b:setImage(Tema.texturaIcono(icono))
+        b:setTooltip(LN.T("Panel_" .. icono))
+    end
     self.botones = {}
     for _, p in ipairs(PAGINAS) do
         if not p.de then
@@ -273,6 +312,30 @@ function Panel:ordenar(orden, estado, ids)
     else self:decir(LN.T("Resultado_Si", nombre, tostring(r.enviados)) .. (r.nota and " " .. LN.T("RolNota_" .. r.nota) or ""), (r.nota == nil or r.nota == "aTrabajar" or r.nota == "enVehiculo") and C.bien or C.regular) end
     if r.motivo == "listaVacia" then self:irA("busqueda") end -- Lo que falta se elige ahí.
     self:actualizar()
+end
+
+--- Clic derecho en una tarea: recorre sus niveles.
+function Panel:nivelar(orden, ids)
+    local r = LN.Canal.pedir("nivelar", { orden = orden, ids = ids })
+    if not r or not r.ok then return self:decir(LN.T("Resultado_No", LN.T("Orden_" .. orden), UI.FilasComunidad.motivo(r and r.motivo)), C.mal) end
+    local cual = r.nivel == nil and "Nivel_automatico" or r.nivel == 0 and "Nivel_apagado" or "Nivel_" .. r.nivel
+    self:decir(LN.T("Resultado_Nivel", LN.T("Orden_" .. orden), LN.T(cual)), C.bien)
+    self:actualizar()
+end
+
+function Panel:repartir()
+    local ok = LN.Canal.pedir("repartir")
+    self:decir(LN.T(ok and "Equipo_Repartido" or "Resultado_Fallo"), ok and C.bien or C.mal)
+    self:actualizar()
+end
+
+--- Cerca abre el inventario de la persona junto al tuyo; lejos, la página con lo que lleva.
+function Panel:inventario(id)
+    local r = LN.Canal.pedir("inventario", { id = id })
+    if not r then return self:decir(LN.T("Motivo_noDisponible"), C.mal) end
+    if r.abierto then return end
+    self.persona = id
+    self:irA("inventario")
 end
 
 --- Cambia esta ventana por la de Last Ones Standing y Enhanced, que tiene un botón para volver.

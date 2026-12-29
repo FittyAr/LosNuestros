@@ -1,4 +1,4 @@
--- Quién tiene cada rol. Se guarda con la partida en LN.Estado.
+-- Qué rol se le dio a cada uno. Se guarda con la partida en LN.Estado.
 
 require "LosNuestros/LN_Estado"
 require "LosNuestros/LN_Config"
@@ -11,39 +11,28 @@ LN.Comunidad = Comunidad
 
 local function roles() return LN.Estado.datos().roles end
 
+-- El rol es una plantilla: escribe en la tabla de Enhanced y no guarda copia. Se nota por ella si sigue
+-- valiendo: sin nada fijado, reparte Enhanced ("ayudante"); con otra cosa delante, es a gusto del jugador ("propio").
 function Comunidad.rolDe(id)
     local r = roles()[tostring(id)]
-    return r and r.rol or nil
+    if not r or not LN.Puente.tiene("roles") then return r and r.rol or nil end
+    local rol, fijadas = LN.Roles.porId[r.rol], LN.Puente.fijadas(id)
+    if not fijadas then return "ayudante" end
+    if not rol or rol.id == "ayudante" then return "propio" end
+    for cat, v in pairs(rol.prioridades) do
+        if v == 1 and fijadas[cat] ~= 1 and LN.Puente.puedeCategoria(id, cat) then return "propio" end
+    end
+    return rol.id
 end
 
---- Da un rol. aProposito: lo eligió el jugador.
+--- Da un rol. aProposito: lo eligió el jugador; si no, se respeta a quien ya tiene algo fijado.
 function Comunidad.asignar(id, idRol, aProposito)
     local rol = LN.Roles.porId[idRol]
     if not rol or not LN.Puente.tiene("roles") then return false end
-    local clave = tostring(id)
-    local antes = roles()[clave]
-    local puestas = LN.Puente.aplicarRol(id, rol, antes and antes.aplicadas or {}, aProposito)
-    roles()[clave] = { rol = idRol, aplicadas = puestas }
-    LN.info("Rol de %s: %s%s", clave, idRol, aProposito and "" or " (automatico)")
+    if (aProposito or not LN.Puente.fijadas(id)) and not LN.Puente.aplicarRol(id, rol) then return false end
+    roles()[tostring(id)] = { rol = idRol }
+    LN.info("Rol de %s: %s%s", tostring(id), idRol, aProposito and "" or " (automatico)")
     return true
-end
-
---- Pone o quita un tipo de trabajo como lo primero que hace. Al cambiar de rol se empieza de nuevo.
-function Comunidad.centrar(id, categorias, si)
-    if not LN.Puente.tiene("roles") then return false end
-    local r = roles()[tostring(id)] or { aplicadas = {} }
-    roles()[tostring(id)] = r
-    local n = 0
-    for _, cat in ipairs(categorias) do
-        local valor = 1
-        if not si then
-            local rol = LN.Roles.porId[r.rol]
-            valor = rol and LN.Roles.prioridad(rol, cat) or nil
-            if valor == 1 then valor = LN.Roles.RESTO end
-        end
-        if LN.Puente.ponerPrioridad(id, cat, valor) then r.aplicadas[cat], n = valor, n + 1 end
-    end
-    return n > 0
 end
 
 --- Reparte un rol a quien no lo tiene y olvida a quien ya no está en el grupo.
@@ -51,17 +40,15 @@ function Comunidad.repasar()
     local ocupados, estan, faltan = {}, {}, {}
     for _, id in ipairs(LN.Puente.miembros()) do
         estan[tostring(id)] = true
-        local rol = Comunidad.rolDe(id)
+        local r = roles()[tostring(id)]
+        local rol = r and r.rol
         if rol then ocupados[rol] = (ocupados[rol] or 0) + 1 else faltan[#faltan + 1] = id end
     end
     LN.Conducta.limpiar(estan)
     if not LN.Puente.tiene("roles") then return end
     local fuera = {}
     for clave in pairs(roles()) do if not estan[clave] then fuera[#fuera + 1] = clave end end
-    for _, clave in ipairs(fuera) do
-        LN.Puente.aplicarRol(tonumber(clave) or clave, nil, roles()[clave].aplicadas, false)
-        roles()[clave] = nil
-    end
+    for _, clave in ipairs(fuera) do roles()[clave] = nil end
     if not LN.Config.valor("RolAutomatico") then return end
     for _, id in ipairs(faltan) do
         local c = LN.Puente.capacidades(id)

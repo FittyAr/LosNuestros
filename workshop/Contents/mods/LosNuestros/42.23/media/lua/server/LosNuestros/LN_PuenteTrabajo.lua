@@ -238,24 +238,6 @@ function Puente.completarEnhanced()
     end
 end
 
--- En qué se centra cada uno ------------------------------------------------------------------
-
---- Categorías de Enhanced que van primero para esta persona: { food = true }.
-function Puente.primeras(id)
-    local t = {}
-    if not Puente.tiene("roles") then return t end
-    for cat, v in pairs((los().Auto.prioritiesTable() or {})[tostring(id)] or {}) do if v == 1 then t[cat] = true end end
-    return t
-end
-
---- Falso si no puede dedicarse a eso (un menor, por ejemplo).
-function Puente.ponerPrioridad(id, cat, valor)
-    local rec = los().Records.get(id)
-    if not rec or (valor and not los().Auto.categoryAllowedFor(rec, cat)) then return false end
-    los().Auto.setPriority(id, cat, valor)
-    return true
-end
-
 -- Lo que queda por hacer ----------------------------------------------------------------------
 
 local pendiente, proxima = nil, 0

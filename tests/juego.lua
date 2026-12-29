@@ -105,7 +105,7 @@ J.objetos = {
 function J.bolsa(tipo, ...)
     local t = { ... }
     local b
-    b = { t = t, AddItem = function(_, it) t[#t + 1] = it it.caja = b end, getItems = function() return J.lista(t) end, getType = function() return tipo or "none" end,
+    b = { t = t, AddItem = function(_, it) t[#t + 1] = it it.caja = b end, getItems = function() return J.lista(t) end, getType = function() return tipo or "none" end, getCapacityWeight = function() return #t end,
         getCustomName = function() return b.titulo end, hasRoomFor = function() return b.llena ~= true end, isPowered = function() return true end,
         Remove = function(_, it) for i, x in ipairs(t) do if x == it then table.remove(t, i) return end end end,
         contains = function(_, it) for _, x in ipairs(t) do if x == it then return true end end return false end,
@@ -212,7 +212,7 @@ function J.persona(id, nombre, x, datos)
     LastOnesStanding.Bodies.byId[id] = {
         id = id, getInventory = function() return cosas end, getVehicle = function(yo) return yo.coche end, isDead = function() return datos.muerto == true end, getX = function() return x end, getY = function() return 0 end,
         DistTo = function(_, o) assert(o.isDead or o.DistTo or o.caido ~= nil or o.vivo ~= nil, "DistTo solo admite personajes") return math.abs(o:getX() - x) end, getPerkLevel = function(_, h) return datos.habilidades and datos.habilidades[h] or 0 end,
-        isSneaking = function() return false end, isSpeaking = function() return datos.habla == true end, getZ = function() return 0 end,
+        getWornItems = function() return J.lista(datos.puesto or {}) end, getMaxWeight = function() return 8 end, isSneaking = function() return false end, isSpeaking = function() return datos.habla == true end, getZ = function() return 0 end,
         getStats = function() return { get = function(_, k) return ({ h = 0.2, s = 0.1, c = datos.cansancio or 0.5 })[k] end } end,
         getBodyDamage = function() return { getBodyParts = function() return J.lista({ {
             bleeding = function() return datos.sangra == true end, bandaged = function() return false end, bitten = function() return datos.mordida == true end,
@@ -375,7 +375,7 @@ function J.mods()
     }
     L.canSee = function() return J.ciego ~= true end
     L.idOf = function(c) return c.id end
-    L.weaponOf = function(c) return L.armas[c.id] or {} end
+    L.weaponOf = function(c) return L.armas[c.id] or { getFullType = function() return "Base.Axe" end, getCondition = function() return 5 end, getConditionMax = function() return 10 end } end
     L.Ammo = { status = function(_, w) return w.carga end }
     L.targetOf = function(z) return z.victima end
     L.Team = { helping = function(_, z) return z.senalado == true end }
@@ -438,7 +438,7 @@ function J.mods()
     L.Meet = { hold = function(id) anota("para", id) end }
     L.Trade = { canTrade = function() return true end, askNeeds = function(id) anota("necesidades", id) end,
         kept = function() return L.reservados or {} end }
-    L.TradeWindow = { barterWith = function(id) anota("comercia", id) end }
+    L.TradeWindow = { barterWith = function(id) anota("comercia", id) end, open = function(id) anota("inventario", id) return true end }
     L.Factions = { introduce = function(id) anota("quienes", id) end }
     L.Member = { canAsk = function() return L.admite == true end, ask = function(id) anota("suyo", id) end }
     L.Yours = { canPress = function() return L.obligable == true end, press = function(id) anota("obliga", id) end }
@@ -499,7 +499,16 @@ function J.mods()
             L.prioridades[k] = L.prioridades[k] or {}
             L.prioridades[k][c] = v
         end,
-        getPriority = function(id, c) return (L.prioridades[tostring(id)] or {})[c] or 3 end,
+        getPriority = function(id, c, m)
+            local v = (L.prioridades[tostring(id)] or {})[c]
+            if v ~= nil then return v, true end
+            if not L.Auto.categoryAllowedFor(L.fichas[id], c) then return false, false end
+            return ((m or L.Auto.computeAutoMatrix())[id] or {})[c] or 3, false
+        end,
+        computeAutoMatrix = function() return L.matriz or {} end,
+        autoAssignAll = function() L.prioridades = {} end,
+        clearMemberPriorities = function(id) L.prioridades[tostring(id)] = nil end,
+        Dossier = { open = function(id) anota("ficha", id) return {} end },
         Jobs = { release = function(id) anota("suelta trabajo", id) end,
             -- Como Enhanced: sin lejía ni fregona no se pregunta si hay que limpiar.
             step = function(id, npc, br, ...) return not (L.deseos.bleach or L.deseos.scrubber) and L.Clean.need(0) > 0 and L.Clean.step(id, npc, br, ...) end }, BaseSort = { hasWork = function() return L.desorden == true end },
@@ -610,10 +619,16 @@ ISPanel = Base:derive("ISPanel")
 ISCollapsableWindow = ISPanel:derive("ISCollapsableWindow")
 function ISCollapsableWindow:new(x, y, w, h)
     local o = Base.new(self, x, y, w, h)
-    o.resizeimage = {}
+    o.resizeimage, o.pin = {}, true
     return o
 end
-function ISCollapsableWindow:createChildren() end
+function ISCollapsableWindow:createChildren()
+    for _, k in ipairs({ "collapseButton", "pinButton" }) do self[k] = { setImage = function(_, t) assert(t) end, setTooltip = function(_, s) assert(s) end } end
+end
+function ISCollapsableWindow:collapse() self.pin = false end
+function ISCollapsableWindow:pin() self.pin = true end
+function ISCollapsableWindow:setMaxDrawHeight(h) self.altoMaximo = h end
+function ISCollapsableWindow:clearMaxDrawHeight() self.altoMaximo = nil end
 function ISCollapsableWindow:close() self.visible, self.cerrada = false, true end
 function ISCollapsableWindow:titleBarHeight() return 19 end
 function ISCollapsableWindow:resizeWidgetHeight() return 14 end

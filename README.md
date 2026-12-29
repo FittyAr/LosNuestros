@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.9.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.10.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -39,7 +39,11 @@ con **F7** o con el botón de la pantalla. La [guía de pruebas](docs/PRUEBAS.md
 - «Equipo» tiene una fila por persona. Un clic en un icono da esa orden; en verde, lo que ya hace. La
   primera fila vale para todos.
 - Con el cursor sobre un icono se lee su nombre y, al pie, la explicación o por qué no se puede.
-- «Lo primero en la base» marca por dónde empieza cada uno. Cuando no queda nada de eso, hace el resto.
+- «Trabajo en la base» muestra el nivel de cada tarea, de 1 (lo primero) a 4, o «-» si no la hace. Es la misma tabla que
+  «Prioridades» de Enhanced. Un clic la pone la primera o de nuevo en automático; el clic derecho cambia el nivel. El
+  punto naranja marca lo que fijaste tú, y «Repartir el trabajo solo» lo deja todo en automático.
+- El maletín abre el inventario de esa persona: cerca, junto al tuyo; lejos, para mirar lo que lleva.
+- La ventana se arrastra más allá de los bordes. Con doble clic en el título se pliega y se abre al pasar el ratón.
 - Un clic en un nombre abre todas sus órdenes, su rol y sus necesidades.
 - «Avanzado» cambia a la ventana completa de Last Ones Standing y Enhanced; «Modo simple» vuelve.
 - «Ayuda» dice qué te falta para empezar y cómo se usa cada parte.
@@ -65,7 +69,7 @@ en la base para que guarden lo que traen; sin él, vuelven cuando no pueden carg
 ![Página de la base](docs/img/base.png)
 
 Marca la base y el almacén con el menú de Last Ones Standing. Nadie trabaja mientras te siga: en «Quién
-trabaja» ves qué hace cada uno y, con un clic, lo pones a ello. En «Ajustes» decides si pueden tocar las
+trabaja» ves qué hace cada uno, y un botón lo asigna a la base. En «Ajustes» decides si pueden tocar las
 luces.
 
 - **Qué falta en la base:** camas, sitio, cubo de basura o agua, con lo que hay que hacer en cada caso.

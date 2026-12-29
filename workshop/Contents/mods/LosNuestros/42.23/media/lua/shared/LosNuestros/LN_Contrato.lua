@@ -88,9 +88,11 @@ LN.CONTRATO = {
     distraer = { "DistractMenu.open", "MapPick.can" },
     fabricar = { "CraftMenu.open" },
     intercambiar = { "Share.open" },
+    inventario = { "TradeWindow.open", "Records.get", "weaponOf" },
+    ficha = { "Auto.Dossier.open" },
     oficio = { "Background.tradeOf" },
     actividad = { "OrderKinds.doing", "StateNames.of", "T" },
-    roles = { "Auto.setPriority", "Auto.prioritiesTable", "Auto.categoryAllowedFor", "Background.tradeOf" },
+    roles = { "Auto.setPriority", "Auto.getPriority", "Auto.computeAutoMatrix", "Auto.autoAssignAll", "Auto.clearMemberPriorities", "Auto.prioritiesTable", "Auto.categoryAllowedFor", "Background.tradeOf" },
     -- Trato con gente ajena al grupo.
     encuentros = {
         "Relations.hostileToPlayer", "Standing.ownerOf", "Standing.keyOf", "Standing.nameOf", "Standing.level",

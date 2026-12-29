@@ -254,6 +254,18 @@ function Puente.gritar(jugador, kind, soloId)
     return (voz or 0) + (radio or 0) > 0
 end
 
+--- Llama a gritos a quien duerme, huye o, si te persiguen zombis, a todos los presentes.
+function Puente.reunir(ids, jugador)
+    local peligro, van = Puente.zombis(jugador) > 0, {}
+    for _, id in ipairs(ids) do
+        local br = cuerpo(id) and cerebro(id)
+        if br and (peligro or br.asleep or br.rout) then van[#van + 1] = id end
+    end
+    if #van > 1 and #van == #Puente.miembros() then return Puente.gritar(jugador, "onme", nil) end
+    for _, id in ipairs(van) do Puente.gritar(jugador, "onme", id) end
+    return #van > 0
+end
+
 function Puente.descansar(id, jugador, via, callado)
     local L, npc = los(), cuerpo(id)
     if not npc then return false end
@@ -285,6 +297,7 @@ local VENTANAS = {
     distraer = function(L, id) return L.DistractMenu.open(id) end,
     fabricar = function(L, id, via) return L.CraftMenu.open(id, via == "radio") end,
     intercambiar = function(L, id) return L.Share.open(id) end,
+    ficha = function(L, id) return L.Auto.Dossier.open(id) end,
 }
 
 --- Abre una ventana de LOS que pide más datos.

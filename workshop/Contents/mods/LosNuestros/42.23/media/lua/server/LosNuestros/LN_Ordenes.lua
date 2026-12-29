@@ -33,9 +33,12 @@ end
 
 function VIAS.orden(o, ids, jugador, vias)
     local hora = LN.Config.horaRegreso()
-    return unoPorUno(ids, function(id, callado)
+    local n, rechazo = unoPorUno(ids, function(id, callado)
         return LN.Puente.ordenar(id, jugador, vias[id], o.kind, callado, hora)
     end)
+    -- Seguirte con prisa: despiertan, dejan de huir y corren hacia ti.
+    if n > 0 and o.kind == "follow" and LN.Puente.tiene("combate") then LN.intentar("Reunir", LN.Puente.reunir, ids, jugador) end
+    return n, rechazo
 end
 
 -- Quien esté lejos de la base vuelve en un vehículo que pueda usar. La nota dice en qué van o por qué a pie.
@@ -155,16 +158,17 @@ function VIAS.rol(o, ids, jugador, vias)
     return alTrabajo(ids, jugador, vias, n, rechazo)
 end
 
-local function centrado(o, primeras)
-    for _, cat in ipairs(o.categorias) do if not primeras[cat] then return false end end
-    return true
+-- Si el jugador lo puso como lo primero de esta persona.
+local function centrado(o, id)
+    local n, mano = LN.Puente.nivel(id, o.categoria)
+    return n == 1 and mano
 end
 
--- Interruptor: si ya es lo primero de todos los elegidos, deja de serlo.
+-- Interruptor: si ya lo pusiste primero en todos los elegidos, vuelve a decidirlo Enhanced.
 function VIAS.foco(o, ids, jugador, vias)
     local quitar = true
-    for _, id in ipairs(ids) do quitar = quitar and centrado(o, LN.Puente.primeras(id)) end
-    local n, rechazo = unoPorUno(ids, function(id) return LN.Comunidad.centrar(id, o.categorias, not quitar) end)
+    for _, id in ipairs(ids) do quitar = quitar and centrado(o, id) end
+    local n, rechazo = unoPorUno(ids, function(id) return LN.Puente.ponerPrioridad(id, o.categoria, not quitar and 1 or nil) end)
     if quitar then return n, rechazo end
     return alTrabajo(ids, jugador, vias, n, rechazo)
 end
@@ -200,7 +204,7 @@ Ordenes.VIAS = VIAS
 -- Vías que valen para alguien lejano (sin cuerpo en el mundo) si no se exige contacto.
 local SIN_CUERPO = { orden = true, base = true, conducta = true, salida = true, asignar = true, mapa = true, regresar = true }
 -- Decisiones de organización: no hace falta que te oigan.
-local SIN_CONTACTO = { rol = true, foco = true, liberar = true, turno = true }
+local SIN_CONTACTO = { rol = true, foco = true, liberar = true, turno = true, ficha = true }
 
 -- Vías que sacan a alguien de donde está.
 local MUEVE = { orden = true, base = true, asignar = true, salida = true, mapa = true, descanso = true }
@@ -214,7 +218,7 @@ local function porCantidad(o, n, total)
 end
 
 local function porPersona(o, p, exigir)
-    if SIN_CONTACTO[o.via] then return nil end
+    if SIN_CONTACTO[o.via] or SIN_CONTACTO[o.id] then return nil end
     if p.perdido then return "perdido" end
     if MUEVE[o.via] and p.puesto then
         if p.puesto == "viaje" or p.puesto == "espia" then return "deEncargo" end
@@ -290,6 +294,25 @@ function Ordenes.dar(idOrden, ids, jugador, cocheId)
     }
 end
 
+-- Lo que recorre el clic derecho en una prioridad. nil al final: la decide Enhanced.
+local NIVELES = { 1, 2, 3, 4, false }
+
+--- Pasa una tarea al nivel siguiente en todos los elegidos, a partir del primero que puede hacerla.
+-- Devuelve { ok, nivel } con nivel 0 si queda apagada y nil si vuelve a ser automática.
+function Ordenes.nivelar(idOrden, ids)
+    local o = LN.Catalogo.porId[idOrden]
+    if not o or o.via ~= "foco" or not LN.Puente.tiene("roles") then return { ok = false, motivo = "noDisponible" } end
+    local van, pedido = {}, {}
+    for _, id in ipairs(ids or {}) do pedido[id] = true end
+    for _, id in ipairs(LN.Puente.miembros()) do if pedido[id] and LN.Puente.puedeCategoria(id, o.categoria) then van[#van + 1] = id end end
+    if #van == 0 then return { ok = false, motivo = "menor" } end
+    local n, mano = LN.Puente.nivel(van[1], o.categoria)
+    local valor = NIVELES[1]
+    if mano then valor = NIVELES[(n == 0 and #NIVELES or n) + 1] end
+    for _, id in ipairs(van) do LN.Puente.ponerPrioridad(id, o.categoria, valor) end
+    return { ok = true, nivel = valor == false and 0 or valor }
+end
+
 --- Cambio rápido: pasa al grupo a la conducta siguiente. Devuelve lo mismo que dar y la conducta.
 function Ordenes.rotarConducta(jugador)
     local siguiente = LN.Conductas.siguiente(LN.Conducta.delGrupo(jugador))
@@ -302,7 +325,7 @@ end
 local ACTUAL = {
     orden = function(o, p) return not p.refugio and p.orden == (o.resulta or o.kind) end,
     rol = function(o, p) return p.rol == o.kind end,
-    foco = function(o, p) return centrado(o, p.primeras) end,
+    foco = function(o, p) return LN.Puente.nivel(p.id, o.categoria) == 1 end,
     salida = function(_, p) return p.salida == "lista" end,
     mapa = function(_, p) return p.salida == "mision" end,
     asignar = function(_, p) return p.asignada == true end,
@@ -318,26 +341,31 @@ local function leer(id, jugador)
     p.rol, p.conducta, p.salida = LN.Comunidad.rolDe(id), LN.Conducta.de(id), fuera(id)
     p.asignada, p.turno = LN.Base.asignada(id), LN.Puente.turno(id)
     p.carro = LN.Carros.de(id) ~= nil
-    p.primeras, p.refugio = LN.Puente.primeras(id), LN.Refugio.esta(id)
+    p.refugio = LN.Refugio.esta(id)
     if p.refugio then p.actividad = LN.T("Haciendo_refugio") end
     return p
 end
 
 --- La página del equipo: cada integrante con las órdenes que ya cumple y por qué no puede con otras.
--- celdas: ids de órdenes.
+-- celdas: ids de órdenes. niveles: el de cada tarea, como en Puente.niveles.
 function Ordenes.equipo(celdas, jugador)
     local t, exigir = {}, LN.Config.valor("ExigirContacto")
     for _, id in ipairs(LN.Puente.miembros()) do
         local p = leer(id, jugador)
         if p then
-            p.activas, p.no = {}, {}
+            p.activas, p.no, p.niveles = {}, {}, {}
+            local niveles = LN.Puente.niveles(id)
             for _, c in ipairs(celdas) do
                 local o = LN.Catalogo.porId[c]
-                -- Asignado es una condición; aquí importa si está en la base trabajando.
-                p.activas[c] = o.via == "asignar" and p.orden == o.kind or o.via ~= "asignar" and ACTUAL[o.via](o, p) or nil
-                p.no[c] = porPersona(o, p, exigir)
+                if o.via == "foco" then
+                    p.niveles[c] = niveles[o.categoria]
+                    if not p.niveles[c] then p.no[c] = "menor" end
+                else
+                    -- Asignado es una condición; aquí importa si está en la base trabajando.
+                    p.activas[c] = o.via == "asignar" and p.orden == o.kind or o.via ~= "asignar" and ACTUAL[o.via](o, p) or nil
+                    p.no[c] = porPersona(o, p, exigir)
+                end
             end
-            p.primeras = nil
             t[#t + 1] = p
         end
     end
@@ -357,10 +385,10 @@ function Ordenes.panel(ids, jugador, secciones)
     end
     local exigir, ordenes = LN.Config.valor("ExigirContacto"), {}
     for _, o in ipairs(LN.Catalogo.ORDENES) do
-        local ok, e = false, nil
-        if not secciones or secciones[o.seccion] then ok, e = LN.intentar("Evaluar " .. o.id, Ordenes.evaluar, o, seleccion, #integrantes, exigir) end
+        local ok, e, vista = false, nil, not secciones or secciones[o.seccion]
+        if vista then ok, e = LN.intentar("Evaluar " .. o.id, Ordenes.evaluar, o, seleccion, #integrantes, exigir) end
         e = ok and e or { ok = false, motivo = "noDisponible", pueden = {} }
-        local actual, es = 0, ACTUAL[o.via]
+        local actual, es = 0, vista and ACTUAL[o.via]
         if es then for _, p in ipairs(seleccion) do if es(o, p) then actual = actual + 1 end end end
         ordenes[o.id] = { ok = e.ok, motivo = e.motivo, pueden = #e.pueden, de = #seleccion, actual = actual }
     end

@@ -7,13 +7,13 @@ local Estado = {}
 LN.Estado = Estado
 
 local ETIQUETA = "LosNuestros"
-Estado.ESQUEMA = 12
+Estado.ESQUEMA = 13
 
 -- Paso N: lleva los datos del esquema N-1 al N.
 Estado.MIGRACIONES = {
     [1] = function(d) d.ajustes = d.ajustes or {} end,
     [2] = function(d)
-        d.roles = d.roles or {}           -- [id] = { rol, aplicadas = { categoria = prioridad } }
+        d.roles = d.roles or {}           -- [id] = { rol }
         d.traiciones = d.traiciones or {} -- horas de juego en las que rompiste una tregua
     end,
     [3] = function(d)
@@ -47,6 +47,8 @@ Estado.MIGRACIONES = {
     [10] = function(d) d.lugares.aparcar = d.lugares.aparcar or {} end, -- aparcamientos de la base
     [11] = function(d) d.carros = d.carros or {} end, -- ver LN_Carros
     [12] = function(d) d.almacen = d.almacen or { puestas = {}, cubos = {}, avisos = {} } end, -- ver LN_Almacen
+    -- Las prioridades viven solo en la tabla de Enhanced: aquí queda qué rol se dio.
+    [13] = function(d) for _, r in pairs(d.roles) do r.aplicadas = nil end end,
 }
 
 function Estado.datos()
