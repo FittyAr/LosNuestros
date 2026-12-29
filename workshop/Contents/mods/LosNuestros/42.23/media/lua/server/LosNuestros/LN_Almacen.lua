@@ -112,7 +112,7 @@ end
 
 -- Repaso ---------------------------------------------------------------------------------------------------
 
-local function mirar(cuantos, jugador)
+local function revisar(cuantos, jugador)
     basura()
     local f = LN.Puente.revisarAlmacen()
     local dados = f and darSitio(f, cuantos) or 0
@@ -127,6 +127,8 @@ local function mirar(cuantos, jugador)
     if dados > 0 then LN.Puente.ordenarYa() end
     return dados
 end
+
+local function mirar(...) return LN.Puente.recordando(revisar, ...) end
 
 --- Cada diez minutos del juego; mira la base una vez por hora, o antes si cambió el grupo.
 function Almacen.repasar(jugador)
@@ -204,6 +206,7 @@ end
 function Almacen.empezar()
     proxima, gente, foto = 0, 0, nil
     LN.Puente.olvidarCamas()
+    LN.Puente.acelerarMarcas()
     LN.Puente.guardarCargas()
     LN.Puente.vigilarBotellas()
     LN.Puente.vigilarTrapos()

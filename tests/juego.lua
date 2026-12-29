@@ -338,7 +338,8 @@ function J.mods()
     L.Storage.cooksIn = function(c) return c:getType() == "stove" end
     L.Storage.GARBAGE = { bin = true }
     L.Storage.isPrivate = function(o) return o.privado == true end
-    L.Storage.markOf = function(o) return o.marca end
+    L.Storage.markOf, L.Storage.boxOfMark = function(o) return o.marca end, function(m) if m.o then return m.o, m.o.c, J.casilla(m.o.x, m.o.y) end end
+    L.Storage.marks, L.Storage.setPrivate = function() return {} end, function() end
     L.Storage.mark = function(o, k, tipo, si) anota("marca", k, tipo, si) o.marca = { types = { [tipo] = si or nil } } end
     L.Cook.thawBatch = function() end
     L.Sleep.rest = function(id) if (J.sueno or 0) < 0.25 then return false end anota("acuesta", id) return true end

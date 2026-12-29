@@ -53,6 +53,8 @@ function J.deposito(L, muebles, principales)
     St.mainOf = principal
     St.mark = function(o, _, tipo, si) o.marca = o.marca or { types = {} } o.marca.types[tipo] = si or nil end
     St.clearMark = function(o) o.marca = { types = {} } end
+    St.marks = function() local t = {} for i, o in ipairs(muebles) do if o.marca then t[i] = { x = o.x, y = o.y, z = 0 } end end return t end
+    St.boxOfMark = function(m) for _, o in ipairs(muebles) do if o.marca == m then return o, o.c, J.casilla(o.x, o.y) end end end
     St.containers = function() return lista(function(o) return principal(o) or o.marca ~= nil end) end
     St.coldPlaces = function() return lista(frio) end
     St.looseBoxes = function() return lista(function(o) return not frio(o) and not o.marca and not principal(o) and not St.GARBAGE[o.c:getType()] end) end

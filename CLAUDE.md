@@ -126,6 +126,10 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   de equipo son locales: `prepararEquipo` borra `GearBarricade._intervalAdded` antes de OnGameStart para que las registre otra
   vez, ya envueltas. Los filtros de `Storage` solo duran lo que dura esa función: `resupply` de LOS usa las mismas.
   `BaseSort` solo mueve si el destino tiene hueco; por eso `ampliar` va antes de `ordenarYa`.
+- **Marcas.** `Storage.markOf` de LOS recorre todas las marcas por cada mueble sin marcar, y su ventana lo hace en cada fotograma.
+  `acelerarMarcas` descarta antes las casillas sin marca; `recordando` guarda las respuestas mientras corre una función. Todo lo nuestro
+  que recorra muebles va dentro de `Puente.recordando`. No envuelvas ahí `mark`: Enhanced lo envuelve también y perdería su aviso.
+- **Maletero.** Enhanced recalcula el destino de cada objeto en cada pensamiento, también de camino; `sinRepetir` lo espacia.
 - **Guardias.** Usan la orden `guard` de LOS con `lnGuardia`. LOS acuesta a quien no tenga turno de noche, así que
   se envuelve `Sleep.wants`. La orden anterior espera en `guardia.gente`; quien recibe otra orden (`soltar`) queda
   libre hasta el amanecer.
@@ -167,6 +171,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   Solo afecta a los objetos concretos que se buscan lejos; las categorías traen cosas corrientes.
 - **Rendimiento.** La prueba «coste con doce personas» cuenta instrucciones de Lua. Si salta, abarata el
   código; sube el límite solo con una razón. Lo que se dibuja en cada fotograma no crea textos ni recorre mapas.
+  `LN.intentar` escribe «Lento: qué, ms» en el registro si algo nuestro pasa de 100 ms, una vez por minuto.
 - **Estado.** Solo `LN_Estado.lua` toca `ModData`. Un cambio de formato sube `ESQUEMA` y añade su migración.
 - **Ajustes.** `LN_Config.lua`, `sandbox-options.txt` y `Sandbox.json` declaran lo mismo. Prioridad:
   partida, sandbox, valor por defecto.
@@ -232,6 +237,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.12.0 | Radio diagnosticada, emisora de la base, avisos con historial, sobrantes y camas compartidas |
 | 1.13.0 | Ropa a trapos y por qué no llegan a algo |
 | 1.14.0 | Queman la basura cuando el cubo se llena |
+| 1.14.1 | Muchas cajas y maleteros llenos ya no frenan el juego |
 | 1.15.0 | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

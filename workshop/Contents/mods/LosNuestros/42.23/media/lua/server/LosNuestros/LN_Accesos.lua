@@ -11,6 +11,7 @@ LN.Accesos = Accesos
 local OLVIDO = 6    -- Horas que dura un fallo sin causa visible, y hasta que se repite en voz alta.
 local VECES = 2     -- Fallos sin causa visible hasta que cuenta: uno solo puede ser un zombi de paso.
 local MAXIMO = 4    -- Líneas en la lista.
+local REPETIR = 60000 -- Milisegundos hasta volver a buscar la causa de un mismo sitio: recorrerlo es caro.
 
 local fallos, dicho = {}, {}
 
@@ -31,8 +32,12 @@ local function apuntar(id, npc, sq, nombre)
     local f = fallos[k] or { x = sq:getX(), y = sq:getY(), z = sq:getZ(), n = 0, clave = k }
     fallos[k] = f
     f.nombre, f.n, f.hora, f.quien = nombre, f.n + 1, hora(), id
-    diagnosticar(f, npc, sq)
-    LN.info("Accesos: %s no llega a %s en %s: %s", tostring(id), nombre, k, f.causa)
+    local ahora = getTimestampMs()
+    if not f.causa or ahora >= (f.otra or 0) then
+        f.otra = ahora + REPETIR
+        diagnosticar(f, npc, sq)
+        LN.info("Accesos: %s no llega a %s en %s: %s", tostring(id), nombre, k, f.causa)
+    end
     if cuenta(f) and hora() - (dicho[k] or -OLVIDO) >= OLVIDO then
         dicho[k] = hora()
         LN.Puente.decirDe(id, LN.T("Acceso_Frase", nombre, LN.T("Acceso_" .. f.causa)))

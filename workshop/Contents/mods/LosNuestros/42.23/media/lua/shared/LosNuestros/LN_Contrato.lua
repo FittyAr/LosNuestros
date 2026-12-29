@@ -34,7 +34,7 @@ LN.CONTRATO = {
     },
     almacen = {
         "Storage.containers", "Storage.coldPlaces", "Storage.looseBoxes", "Storage.markedNearest", "Storage.mains", "Storage.mainOf", "Storage.placeFor",
-        "Storage.typeOf", "Storage.typeLabel", "Storage.markOf", "Storage.mark", "Storage.clearMark", "Auto.isTrashItem", "Auto.hasBase",
+        "Storage.typeOf", "Storage.typeLabel", "Storage.markOf", "Storage.boxOfMark", "Storage.marks", "Storage.mark", "Storage.setPrivate", "Storage.clearMark", "Auto.isTrashItem", "Auto.hasBase",
         "Auto.BaseSort.invalidate", "Auto.registerInterval", "Auto.Trunk.step", "Auto.Trunk.checkAuto",
     },
     basura = { "Auto.isTrashItem", "Auto.setTrashItemType", "Storage.markOf", "Storage.mark", "Storage.isPrivate", "Storage.base", "eachSquare", "Auto.hasBase" },

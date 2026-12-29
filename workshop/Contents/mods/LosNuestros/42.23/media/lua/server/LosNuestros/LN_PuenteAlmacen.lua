@@ -19,6 +19,97 @@ local LLENO, HUECO = 0.94, 1 -- Parte ocupada desde la que cuenta como lleno, y 
 local CASI_VACIO = 2         -- Objetos con los que un contenedor aún se puede dedicar a otra cosa.
 local MEDIO = 0.6            -- Hasta aquí ocupado, uno nuestro admite otra categoría.
 local TIPOS_JUNTOS = 4
+local SOBRA = 0.1            -- Peso libre por debajo del cual no se intenta guardar nada en un contenedor.
+local AL_ANDAR = 1500        -- Milisegundos entre cálculos de quien va de camino al maletero o al almacén.
+local VALE = 2000            -- Milisegundos que dura la lista de casillas con marca, por si alguien la cambia por otro lado.
+
+-- Recordar -------------------------------------------------------------------------------------
+-- LOS busca la marca de un mueble entre todas las de la base. Lo hace por cada mueble al listar los que no tienen,
+-- y su ventana del almacén, en cada fotograma: con muchas cajas sin configurar el juego se arrastra.
+
+local casillas, deMarcas, caduca = {}, nil, 0
+local cambios = 0
+
+-- Un número por casilla: en cada fotograma no conviene crear textos.
+local function casillaDe(x, y, z) return (x * 65536 + y) * 128 + z end
+
+local function hayMarcaEn(marcas, sq)
+    local ahora = getTimestampMs()
+    if deMarcas ~= marcas or ahora >= caduca then
+        casillas, deMarcas, caduca = {}, marcas, ahora + VALE
+        for _, m in pairs(marcas) do if type(m) == "table" and m.x then casillas[casillaDe(m.x, m.y, m.z)] = true end end
+    end
+    return casillas[casillaDe(sq:getX(), sq:getY(), sq:getZ())]
+end
+
+--- La marca de un mueble solo puede ser una de su casilla: si no hay ninguna, no hace falta que LOS la busque.
+function Puente.acelerarMarcas()
+    local St = los().Storage
+    if not Puente.tiene("almacen") or St.lnRapida then return end
+    St.lnRapida = true
+    local markOf = St.markOf
+    St.markOf = function(obj, k)
+        local sq = obj and obj:getSquare()
+        if not sq or not hayMarcaEn(St.marks(), sq) then return nil end
+        return markOf(obj, k)
+    end
+    for _, nombre in ipairs({ "mark", "setPrivate", "clearMark" }) do
+        local antes = St[nombre]
+        St[nombre] = function(...)
+            antes(...)
+            deMarcas, cambios = nil, cambios + 1
+        end
+    end
+end
+
+-- Mientras dura una función los muebles no cambian, salvo que ella misma marque alguno (cambios).
+
+local dentro = false
+
+--- Ejecuta fn(...) preguntando a LOS una sola vez por cada mueble.
+local function recordando(fn, ...)
+    if dentro then return fn(...) end
+    local St = los().Storage
+    local antes = { markOf = St.markOf, boxOfMark = St.boxOfMark, looseBoxes = St.looseBoxes }
+    local marcas, muebles, sueltos, visto = {}, {}, nil, cambios
+    local function alDia()
+        if visto ~= cambios then marcas, muebles, sueltos, visto = {}, {}, nil, cambios end
+    end
+    St.markOf = function(obj, k)
+        if not obj then return nil end
+        alDia()
+        local de, i = marcas[obj], k or 0
+        if not de then
+            de = {}
+            marcas[obj] = de
+        end
+        if de[i] == nil then de[i] = antes.markOf(obj, i) or false end
+        return de[i] or nil
+    end
+    St.boxOfMark = function(marca)
+        alDia()
+        local r = muebles[marca]
+        if not r then
+            r = {}
+            r.o, r.c, r.sq = antes.boxOfMark(marca)
+            muebles[marca] = r
+        end
+        return r.o, r.c, r.sq
+    end
+    St.looseBoxes = function()
+        alDia()
+        sueltos = sueltos or antes.looseBoxes()
+        return sueltos
+    end
+    dentro = true
+    local r = { pcall(fn, ...) }
+    dentro = false
+    for nombre, f in pairs(antes) do St[nombre] = f end
+    if not r[1] then error(r[2], 0) end
+    return r[2], r[3], r[4]
+end
+
+Puente.recordando = recordando
 
 -- Guardar bien ---------------------------------------------------------------------------------
 
@@ -64,29 +155,68 @@ local function deTodo(lista)
     return t
 end
 
+--- Una lista de LOS sin los que están llenos, calculada una vez por sitio desde el que se mira.
+local function conSitio(fn)
+    local listas = {}
+    return function(x, y)
+        local clave = tostring(x) .. "," .. tostring(y)
+        if not listas[clave] then
+            local t = {}
+            for _, e in ipairs(fn(x, y)) do if e.c:getCapacity() - e.c:getContentsWeight() > SOBRA then t[#t + 1] = e end end
+            listas[clave] = t
+        end
+        return listas[clave]
+    end
+end
+
 --- Ejecuta fn con los contenedores de LOS filtrados. LOS pregunta antes por el sitio exacto (placeFor), así se
 -- sabe qué se está guardando; lo que hace falta filtrar es lo que Enhanced prueba después.
+local function filtrando(fn, ...)
+    local St = los().Storage
+    local antes = { placeFor = St.placeFor, containers = St.containers, markedNearest = St.markedNearest, mains = St.mains, looseBoxes = St.looseBoxes }
+    local tipo
+    local principales = conSitio(antes.mains)
+    St.placeFor = function(clave, ...)
+        tipo = clave
+        return antes.placeFor(clave, ...)
+    end
+    St.containers = function(...)
+        -- LOS arma esta lista con la de los sueltos, y de aquí también se toman cosas: los llenos cuentan.
+        local filtrados = St.looseBoxes
+        St.looseBoxes = antes.looseBoxes
+        local t = antes.containers(...)
+        St.looseBoxes = filtrados
+        return paraEquipo(t)
+    end
+    St.markedNearest = conSitio(function(...) return deTodo(antes.markedNearest(...)) end)
+    St.looseBoxes = conSitio(antes.looseBoxes)
+    St.mains = function(...)
+        local t = {}
+        for _, e in ipairs(principales(...)) do if COMIDA[tipo] or not FRIO[e.c:getType()] then t[#t + 1] = e end end
+        return t
+    end
+    local r = { pcall(fn, ...) }
+    for nombre, f in pairs(antes) do St[nombre] = f end
+    if not r[1] then error(r[2], 0) end
+    return r[2], r[3], r[4]
+end
+
 local function guardando(fn)
     return function(...)
-        if not LN.Config.valor("AlmacenOrdenado") then return fn(...) end
-        local St = los().Storage
-        local antes = { placeFor = St.placeFor, containers = St.containers, markedNearest = St.markedNearest, mains = St.mains }
-        local tipo
-        St.placeFor = function(clave, ...)
-            tipo = clave
-            return antes.placeFor(clave, ...)
-        end
-        St.containers = function(...) return paraEquipo(antes.containers(...)) end
-        St.markedNearest = function(...) return deTodo(antes.markedNearest(...)) end
-        St.mains = function(...)
-            local t = {}
-            for _, e in ipairs(antes.mains(...)) do if COMIDA[tipo] or not FRIO[e.c:getType()] then t[#t + 1] = e end end
-            return t
-        end
-        local r = { pcall(fn, ...) }
-        for nombre, f in pairs(antes) do St[nombre] = f end
-        if not r[1] then error(r[2], 0) end
-        return r[2], r[3], r[4]
+        if not LN.Config.valor("AlmacenOrdenado") then return recordando(fn, ...) end
+        return recordando(filtrando, fn, ...)
+    end
+end
+
+--- Enhanced decide de nuevo dónde va cada objeto del maletero en cada pensamiento, también de camino. Mientras
+-- anda no hace falta: al llegar se queda sin acción y se calcula en el momento.
+local function sinRepetir(paso)
+    return function(id, npc, br, rec, role, cur, ahora, ...)
+        local orden = type(rec) == "table" and rec.order
+        if cur and orden and br.trunkJob and cur.tag == orden.kind and ahora < (br.lnMaletero or 0) then return true end
+        local r = paso(id, npc, br, rec, role, cur, ahora, ...)
+        if orden and ahora then br.lnMaletero = ahora + AL_ANDAR end
+        return r
     end
 end
 
@@ -112,7 +242,7 @@ function Puente.guardarCargas()
     local T = los().Auto.Trunk
     if T.lnGuardando then return end
     T.lnGuardando = true
-    T.step, T.checkAuto = guardando(T.step), guardando(T.checkAuto)
+    T.step, T.checkAuto = sinRepetir(guardando(T.step)), guardando(T.checkAuto)
 end
 
 -- Qué hay y dónde --------------------------------------------------------------------------------
@@ -224,12 +354,16 @@ local function cuantos(tipos)
     return n
 end
 
+-- Donde hubo otro mueble puede quedar su marca vieja: LOS escribe en ella y el nuevo sigue sin marcar.
+local noSeMarcan = {}
+
 --- Dedica un contenedor a una categoría: uno de los que ya eligió el mod si le queda sitio, o el mayor de los
 -- vacíos sin marcar. nuestras: { [clave] = datos }. Devuelve { clave, x, y, z, k, nombre } o nil si no hay ninguno.
 function Puente.ampliar(tipo, nuestras)
     local St, mejor, nota = los().Storage, nil, nil
-    for _, b in ipairs(cajas()) do
-        if not b.frio and libre(b.c) >= HUECO * 5 then
+    local todas = cajas()
+    for _, b in ipairs(todas) do
+        if not b.frio and not noSeMarcan[b.c] and libre(b.c) >= HUECO * 5 then
             local propia = nuestras[b.clave] and b.tipos and not b.tipos.anything and tipo ~= "anything" and cuantos(b.tipos) < TIPOS_JUNTOS and ocupado(b.c) <= MEDIO
             local vacia = not b.tipos and not St.mainOf(b.obj, b.k) and St.markOf(b.obj, b.k) == nil and b.c:getItems():size() <= CASI_VACIO
             local n = (propia or vacia) and libre(b.c) + (propia and 1000 or 0)
@@ -240,6 +374,15 @@ function Puente.ampliar(tipo, nuestras)
     -- El nombre se mira antes: al marcarlo, LOS le pone el de la categoría.
     local d = { clave = mejor.clave, x = mejor.sq:getX(), y = mejor.sq:getY(), z = mejor.sq:getZ(), k = mejor.k, nombre = Puente.nombreContenedor(mejor.c) }
     St.mark(mejor.obj, mejor.k, tipo, true)
+    local puestos = tiposDe(St.markOf(mejor.obj, mejor.k))
+    if not (puestos and puestos[tipo]) then
+        noSeMarcan[mejor.c] = true
+        local otra = false
+        for _, b in ipairs(todas) do otra = otra or b.clave == mejor.clave and b.tipos ~= nil end
+        if not otra then nuestras[mejor.clave] = nil end
+        LN.info("Almacen: %s no se deja marcar", mejor.clave)
+        return Puente.ampliar(tipo, nuestras)
+    end
     return d
 end
 

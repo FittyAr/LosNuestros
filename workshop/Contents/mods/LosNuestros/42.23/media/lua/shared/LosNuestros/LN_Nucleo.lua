@@ -4,7 +4,7 @@
 
 LN = LN or {}
 LN.ID = "LosNuestros"
-LN.VERSION = "1.14.0"
+LN.VERSION = "1.14.1"
 
 local ARCHIVO = "LosNuestros.log"
 -- El almacén pertenece al mod que lo pide: hay que pedirlo al cargar este archivo.
@@ -37,6 +37,16 @@ function LN.info(fmt, ...) registrar("INFO", fmt, ...) end
 function LN.aviso(fmt, ...) registrar("WARN", fmt, ...) end
 function LN.error(fmt, ...) registrar("ERROR", fmt, ...) end
 
+local LENTO_MS, CADA_AVISO_MS = 100, 60000
+local lentos = {}
+-- Lo nuestro que tarde tanto como para notarse queda en el registro, una vez por minuto y por función.
+local function medir(que, desde)
+    local ahora = getTimestampMs()
+    if ahora - desde < LENTO_MS or ahora < (lentos[que] or 0) then return end
+    lentos[que] = ahora + CADA_AVISO_MS
+    LN.info("Lento: %s, %d ms", que, ahora - desde)
+end
+
 local vistos = {}
 --- Registra un fallo una sola vez por clave (para código que corre a cada instante).
 function LN.unaVez(clave, fmt, ...)
@@ -48,7 +58,9 @@ end
 --- Ejecuta fn sin que un fallo nuestro afecte al juego ni a los mods base.
 -- Devuelve ok y hasta tres resultados. Cada fallo distinto se registra una vez.
 function LN.intentar(que, fn, ...)
+    local desde = getTimestampMs()
     local ok, a, b, c = pcall(fn, ...)
+    medir(que, desde)
     if not ok then
         LN.unaVez(que .. tostring(a), "%s: %s", que, tostring(a))
         return false, nil

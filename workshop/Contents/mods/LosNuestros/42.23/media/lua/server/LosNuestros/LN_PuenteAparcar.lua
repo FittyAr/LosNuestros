@@ -69,7 +69,8 @@ local function buscar(modelo, x, y, radio, salto, calle)
             for dy = -r, r, borde and salto or r * 2 do
                 local px, py = x + dx, y + dy
                 local sq = getCell():getGridSquare(px, py, 0)
-                if sq and (not calle or los().Roads.isStreet(sq)) and los().Cars.standsOn(sq, true) then
+                -- Que no se vea se mira antes que si cabe: es una casilla en vez de todas las que ocupa.
+                if sq and (not calle or los().Roads.isStreet(sq)) and los().Cars.standsOn(sq, true) and not los().inView(sq) then
                     for de = 1, 2 do
                         local h, v = de == 1 and a or b, de == 1 and b or a
                         if cabe(px, py, h, v, calle) and not visto(px, py, h, v) then

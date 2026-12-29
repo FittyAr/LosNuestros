@@ -2,6 +2,20 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.14.1 (2026-12-29)
+
+Corrige una caída de rendimiento muy fuerte en bases con muchos contenedores. Medido con el código real de LOS y Enhanced fuera del
+juego; falta comprobarlo dentro.
+
+- **Maletero lleno con el almacén lleno**: al descargarlo se buscaba sitio para cada objeto entre todos los muebles, varias veces por
+  segundo. Ahora hace unas quince veces menos trabajo por paso y no lo repite mientras la persona camina.
+- **Muchas cajas sin configurar**: la ventana del almacén de Last Ones Standing hacía el mismo cálculo por cada caja en cada
+  fotograma. Ahora cuesta unas cuatro veces menos.
+- **Contenedores que se marcaban una y otra vez**: si uno no admite la categoría, se elige otro en lugar de repetirlo cada hora.
+- **Sitios a los que no llegan**: la causa de un mismo sitio se busca como mucho una vez por minuto.
+- **Aparcar**: buscar sitio cerca de ti para un vehículo que vuelve ya no da tirones.
+- **Registro**: lo que tarde más de una décima de segundo queda anotado como «Lento», para encontrar antes estos problemas.
+
 ## 1.14.0 (2026-12-29)
 
 La basura se quema sola. Probado con simulaciones; falta comprobarlo dentro del juego.

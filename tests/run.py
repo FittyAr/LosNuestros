@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Todas las pruebas: metadatos, textos, iconos, arquitectura y Lua 5.1."""
 import json, re, shutil, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -188,9 +189,10 @@ for f, s in lua.items():
 motor = shutil.which("lua5.1") or shutil.which("luajit")
 pide(motor, "falta lua5.1")
 if motor:
-    for f in [*lua, *lua_c]:
-        r = subprocess.run([motor, "-e", f"assert(loadfile([[{f}]]))"], capture_output=True, text=True)
-        pide(r.returncode == 0, r.stderr.strip())
+    with ThreadPoolExecutor(4) as varios:
+        compila = lambda f: subprocess.run([motor, "-e", f"assert(loadfile([[{f}]]))"], capture_output=True, text=True)
+        for r in varios.map(compila, [*lua, *lua_c]):
+            pide(r.returncode == 0, r.stderr.strip())
     with tempfile.TemporaryDirectory() as tmp:
         tabla = Path(tmp) / "textos.lua"
         cadena = lambda s: '"' + s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'

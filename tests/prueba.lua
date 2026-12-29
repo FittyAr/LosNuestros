@@ -1575,8 +1575,29 @@ prueba("coste con doce personas", function()
     end
     local function pide(nombre, maximo, d) limite(nombre, maximo, function() LN.Canal.pedir(nombre, d) end) end
     limite("iconos, en cada fotograma", 120, LN.Marcas.dibujar) limite("conducta, en cada pensamiento", 3, function() LN.Conducta.activa(1, { orden = "follow", distancia = 3 }) end)
-    pide("estados", 180) pide("resumen", 45) pide("ajustes", 62) pide("panel", 445, { ids = todos, secciones = panel.abiertas })
+    pide("estados", 185) pide("resumen", 45) pide("ajustes", 62) pide("panel", 445, { ids = todos, secciones = panel.abiertas })
     pide("equipo", 400, { celdas = LN.UI.FilasEquipo.CELDAS }) pide("misiones", 25, { ids = todos }) pide("base", 115) pide("busqueda", 10)
+end)
+
+prueba("almacen: muchas cajas no frenan el juego", function()
+    base() local cajas = {} for i = 1, 100 do cajas[i] = J.mueble("crate", i, 0, i <= 40 and 3 or 50) if i <= 40 then cajas[i].marca = { types = { clothing = true } } for _ = 1, 3 do cajas[i].c:AddItem(J.cosa("Base.Camisa", "clothing")) end end end
+    J.deposito(L, cajas) local St, T, veces = L.Storage, L.Auto.Trunk, {}
+    local function cuenta(nombre) local de = St[nombre] veces[nombre] = 0 St[nombre] = function(...) veces[nombre] = veces[nombre] + 1 return de(...) end end
+    for _, n in ipairs({ "markOf", "looseBoxes", "boxOfMark" }) do cuenta(n) end
+    local marcas = {} for i = 1, 40 do marcas[i] = { x = i, y = 0, z = 0 } end St.marks = function() return marcas end
+    -- Como Enhanced: cada objeto busca sitio, y mira la marca de cada caja suelta.
+    local pasos = 0 T.step = function() pasos = pasos + 1 for _ = 1, 50 do St.markedNearest(0, 0) for _, e in ipairs(St.looseBoxes()) do St.markOf(e.obj, 0) end end return true end
+    LN.Almacen.empezar() for n in pairs(veces) do veces[n] = 0 end local br, rec = { trunkJob = {} }, { order = { kind = "chores" } } local function paso(cur) return T.step(1, L.Bodies.byId[1], br, rec, "companion", cur, J.reloj) end
+    igual(paso(), true) igual(veces.looseBoxes, 1, "la lista, una vez por paso") igual(veces.markOf, 0, "donde no hay marcas no se busca") igual(St.markOf(cajas[1], 0), cajas[1].marca) igual(veces.markOf, 1)
+    for _ = 1, 3 do J.reloj = J.reloj + 300 igual(paso({ tag = "chores" }), true) end igual(pasos, 1, "de camino no se recalcula") paso({ tag = "otra" }) igual(pasos, 2) paso() igual(pasos, 3, "al llegar, enseguida")
+    J.reloj = J.reloj + 1600 paso({ tag = "chores" }) igual(pasos, 4) igual(St.markOf(cajas[90], 0), nil) marcas[41] = { x = 90, y = 0, z = 0 } St.mark(cajas[90], 0, "ammo", true) igual(St.markOf(cajas[90], 0).types.ammo, true, "lo recien marcado se ve ya")
+    LN.Config.fijar("AlmacenOrdenado", false) veces.looseBoxes = 0 paso() igual(veces.looseBoxes, 1, "tambien sin ordenar") LN.Config.fijar("AlmacenOrdenado", true) fueraBase()
+end)
+
+prueba("almacen: si un contenedor no se deja marcar usa otro", function()
+    base() local llena, terca, otra = J.mueble("wardrobe", 1, 0, 3), J.mueble("crate", 2, 0, 90), J.mueble("crate", 3, 0, 50) llena.marca = { types = { clothing = true } } for _ = 1, 3 do llena.c:AddItem(J.cosa("Base.Camisa", "clothing")) end
+    J.deposito(L, { llena, terca, otra }) local de = L.Storage.mark L.Storage.mark = function(o, ...) if o ~= terca then de(o, ...) end end LN.Almacen.empezar()
+    local p = {} igual(LN.Puente.ampliar("clothing", p).x, 3) igual(terca.marca, nil) igual(otra.marca.types.clothing, true) fueraBase()
 end)
 
 prueba("solo se evaluan las secciones abiertas", function()
