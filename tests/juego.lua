@@ -63,7 +63,9 @@ function getCell() return { getZombieList = function() return J.lista(J.zombis o
 function isHelicopterActive() return J.helicoptero == true end
 --- J.tapadas(x, y): si está bajo techo; J.muertos["x,y"]: cuerpos en esa casilla.
 function J.casilla(x, y) return { getX = function() return x end, getY = function() return y end, getZ = function() return 0 end, isFree = function() return true end, isOutside = function() return not (J.tapadas and J.tapadas(x, y)) end, getDeadBodys = function() return J.lista((J.muertos or {})[x .. "," .. y] or {}) end, getObjects = function() return J.lista((LastOnesStanding.objetos or {})[x .. "," .. y] or {}) end,
-    getWorldObjects = function() return J.lista(J.objetosEn and J.objetosEn(x, y) or {}) end, hasNaturalFloor = function() return J.tierra == true end, getBuilding = function() return J.edificio and J.edificio(x) or nil end } end
+    getWorldObjects = function() return J.lista(J.objetosEn and J.objetosEn(x, y) or {}) end, hasNaturalFloor = function() return J.tierra == true end, HasStairs = function() return false end,
+    -- J.pared(x, y, x2, y2): si hay pared. J.puerta(x, y, x2, y2): la puerta entre dos casillas.
+    isBlockedTo = function(_, b) return J.pared ~= nil and J.pared(x, y, b:getX(), b:getY()) == true end, getDoorTo = function(_, b) return J.puerta and J.puerta(x, y, b:getX(), b:getY()) or nil end, getBuilding = function() return J.edificio and J.edificio(x) or nil end } end
 --- Un vehículo aparcado. Se conduce "solo": la prueba dice cuándo llega o se pierde de vista.
 function J.coche(id, x, datos)
     datos = datos or {}
@@ -144,6 +146,7 @@ function J.contenedor(...)
     return { getItems = function() return J.lista(t) end, t = t }
 end
 local guion = {
+    getCraftRecipe = function(_, n) return n end,
     getVehicle = function() return { getExtents = function() return { x = function() return 2.2 end, z = function() return 5 end } end } end,
     FindItem = function(_, tipo) return J.objetos[tipo] and { getActualWeight = function() return 1 end } end,
     getAllItems = function()
@@ -400,10 +403,10 @@ function J.mods()
     L.notOneOfTheDead = function() return false end
     L.Loadout = { backupMelee = function(npc) return npc.palo end }
     L.Bodies.equip = function(npc, w) anota("empuna", npc.id, w) npc.arma = w end
-    ISTimedActionQueue = { clear = function() end, add = function(a) anota(a.que, a.a) end }
+    ISTimedActionQueue = { clear = function() end, add = function(a) anota(a.que, a.a) if a.hacer then a.hacer() end end }
     LOSStomp = { new = function(_, _, z) return { que = "pisa", a = z } end }
     L.propias = {}
-    L.Behaviours = { of = function(capa) return capa == "danger" and lista or {} end, add = function(b) if b.name == "lnCarro" then L.propias.carro = b elseif b.name == "lnCarga" then L.propias.carga = b else L.propia = b end end }
+    L.Behaviours = { of = function(capa) return capa == "danger" and lista or {} end, add = function(b) if b.name == "lnCarro" then L.propias.carro = b elseif b.name == "lnCarga" then L.propias.carga = b elseif b.name == "lnTrapos" then L.propias.trapos = b else L.propia = b end end }
     --- Una vuelta del cerebro de id viendo a ve. Devuelve lo que hizo.
     function J.pensar(id, ve, extra)
         J.hizo = {}

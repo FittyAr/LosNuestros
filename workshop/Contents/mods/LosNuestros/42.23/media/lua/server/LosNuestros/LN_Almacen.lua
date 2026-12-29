@@ -10,6 +10,8 @@ require "LosNuestros/LN_PuenteRefugio"
 require "LosNuestros/LN_PuenteRoles"
 require "LosNuestros/LN_PuenteMesa"
 require "LosNuestros/LN_Pedidos"
+require "LosNuestros/LN_PuenteTrapos"
+require "LosNuestros/LN_Accesos"
 
 local Almacen = {}
 LN.Almacen = Almacen
@@ -73,7 +75,7 @@ local function basura()
     local d = datos()
     if not d.basura then d.basura = LN.Puente.ponerBasura() end
     if LN.Puente.marcarCubos(d.cubos) > 0 then avisar("cubos", LN.T("Almacen_Cubos")) end
-    LN.Puente.contarBotellas(valor("BotellasMinimo"), valor("DesecharResto") and { ropa = valor("TopeRopa"), armas = valor("TopeArmas") } or nil)
+    LN.Puente.contarBotellas(valor("BotellasMinimo"), valor("DesecharResto") and { ropa = valor("TopeRopa"), armas = valor("TopeArmas"), trapos = valor("TopeTrapos") } or nil)
 end
 
 -- Camas ----------------------------------------------------------------------------------------------
@@ -113,6 +115,7 @@ local function mirar(cuantos, jugador)
     local f = LN.Puente.revisarAlmacen()
     local dados = f and darSitio(f, cuantos) or 0
     if f and f.cubos > 0 and f.cubosLlenos == f.cubos and valor("BasuraSola") then avisar("cubolleno", LN.T("Almacen_CuboLleno")) end
+    LN.Accesos.mirar()
     foto = f or {}
     foto.libres = camas()
     local comida = LN.Puente.comidaHecha(jugador)
@@ -146,7 +149,7 @@ end
 
 -- Lo que falta -------------------------------------------------------------------------------------------------
 
---- De lo más urgente a lo menos: { { id, nivel, dato, puede, cual, quienes } }. puede: hay un botón que lo resuelve o lleva a donde se resuelve.
+--- De lo más urgente a lo menos: { { id, nivel, dato, puede, cual, quienes, causa, lugar } }. puede: hay un botón que lo resuelve o lleva a donde se resuelve.
 function Almacen.faltas()
     local t, f = {}, foto or {}
     local function pon(id, nivel, dato, puede) t[#t + 1] = { id = id, nivel = nivel, dato = dato and tostring(dato) or nil, puede = puede == true } end
@@ -158,6 +161,7 @@ function Almacen.faltas()
     local sin = #LN.Puente.sinCama()
     if sin > 0 then pon((f.libres or 0) > 0 and "camaslibres" or "camas", "mal", sin, (f.libres or 0) > 0) end
     if f.sinSitio and #f.sinSitio > 0 then pon("sitio", "mal", table.concat(f.sinSitio, ", ")) end
+    for _, a in ipairs(LN.Accesos.ver()) do t[#t + 1] = { id = "acceso", nivel = "regular", dato = a.nombre, causa = a.causa, lugar = LN.copiar(a.lugar), puede = true } end
     if f.cubos == 0 then pon("cubo", "regular", f.basura) elseif f.cubos and f.cubosLlenos == f.cubos then pon("cubolleno", "regular") end
     if (f.podrida or 0) > 0 and valor("UsarPodrida") and LN.Puente.hayCompost() == false then pon("compost", "regular", f.podrida) end
     if (f.fuera or 0) > 0 then pon("fuera", "regular", f.fuera, true) end
@@ -194,6 +198,8 @@ function Almacen.empezar()
     LN.Puente.olvidarCamas()
     LN.Puente.guardarCargas()
     LN.Puente.vigilarBotellas()
+    LN.Puente.vigilarTrapos()
+    LN.Accesos.empezar()
 end
 
 return Almacen

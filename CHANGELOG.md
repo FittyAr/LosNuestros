@@ -2,6 +2,17 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.13.0 (2026-12-29)
+
+Completa dos detalles que habían quedado fuera. Probado con simulaciones; falta comprobarlo dentro del juego.
+
+- **Ropa a trapos**: la ropa de tela que sobra o está rota se rasga en vez de ir a la basura, hasta tener 40 trapos en la base.
+  Lo hace quien trabaja en ella. El cuero y los vaqueros necesitan tijeras y siguen yendo al cubo; lo favorito no se toca.
+- **Por qué no llegan**: si alguien no llega a un contenedor de la base lo dice, y queda en «Qué falta en la base» con la causa:
+  puerta con llave, puerta tapiada, rodeado de muebles o sin sitio delante. «Señalar» muestra dónde está el problema, y la línea
+  desaparece al arreglarlo.
+- **Ajustes**: «Trapos que guardar» y «Avisar si no llegan a algo».
+
 ## 1.12.0 (2026-12-29)
 
 La radio se entiende y se arregla, y la base aprovecha mejor lo que tiene. Probado con simulaciones; falta comprobarlo dentro del juego.

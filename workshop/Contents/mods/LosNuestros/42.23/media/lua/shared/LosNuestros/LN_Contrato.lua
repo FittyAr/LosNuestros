@@ -44,6 +44,8 @@ LN.CONTRATO = {
         "Behaviours.add", "Brain.standUp", "Scavenge.standingSquare", "Storage.inBase", "Storage.placeFor", "Storage.typeOf", "Compost.list", "Compost.placeFor",
         "Compost.compostable", "Orders.of", "Auto.isNearBase",
     },
+    trapos = { "handcraft", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Orders.of", "Auto.isNearBase" },
+    accesos = { "Steps.noReach", "Objectives.resupply", "Scavenge.standingSquare", "Storage.inBase", "Storage.containers", "Storage.coldPlaces", "Storage.looseBoxes", "Auto.hasBase", "idOf" },
     pedidos = {
         "Mind.step", "Trade.shortOf", "SelfCare.kit", "Storage.resupplySource", "sayRaw", "Auto.hasBase", "Auto.isNearBase",
     },

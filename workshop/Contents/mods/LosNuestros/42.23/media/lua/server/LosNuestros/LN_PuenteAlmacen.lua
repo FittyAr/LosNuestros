@@ -146,6 +146,8 @@ local function cajas()
     return t
 end
 
+Puente.cajasBase = cajas
+
 local function tipoDe(it) return los().Auto.isTrashItem(it) and "trash" or los().Storage.typeOf(it) end
 
 --- El mismo criterio que usa Enhanced al ordenar: su categoría, la que la engloba o cualquier comida.
@@ -300,46 +302,67 @@ function Puente.marcarCubos(ya)
     return n
 end
 
-local sobran = {}
+local TRAPO = { ["Base.RippedSheets"] = true, ["Base.RippedSheetsDirty"] = true }
+local sobran, trapos = {}, {}
+
+--- Prendas de tela que sobran y se van a rasgar: { { it, c, sq } }.
+function Puente.paraTrapos() return trapos end
 
 local function vacia(it)
     local f = BOTELLAS[it:getFullType()] and it:getFluidContainer()
     return f ~= nil and f ~= false and f:isEmpty() == true
 end
 
+-- Lo que sobra va a la basura, salvo la ropa de tela mientras falten trapos. Devuelve cuántos faltan después.
+local function sobra(it, b, faltan)
+    if faltan > 0 and instanceof(it, "Clothing") and it:hasTag(ItemTag.RIP_CLOTHING_COTTON) then
+        sobran[it], trapos[#trapos + 1] = "trapos", { it = it, c = b.c, sq = b.sq }
+        return faltan - 1
+    end
+    sobran[it] = "resto"
+    return faltan
+end
+
 -- Ropa y armas por tipo, para el tope. Lo roto sobra siempre; lo favorito, nunca.
-local function apuntar(it, tipos)
+local function apuntar(it, b, tipos, rotas)
     local arma = instanceof(it, "HandWeapon")
     if not arma and not instanceof(it, "Clothing") or it:isFavorite() then return end
-    if arma and it:isBroken() then
-        sobran[it] = "resto"
+    if it:isBroken() then
+        rotas[#rotas + 1] = { it = it, b = b }
         return
     end
     local t = tipos[it:getFullType()] or {}
     tipos[it:getFullType()] = t
-    t[#t + 1] = it
+    t[#t + 1] = { it = it, b = b }
 end
 
 --- Las botellas vacías que pasan del mínimo cuentan como basura; el resto se queda para llenarlas de agua.
--- topes: { ropa, armas } iguales que se guardan (0: todas); sin él no se miran. Se quedan las mejores.
+-- topes: { ropa, armas, trapos }: iguales que se guardan (0: todas) y trapos hasta los que se rasga ropa; sin él no se
+-- miran. Se quedan las mejores.
 function Puente.contarBotellas(minimo, topes)
     if not Puente.tiene("basura") or not los().Auto.hasBase() then return 0 end
     for it in pairs(sobran) do sobran[it] = nil end
-    local quedan, n, tipos = minimo, 0, {}
+    trapos = {}
+    local quedan, n, tipos, rotas = minimo, 0, {}, {}
+    local faltan = topes and Puente.tiene("trapos") and topes.trapos or 0
     for _, b in ipairs(cajas()) do
         local cosas = b.c:getItems()
         for i = 0, cosas:size() - 1 do
             local it = cosas:get(i)
             if vacia(it) then
                 if quedan > 0 then quedan = quedan - 1 else sobran[it], n = true, n + 1 end
-            elseif topes then apuntar(it, tipos) end
+            elseif topes then
+                if TRAPO[it:getFullType()] then faltan = faltan - 1 end
+                apuntar(it, b, tipos, rotas)
+            end
         end
     end
+    for _, r in ipairs(rotas) do faltan = sobra(r.it, r.b, faltan) end
     for clase, t in pairs(tipos) do
-        local tope = instanceof(t[1], "Clothing") and topes.ropa or topes.armas
+        local tope = instanceof(t[1].it, "Clothing") and topes.ropa or topes.armas
         if tope > 0 and #t > tope then
-            table.sort(t, function(a, b) return a:getCondition() > b:getCondition() end)
-            for i = tope + 1, #t do sobran[t[i]] = "resto" end
+            table.sort(t, function(a, b) return a.it:getCondition() > b.it:getCondition() end)
+            for i = tope + 1, #t do faltan = sobra(t[i].it, t[i].b, faltan) end
             LN.info("Almacen: sobran %d de %s", #t - tope, clase)
         end
     end

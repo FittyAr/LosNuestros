@@ -57,6 +57,8 @@ Config.LISTA = {
     { id = "DesecharResto", tipo = "boolean", defecto = true, icono = "sinarma", grupo = "Almacen" },
     { id = "TopeRopa", tipo = "integer", min = 0, max = 40, paso = 5, defecto = 10, icono = "catropa", grupo = "Almacen" },
     { id = "TopeArmas", tipo = "integer", min = 0, max = 40, paso = 5, defecto = 10, icono = "catarmas", grupo = "Almacen" },
+    { id = "TopeTrapos", tipo = "integer", min = 0, max = 100, paso = 10, defecto = 40, icono = "trapos", grupo = "Almacen" },
+    { id = "AvisarAcceso", tipo = "boolean", defecto = true, icono = "acceso", grupo = "Almacen" },
     { id = "CamasSolas", tipo = "boolean", defecto = true, icono = "cama", grupo = "Almacen" },
     { id = "CamasCompartidas", tipo = "boolean", defecto = true, icono = "cama", grupo = "Almacen" },
     { id = "AvisarCama", tipo = "boolean", defecto = true, icono = "sincama", grupo = "Almacen" },

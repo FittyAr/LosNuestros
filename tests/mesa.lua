@@ -65,7 +65,7 @@ function J.mesas(L)
     J.enSuelo, J.muebles, J.cuarto = {}, {}, nil
     L.montones, L.kits = {}, {}
     L.Objectives = {
-        resupply = function(id) J.llamadas[#J.llamadas + 1] = { "abastece", id } return false end,
+        resupply = function(id) J.llamadas[#J.llamadas + 1] = { "abastece", id } if L.alAbastecer then L.alAbastecer() end return false end,
         --- La primera vez está de camino; la segunda, allí. L.falla: no llega.
         walkTo = function(_, _, _, _, _, job, tag, que)
             if L.falla then return "failed" end

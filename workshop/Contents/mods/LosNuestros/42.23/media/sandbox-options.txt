@@ -505,6 +505,18 @@ option LosNuestros.TopeArmas
     page = LosNuestros, translation = LosNuestros_TopeArmas,
 }
 
+option LosNuestros.TopeTrapos
+{
+    type = integer, min = 0, max = 100, default = 40,
+    page = LosNuestros, translation = LosNuestros_TopeTrapos,
+}
+
+option LosNuestros.AvisarAcceso
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AvisarAcceso,
+}
+
 option LosNuestros.CamasSolas
 {
     type = boolean, default = true,

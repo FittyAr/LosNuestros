@@ -218,6 +218,7 @@ local function ponerEnMarcha()
     Events.EveryTenMinutes.Add(function() LN.cada("Agotados", LN.Vigilancia.avisarAgotados, getSpecificPlayer(0)) end)
     Events.OnTick.Add(function() LN.cada("Treguas", LN.Tregua.paso, getSpecificPlayer(0), getTimestampMs()) end)
     Events.EveryTenMinutes.Add(function() LN.cada("Almacen", LN.Almacen.repasar, getSpecificPlayer(0)) end)
+    if LN.Puente.tiene("accesos") then Events.EveryTenMinutes.Add(function() LN.cada("Accesos", LN.Accesos.repasar) end) end
     if LN.Puente.tiene("pedidos") then Events.EveryTenMinutes.Add(function() LN.cada("Pedidos", LN.Pedidos.repasar, getSpecificPlayer(0)) end) end
     if LN.Puente.tiene("radios") then Events.EveryTenMinutes.Add(function() LN.cada("Radio", LN.Radio.repasar, getSpecificPlayer(0)) end) end
     if LN.Puente.hayCarros() then Events.EveryTenMinutes.Add(function() LN.cada("Carros", LN.Carros.repasar) end) end

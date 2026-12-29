@@ -1,11 +1,17 @@
 -- Almacén y camas de LOS y Enhanced, reducidos a lo que usa el mod. Los contenedores de J.deposito se pueden llenar y marcar.
 return function(J)
 
+ItemTag = { RIP_CLOTHING_COTTON = "tela" }
+ArrayList = { new = function() local t = {} return { add = function(_, x) t[#t + 1] = x end, t = t } end }
+
 --- Una cosa con su categoría y su peso.
 function J.cosa(tipo, clase, peso, extra)
     local it = { tipo = tipo, clase = clase, peso = peso or 1 }
     it.getFullType = function() return tipo end
     it.isFavorite, it.isBroken, it.getCondition = function() return it.favorito == true end, function() return it.estado == 0 end, function() return it.estado or 10 end
+    local md = {}
+    it.getModData = function() return md end
+    it.hasTag = function(_, t) return it.etiqueta == t end
     for k, v in pairs(extra or {}) do it[k] = v end
     return it
 end
@@ -79,6 +85,18 @@ function J.almacenes(L)
         A.GearBarricade._intervalAdded = true
         A.registerInterval("gear_autoequip", 1000, function(it, npc) for _, e in ipairs(St.containers()) do if e.c:hasRoomFor(npc, it) then e.c:AddItem(it) return true end end return false end, true)
     end
+    --- Rasga al momento la primera prenda suelta, como la receta del juego. L.corta: la interrumpen.
+    L.handcraft = function(npc, receta, de)
+        return { que = "rasga", a = receta, hacer = function()
+            if L.corta then return end
+            for _, it in ipairs(de.t[1].t) do if it.etiqueta == "tela" then
+                de.t[1]:Remove(it)
+                de.t[1]:AddItem(J.cosa("Base.RippedSheets", "medical", 0.1))
+                return
+            end end
+        end }
+    end
+    L.Steps.noReach = function(_, br, sq) br.apartado = sq end
     local faccion = L.Orders.playerFaction
     L.Orders.playerFaction = function()
         local f = faccion()
