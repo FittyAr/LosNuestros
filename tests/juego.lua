@@ -69,23 +69,26 @@ function J.coche(id, x, datos)
     local v = { id = id, x = x, datos = datos, asientos = {}, litros = datos.litros or 20, maletero = {} }
     local function parte(nombre, extra)
         local p = { getId = function() return nombre end, getCondition = function() return datos.roto and 0 or 80 end, getItemContainer = function() return nil end }
+        p.pieza = { es = nombre == "Battery" and "DrainableComboItem" or nil, tipo = "Base." .. nombre, uso = 0.8, getFullType = function(i) return i.tipo end, getCurrentUsesFloat = function(i) return i.uso end, setUsedDelta = function(i, u) i.uso = u end }
+        p.getInventoryItem, p.setInventoryItem, p.setCondition = function() return p.pieza end, function(_, i) p.pieza = i end, function() end
         for k, f in pairs(extra or {}) do p[k] = f end
         return p
     end
     local partes = {
         GasTank = parte("GasTank", { getContainerContentAmount = function() return v.litros end, getContainerCapacity = function() return 40 end }), Engine = parte("Engine"),
-        Battery = parte("Battery", { getInventoryItem = function() return { getCurrentUsesFloat = function() return 0.8 end } end }),
-        TruckBed = parte("TruckBed", { getItemContainer = function() return { getCapacity = function() return datos.cabe or 50 end, getItems = function() return J.lista(v.maletero) end } end }),
+        Battery = parte("Battery"),
+        TruckBed = parte("TruckBed", { getItemContainer = function() return { getCapacity = function() return datos.cabe or 50 end, getItems = function() return J.lista(v.maletero) end, haveThisKeyId = function() return datos.enGuantera end } end }),
     }
     local orden = { partes.GasTank, partes.Engine, partes.Battery, partes.TruckBed }
     local m = {
         getId = function() return v.id end, getSqlId = function() return 500 + id end, getX = function() return v.x end, getY = function() return 0 end, getKeyId = function() return 1000 + id end, getScriptName = function() return "Base.Van" end,
         getScript = function() return { getName = function() return "Van" end } end, getMaxPassengers = function() return datos.plazas or 4 end, isSeatInstalled = function() return true end,
         isSeatOccupied = function(_, a) return v.asientos[a] ~= nil or datos.carga == a end, getCharacter = function(_, a) return v.asientos[a] end, getPartById = function(_, n) return partes[n] end,
-        getPartCount = function() return #orden end, getPartByIndex = function(_, i) return orden[i + 1] end, getEngineQuality = function() return 50 end, getVehicleTowing = function() return datos.remolca end,
+        getPartCount = function() return #orden end, getPartByIndex = function(_, i) return orden[i + 1] end, getEngineQuality = function() return 50 end, getEngineLoudness = function() return 10 end, getEnginePower = function() return 100 end, setEngineFeature = function(_, ...) v.motor = { ... } end, setHotwired = function(_, si) v.puente = si end,
+        getCurrentKey = function() return datos.llave end, getAnimals = function() return J.lista(datos.animales or {}) end, getVehicleTowing = function() return datos.remolca end,
         getVehicleTowedBy = function() return datos.remolcado end, isKeysInIgnition = function() return datos.sinLlave ~= true end, isHotwired = function() return false end, isHotwiredBroken = function() return false end,
         getDriver = function() return v.asientos[0] end, isRemovedFromWorld = function() return false end, isEngineRunning = function() return false end,
-        permanentlyRemove = function() for i, o in ipairs(J.coches) do if o == v then table.remove(J.coches, i) end end end,
+        permanentlyRemove = function() for _, o in ipairs(J.coches) do if o.datos.remolca == v then o.datos.remolca = nil end end datos.remolcado = nil for i, o in ipairs(J.coches) do if o == v then table.remove(J.coches, i) end end end,
     }
     for k, f in pairs(m) do v[k] = f end
     table.insert(J.coches, v)
@@ -247,8 +250,9 @@ function J.mods()
     function J.sentar(id, v, a) v.asientos[a], L.Bodies.byId[id].coche = L.Bodies.byId[id], v end
     function J.alejar(id, x) L.Bodies.byId[id], L.fichas[id].x = nil, x end
     L.Convoy = { rideFor = function() end }
+    L.Items = { save = function(it) return { type = it.tipo, keyId = it.llave } end }
     L.Cars = {
-        FUEL_TILE = 0.0018, capture = function(d, v) d.script, d.keyId, d.fuel, d.x, d.y, d.modelo, d.parts = "Base.Van", v:getKeyId(), v.litros, v.x, 0, v, { { id = "GasTank" }, { id = "TruckBed" } } end,
+        FUEL_TILE = 0.0018, capture = function(d, v) d.script, d.keyId, d.fuel, d.x, d.y, d.modelo, d.parts, d.maletero = "Base.Van", v:getKeyId(), v.litros, v.x, 0, v, { { id = "GasTank" }, { id = "TruckBed" } }, v.maletero end,
         spotNear = function(x) return { x = x } end, makeCar = function(d, s) d.modelo.x, d.modelo.litros, d.modelo.asientos = s.x, d.fuel, {} table.insert(J.coches, d.modelo) return d.modelo end,
     }
     L.Records = { get = function(id) return L.fichas[id] end, data = function() return L.datos end }

@@ -943,7 +943,9 @@
     "IGUI_LosNuestros_RolNota_piesinGasolinaIda": "Van a pie: el vehículo no tiene gasolina para llegar.",
     "IGUI_LosNuestros_Vehiculo_NoVuelve": "%1 no puede volver en él. %2",
     "IGUI_LosNuestros_Motivo_remolca": "Remolca otro vehículo: desengánchalo",
-    "IGUI_LosNuestros_Motivo_remolcado": "Lo remolca otro vehículo: desengánchalo",
+    "IGUI_LosNuestros_Motivo_remolcado": "Lo remolca otro vehículo: elige el de delante",
+    "IGUI_LosNuestros_Motivo_animales": "El remolque lleva animales: desengánchalo",
+    "IGUI_LosNuestros_RolNota_pieanimales": "Van a pie: el remolque del vehículo lleva animales. Desengánchalo y repite la orden.",
     "IGUI_LosNuestros_Motivo_ocupado": "Hay alguien dentro o carga en el asiento del conductor",
     "IGUI_LosNuestros_Motivo_noArranca": "No arranca: revisa motor, batería, gasolina y asiento",
     "IGUI_LosNuestros_Motivo_sinGasolinaIda": "No tiene gasolina para llegar",
@@ -955,5 +957,7 @@
     "IGUI_LosNuestros_Motivo_sinPermiso": "No tienen permiso para llevarlo",
     "IGUI_LosNuestros_Guia_coche_5": "Haz clic derecho en un vehículo para decir de quién es: del grupo, solo tuyo o de algunas personas. También en «Misiones».",
     "IGUI_LosNuestros_Guia_coche_6": "«Vuelve a la base» usa solo un vehículo permitido que tengan cerca. Marca como «solo mío» el que necesites tú.",
-    "IGUI_LosNuestros_Guia_coche_7": "Si les prestas la llave, se la queda quien condujo. Pídesela con «Intercambiar»."
+    "IGUI_LosNuestros_Guia_coche_7": "Si les prestas la llave, se la queda quien condujo. Pídesela con «Intercambiar».",
+    "IGUI_LosNuestros_Guia_coche_8": "Si el vehículo remolca otro, se llevan los dos: el de atrás desaparece al salir y aparece a su lado al llegar, sin enganchar.",
+    "IGUI_LosNuestros_Guia_coche_9": "Tras un viaje lejos de ti, la llave que estaba en el contacto queda en la guantera."
 }

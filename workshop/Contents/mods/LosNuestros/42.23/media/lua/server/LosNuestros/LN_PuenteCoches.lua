@@ -32,10 +32,11 @@ local function arranca(v)
 end
 
 -- El juego también da por ocupado un asiento con mucha carga encima. Solo importa en el del conductor.
-local function vacio(v)
+local function nadieEn(v)
     for a = 0, v:getMaxPassengers() - 1 do if v:getCharacter(a) then return false end end
-    return not v:isSeatOccupied(0)
+    return true
 end
+local function vacio(v) return nadieEn(v) and not v:isSeatOccupied(0) end
 
 local function plazas(v)
     local n = 0
@@ -83,11 +84,13 @@ end
 --- El coche de un viaje, si está cargado en el mundo.
 local function real(viaje) return buscar(function(v) return v:getKeyId() == viaje.clave and v:getScriptName() == viaje.modelo end) end
 
--- LOS conduce y guarda un solo vehículo: con otro enganchado, el de atrás se quedaría por el camino.
+-- LOS conduce y guarda un solo vehículo. El de atrás viaja guardado (ver Puente.recogerRemolque).
 local function impedimento(v)
-    if v:getVehicleTowing() then return "remolca" end
+    local detras = v:getVehicleTowing()
+    if detras and not LN.Config.valor("LlevarRemolque") then return "remolca" end
+    if detras and detras:getAnimals():size() > 0 then return "animales" end -- Al guardarlo se perderían.
     if v:getVehicleTowedBy() then return "remolcado" end
-    if not vacio(v) or los().Drive.driverOf(v) then return "ocupado" end
+    if not vacio(v) or los().Drive.driverOf(v) or (detras and not nadieEn(detras)) then return "ocupado" end
     if not v:isSeatInstalled(0) or not arranca(v) then return "noArranca" end
     return nil
 end
@@ -109,9 +112,18 @@ end
 
 local function llaveDe(quien, v) return quien:getInventory():haveThisKeyId(v:getKeyId()) end
 
+-- LOS la busca al sentarse en guantera, maletero y asientos.
+local function llaveDentro(v)
+    for i = 0, v:getPartCount() - 1 do
+        local caja = v:getPartByIndex(i):getItemContainer()
+        if caja and caja:haveThisKeyId(v:getKeyId()) then return true end
+    end
+    return false
+end
+
 --- Cómo podría arrancarlo: "propio", "tuya" (con la llave que llevas tú) o nil.
 local function comoArranca(npc, v, jugador)
-    if SandboxVars.VehicleEasyUse == true or v:isKeysInIgnition() or v:isHotwired() or llaveDe(npc, v) then return "propio" end
+    if SandboxVars.VehicleEasyUse == true or v:isKeysInIgnition() or v:isHotwired() or llaveDe(npc, v) or llaveDentro(v) then return "propio" end
     if not v:isHotwiredBroken() and npc:getPerkLevel(Perks.Electricity) >= 1 and npc:getPerkLevel(Perks.Mechanics) >= 2 then return "propio" end
     return jugador and distancia(jugador, v) <= CERCA_COCHE and llaveDe(jugador, v) and "tuya" or nil
 end
@@ -178,7 +190,9 @@ local function elegir(ids, x, y, jugador, cocheId)
     buscar(function(v)
         if cocheId and v:getId() ~= cocheId then return false end
         local suyo, no = repartir(v, ids, jugador, cocheId == nil)
-        local estorbo = impedimento(v)
+        local estorbo, detras = impedimento(v), v:getVehicleTowing()
+        -- El de atrás también puede ser «solo tuyo»: entonces se lo llevan si se lo pides tú.
+        if not estorbo and suyo and detras and not cocheId and not puede(clave(detras), suyo.conductor) then estorbo = "remolca" end
         if estorbo then
             if no == "sinPermiso" and not cocheId then return false end -- Un coche cualquiera que tampoco sirve.
             if no ~= "cocheLejos" then suyo, no = nil, estorbo end
@@ -358,6 +372,20 @@ function Puente.guardarCoche(viaje)
     viaje.datos = datos
     LN.info("%s guardado en %d,%d", viaje.modelo, math.floor(datos.x), math.floor(datos.y))
     return true
+end
+
+--- Quita del mundo lo que el coche del viaje lleva enganchado y lo guarda con él, con su carga. Al llegar se
+-- pone a su lado: remolcarlo de verdad no funciona, porque LOS empuja con el peso de un solo vehículo.
+function Puente.recogerRemolque(viaje)
+    local v = real(viaje)
+    local detras = v and v:getVehicleTowing()
+    if not detras or viaje.remolque or not nadieEn(detras) or detras:getAnimals():size() > 0 then return end
+    local r = { clave = detras:getKeyId(), modelo = detras:getScriptName(), nombre = nombre(detras), datos = {} }
+    los().Cars.capture(r.datos, detras)
+    if detras:isEngineRunning() then detras:shutOff() end
+    viaje.remolque = r
+    detras:permanentlyRemove() -- También lo desengancha.
+    LN.info("Remolque %s guardado con %s", r.modelo, viaje.modelo)
 end
 
 --- Quién viaja en el coche guardado: van más deprisa y LOS lo repone cuando aparecen.

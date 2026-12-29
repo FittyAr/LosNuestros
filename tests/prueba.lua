@@ -1051,7 +1051,7 @@ prueba("coche: ida y vuelta lejos de ti", function()
     assert(s.viaje.datos.fuel < 19.2 and s.viaje.datos.fuel > 18, "gasta la ida") s.viaje.datos.modelo = nil
     for i = 1, 2 do L.fichas[i].order.phase = "search" L.fichas[i].order.found = 3 end
     L.fichas[1].carried = { { type = "Base.Nails", md = { LOS_Haul = true } }, { type = "Base.Hammer" } }
-    paso() igual(L.fichas[2].convoyCar, nil, "buscando no viajan") igual(#L.fichas[1].carried, 1, "lo suyo no va al maletero") igual(#s.viaje.datos.parts[2].items, 1) igual(L.fichas[1].order.found, 2) igual(s.total, 1)
+    paso() igual(L.fichas[2].convoyCar, nil, "buscando no viajan") igual(#L.fichas[1].carried, 1, "lo suyo no va al maletero") igual(#s.viaje.datos.parts[2].items, 2, "los clavos y la llave del contacto") igual(L.fichas[1].order.found, 2) igual(s.total, 1)
     assert(LN.Canal.esSimple(LN.Canal.pedir("misiones")))
     local litros = s.viaje.datos.fuel s.viaje.datos.modelo = v
     s.volver = true paso() paso() igual(L.fichas[2].convoyCar, 1) assert(s.viaje.datos.fuel < litros, "gasta la vuelta") litros = s.viaje.datos.fuel paso() igual(s.viaje.datos.fuel, litros, "una sola vez")
@@ -1143,7 +1143,7 @@ prueba("volver en vehiculo: cual y por que no", function()
 end)
 
 prueba("volver en vehiculo: el elegido no sirve", function()
-    for _, c in ipairs({ { { remolca = {} }, "remolca" }, { { remolcado = {} }, "remolcado" }, { { roto = true }, "noArranca" }, { { carga = 0 }, "ocupado" }, { { litros = 1.5 }, "sinGasolinaIda" }, { { sinLlave = true }, "sinLlave" } }) do
+    for _, c in ipairs({ { { remolcado = {} }, "remolcado" }, { { roto = true }, "noArranca" }, { { carga = 0 }, "ocupado" }, { { litros = 1.5 }, "sinGasolinaIda" }, { { sinLlave = true }, "sinLlave" } }) do
         lejos() J.apuntado = J.coche(7, 10, c[1]) L.fichas[1].order = { kind = "follow" }
         local r = LN.Canal.pedir("volveren", { coche = 7, ids = { 1 } }) igual(r.ok, false) igual(r.motivo, c[2]) igual(L.fichas[1].order.kind, "follow", "no se va andando")
         local m = J.menu() J.emitir("OnFillWorldObjectContextMenu", 0, m, {}, false) local o = m.opciones[1].sub.opciones
@@ -1151,9 +1151,39 @@ prueba("volver en vehiculo: el elegido no sirve", function()
         marca(7, "grupo") r = dar("volver", { 1 }) igual(r.nota, "pie" .. c[2]) assert(LN.TO("RolNota_" .. r.nota), r.nota)
         J.coche(8, 20) marca(8, "grupo") igual(dar("volver", { 1 }).nota, "enVehiculo", "usa el otro")
     end
-    lejos() J.coche(7, 10, { remolca = {} }) igual(dar("volver", { 1 }).nota, "piesinCocheCerca", "no pide marcar uno que no sirve")
+    lejos() J.coche(7, 10, { roto = true }) igual(dar("volver", { 1 }).nota, "piesinCocheCerca", "no pide marcar uno que no sirve")
     lejos() J.coche(7, 10, { plazas = 2, carga = 1 }) marca(7, "grupo") igual(dar("volver", { 1, 2 }).nota, "parteEnVehiculo", "la carga del acompanante solo quita una plaza")
     igual(LN.Canal.pedir("volveren", { coche = 99, ids = { 1 } }).motivo, "sinCoche")
+end)
+
+prueba("volver en vehiculo: con otro enganchado", function()
+    local function par(detras) lejos() local b = J.coche(8, 5, detras) local a = J.coche(7, 10, { remolca = b }) b.datos.remolcado = a marca(7, "grupo") return a, b end
+    local function sentar(a) J.sentar(1, a, 0) regreso() end
+    local a, b = par({ llave = { tipo = "Base.CarKey", llave = 1008 } }) marca(8, "grupo") igual(dar("volver", { 1 }).nota, "enVehiculo") igual(#J.coches, 2, "sigue ahi hasta que arrancan")
+    sentar(a) igual(#J.coches, 1) igual(#llamadas("conduce"), 1) igual(de(8).lleva, "Ana Perez") local r = LN.Regresos.abiertos()[1].viaje.remolque igual(r.datos.keyId, 1008)
+    igual(r.datos.parts[2].items[1].keyId, 1008, "la llave del contacto va con el") r.datos.modelo = nil assert(LN.Canal.esSimple(r)) r.datos.modelo = b
+    J.alejar(1, 70) J.finTrayecto(1, false, "the driver is gone") igual(#J.coches, 0) L.fichas[1].x = 998 J.aLaVista = true regreso()
+    igual(#LN.Regresos.abiertos(), 0) igual(#LN.Estado.datos().coches, 2, "los dos esperan") igual(de(8).x, 1000) igual(de(7).x, 1000)
+    J.aLaVista = nil local mundo = getCell getCell = function() return { getGridSquare = function(_, x, y) return J.casilla(x, y) end } end
+    regreso() getCell = mundo igual(#J.coches, 2) igual(J.coches[1].x, 1000) igual(J.coches[2].x, 1000) regreso() igual(#J.coches, 2, "ninguno repetido") igual(#LN.Estado.datos().coches, 0)
+    a = par() dar("volver", { 1 }) sentar(a) a.x = 60 J.finTrayecto(1, false, "gave up") regreso() igual(#J.coches, 2, "si se atascan, queda junto al coche") igual(J.coches[2].x, 60)
+    a = par() dar("volver", { 1 }) sentar(a) a.x = 40 dar("seguir", { 1 }) regreso() igual(#J.coches, 2, "con otra orden, tambien") igual(J.coches[2].x, 40)
+    a = par() dar("volver", { 1 }) igual(#J.coches, 2) dar("seguir", { 1 }) regreso() igual(#J.coches, 2) igual(a:getVehicleTowing() ~= nil, true, "si no llegan a salir, sigue enganchado")
+    par({ animales = { {} } }) igual(dar("volver", { 1 }).nota, "pieanimales")
+    a, b = par() b.asientos[1] = {} igual(dar("volver", { 1 }).nota, "pieocupado")
+    par() LN.Config.fijar("LlevarRemolque", false) igual(dar("volver", { 1 }).nota, "pieremolca")
+    par() marca(8, "mio") igual(dar("volver", { 1 }).nota, "pieremolca", "el de atras es solo tuyo") igual(LN.Canal.pedir("volveren", { coche = 7, ids = { 1 } }).nota, "enVehiculo", "salvo que se lo pidas")
+end)
+
+prueba("vehiculos: lo que se conserva al guardarlos", function()
+    lejos() local v = J.coche(7, 10, { sinLlave = true }) v.isHotwired = function() return true end v:getPartById("Battery").pieza.uso = 0.3
+    local d = {} L.Cars.capture(d, v) igual(#(d.parts[2].items or {}), 0, "sin llave puesta no aparece ninguna") v:getPartById("Battery").pieza.uso = 0.9 v:getPartById("Engine").pieza = nil v:getPartById("GasTank").pieza.tipo = "Base.Otro"
+    local antes = instanceItem instanceItem = function(t) return { tipo = t } end L.Cars.makeCar(d, { x = 20 }, 20, 0, true) instanceItem = antes
+    igual(v:getPartById("Battery").pieza.uso, 0.3) igual(v:getPartById("Engine").pieza.tipo, "Base.Engine") igual(v:getPartById("GasTank").pieza.tipo, "Base.GasTank") igual(v.motor[1], 50) igual(v.puente, true)
+    for _, r in ipairs({ 0, 4, 10, 14, 37, 51, 100 }) do igual(math.floor(math.ceil(r * 2.7 + 0.01) * 0.37037), r, "mismo ruido") end igual(v.motor[2], 28)
+    d = { key = "f1" } L.Cars.capture(d, v) igual(d.ln, nil, "los de otros grupos, como estaban")
+    d = {} v = J.coche(8, 10) L.Cars.capture(d, v) igual(d.parts[2].items[1].keyId, 1008) igual(d.parts[2].items[1].type, "Base.CarKey")
+    lejos() J.coche(7, 10, { sinLlave = true, enGuantera = {} }) marca(7, "grupo") igual(dar("volver", { 1 }).nota, "enVehiculo", "sabe buscar la llave dentro")
 end)
 
 prueba("menu del vehiculo", function()

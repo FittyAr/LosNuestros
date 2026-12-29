@@ -1,11 +1,12 @@
 -- El coche de una misión. Cerca de ti suben y conducen de verdad; cuando se alejan, el coche se guarda y
 -- viaja como dato hasta que alguien del grupo vuelve a aparecer cerca.
---   viaje = { clave, modelo, nombre, conductor, ids, casa, zona, fase, meta, datos, maletero }
+--   viaje = { clave, modelo, nombre, conductor, ids, casa, zona, fase, meta, datos, maletero, remolque }
 -- Fases: "fuera" (nadie al volante), "subiendo", "conduciendo" y "apie" (ya no se usa el coche).
 
 require "LosNuestros/LN_Config"
 require "LosNuestros/LN_Salidas"
 require "LosNuestros/LN_PuenteCoches"
+require "LosNuestros/LN_PuentePiezas"
 require "LosNuestros/LN_Vehiculos"
 
 local Viajes = {}
@@ -34,8 +35,21 @@ local function bajar(s)
     LN.Puente.bajar(s.viaje, ids)
 end
 
+local function pendientes() return LN.Estado.datos().coches end
+
+--- Lo que llevaban enganchado queda junto al coche, en cuanto se cargue el sitio y no lo veas aparecer.
+local function dejarRemolque(v, en)
+    local r = v.remolque
+    if not r then return end
+    en = en or v.datos or v[v.meta or "zona"]
+    table.insert(pendientes(), { datos = r.datos, x = en.x, y = en.y })
+    v.remolque = nil
+    LN.Vehiculos.anotar(LN.Puente.claveViaje(r), en.x, en.y)
+end
+
 local function aPie(s, porque)
     s.viaje.fase = "apie"
+    dejarRemolque(s.viaje, LN.Puente.cocheEn(s.viaje))
     LN.info("%s %d: siguen a pie (%s)", s.regreso and "Regreso" or "Mision", s.n, tostring(porque))
 end
 
@@ -106,6 +120,7 @@ local function subiendo(s)
         p.viajando, p.orden = nil, nil
     end
     v.fase = "conduciendo"
+    LN.Puente.recogerRemolque(v)
     LN.Puente.conducir(v, v[v.meta].x, v[v.meta].y)
 end
 
@@ -182,8 +197,6 @@ function Viajes.cargar(s, id)
     for _, x in ipairs(v.ids) do if x == id then LN.Puente.cargarMaletero(v, id) end end
 end
 
-local function pendientes() return LN.Estado.datos().coches end
-
 --- Ya no lo usa nadie. Si sigue guardado, espera donde quedó o en el punto dado hasta que se cargue.
 function Viajes.soltar(s, donde)
     local v = s.viaje
@@ -191,9 +204,10 @@ function Viajes.soltar(s, donde)
     if not v.datos or LN.Puente.repuesto(v) then
         local en = LN.Puente.cocheEn(v)
         if en then LN.Vehiculos.anotar(clave, en.x, en.y) end
-        return
+        return dejarRemolque(v, en or donde)
     end
     donde = donde or v.datos
+    dejarRemolque(v, donde)
     LN.Puente.olvidarCoche(v, v.ids)
     LN.Vehiculos.anotar(clave, donde.x, donde.y)
     table.insert(pendientes(), { datos = v.datos, x = donde.x, y = donde.y })
@@ -220,6 +234,7 @@ end
 
 function Viajes.empezar()
     LN.Puente.vigilarViajes()
+    LN.Puente.vigilarPiezas()
     LN.Salidas.alCerrar.viajes, LN.Salidas.alCargar = Viajes.alCerrar, Viajes.cargar
 end
 

@@ -81,7 +81,11 @@ function Vehiculos.ver(jugador)
     local enViaje = {}
     for _, lista in ipairs({ LN.Salidas.abiertas(), LN.Regresos.abiertos() }) do
         for _, s in ipairs(lista) do
-            if s.viaje and s.viaje.fase ~= "apie" then enViaje[LN.Puente.claveViaje(s.viaje)] = LN.Puente.nombre(s.viaje.conductor) end
+            if s.viaje and s.viaje.fase ~= "apie" then
+                local lleva = LN.Puente.nombre(s.viaje.conductor)
+                enViaje[LN.Puente.claveViaje(s.viaje)] = lleva
+                if s.viaje.remolque then enViaje[LN.Puente.claveViaje(s.viaje.remolque)] = lleva end
+            end
         end
     end
     local function poner(clave, nombre, x, y, cerca)

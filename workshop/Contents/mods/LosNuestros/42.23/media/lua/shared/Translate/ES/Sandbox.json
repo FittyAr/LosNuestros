@@ -148,6 +148,8 @@
     "Sandbox_LosNuestros_CrudaFuera_tooltip": "Cuánta comida cruda se deja a mano para cocinar. El resto lo llevan al congelador si hay uno con corriente. Con 0 no congelan nada.",
     "Sandbox_LosNuestros_AvisarAgotado": "Avisar de quien está agotado",
     "Sandbox_LosNuestros_AvisarAgotado_tooltip": "Avisa una vez cuando alguien cercano tiene tanto sueño que sus golpes apenas hacen daño.",
+    "Sandbox_LosNuestros_LlevarRemolque": "Llevarse lo que esté enganchado",
+    "Sandbox_LosNuestros_LlevarRemolque_tooltip": "Al irse en un vehículo que remolca otro, el de atrás desaparece y vuelve a aparecer a su lado cuando llegan.",
     "Sandbox_LosNuestros_VolverEnCoche": "Volver a la base en vehículo",
     "Sandbox_LosNuestros_VolverEnCoche_tooltip": "Al mandarlos a la base desde lejos, usan un vehículo cercano que tengan permitido. Si no hay, van a pie.",
     "Sandbox_LosNuestros_UsarSinMarcar": "Usar vehículos sin marcar",

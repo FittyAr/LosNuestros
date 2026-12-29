@@ -56,6 +56,7 @@ LN.CONTRATO = {
         "vehicles", "inView", "Drive.takeWheel", "Drive.go", "Drive.isDriver", "Drive.endNow", "Convoy.rideFor", "Cars.capture", "Cars.makeCar", "Cars.spotNear",
         "Ages.mayDrive", "Drive.driverOf", "Auto.hasBase", "Auto.baseAnchor", "Auto.isNearBase",
     },
+    piezas = { "Cars.capture", "Cars.makeCar", "Items.save" },
     permisos = { "seatDoorSpot", "Drive.driverOf", "Drive.isDriver" },
     grupos = { "Auto.Squad.listSquads", "Auto.Squad.squadOf", "Auto.Squad.setSquadOf", "Auto.Squad.createSquad" },
     casa = { "Orders.houseHere" },

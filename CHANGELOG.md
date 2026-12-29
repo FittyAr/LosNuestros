@@ -2,6 +2,18 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.6.0 (2026-12-28)
+
+- **Llevarse lo que esté enganchado**: si el vehículo remolca otro, se van con los dos. El de atrás desaparece cuando
+  arrancan y vuelve a aparecer a su lado, con su carga, cuando llegan, se atascan o les das otra orden. Queda sin
+  enganchar. Sirve para volver a la base y para las misiones, y se puede desactivar en Ajustes.
+- No se llevan un remolque con animales dentro ni, por su cuenta, uno «solo mío».
+- Corregido: la llave puesta en el contacto se perdía si el vehículo hacía un viaje lejos de ti. Ahora queda en la
+  guantera. Pasaba también con los que te siguen en su propio coche.
+- Corregido: tras un viaje así, la batería, el motor y el tipo de cada pieza cambiaban al azar, y un vehículo
+  puenteado dejaba de estarlo. Ahora vuelven como estaban.
+- Si la llave está dentro del vehículo, ya cuenta para poder llevárselo.
+
 ## 1.5.1 (2026-12-28)
 
 - Corregido: «Que vuelva a la base en él» mandaba a la persona andando si ese vehículo no servía. Ahora se queda donde

@@ -36,7 +36,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
-                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuenteCocina, LN_PuenteDespensa,
+                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteCocina, LN_PuenteDespensa,
                        LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteLuz, LN_PuenteGuardia, LN_PuenteAvanzado, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
@@ -113,8 +113,11 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Permisos de vehículos.** La clave es llave y modelo, lo único que se conserva al guardar un coche y reponerlo.
   `Vehiculos.puede(clave, id, solo)`: `solo` es que elige el mod, y entonces hace falta que esté marcado. El convoy de
   LOS se frena en `seatDoorSpot(v, 0)`: es lo único público que mira antes de tomar un coche.
-- **Remolques.** LOS no los contempla: empuja con la masa de un solo coche y `Cars.capture` guarda uno. Por eso
-  `impedimento` descarta los enganchados; admitirlos exige guardar y reponer los dos.
+- **Remolques.** LOS no los contempla: empuja con la masa de un solo coche. El de atrás se guarda al arrancar en
+  `viaje.remolque` y pasa a `datos().coches`, la lista de los que esperan sitio, en cuanto el viaje termina de
+  cualquier manera (`dejarRemolque`). Toda salida nueva de un viaje tiene que pasar por ahí o se pierde.
+- **Piezas.** `Cars.makeCar` crea un coche nuevo; `LN_PuentePiezas` guarda en `coche.ln` lo que LOS no conserva. Sin nadie
+  al volante el juego no pone la llave en el contacto (va a la guantera), y `setEngineFeature` rebaja el ruido.
 - **Regresos.** La orden sigue siendo `chores` (Enhanced mueve a quien está lejos); solo mientras van sentados es
   `follow` con `lnViaje`. Si la orden pierde esa marca, el jugador dio otra: no se repone la anterior.
 - **Knox Dominion.** Opcional: `LN_PuenteKnox` responde nil si falta, si le falta una función de
@@ -175,6 +178,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.4.2 | Se defienden si los agarran, y aviso de agotamiento |
 | 1.5.0 | De quién es cada vehículo y volver a la base en él |
 | 1.5.1 | Dice por qué un vehículo no sirve para volver |
-| 1.6.0 | Otros idiomas |
+| 1.6.0 | Se llevan también lo que el vehículo remolque |
+| 1.7.0 | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.
