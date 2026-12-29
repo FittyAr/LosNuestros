@@ -129,6 +129,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Marcas.** `Storage.markOf` de LOS recorre todas las marcas por cada mueble sin marcar, y su ventana lo hace en cada fotograma.
   `acelerarMarcas` descarta antes las casillas sin marca; `recordando` guarda las respuestas mientras corre una función. Todo lo nuestro
   que recorra muebles va dentro de `Puente.recordando`. No envuelvas ahí `mark`: Enhanced lo envuelve también y perdería su aviso.
+  LOS las guarda por casilla y puesto en la pila: `quitarVieja` retira la de un mueble que ya no está, o la caja nueva no se deja marcar.
 - **Maletero.** Enhanced recalcula el destino de cada objeto en cada pensamiento, también de camino; `sinRepetir` lo espacia.
 - **Guardias.** Usan la orden `guard` de LOS con `lnGuardia`. LOS acuesta a quien no tenga turno de noche, así que
   se envuelve `Sleep.wants`. La orden anterior espera en `guardia.gente`; quien recibe otra orden (`soltar`) queda
@@ -238,6 +239,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.13.0 | Ropa a trapos y por qué no llegan a algo |
 | 1.14.0 | Queman la basura cuando el cubo se llena |
 | 1.14.1 | Muchas cajas y maleteros llenos ya no frenan el juego |
+| 1.14.2 | La primera caja de una pila ya se puede configurar |
 | 1.15.0 | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

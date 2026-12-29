@@ -2,6 +2,13 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.14.2 (2026-12-29)
+
+Corrige un fallo de Last Ones Standing con las cajas apiladas. Comprobado con su código real fuera del juego; falta comprobarlo dentro.
+
+- **La primera caja de una pila no se dejaba configurar** si en esa casilla hubo antes otro tipo de mueble con categoría: lo elegido se
+  escribía en la marca del mueble viejo. Ahora esa marca se retira al configurar la caja. También ocurría con una caja sola.
+
 ## 1.14.1 (2026-12-29)
 
 Corrige una caída de rendimiento muy fuerte en bases con muchos contenedores. Medido con el código real de LOS y Enhanced fuera del

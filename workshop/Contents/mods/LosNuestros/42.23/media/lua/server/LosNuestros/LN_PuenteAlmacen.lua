@@ -42,6 +42,36 @@ local function hayMarcaEn(marcas, sq)
     return casillas[casillaDe(sq:getX(), sq:getY(), sq:getZ())]
 end
 
+--- LOS guarda las marcas por casilla y puesto en la pila. Si en ese puesto hubo otro mueble, su marca vieja sigue ahí:
+-- escribe en ella, no la reconoce como del nuevo y la caja se queda siempre sin configurar. Se quita antes de marcar;
+-- si el mueble viejo sigue en la casilla, en otro puesto, se le lleva la suya.
+local function quitarVieja(obj, k)
+    local St, sq = los().Storage, obj and obj:getSquare()
+    local c = sq and obj:getContainerByIndex(k)
+    if not c or St.markOf(obj, k) then return end
+    local base, puestos, n = sq:getX() .. "," .. sq:getY() .. "," .. sq:getZ() .. "," .. k, {}, 0
+    local cosas = sq:getObjects()
+    for i = 0, cosas:size() - 1 do
+        local o = cosas:get(i)
+        if o:getContainerCount() > k then
+            n = n + 1
+            puestos[o] = n
+        end
+    end
+    local function claveEn(puesto) return puesto == 1 and base or base .. ":" .. puesto end
+    local marcas, clave = St.marks(), claveEn(puestos[obj] or 1)
+    local vieja = marcas[clave]
+    if type(vieja) ~= "table" or not vieja.ctype or vieja.ctype == c:getType() then return end
+    local de = St.boxOfMark(vieja)
+    marcas[clave] = nil
+    if de and puestos[de] and not marcas[claveEn(puestos[de])] then
+        vieja.slot = puestos[de]
+        marcas[claveEn(vieja.slot)] = vieja
+    end
+    deMarcas, cambios = nil, cambios + 1
+    LN.info("Almacen: marca vieja de %s quitada en %s", tostring(vieja.ctype), clave)
+end
+
 --- La marca de un mueble solo puede ser una de su casilla: si no hay ninguna, no hace falta que LOS la busque.
 function Puente.acelerarMarcas()
     local St = los().Storage
@@ -55,8 +85,9 @@ function Puente.acelerarMarcas()
     end
     for _, nombre in ipairs({ "mark", "setPrivate", "clearMark" }) do
         local antes = St[nombre]
-        St[nombre] = function(...)
-            antes(...)
+        St[nombre] = function(obj, k, ...)
+            if nombre ~= "clearMark" then LN.intentar("Marca vieja", quitarVieja, obj, k or 0) end
+            antes(obj, k, ...)
             deMarcas, cambios = nil, cambios + 1
         end
     end

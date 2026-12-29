@@ -1594,6 +1594,20 @@ prueba("almacen: muchas cajas no frenan el juego", function()
     LN.Config.fijar("AlmacenOrdenado", false) veces.looseBoxes = 0 paso() igual(veces.looseBoxes, 1, "tambien sin ordenar") LN.Config.fijar("AlmacenOrdenado", true) fueraBase()
 end)
 
+prueba("almacen: la primera de una pila donde hubo otro mueble", function()
+    base() local St = L.Storage local a, b, armario = J.mueble("crate", 5, 5), J.mueble("crate", 5, 5), J.mueble("wardrobe", 5, 5) J.deposito(L, {})
+    local sq, enCasilla = J.casilla(5, 5), {} sq.getObjects = function() return J.lista(enCasilla) end for _, o in ipairs({ a, b, armario }) do o.getSquare = function() return sq end end
+    -- Como LOS: por casilla y puesto, y solo vale si es del mismo tipo de mueble.
+    local marcas = {} local function clave(o) for i, x in ipairs(enCasilla) do if x == o then return i == 1 and "5,5,0,0" or "5,5,0,0:" .. i end end end
+    St.marks = function() return marcas end St.markOf = function(o) local m = marcas[clave(o)] return m and m.ctype == o.c:getType() and m or nil end
+    St.boxOfMark = function(m) for _, o in ipairs(enCasilla) do if o.c:getType() == m.ctype then return o, o.c, sq end end end
+    St.mark = function(o, _, tipo, si) local k = clave(o) marcas[k] = marcas[k] or { types = {}, x = 5, y = 5, z = 0, index = 0, ctype = o.c:getType() } marcas[k].types[tipo] = si or nil end
+    local function vieja() marcas = { ["5,5,0,0"] = { types = { clothing = true }, x = 5, y = 5, z = 0, index = 0, ctype = "wardrobe", slot = 1 } } end
+    enCasilla = { a, b } vieja() St.mark(a, 0, "ammo", true) igual(St.markOf(a, 0), nil, "asi falla LOS") vieja() LN.Almacen.empezar()
+    St.mark(a, 0, "ammo", true) igual(St.markOf(a, 0).types.ammo, true) igual(St.markOf(a, 0).types.clothing, nil, "sin lo del mueble viejo") St.mark(b, 0, "tools", true) St.mark(a, 0, "ammo", false) igual(St.markOf(a, 0).types.ammo, nil) igual(St.markOf(b, 0).types.tools, true)
+    enCasilla = { a, b, armario } vieja() St.mark(a, 0, "ammo", true) igual(St.markOf(a, 0).types.ammo, true) igual(St.markOf(armario, 0).types.clothing, true, "si el viejo sigue ahi conserva la suya") fueraBase()
+end)
+
 prueba("almacen: si un contenedor no se deja marcar usa otro", function()
     base() local llena, terca, otra = J.mueble("wardrobe", 1, 0, 3), J.mueble("crate", 2, 0, 90), J.mueble("crate", 3, 0, 50) llena.marca = { types = { clothing = true } } for _ = 1, 3 do llena.c:AddItem(J.cosa("Base.Camisa", "clothing")) end
     J.deposito(L, { llena, terca, otra }) local de = L.Storage.mark L.Storage.mark = function(o, ...) if o ~= terca then de(o, ...) end end LN.Almacen.empezar()
