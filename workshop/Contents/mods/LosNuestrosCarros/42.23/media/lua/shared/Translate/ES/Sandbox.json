@@ -1,0 +1,15 @@
+{
+    "Sandbox_LosNuestrosCarros": "Los Nuestros: carros",
+    "Sandbox_LosNuestrosCarros_TeclaInteractuar": "Tomar y dejar con la tecla de interactuar",
+    "Sandbox_LosNuestrosCarros_TeclaInteractuar_tooltip": "Mantén la tecla de interactuar (E) junto a un carro para llevarlo, y otra vez para dejarlo. Un toque corto hace lo de siempre.",
+    "Sandbox_LosNuestrosCarros_EsperaTecla": "Tiempo que hay que mantener la tecla (ms)",
+    "Sandbox_LosNuestrosCarros_EsperaTecla_tooltip": "Milésimas de segundo. Si lo tomas sin querer al abrir puertas, súbelo.",
+    "Sandbox_LosNuestrosCarros_FrenoTierra": "Freno en tierra y pasto",
+    "Sandbox_LosNuestrosCarros_FrenoTierra_tooltip": "Por ciento de velocidad que pierdes al correr fuera del asfalto. Andando se nota la mitad. Se suma al freno por la carga. 0 lo quita.",
+    "Sandbox_LosNuestrosCarros_RuidoAndar": "Ruido al andar",
+    "Sandbox_LosNuestrosCarros_RuidoAndar_tooltip": "A cuántas casillas oyen los zombis las ruedas mientras caminas con un carro a media carga. 0 lo quita.",
+    "Sandbox_LosNuestrosCarros_RuidoCorrer": "Ruido al correr",
+    "Sandbox_LosNuestrosCarros_RuidoCorrer_tooltip": "A cuántas casillas oyen los zombis las ruedas si corres con un carro a media carga. A toda velocidad es la mitad más. 0 lo quita.",
+    "Sandbox_LosNuestrosCarros_SonidoRuedas": "Oír las ruedas",
+    "Sandbox_LosNuestrosCarros_SonidoRuedas_tooltip": "Suena el carro al moverse. Solo es lo que oyes tú: no cambia lo que oyen los zombis."
+}

@@ -8,6 +8,7 @@ require "LosNuestros/LN_Estado"
 require "LosNuestros/LN_Config"
 require "LosNuestros/LN_Categorias"
 require "LosNuestros/LN_PuenteSalidas"
+require "LosNuestros/LN_Carros"
 
 local Salidas = { alCerrar = {} } -- alCerrar[nombre](salida, informe)
 LN.Salidas = Salidas
@@ -61,6 +62,7 @@ local function meter(s, id, antes)
     sacar(id)
     s.gente[tostring(id)] = { id = id, nombre = LN.Puente.nombre(id), antes = antes, registrados = 0 }
     LN.Puente.alVolver(id, antes)
+    if not s.viaje then LN.Carros.alSalir(id) end
     -- Lo que ya llevaba encima no cuenta como encontrado.
     LN.Puente.cargaNueva(id, s.n, function() end)
     for _, x in ipairs(datos().abiertas) do if x == s then return end end

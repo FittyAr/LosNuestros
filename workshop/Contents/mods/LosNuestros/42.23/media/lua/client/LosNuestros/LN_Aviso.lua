@@ -14,7 +14,7 @@ function Aviso.texto(r)
     if not r.unJugador then t[#t + 1] = LN.T("Aviso_Multijugador") end
     for _, m in ipairs(r.lista) do
         if m.grave then
-            t[#t + 1] = LN.T("Aviso_" .. m.estado, m.nombre, m.version or "?", m.minimo or "?") .. " <LINE> " .. enlace(m.taller)
+            t[#t + 1] = LN.T("Aviso_" .. m.estado, m.nombre, m.version or "?", m.minimo or "?") .. (m.taller ~= "" and " <LINE> " .. enlace(m.taller) or "")
         end
     end
     if #r.rotas > 0 and not r.grave then t[#t + 1] = LN.T("Aviso_Partes", table.concat(r.rotas, ", ")) end

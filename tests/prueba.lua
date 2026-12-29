@@ -9,6 +9,15 @@ J.soloKahlua()
 
 local cargados = {}
 function require(m)
+    if string.find(m, "^LosNuestrosCarros/") and not cargados[m] then
+        cargados[m] = true
+        for _, capa in ipairs({ "shared", "client" }) do
+            local r = raiz .. "/../../../../LosNuestrosCarros/42.23/media/lua/" .. capa .. "/" .. m .. ".lua"
+            local f = io.open(r)
+            if f then f:close() return dofile(r) end
+        end
+        error("no existe " .. m)
+    end
     if not string.find(m, "^LosNuestros/") then return end
     if cargados[m] then return end
     cargados[m] = true
@@ -43,6 +52,8 @@ else
 end
 
 local L = J.mods()
+dofile(aqui .. "/carros.lua")(J)
+for _, m in ipairs({ "Nucleo", "Rodar", "Tecla" }) do require("LosNuestrosCarros/LNC_" .. m) end
 -- Orden del juego: shared, client y, al entrar en la partida, server.
 for _, m in ipairs({ "Nucleo", "Version", "Estado", "Config", "Canal", "Contrato", "Dependencias", "Catalogo", "Roles", "Conductas", "Tratos", "Entrada", "Arranque" }) do require("LosNuestros/LN_" .. m) end
 
@@ -54,6 +65,12 @@ local function grupo()
     J.persona(3, "Caro", 200, { lejos = true })
     J.persona(4, "Dani", 300, {})
     L.radios[4] = true
+end
+-- Los integrantes, con manos para llevar un carro.
+local function conCarros()
+    grupo()
+    L.Auto.isNearBase = function(x) return x < 0 end
+    LN.Puente.revisarContrato() LN.Carros.empezar()
 end
 local function dar(orden, ids) J.llamadas = {} return LN.Canal.pedir("orden", { orden = orden, ids = ids }) end
 
@@ -183,12 +200,13 @@ prueba("todas las ordenes se pueden ejecutar", function()
         L.edificio, L.sobra = {}, {}
         L.grupo = { 1 }
         LN.Busqueda.poner("c:comida", 0)
+        if o.via == "carro" then J.carro(5, 0) end
         if o.via == "regresar" then L.fichas[1].order = { kind = "scavenge" } end
         assert(LN.Ordenes.VIAS[o.via], o.id .. ": via desconocida")
         assert(not o.parte or LN.CONTRATO[o.parte], o.id .. ": parte desconocida")
         local r = dar(o.id, { 1 })
         igual(r.ok, true, o.id .. " (" .. tostring(r.motivo) .. ")")
-        assert(#J.llamadas > 0 or (o.via == "conducta" and LN.Conducta.de(1) == o.kind) or o.via == "liberar" or (o.id == "rolayudante" and LN.Comunidad.rolDe(1) == "ayudante"), o.id .. " no llamo a LOS")
+        assert(#J.llamadas > 0 or (o.via == "conducta" and LN.Conducta.de(1) == o.kind) or o.via == "liberar" or (o.via == "carro" and LN.Carros.de(1) ~= nil) or (o.id == "rolayudante" and LN.Comunidad.rolDe(1) == "ayudante"), o.id .. " no llamo a LOS")
     end
 end)
 
@@ -1294,6 +1312,68 @@ local function coste(fn)
     return n
 end
 
+-- Una vuelta tranquila del cerebro: si le toca ir por el carro, da el paso.
+local function piensa(id, datos)
+    J.reloj = J.reloj + 1000
+    local br = L.Brain.state[id] or {} L.Brain.state[id] = br
+    local c = { id = id, npc = L.Bodies.byId[id], br = br, rec = L.fichas[id], role = "companion", now = J.reloj }
+    for k, v in pairs(datos or {}) do c[k] = v end
+    local b = L.propias.carro
+    return b.wants(c) and b.run(c) or false
+end
+local function poner(id, x) L.Bodies.byId[id].getX = function() return x end end
+
+prueba("carros: ir por uno, llenarlo y soltarlo para pelear", function()
+    conCarros() local o, it = J.carro(12, 0) J.carro(20, 0) J.carro(4, 0, "UC.Camilla") J.carro(5, 0, "UC.Mini") local n = L.Bodies.byId[1] local pistola = { es = "HandWeapon" } n.mano = pistola
+    igual(piensa(1), false, "sin orden, nada") igual(dar("carro", { 1 }).ok, true) igual(it:getModData().lnCarro, 1, "el mas cercano que sirve para cargar") igual(L.fichas[1].order.kind, "follow", "sigue con lo suyo")
+    J.llamadas = {} igual(piensa(1), true) igual(llamadas("camina")[1][4], "lnCarro") igual(llamadas("camina")[1][3], 12)
+    poner(1, 11.5) igual(piensa(1), true) igual(LNC.enManos(n), it) igual(it.modo, "push", "delante de el") igual(n.guardada, pistola, "el arma, guardada") igual(#J.suelo, 3)
+    igual(#L.Scavenge.bags(n), 1) igual(L.Scavenge.bags(n)[1], it.dentro, "para LOS es un bolso") igual(L.Scavenge.haulLoad(n), 10 + 30) igual(#L.Scavenge.bags(L.Bodies.byId[2]), 0)
+    local lata = J.objeto("Base.TinnedBeans") lata.getContainer = function() return lata.caja end n:getInventory():AddItem(lata) n.carga = { lata }
+    J.reloj = J.reloj + 4000 piensa(1) igual(lata.caja, it.dentro, "lo que recoge va al carro") igual(it.dibujado, 2, "se dibuja como este de lleno")
+    igual(LN.Canal.pedir("panel", { ids = { 1 } }).ordenes.carro.actual, 1) igual(LN.Canal.pedir("equipo", { celdas = { "carro" } }).integrantes[1].activas.carro, true)
+    poner(1, 15) local zombi = { d = 2 } J.pensar(1, zombi) igual(LNC.enManos(n), nil, "ante el peligro lo suelta") igual(#J.suelo, 4) igual(LN.Carros.de(1).x, 15, "y recuerda donde")
+    L.Brain.state[1].peligro = true igual(piensa(1), false, "con zombis cerca no vuelve") L.Brain.state[1].peligro = nil J.reloj = J.reloj + 1000 igual(piensa(1), true) igual(LNC.enManos(n), it, "pasado el peligro, si")
+    L.Bodies.equip(n, pistola) igual(LNC.enManos(n), nil, "si saca el arma, tambien lo suelta") igual(it.caja == n:getInventory() and n:getInventory():contains(it), false)
+    igual(L.Movers.claimed(it), true, "nadie lo guarda en un armario") igual(L.Storage.typeOf(it), nil) igual(L.Movers.claimed(lata), false) igual(L.Storage.typeOf(lata), "dryfood")
+end)
+
+prueba("carros: dejarlo, perderlo y en la base", function()
+    conCarros() local o, it = J.carro(3, 0) local n = L.Bodies.byId[1] dar("carro", { 1 }) piensa(1) igual(LNC.enManos(n), it)
+    igual(dar("carro", { 1 }).ok, true) igual(LNC.enManos(n), nil, "otra vez la orden: lo deja") igual(LN.Carros.de(1), nil) igual(it:getModData().lnCarro, nil) igual(piensa(1), false)
+    dar("carro", { 1 }) igual(dar("carro", { 2 }).texto, LN.T("Motivo_sinCarro"), "el de otro no se toca") J.suelo = {} J.llamadas = {} J.reloj = J.reloj + 1000 igual(piensa(1), false) igual(LN.Carros.de(1), nil) igual(#llamadas("dice"), 1, "si ya no esta, lo dice")
+    o, it = J.carro(3, 0) dar("carro", { 1 }) piensa(1) igual(LNC.enManos(n), it) J.reloj = J.reloj + 4000 L.fichas[1].order = { kind = "chores" } L.Auto.isNearBase = function() return true end
+    n.carga = { {} } piensa(1) igual(LNC.enManos(n), it, "en casa, primero lo vacia") n.carga = nil J.reloj = J.reloj + 4000 piensa(1) igual(LNC.enManos(n), nil) igual(LN.Carros.de(1) ~= nil, true, "sigue siendo suyo") igual(piensa(1), false, "alli no lo necesita")
+    L.fichas[1].order = { kind = "guard" } J.reloj = J.reloj + 4000 igual(piensa(1), false, "de guardia no lo lleva") L.fichas[1].order = { kind = "scavenge" } J.reloj = J.reloj + 1000 igual(piensa(1), true)
+    J.reloj = J.reloj + 4000 n.coche = {} piensa(1) igual(LNC.enManos(n), it, "en un vehiculo va con el") n.coche, n.mano, n.otra = nil, nil, nil J.reloj = J.reloj + 1000 piensa(1) igual(n:getInventory():contains(it), false, "encima pero no en las manos: al suelo")
+    L.fichas[1].role = "survivor" LN.Carros.repasar() igual(LN.Carros.de(1), nil, "quien se va lo deja libre")
+end)
+
+prueba("carros: paredes, caidas y salidas", function()
+    conCarros() local o, it = J.carro(3, 0) local n = L.Bodies.byId[1] dar("carro", { 1 }) J.edificio = function(x) return x < 3 and "casa" or nil end poner(1, 1) igual(piensa(1), false, "desde dentro no sale por el") J.edificio = nil
+    J.reloj = J.reloj + 1000 poner(1, 2.2) J.pared = true for _ = 1, 3 do igual(piensa(1), true) end igual(piensa(1), false, "si no llega, lo intenta mas tarde") J.reloj = J.reloj + 61000 J.pared = nil igual(piensa(1), true) igual(LNC.enManos(n), it)
+    for _ = 1, 5 do n.mano = nil J.reloj = J.reloj + 1000 piensa(1) J.reloj = J.reloj + 1000 piensa(1) end igual(LNC.enManos(n), nil, "se le cae sin parar: descansa de el") igual(piensa(1), false) J.reloj = J.reloj + 301000 igual(piensa(1), true)
+    conCarros() J.carro(3, 0) L.Auto.isNearBase = function() return true end LN.Busqueda.poner("c:comida", 5) dar("buscarlista", { 1 }) igual(LN.Carros.de(1), nil, "por defecto no lo toman solos")
+    LN.Config.fijar("CarroAlSalir", true) dar("esperar", { 1 }) dar("buscarlista", { 1 }) igual(LN.Carros.de(1).auto, true) n = L.Bodies.byId[1] igual(piensa(1), true, "lo toma al salir")
+    J.reloj = J.reloj + 4000 L.fichas[1].order = { kind = "chores" } piensa(1) igual(LNC.enManos(n), nil) igual(LN.Carros.de(1), nil, "al volver queda para el siguiente")
+    igual(dar("carro", { 3 }).ok, false, "lejos no hay carro que ver")
+end)
+
+prueba("carros: la tecla, el freno y el ruido", function()
+    grupo() J.conManos(J.jugador) local j = J.jugador local bolsa = J.misCosas j.isClimbing, j.isSneaking, j.hasTimedActions = function() return false end, function() return j.agachado == true end, function() return j.ocupado == true end
+    getPlayer, isGamePaused = function() return j end, function() return false end getCore().isKey = function(_, n, t) return n == "Interact" and t == 18 end
+    local function mantener(ms, t) J.llamadas = {} J.emitir("OnKeyStartPressed", t or 18) for _ = 1, ms / 100 do J.reloj = J.reloj + 100 J.emitir("OnKeyKeepPressed", t or 18) end end
+    local o, it = J.carro(1, 0) mantener(200) igual(#llamadas("toma"), 0, "un toque es del juego") mantener(1000, 30) igual(#llamadas("toma"), 0, "otra tecla") mantener(1000) igual(#llamadas("toma"), 1, "una vez aunque siga pulsada") igual(llamadas("toma")[1][2], "push") igual(LNC.enManos(j), it)
+    mantener(1000) igual(#llamadas("deja"), 1) igual(LNC.enManos(j), nil) j.ocupado = true mantener(1000) igual(#llamadas("toma"), 0, "a mitad de otra cosa no") j.ocupado = nil
+    J.pared = true mantener(1000) igual(#llamadas("toma"), 0) J.pared = nil SandboxVars.LosNuestrosCarros = { TeclaInteractuar = false } mantener(1000) igual(#llamadas("toma"), 0) SandboxVars.LosNuestrosCarros = nil J.suelo = {} mantener(1000) igual(#llamadas("toma"), 0)
+    -- El freno se suma al de Unified Carts: p = (1 - m) * (2 + lleno).
+    LNC.Rodar.instalar() local function freno() return (1 - UnifiedCarts.Speed.modifierFor(it, j)) * 2 end igual(math.floor(freno() * 100 + 0.5), 20) J.tierra = true igual(math.floor(freno() * 100 + 0.5), 50) J.freno = 0.65 igual(math.floor(freno() * 100 + 0.5), 80, "con un tope") J.tierra, J.freno = nil, nil
+    local R = LNC.Rodar igual(R.alcance("andar", 0.5, false, false), 3) igual(R.alcance("correr", 0.5, false, false), 20) igual(R.alcance("esprintar", 1, false, false), 38) igual(R.alcance("correr", 0, true, true), 5)
+    local x = 0 j.getX = function() return x end j.mano, j.otra = it, it local function anda(paso) J.llamadas = {} for _ = 1, 3 do J.reloj = J.reloj + 600 x = x + paso J.emitir("OnPlayerUpdate", j) R.alMover(j) end return llamadas("ruido") end
+    anda(0) igual(#anda(0), 0, "quieto no suena") local r = anda(0.8) igual(#r, 3) igual(r[1][2], 2) igual(llamadas("suena")[1][2], "LNC_Rodar") r = anda(2) igual(r[2][2], 15, "corriendo, por la velocidad") igual(llamadas("suena")[1][2], "LNC_Traquetear") j.mano = nil igual(#anda(2), 0)
+    j.otra, j.getX, j.getPrimaryHandItem = nil, function() return 0 end, function() return J.arma end
+end)
+
 prueba("coste con doce personas", function()
     grupo() for id = 5, 12 do J.persona(id, "P" .. id, id * 2, { sangra = true }) end
     LN.Misiones.empezar()
@@ -1307,7 +1387,7 @@ prueba("coste con doce personas", function()
     end
     local function pide(nombre, maximo, d) limite(nombre, maximo, function() LN.Canal.pedir(nombre, d) end) end
     limite("iconos, en cada fotograma", 120, LN.Marcas.dibujar) limite("conducta, en cada pensamiento", 3, function() LN.Conducta.activa(1, { orden = "follow", distancia = 3 }) end)
-    pide("estados", 170) pide("resumen", 45) pide("ajustes", 45) pide("panel", 420, { ids = todos, secciones = panel.abiertas })
+    pide("estados", 170) pide("resumen", 45) pide("ajustes", 45) pide("panel", 445, { ids = todos, secciones = panel.abiertas })
     pide("equipo", 330, { celdas = LN.UI.FilasEquipo.CELDAS }) pide("misiones", 25, { ids = todos }) pide("base", 60) pide("busqueda", 10)
 end)
 

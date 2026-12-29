@@ -11,6 +11,7 @@ require "LosNuestros/LN_Base"
 require "LosNuestros/LN_Misiones"
 require "LosNuestros/LN_PuenteKnox"
 require "LosNuestros/LN_Refugio"
+require "LosNuestros/LN_Carros"
 
 local Ordenes = {}
 LN.Ordenes = Ordenes
@@ -179,6 +180,17 @@ function VIAS.conducta(o, ids)
     return unoPorUno(ids, function(id) return LN.Conducta.fijar(id, o.kind) end)
 end
 
+-- Interruptor: si todos los elegidos tienen carro, lo dejan. No cambia lo que estaban haciendo.
+function VIAS.carro(_, ids)
+    local quitar = true
+    for _, id in ipairs(ids) do quitar = quitar and LN.Carros.de(id) ~= nil end
+    return unoPorUno(ids, function(id)
+        if quitar then return LN.Carros.dejar(id) end
+        local ok, motivo = LN.Carros.asignar(id)
+        return ok, motivo and LN.T("Motivo_" .. motivo) or nil
+    end)
+end
+
 function VIAS.ventana(o, ids, _, vias)
     return unoPorUno(ids, function(id) return LN.Puente.abrir(o.id, id, vias[id]) end)
 end
@@ -214,7 +226,7 @@ local function porPersona(o, p, exigir)
         if exigir or o.via == "grito" then return p.motivo or "lejos" end
         if not p.presente and not (SIN_CUERPO[o.via] and o.kind ~= "house") then return "lejos" end
     end
-    if o.via == "descanso" and not p.presente then return "lejos" end
+    if (o.via == "descanso" or o.via == "carro") and not p.presente then return "lejos" end
     if (o.via == "orden" or o.via == "ventana" or o.via == "salida" or o.via == "mapa") and LN.Puente.esMenorPara(p.id, o.kind) then return "menor" end
     return nil
 end
@@ -223,7 +235,7 @@ end
 -- Devuelve { ok, motivo, pueden = { ids } }. motivo: el que bloquea, o el del
 -- primero que se queda fuera cuando solo pueden algunos.
 function Ordenes.evaluar(o, personas, total, exigir)
-    if not LN.Puente.tiene(o.parte) then return { ok = false, motivo = "noDisponible", pueden = {} } end
+    if not LN.Puente.tiene(o.parte) or (o.via == "carro" and not LN.Puente.hayCarros()) then return { ok = false, motivo = "noDisponible", pueden = {} } end
     local motivo = porCantidad(o, #personas, total) or LN.Puente.falta(o)
     if not motivo and o.via == "salida" and #LN.Busqueda.lista() == 0 then motivo = "listaVacia" end
     if motivo then return { ok = false, motivo = motivo, pueden = {} } end
@@ -296,6 +308,7 @@ local ACTUAL = {
     asignar = function(_, p) return p.asignada == true end,
     turno = function(o, p) return p.turno == o.kind end,
     conducta = function(o, p) return p.conducta == o.kind end,
+    carro = function(_, p) return p.carro == true end,
 }
 ACTUAL.ventana = ACTUAL.orden
 
@@ -304,6 +317,7 @@ local function leer(id, jugador)
     if not ok or not p then return nil end
     p.rol, p.conducta, p.salida = LN.Comunidad.rolDe(id), LN.Conducta.de(id), fuera(id)
     p.asignada, p.turno = LN.Base.asignada(id), LN.Puente.turno(id)
+    p.carro = LN.Carros.de(id) ~= nil
     p.primeras, p.refugio = LN.Puente.primeras(id), LN.Refugio.esta(id)
     if p.refugio then p.actividad = LN.T("Haciendo_refugio") end
     return p

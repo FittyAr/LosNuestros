@@ -1,0 +1,37 @@
+VERSION = 1,
+
+option LosNuestrosCarros.TeclaInteractuar
+{
+    type = boolean, default = true,
+    page = LosNuestrosCarros, translation = LosNuestrosCarros_TeclaInteractuar,
+}
+
+option LosNuestrosCarros.EsperaTecla
+{
+    type = integer, min = 150, max = 1500, default = 350,
+    page = LosNuestrosCarros, translation = LosNuestrosCarros_EsperaTecla,
+}
+
+option LosNuestrosCarros.FrenoTierra
+{
+    type = integer, min = 0, max = 70, default = 30,
+    page = LosNuestrosCarros, translation = LosNuestrosCarros_FrenoTierra,
+}
+
+option LosNuestrosCarros.RuidoAndar
+{
+    type = integer, min = 0, max = 30, default = 3,
+    page = LosNuestrosCarros, translation = LosNuestrosCarros_RuidoAndar,
+}
+
+option LosNuestrosCarros.RuidoCorrer
+{
+    type = integer, min = 0, max = 80, default = 20,
+    page = LosNuestrosCarros, translation = LosNuestrosCarros_RuidoCorrer,
+}
+
+option LosNuestrosCarros.SonidoRuedas
+{
+    type = boolean, default = true,
+    page = LosNuestrosCarros, translation = LosNuestrosCarros_SonidoRuedas,
+}

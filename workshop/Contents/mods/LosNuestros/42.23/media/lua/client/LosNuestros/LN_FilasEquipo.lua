@@ -11,7 +11,7 @@ local Filas = {}
 LN.UI.FilasEquipo = Filas
 
 local GRUPOS = {
-    { id = "hace", celdas = { "seguir", "esperar", "asignar", "buscarlista", "mision" } },
+    { id = "hace", celdas = { "seguir", "esperar", "asignar", "buscarlista", "mision", "carro" } },
     { id = "primero", celdas = { "focoordenar", "focolimpiar", "focococinar", "fococultivar", "focolena", "focotapiar", "focogenerador", "focotaller", "focotrampas", "fococurar", "focovigilar" } },
     { id = "zombis", celdas = { "conductapasiva", "conductadefender", "conductalibre" } },
 }

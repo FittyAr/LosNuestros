@@ -150,6 +150,8 @@
     "Sandbox_LosNuestros_AvisarAgotado_tooltip": "Avisa una vez cuando alguien cercano tiene tanto sueño que sus golpes apenas hacen daño.",
     "Sandbox_LosNuestros_LlevarRemolque": "Llevarse lo que esté enganchado",
     "Sandbox_LosNuestros_LlevarRemolque_tooltip": "Al irse en un vehículo que remolca otro, el de atrás desaparece y vuelve a aparecer a su lado cuando llegan.",
+    "Sandbox_LosNuestros_CarroAlSalir": "Tomar un carro al salir",
+    "Sandbox_LosNuestros_CarroAlSalir_tooltip": "Quien sale de la base a pie a buscar cosas se lleva el carro libre que tenga más cerca y lo deja al volver.",
     "Sandbox_LosNuestros_VolverEnCoche": "Volver a la base en vehículo",
     "Sandbox_LosNuestros_VolverEnCoche_tooltip": "Al mandarlos a la base desde lejos, usan un vehículo cercano que tengan permitido. Si no hay, van a pie.",
     "Sandbox_LosNuestros_UsarSinMarcar": "Usar vehículos sin marcar",

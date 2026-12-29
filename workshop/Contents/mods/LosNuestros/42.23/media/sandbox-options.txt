@@ -415,6 +415,12 @@ option LosNuestros.LlevarRemolque
     page = LosNuestros, translation = LosNuestros_LlevarRemolque,
 }
 
+option LosNuestros.CarroAlSalir
+{
+    type = boolean, default = false,
+    page = LosNuestros, translation = LosNuestros_CarroAlSalir,
+}
+
 option LosNuestros.UsarSinMarcar
 {
     type = boolean, default = false,

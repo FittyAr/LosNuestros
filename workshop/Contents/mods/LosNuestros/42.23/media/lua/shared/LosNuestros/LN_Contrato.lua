@@ -60,6 +60,10 @@ LN.CONTRATO = {
         "vehicles", "inView", "Drive.takeWheel", "Drive.go", "Drive.isDriver", "Drive.endNow", "Convoy.rideFor", "Cars.capture", "Cars.makeCar", "Cars.spotNear",
         "Ages.mayDrive", "Drive.driverOf", "Auto.hasBase", "Auto.baseAnchor", "Auto.isNearBase",
     },
+    carros = {
+        "Scavenge.bags", "Scavenge.haulLoad", "Scavenge.haulItems", "Scavenge.haulWeight", "Scavenge.standingSquare", "Bodies.equip", "Movers.claimed",
+        "Storage.typeOf", "Behaviours.of", "Behaviours.add", "Brain.calm", "Brain.standUp", "Looks.putAway", "Orders.of", "Auto.isNearBase", "Auto.hasBase", "idOf",
+    },
     aparcar = { "Cars.makeCar", "Cars.standsOn", "Roads.isStreet", "inView" },
     salir = { "Bodies.despawn", "Records.moved", "inView" },
     piezas = { "Cars.capture", "Cars.makeCar", "Items.save" },

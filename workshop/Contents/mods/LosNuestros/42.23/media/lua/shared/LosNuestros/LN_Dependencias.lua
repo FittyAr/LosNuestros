@@ -9,13 +9,15 @@ LN.Dependencias = Dep
 
 Dep.JUEGO_PROBADO = "42.23"
 
--- global: variable Lua con la versión real, cuando el mod.info no la refleja.
+-- taller vacio: viene en este mismo articulo. global: variable Lua con la versión real, cuando el mod.info no la refleja.
 Dep.LISTA = {
     { id = "NeatUI_Framework", taller = "3508537032", nombre = "NeatUI Framework", minimo = "1.0.12", probado = "1.0.12", obligatorio = true },
     { id = "LastOnesStanding1993", taller = "3830310103", nombre = "Last Ones Standing", minimo = "1.5", probado = "1.5", obligatorio = true,
       global = { "LastOnesStanding", "VERSION" } },
     { id = "LastOnesStandingEnhancedAddon", taller = "3861069662", nombre = "Last Ones Standing: Enhanced", minimo = "1.13.0", probado = "1.13.0", obligatorio = true,
       global = { "LastOnesStanding", "Auto", "VERSION" } },
+    { id = "UnifiedCarts", taller = "3841311674", nombre = "Unified Carts", minimo = "0.87.1", probado = "0.87.1", obligatorio = true },
+    { id = "LosNuestrosCarros", taller = "", nombre = "Los Nuestros: carros", minimo = "1.0.0", probado = "1.0.0", obligatorio = true },
     { id = "KnoxDominion", taller = "3861883568", nombre = "Knox Dominion", minimo = "3.8", probado = "3.8", obligatorio = false },
     { id = "RiotAftermath", taller = "3861471562", nombre = "Aftermath", minimo = "1.33.0", probado = "1.33.0", obligatorio = false },
 }

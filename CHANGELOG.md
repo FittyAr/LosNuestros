@@ -2,6 +2,21 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.8.0 (2026-12-28)
+
+Carros de carga, carretillas y carritos de compras. Probado con simulaciones; falta comprobarlo dentro del juego.
+
+- **Mod nuevo en el mismo artículo: «Los Nuestros: carros»** (1.0.0). Los carros son de Unified Carts, de Ixidron, que ahora
+  hace falta. Este mod añade:
+  - Mantener la tecla de interactuar (E) junto a un carro lo toma y lo lleva delante; mantenerla otra vez lo deja.
+  - En tierra o pasto frena más.
+  - Andando apenas se oye. Corriendo atrae a los zombis, y más cuanto más cargado va.
+  - Todo se ajusta en las opciones de sandbox. Funciona también sin Los Nuestros.
+- **Los supervivientes también los usan**: «Lleva un carro» les asigna el libre más cercano. Guardan en él lo que encuentran,
+  lo vacían en el almacén, lo sueltan para pelear y vuelven por él.
+- Ajuste «Tomar un carro al salir», desactivado al principio: quien sale de la base a pie se lleva uno.
+- Los que ordenan la base no guardan los carros en los armarios.
+
 ## 1.7.0 (2026-12-28)
 
 Viajes en vehículo y limpieza. Probado con simulaciones; falta comprobarlo dentro del juego.

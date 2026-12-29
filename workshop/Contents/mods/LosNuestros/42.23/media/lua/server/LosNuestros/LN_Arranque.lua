@@ -8,6 +8,7 @@ require "LosNuestros/LN_Vigilancia"
 require "LosNuestros/LN_PuenteAvanzado"
 require "LosNuestros/LN_Luz"
 require "LosNuestros/LN_Guardia"
+require "LosNuestros/LN_Carros"
 
 local revision = nil
 
@@ -173,12 +174,14 @@ local function ponerEnMarcha()
     LN.intentar("Guardias", LN.Guardia.empezar)
     LN.intentar("Misiones", LN.Misiones.empezar)
     LN.intentar("Suciedad", LN.Puente.vigilarSuciedad)
+    LN.intentar("Carros", LN.Carros.empezar)
     if enMarcha then return end
     enMarcha = true
     Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)
     if listaBase() then Events.EveryTenMinutes.Add(function() LN.cada("Reservas", LN.Base.repasar, getSpecificPlayer(0)) end) end
     Events.EveryTenMinutes.Add(function() LN.cada("Agotados", LN.Vigilancia.avisarAgotados, getSpecificPlayer(0)) end)
     Events.OnTick.Add(function() LN.cada("Treguas", LN.Tregua.paso, getSpecificPlayer(0), getTimestampMs()) end)
+    if LN.Puente.hayCarros() then Events.EveryTenMinutes.Add(function() LN.cada("Carros", LN.Carros.repasar) end) end
     if LN.Puente.tiene("refugio") then Events.OnTick.Add(function() LN.cada("Refugio", LN.Refugio.vigilar) end) end
     if LN.Puente.tiene("microondas") then
         Events.OnTick.Add(function()

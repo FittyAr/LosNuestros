@@ -16,12 +16,17 @@ MOD_ID = "LosNuestros"
 MOD = ITEM / "Contents/mods" / MOD_ID / "42.23"
 LUA = MOD / "media/lua"
 TR = LUA / "shared/Translate"
+# El mod de carros va en el mismo artículo y funciona también sin el principal.
+CARROS_ID = "LosNuestrosCarros"
+CARROS = ITEM / "Contents/mods" / CARROS_ID / "42.23"
+MODS = {MOD_ID: MOD, CARROS_ID: CARROS}
 GAME = "108600"
 # EN es el idioma de reserva del juego. Hasta que haya traducciones, lleva el español:
 # mejor eso que mostrar claves.
 COPIAS = ("EN",)
-# Mods opcionales con contrato propio: tabla global -> (id, nombre corto que le dan en su código).
-OPCIONALES = {"FactionWar": ("KnoxDominion", "FW"), "RiotAftermath": ("RiotAftermath", "RA")}
+# Mods con contrato propio: tabla global -> (id, nombre corto que le dan en su código).
+OPCIONALES = {"FactionWar": ("KnoxDominion", "FW"), "RiotAftermath": ("RiotAftermath", "RA"),
+              "UnifiedCarts": ("UnifiedCarts", "UC")}
 
 
 def steam_libraries():
@@ -56,9 +61,9 @@ def user_dir():
 
 
 def dependencias():
-    """Lee LN_Dependencias.lua: {id: taller, minimo, obligatorio}."""
+    """Lee LN_Dependencias.lua: {id: taller, minimo, obligatorio}. Sin taller: viene en el mismo artículo."""
     texto = (LUA / "shared/LosNuestros/LN_Dependencias.lua").read_text(encoding="utf-8")
-    fila = r'\{ id = "([^"]+)", taller = "(\d+)", nombre = "([^"]+)", minimo = "([^"]+)", probado = "([^"]+)", obligatorio = (true|false)'
+    fila = r'\{ id = "([^"]+)", taller = "(\d*)", nombre = "([^"]+)", minimo = "([^"]+)", probado = "([^"]+)", obligatorio = (true|false)'
     return {m[1]: dict(taller=m[2], nombre=m[3], minimo=m[4], probado=m[5], obligatorio=m[6] == "true") for m in re.finditer(fila, texto)}
 
 
@@ -73,6 +78,8 @@ def carpeta_mod(taller, mod_id):
 def rutas_contrato():
     texto = (LUA / "shared/LosNuestros/LN_Contrato.lua").read_text(encoding="utf-8")
     cuerpo = texto[texto.index("LN.CONTRATO"):]
+    carros = (CARROS / "media/lua/shared/LosNuestrosCarros/LNC_Nucleo.lua").read_text(encoding="utf-8")
+    cuerpo += re.search(r"LNC\.CONTRATO = \{.*?\n\}", carros, re.S)[0]
     return sorted(set(re.findall(r'"([A-Za-z.]+)"', cuerpo)))
 
 
@@ -100,16 +107,20 @@ def definida(ruta, codigo):
 
 
 def cmd_build():
-    for origen in sorted((TR / "ES").glob("*.json")):
-        for lang in COPIAS:
-            (TR / lang).mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(origen, TR / lang / origen.name)
+    for mod in MODS.values():
+        tr = mod / "media/lua/shared/Translate"
+        for origen in sorted((tr / "ES").glob("*.json")):
+            for lang in COPIAS:
+                (tr / lang).mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(origen, tr / lang / origen.name)
     print("Textos copiados a", ", ".join(COPIAS))
 
 
 def cmd_contrato():
     codigo, instalados = [], set()
     for mod_id, d in dependencias().items():
+        if not d["taller"]:
+            continue
         carpeta = carpeta_mod(d["taller"], mod_id)
         if not carpeta:
             print(f"[{'!!' if d['obligatorio'] else '--'}] {d['nombre']}: no instalado")
@@ -145,7 +156,8 @@ def cmd_install():
     contenido = destino / "Contents"
     if contenido.exists():
         # Solo se reemplaza lo que instaló esta herramienta.
-        if not (contenido / "mods" / MOD_ID).is_dir() or len(list((contenido / "mods").iterdir())) != 1:
+        dentro = {p.name for p in (contenido / "mods").iterdir()} if (contenido / "mods").is_dir() else set()
+        if MOD_ID not in dentro or not dentro <= set(MODS):
             sys.exit(f"{contenido} contiene otra cosa; no la toco")
         shutil.rmtree(contenido)
     destino.mkdir(parents=True, exist_ok=True)

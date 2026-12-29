@@ -62,7 +62,8 @@ function getGameTime() return { getWorldAgeHours = function() return J.hora or 1
 function getCell() return { getZombieList = function() return J.lista(J.zombis or {}) end, getGridSquare = function(_, x, y) return math.abs(x) <= 70 and J.casilla(x, y) or nil end } end
 function isHelicopterActive() return J.helicoptero == true end
 --- J.tapadas(x, y): si está bajo techo; J.muertos["x,y"]: cuerpos en esa casilla.
-function J.casilla(x, y) return { getX = function() return x end, getY = function() return y end, getZ = function() return 0 end, isFree = function() return true end, isOutside = function() return not (J.tapadas and J.tapadas(x, y)) end, getDeadBodys = function() return J.lista((J.muertos or {})[x .. "," .. y] or {}) end, getObjects = function() return J.lista((LastOnesStanding.objetos or {})[x .. "," .. y] or {}) end } end
+function J.casilla(x, y) return { getX = function() return x end, getY = function() return y end, getZ = function() return 0 end, isFree = function() return true end, isOutside = function() return not (J.tapadas and J.tapadas(x, y)) end, getDeadBodys = function() return J.lista((J.muertos or {})[x .. "," .. y] or {}) end, getObjects = function() return J.lista((LastOnesStanding.objetos or {})[x .. "," .. y] or {}) end,
+    getWorldObjects = function() return J.lista(J.objetosEn and J.objetosEn(x, y) or {}) end, hasNaturalFloor = function() return J.tierra == true end, getBuilding = function() return J.edificio and J.edificio(x) or nil end } end
 --- Un vehículo aparcado. Se conduce "solo": la prueba dice cuándo llega o se pierde de vista.
 function J.coche(id, x, datos)
     datos = datos or {}
@@ -217,6 +218,7 @@ function J.persona(id, nombre, x, datos)
             isCut = function() return false end, scratched = function() return false end, isDeepWounded = function() return false end,
         } }) end } end,
     }
+    if J.conManos then J.conManos(LastOnesStanding.Bodies.byId[id]) end
     return rec
 end
 
@@ -236,8 +238,9 @@ function J.ajeno(id, nombre, x, clave, rec)
 end
 
 function J.mods()
-    J.activos = { "NeatUI_Framework", "LastOnesStanding1993", "LastOnesStandingEnhancedAddon" }
-    J.versiones = { NeatUI_Framework = "1.0.12", LastOnesStanding1993 = "1.0", LastOnesStandingEnhancedAddon = "1.13.0" }
+    J.activos = { "NeatUI_Framework", "LastOnesStanding1993", "LastOnesStandingEnhancedAddon", "UnifiedCarts", "LosNuestrosCarros" }
+    J.suelo = {}
+    J.versiones = { NeatUI_Framework = "1.0.12", LastOnesStanding1993 = "1.0", LastOnesStandingEnhancedAddon = "1.13.0", UnifiedCarts = "0.87.1", LosNuestrosCarros = "1.0.0" }
     local L = { VERSION = "1.5", fichas = {}, armas = {}, grupo = {}, radios = {}, grupos = {}, prioridades = {}, oyen = {}, rendidos = {}, escuadras = { "Alpha", "Base" }, base = true, almacen = true }
     LastOnesStanding = L
     L.T = function(s) return s .. " [t]" end
@@ -313,6 +316,8 @@ function J.mods()
     L.Storage.clearCar = function(v) L.marcados[v:getId()] = nil end
     L.eachSquare = function(_, f) if L.cocinas then f({ getObjects = function() return J.lista(L.cocinas) end, getX = function() return 5 end, getY = function() return 6 end, getZ = function() return 0 end }) end end
     L.Looks, L.Sleep = { torch = function() end }, { wants = function(npc) return npc.sueno == true end }
+    L.Looks.putAway = function(npc, _, w) npc.mano, npc.guardada = nil, w end
+    L.Movers = { claimed = function() return false end }
     L.Tidy = { kitKind = function(it) return it.kit end }
     L.Storage.needs = function() return nil end
     L.Storage.resupplyPicks = function() return {} end
@@ -351,7 +356,7 @@ function J.mods()
     L.deseos = { "want" }
     L.groupWants = function() return L.deseos end
     L.Scavenge = {
-        standingSquare = function(_, sq) return sq end,
+        standingSquare = function(_, sq) return sq end, bags = function() return {} end,
         SEARCH_AGAIN_HOURS = 168,
         haulKind = function(it) return it.clase end, focusHaul = function(it) if it.clase == "dryfood" then return "food", 1 end end,
         pick = function(_, c, _, haul)
@@ -396,7 +401,8 @@ function J.mods()
     L.Bodies.equip = function(npc, w) anota("empuna", npc.id, w) npc.arma = w end
     ISTimedActionQueue = { clear = function() end, add = function(a) anota(a.que, a.a) end }
     LOSStomp = { new = function(_, _, z) return { que = "pisa", a = z } end }
-    L.Behaviours = { of = function(capa) return capa == "danger" and lista or {} end, add = function(b) L.propia = b end }
+    L.propias = {}
+    L.Behaviours = { of = function(capa) return capa == "danger" and lista or {} end, add = function(b) if b.name == "lnCarro" then L.propias.carro = b else L.propia = b end end }
     --- Una vuelta del cerebro de id viendo a ve. Devuelve lo que hizo.
     function J.pensar(id, ve, extra)
         J.hizo = {}

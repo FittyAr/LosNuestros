@@ -108,7 +108,7 @@ def main():
         SHEET.write_text(SHEET.read_text(encoding="utf-8").replace("version=1\n", f"version=1\nid={r.item}\n", 1), encoding="utf-8")
         print("Creado", r.item)
 
-    text = f"{d['description']}\n\nWorkshop ID: {d['id']}\nMod ID: {L.MOD_ID}"
+    text = f"{d['description']}\n\nWorkshop ID: {d['id']}\n" + "\n".join(f"Mod ID: {m}" for m in L.MODS)
     arr = (C.c_char_p * len(tags))(*[t.encode() for t in tags])
     h = steam.call("StartItemUpdate", (C.c_uint32, APP), (C.c_uint64, int(d["id"])))
     H = (C.c_uint64, h)
@@ -124,7 +124,7 @@ def main():
     if r.result != 1:
         sys.exit(f"Steam no aceptó el envío (EResult {r.result})")
     for m in L.dependencias().values():  # EResult 29: ya estaba enlazado
-        if m["obligatorio"]:
+        if m["obligatorio"] and m["taller"]:
             k = steam.wait(steam.call("AddDependency", (C.c_uint64, int(d["id"])), (C.c_uint64, int(m["taller"]))), Linked)
             print("Elemento requerido", m["taller"], "OK" if k.result in (1, 29) else f"EResult {k.result}")
     if r.legal:

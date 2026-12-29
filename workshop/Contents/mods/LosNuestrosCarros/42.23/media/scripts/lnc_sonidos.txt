@@ -1,0 +1,19 @@
+module Base
+{
+    sound LNC_Rodar
+    {
+        category = Player,
+        is3D = true,
+        clip { file = media/sound/lnc_rodar_1.ogg, distanceMin = 1, distanceMax = 9, volume = 0.35, }
+        clip { file = media/sound/lnc_rodar_2.ogg, distanceMin = 1, distanceMax = 9, volume = 0.35, }
+        clip { file = media/sound/lnc_rodar_3.ogg, distanceMin = 1, distanceMax = 9, volume = 0.35, }
+    }
+    sound LNC_Traquetear
+    {
+        category = Player,
+        is3D = true,
+        clip { file = media/sound/lnc_traquetear_1.ogg, distanceMin = 2, distanceMax = 30, volume = 0.8, }
+        clip { file = media/sound/lnc_traquetear_2.ogg, distanceMin = 2, distanceMax = 30, volume = 0.8, }
+        clip { file = media/sound/lnc_traquetear_3.ogg, distanceMin = 2, distanceMax = 30, volume = 0.8, }
+    }
+}

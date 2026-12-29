@@ -32,6 +32,7 @@ Catalogo.ORDENES = {
     { id = "patrullar", seccion = "mover", via = "orden", kind = "patrol" },
     { id = "volver", seccion = "mover", via = "base", kind = "chores", parte = "base" },
     { id = "descansar", seccion = "mover", via = "descanso", parte = "descanso" },
+    { id = "carro", seccion = "mover", via = "carro", parte = "carros" },
 
     -- Qué hacen ante los zombis quienes te acompañan (ver LN_Conductas).
     { id = "conductapasiva", seccion = "conducta", via = "conducta", kind = "pasiva", parte = "conducta" },

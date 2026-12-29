@@ -89,6 +89,17 @@ def main():
     cara = dibujar(ruta, g["account_group"], 56, VERDE)
     icono.paste(cara, (4, 4), cara)
     icono.save(ln.MOD / "icon.png", optimize=True)
+    # El mod de carros: mismo estilo, con su carro.
+    p = Image.new("RGB", (512, 512), FONDO)
+    carro = dibujar(ruta, g["cart"], 250, VERDE)
+    p.paste(carro, (131, 60), carro)
+    texto(p, 318, "LOS NUESTROS", 50, (235, 236, 230))
+    texto(p, 388, "Carros", 44, VERDE)
+    p.save(ln.CARROS / "poster.png", optimize=True)
+    icono = Image.new("RGB", (64, 64), FONDO)
+    carro = dibujar(ruta, g["cart"], 52, VERDE)
+    icono.paste(carro, (6, 6), carro)
+    icono.save(ln.CARROS / "icon.png", optimize=True)
     print(f"{len(iconos)} iconos, póster e icono generados")
 
 

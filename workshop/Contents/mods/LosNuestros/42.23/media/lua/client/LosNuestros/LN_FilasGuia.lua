@@ -27,6 +27,7 @@ local TEMAS = {
     { id = "peligro", icono = "horda", frases = 4 },
     { id = "misiones", icono = "mision", frases = 4 },
     { id = "coche", icono = "coche", frases = 12 },
+    { id = "carros", icono = "carro", frases = 6 },
     { id = "knox", icono = "region", frases = 2 },
     { id = "problemas", icono = "aviso", frases = 4 },
 }

@@ -146,11 +146,49 @@ for i, tipo, resto in filas:
     for k in claves:
         pide(k in textos, f"falta el texto {k}")
 
+# El mod de carros, que va en el mismo artículo
+C = L.CARROS
+info_c = dict(l.split("=", 1) for l in lee(C / "mod.info").splitlines() if "=" in l)
+nucleo_c = lee(C / "media/lua/shared/LosNuestrosCarros/LNC_Nucleo.lua")
+pide(info_c["id"] == L.CARROS_ID and info_c["require"] == "\\UnifiedCarts", "carros: id o require incorrectos")
+pide(f'LNC.VERSION = "{info_c["modversion"]}"' in nucleo_c, "LNC.VERSION no coincide con su mod.info")
+pide(deps[L.CARROS_ID]["probado"] == info_c["modversion"], "LN_Dependencias.lua: la versión probada de los carros no es la suya")
+pide(any((C.parent / "common").iterdir()), "carros: common/ vacía")
+for f in (info_c["poster"], info_c["icon"]):
+    pide((C / f).is_file(), f"carros: falta {f}")
+textos_c = {}
+for f in (C / "media/lua/shared/Translate/ES").glob("*.json"):
+    textos_c.update(json.loads(lee(f), object_pairs_hook=sin_repetir))
+    for lang in L.COPIAS:
+        copia = f.parent.parent / lang / f.name
+        pide(copia.is_file() and copia.read_bytes() == f.read_bytes(), f"carros: {lang}/{f.name} no está al día: ejecuta tools/ln.py build")
+for k, v in textos_c.items():
+    pide(v.strip() and not REGIONAL.search(v), f"texto por revisar: {k} = {v!r}")
+decl_c = {m[1]: m[2] for m in re.finditer(r"option LosNuestrosCarros\.(\w+)\s*\{(.*?)\}", lee(C / "media/sandbox-options.txt"), re.S)}
+defecto_c = dict(re.findall(r"(\w+) = (\w+)", re.search(r"local DEFECTO = \{(.*?)\}", nucleo_c)[1]))
+pide({k: re.search(r"default = (\w+)", d)[1] for k, d in decl_c.items()} == defecto_c, "carros: sandbox-options.txt y LNC.DEFECTO no declaran lo mismo")
+for i in decl_c:
+    for k in (f"Sandbox_LosNuestrosCarros_{i}", f"Sandbox_LosNuestrosCarros_{i}_tooltip"):
+        pide(k in textos_c, f"falta el texto {k}")
+lua_c = {f: lee(f) for f in sorted((C / "media/lua").rglob("*.lua"))}
+sonidos = dict(re.findall(r"sound (\w+)\s*\{(.*?)\n    \}", lee(C / "media/scripts/lnc_sonidos.txt"), re.S))
+for f, s in lua_c.items():
+    codigo = sin_comentarios(s)
+    pide(codigo.isascii(), f"{f.name}: carácter no ASCII fuera de un comentario")
+    for n in re.findall(r'"(LNC_\w+)"', codigo):
+        pide(n in sonidos, f"{f.name}: sonido {n} sin declarar")
+for n, cuerpo in sonidos.items():
+    for r in re.findall(r"file = ([^,]+),", cuerpo):
+        pide((C / r.strip()).is_file(), f"sonido {n}: falta {r}")
+# Solo su puente habla con los carros
+for f, s in lua.items():
+    pide(f.name == "LN_PuenteCarros.lua" or not re.search(r"\bLNC\b|UnifiedCarts\.", sin_comentarios(s)), f"{f.name}: solo LN_PuenteCarros.lua puede tocar los carros")
+
 # Lua
 motor = shutil.which("lua5.1") or shutil.which("luajit")
 pide(motor, "falta lua5.1")
 if motor:
-    for f in lua:
+    for f in [*lua, *lua_c]:
         r = subprocess.run([motor, "-e", f"assert(loadfile([[{f}]]))"], capture_output=True, text=True)
         pide(r.returncode == 0, r.stderr.strip())
     with tempfile.TemporaryDirectory() as tmp:

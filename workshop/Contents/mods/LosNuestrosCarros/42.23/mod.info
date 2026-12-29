@@ -1,0 +1,12 @@
+name=Los Nuestros: carros
+id=LosNuestrosCarros
+description=Mantén la tecla de interactuar (E) junto a un carro, un carrito de compras o una carretilla para llevarlo delante de ti, y mantenla otra vez para dejarlo. Frena en la tierra y en el pasto. Andando apenas se oye; corriendo atrae a los zombis. <LINE> <LINE> Los carros son de Unified Carts, de Ixidron. Funciona solo o con Los Nuestros, que enseña a los supervivientes a usarlos.
+author=FittyAr
+modversion=1.0.0
+versionMin=42.23
+category=features
+poster=poster.png
+icon=icon.png
+url=https://github.com/FittyAr/LosNuestros
+require=\UnifiedCarts
+loadModAfter=\UnifiedCarts

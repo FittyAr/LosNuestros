@@ -178,3 +178,13 @@ Solo en una partida creada con su comienzo.
 2. Los primeros pasos se marcan solos al cumplirlos: compañero, radio, base, almacén y alguien asignado.
 3. Cambia la tecla del panel en Opciones de mods: la guía debe nombrar la nueva.
 4. En «Búsqueda», añade una katana: su cantidad debe verse en rojo o ámbar, con la explicación al pie.
+
+## Carros (1.8.0)
+
+1. Activa Unified Carts y «Los Nuestros: carros». En `console.txt` debe salir `[LNC] INFO  Los Nuestros: carros 1.0.0`.
+2. Junto a un carro, mantén E: lo llevas delante. Un toque corto de E sigue abriendo puertas. Mantén E otra vez: lo dejas.
+3. Pasa del asfalto al pasto: vas más despacio. Anda y corre cerca de zombis: solo corriendo deben girarse.
+4. Con alguien siguiéndote y un carro a menos de 25 casillas, pulsa el icono del carro en su fila. Va por él y te sigue.
+5. Que registre un edificio: lo que recoge acaba en el carro. En la base, lo guarda en el almacén y deja el carro.
+6. Con el carro en las manos, acércale un zombi: lo suelta, pelea y vuelve por él.
+7. Aléjate hasta perderlo de vista y vuelve: el carro y su contenido siguen ahí, una sola vez.
