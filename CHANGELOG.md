@@ -2,6 +2,10 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.8.2 (2026-12-29)
+
+- Corregido: un error de Enhanced 1.13.0 cuando alguien iba a coser, que impedía arreglar la ropa rota.
+
 ## 1.8.1 (2026-12-29)
 
 - Corregido: un error continuo cuando alguien de la base cocinaba en una cocina o un microondas. Cada vez estropeaba además

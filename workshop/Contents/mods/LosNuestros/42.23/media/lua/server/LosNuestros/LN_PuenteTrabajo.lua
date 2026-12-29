@@ -218,6 +218,26 @@ function Puente.arreglarComercio()
     end
 end
 
+--- Enhanced 1.13.0 usa dos funciones suyas antes de definirlas, al coser y al mirar si un sastre puede arreglar
+-- algo; ahí las busca entre las globales y falla. Se ponen solo si no existen: donde Enhanced tiene la suya, usa esa.
+function Puente.completarEnhanced()
+    -- Quién lleva algo roto lo vuelve a mirar LOS, que no hace nada si no hay nadie.
+    if hasHoleNearBase == nil then hasHoleNearBase = function() return true end end
+    if baseHasItem == nil then
+        baseHasItem = function(vale)
+            local L = los()
+            for _, e in ipairs(L.Storage.containers() or {}) do
+                if e.c and e.c:getFirstEvalRecurse(vale) then return true end
+            end
+            for _, id in ipairs(Puente.miembros()) do
+                local npc = L.Bodies.byId[id]
+                if npc and not npc:isDead() and npc:getInventory():getFirstEvalRecurse(vale) then return true end
+            end
+            return false
+        end
+    end
+end
+
 -- En qué se centra cada uno ------------------------------------------------------------------
 
 --- Categorías de Enhanced que van primero para esta persona: { food = true }.

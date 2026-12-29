@@ -199,6 +199,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.7.0 | Viajes por tramos, aparcamientos, cerraduras y basura de Aftermath |
 | 1.8.0 | Carros de carga para ti y para ellos (mod aparte sobre Unified Carts) |
 | 1.8.1 | Corrige el error de la cocina que hacía fallar a otros mods |
+| 1.8.2 | Rodea un error de Enhanced al coser |
 | 1.9.0 | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

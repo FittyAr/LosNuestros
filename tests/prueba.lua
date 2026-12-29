@@ -763,6 +763,21 @@ prueba("comercio: lo reservado siempre lleva un motivo", function()
     L.reservados = nil
 end)
 
+prueba("costura: lo que Enhanced usa antes de definirlo", function()
+    hasHoleNearBase, baseHasItem = nil, nil
+    LN.Puente.completarEnhanced()
+    igual(hasHoleNearBase(0), true)
+    local cajas, aguja = L.Storage.containers, {}
+    local function caja(x) return { getFirstEvalRecurse = function(_, f) return x and f(x) and x or nil end } end
+    local function es(x) return x == aguja end
+    L.Storage.containers = function() return { { c = caja({}) } } end igual(baseHasItem(es), false)
+    L.Storage.containers = function() return { { c = caja({}) }, { c = caja(aguja) } } end igual(baseHasItem(es), true)
+    L.Storage.containers = cajas
+    local suya = function() return "suya" end
+    hasHoleNearBase = suya LN.Puente.completarEnhanced() igual(hasHoleNearBase, suya, "no pisa la que haya")
+    hasHoleNearBase, baseHasItem = nil, nil
+end)
+
 prueba("base: microondas", function()
     base() LN.Comunidad.repasar()
     local horno, dentro, puesto = nil, {}, {}
