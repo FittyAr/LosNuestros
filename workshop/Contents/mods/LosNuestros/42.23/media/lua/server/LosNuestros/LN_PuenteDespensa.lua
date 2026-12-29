@@ -104,6 +104,8 @@ function Puente.comidaHecha(jugador)
         local o, c, sq = los().Storage.targetFor("usefirst", jugador:getX(), jugador:getY())
         t.lugar = o and lugar({ c = c, sq = sq }, jugador, 0) or nil
     end
+    local mesa = Puente.tiene("mesa") and Puente.servidos(jugador)
+    if mesa then t.total, t.lugar = t.total + mesa.total, mesa.lugar end
     t.pronto, t.podrida = resumen(f.comida.pronto), resumen(f.comida.podrida)
     return t
 end

@@ -1,11 +1,13 @@
--- Clic derecho en el suelo o en un contenedor: guardias, aparcamientos, puntos de quema, refugio y dónde se deja la comida
--- hecha, sin pasar por el panel.
+-- Clic derecho en el suelo o en un contenedor: guardias, aparcamientos, puntos de quema, refugio y dónde se sirve y se
+-- guarda la comida hecha, sin pasar por el panel.
 
 require "LosNuestros/LN_Canal"
 require "LosNuestros/LN_FilasComunidad"
 
 local Menu = {}
 LN.UI.MenuSuelo = Menu
+
+local LUGARES = { "servir", "quema", "refugio", "guardia", "aparcar" }
 
 local function decir(texto) HaloTextHelper.addGoodText(getSpecificPlayer(0), texto) end
 
@@ -45,14 +47,11 @@ function Menu.llenar(jugador, menu, objetos, prueba)
     for _, c in ipairs(que.despensas) do
         sub:addOption(LN.T(c.si and "Despensa_Quitar" or "Despensa_Poner", c.nombre), { x = x, y = y, z = z, n = c.n, c = c.c, si = not c.si }, despensa)
     end
-    if que.quema then sub:addOption(LN.T("Lugar_Quitar_quema"), { cual = "quema", n = que.quema }, quitar)
-    else sub:addOption(LN.T("Lugar_Poner_quema"), { cual = "quema", x = x, y = y, z = z }, elegir) end
-    if que.refugio then sub:addOption(LN.T("Lugar_Quitar_refugio"), { cual = "refugio" }, quitar)
-    else sub:addOption(LN.T("Lugar_Poner_refugio"), { cual = "refugio", x = x, y = y, z = z }, elegir) end
-    if que.guardia then sub:addOption(LN.T("Lugar_Quitar_guardia"), { cual = "guardia", n = que.guardia }, quitar)
-    else sub:addOption(LN.T("Lugar_Poner_guardia"), { cual = "guardia", x = x, y = y, z = z }, elegir) end
-    if que.aparcar then sub:addOption(LN.T("Lugar_Quitar_aparcar"), { cual = "aparcar", n = que.aparcar }, quitar)
-    else sub:addOption(LN.T("Lugar_Poner_aparcar"), { cual = "aparcar", x = x, y = y, z = z }, elegir) end
+    for _, cual in ipairs(LUGARES) do
+        local n = que[cual]
+        if n then sub:addOption(LN.T("Lugar_Quitar_" .. cual), { cual = cual, n = n ~= true and n or nil }, quitar)
+        elseif cual ~= "servir" or que.mesa then sub:addOption(LN.T("Lugar_Poner_" .. cual), { cual = cual, x = x, y = y, z = z }, elegir) end
+    end
 end
 
 Events.OnFillWorldObjectContextMenu.Add(function(...) LN.intentar("Menu del suelo", Menu.llenar, ...) end)

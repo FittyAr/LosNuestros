@@ -40,7 +40,7 @@ local PENDIENTE = { alarma = true, contigo = true, otra = true }
 local SECCION = {}
 
 -- Lo que falta: icono de cada línea. Las que tienen solución la aplican con un clic; el resto dice qué hacer.
-local FALTA = { agua = "agua", camas = "sincama", camaslibres = "cama", sitio = "almacen", cubo = "basura", cubolleno = "basura", fuera = "ordenar" }
+local FALTA = { agua = "agua", camas = "sincama", camaslibres = "cama", sitio = "almacen", cubo = "basura", cubolleno = "basura", fuera = "ordenar", cura = "catmedicina", curapedida = "catmedicina", compost = "podrida" }
 
 local function pedirYDecir(pedido, d, h)
     local r = LN.Canal.pedir(pedido, d)
@@ -53,8 +53,8 @@ function SECCION.falta(t, datos, _, h)
     for _, x in ipairs(o.faltas) do
         t[#t + 1] = {
             dibujar = Comun.detalle, parte = 0.68, icono = FALTA[x.id], color = x.nivel == "mal" and C.mal or C.regular, nombre = LN.T("Falta_" .. x.id, x.dato or ""),
-            boton = LN.T(x.puede and "Falta_" .. x.id .. "_boton" or "Falta_Como"), ayuda = LN.T("Falta_" .. x.id .. "_ayuda"),
-            pulsar = function() pedirYDecir("resolver", { id = x.id }, h) end,
+            boton = LN.T((x.puede or x.id == "curapedida") and "Falta_" .. x.id .. "_boton" or "Falta_Como"), ayuda = LN.T("Falta_" .. x.id .. "_ayuda", x.quienes or ""),
+            pulsar = x.id == "curapedida" and function() h.irA("busqueda") end or function() pedirYDecir("resolver", { id = x.id, cual = x.cual }, h) end,
         }
     end
     if #o.faltas == 0 then t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T(o.mirado and "Falta_Nada" or "Falta_SinMirar") } end
@@ -149,6 +149,9 @@ local LUGARES = {
         return l.luz == false and LN.T("Lugar_Guardia_Oscuro", quien) or LN.T("Lugar_Guardia_Cubierto", quien, aDistancia(l)), l.luz == false
     end },
     { id = "aparcar", icono = "aparcar", detalle = function(l) return aDistancia(l), false end },
+    { id = "servir", icono = "servir", detalle = function(l)
+        return l.quitada and Comunidad.motivo("sinMesa") or LN.T("Lugar_Platos", tostring(l.platos), aDistancia(l)), l.quitada
+    end },
     { id = "quema", icono = "quema", detalle = function(l)
         return l.fallo and Comunidad.motivo("quema" .. l.fallo) or LN.T("Lugar_Cuerpos", tostring(l.cuerpos), aDistancia(l)), l.fallo ~= nil
     end },

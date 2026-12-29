@@ -31,6 +31,7 @@ end
 
 local fallos, hechas = 0, 0
 local function prueba(nombre, fn)
+    if arg[5] then return end -- Al dibujar una captura no se repiten las pruebas.
     hechas = hechas + 1
     local ok, e = pcall(fn)
     if not ok then fallos = fallos + 1 J.imprimir("FALLA  " .. nombre .. ": " .. tostring(e)) end
@@ -52,6 +53,7 @@ else
 end
 
 dofile(aqui .. "/almacen.lua")(J)
+dofile(aqui .. "/mesa.lua")(J)
 local L = J.mods()
 dofile(aqui .. "/carros.lua")(J)
 for _, m in ipairs({ "Nucleo", "Rodar", "Tecla" }) do require("LosNuestrosCarros/LNC_" .. m) end
@@ -843,6 +845,61 @@ prueba("cocina: nada se queda olvidado ni sin encontrar", function()
     fueraBase()
 end)
 
+prueba("mesa: se sirve, comen de ella y se recoge", function()
+    base() L.Storage.inBase = function() return true end LN.Puente.vigilarMesa(LN.Lugares.servir)
+    local nevera = J.bolsa("fridge") L.sitios = { { c = nevera, sq = J.casilla(3, 0) } }
+    local npc, br = L.Bodies.byId[2], { cookJob = { stage = "serve", stoveSquare = J.casilla(5, 5) } } L.Brain.state[2] = br
+    npc:getInventory().hasRoomFor = function() return true end
+    J.tapadas = function() return true end
+    -- La mesa del cuarto antes que la mesada, aunque esté más lejos; con algo encima o un fregadero, no.
+    J.muebles = { ["6,5"] = { { alto = 34, tipo = "counter" } }, ["8,5"] = { { alto = 30, tabla = true } }, ["5,6"] = { { alto = 30, tabla = true }, { encima = true, alto = 10 } }, ["4,5"] = { { alto = 34, tipo = "counter", agua = true } } }
+    local function sirve() br.cookJob.lnMesa = nil L.Cook.step(2, npc, br) return br.cookJob.lnMesa and br.cookJob.stand:getX() or nil end
+    igual(sirve(), 8) J.cuarto = function(x) return x < 7 and "cocina" or "sala" end igual(sirve(), 6, "la mesada del cuarto antes que otro cuarto")
+    J.muebles["6,5"] = nil igual(sirve(), 8) L.falla = nil
+    LN.Config.fijar("ServirEnMesa", false) igual(sirve(), nil) LN.Config.fijar("ServirEnMesa", true)
+    -- Un lugar tuyo manda.
+    J.muebles["15,5"] = { { alto = 30, tabla = true } } igual(LN.Canal.pedir("lugar", { cual = "servir", x = 11, y = 5, z = 0 }).motivo, "sinMesa") igual(LN.Canal.pedir("lugar", { cual = "servir", x = 14, y = 5, z = 0 }).ok, true, "la de al lado")
+    igual(LN.Canal.pedir("lugar", { cual = "servir", x = 15, y = 5, z = 0 }).motivo, "mesaPuesta") local que = LN.Canal.pedir("menulugar", { x = 15, y = 5, z = 0 }) igual(que.servir, 1) igual(que.mesa, true) igual(LN.Canal.pedir("menulugar", { x = 11, y = 5, z = 0 }).mesa, false)
+    igual(sirve(), 15)
+    local guiso, pan = J.plato("Base.Guiso", { cocido = true }), J.plato("Base.Pan", { cocido = true })
+    for _, it in ipairs({ guiso, pan }) do igual(br.cookJob.dest:hasRoomFor(npc, it), true) br.cookJob.dest:AddItem(it) end
+    igual(guiso.z, 30 / 96) igual(guiso:getModData().LOS_Placed, "15,5,0", "nadie lo ordena") igual(br.cookJob.dest:contains(guiso), true) br.cookJob = nil
+    J.reloj = J.reloj + 5000 local c = LN.Canal.pedir("base") igual(c.comida.total, 2) igual(c.comida.lugar.x, 15) igual(c.comida.lugar.nombre, "la mesa") igual(c.lugares.servir[1].platos, 2)
+    -- Quien tiene hambre va a la mesa antes que a la nevera.
+    local function come() J.reloj = J.reloj + 11000 J.llamadas = {} return L.Objectives.resupply(2, npc, br, L.fichas[2], "companion", nil, J.reloj, L.Brain.ctx) end
+    igual(come(), false) igual(#llamadas("abastece"), 1, "sin hambre, como siempre") npc.hambriento = true igual(come(), true) igual(llamadas("va")[1][2], 15) igual(come(), true) igual(npc:getInventory():contains(guiso), true) igual(guiso:getModData().LOS_Placed, nil) igual(#J.enSuelo["15,5"], 1)
+    igual(come(), false, "ya lleva comida") npc:getInventory():Remove(guiso) L.falla = true igual(come(), false) L.falla = nil igual(come(), false, "un rato sin insistir") npc.hambriento = nil
+    -- Lo que sobra, a la nevera; lo podrido, al compostador.
+    local k, montones = L.propias.carga, J.bolsa("composter") L.fichas[2].order = { kind = "chores" }
+    local function recoge() J.reloj = J.reloj + 21000 local x = { id = 2, npc = npc, br = br, rec = L.fichas[2], role = "companion", now = J.reloj } local n = 0 while k.wants(x) and n < 9 do k.run(x) n = n + 1 end return n end
+    igual(recoge(), 0, "aun es pronto") J.hora = J.hora + 7 assert(recoge() > 0) igual(nevera:contains(pan), true) igual(#J.enSuelo["15,5"], 0) igual(br.lnCarga, nil)
+    local malo = J.plato("Base.Guiso", { podrido = true }) br.cookJob = { stage = "serve", stoveSquare = J.casilla(5, 5) } sirve() br.cookJob.dest:AddItem(malo) br.cookJob = nil L.montones = { { c = montones, x = 9 } } recoge() igual(montones:contains(malo), true)
+    igual(LN.Puente.paraCompost(malo), true) LN.Config.fijar("UsarPodrida", false) igual(LN.Puente.paraCompost(malo), false) LN.Config.fijar("UsarPodrida", true)
+    for _ = 1, 6 do montones:AddItem(J.plato("Worm", {})) end recoge() igual(#nevera.t, 7, "las lombrices se guardan") igual(#montones.t, 1)
+    -- Si no llega, no se pierde nada.
+    br.lnCargaEn = nil for _ = 1, 6 do montones:AddItem(J.plato("Worm", {})) end J.reloj = J.reloj + 21000 local x = { id = 2, npc = npc, br = br, rec = L.fichas[2], role = "companion", now = J.reloj } k.wants(x) k.run(x) k.run(x) L.falla = true k.run(x) igual(br.lnCarga, nil) igual(npc:getInventory().t[1]:getModData().LOS_Haul, true) L.falla = nil
+    igual(LN.Canal.pedir("quitarlugar", { cual = "servir", n = 1 }), true) J.tapadas = nil fueraBase()
+end)
+
+prueba("pedidos: solo lo que falta y por su nombre", function()
+    base() LN.Pedidos.empezar() L.pide[1] = { water = true, medical = true, ammo = true, weapon = true }
+    local npc, br = L.Bodies.byId[1], {} L.Brain.state[1] = br
+    local function pide() J.llamadas = {} J.reloj = J.reloj + 20000 L.Mind.step(1, npc, br, L.fichas[1], "companion", nil, J.reloj) local t = {} for _, l in ipairs(llamadas("pide")) do t[#t + 1] = l[3] end return table.concat(t, " ") end
+    igual(pide(), "water ammo weapon", "medicina, a secas, no") L.Storage.resupplySource = function(_, q) return q.rounds and {} or nil end igual(pide(), "water weapon", "balas hay en la base")
+    igual(L.Trade.shortOf(npc).medical, true, "al comerciar cuenta como siempre") LN.Config.fijar("PedirConcreto", false) igual(pide(), "water medical ammo weapon") LN.Config.fijar("PedirConcreto", true)
+    -- Cada herida, con su cura; lo que lleva o hay en la base no se pide.
+    npc.getBodyDamage = function() return { getBodyParts = function() return J.lista({ J.herida({ profunda = true, infectada = true }), J.herida({ rota = true, vendada = true }) }) end } end
+    npc.getMoodles = function() return { getMoodleLevel = function() return 0 end } end
+    for _, id in ipairs({ 2, 4 }) do L.Bodies.byId[id].getBodyDamage, L.Bodies.byId[id].getMoodles = function() return { getBodyParts = function() return J.lista({}) end } end, npc.getMoodles end
+    local caja = J.bolsa("crate") L.Storage.containers = function() return { { c = caja, sq = J.casilla(3, 0) } } end L.kits[1] = { canSplint = true }
+    local function dice() J.llamadas = {} J.reloj = J.reloj + 5000 LN.Pedidos.repasar(J.jugador) return llamadas("dice")[1] and llamadas("dice")[1][3] end
+    igual(dice(), "Necesito aguja de sutura, desinfectante, antibióticos y en la base no queda.") igual(dice(), nil, "no lo repite")
+    caja:AddItem(J.objeto("Base.Bandage")) caja:AddItem({ getFullType = function() return "Base.AlcoholWipes" end }) J.hora = J.hora + 7 igual(dice(), "Necesito aguja de sutura, antibióticos y en la base no queda.")
+    local f = LN.Canal.pedir("base").orden.faltas igual(f[1].id, "cura") igual(f[1].cual, "aguja") igual(f[1].dato, "aguja de sutura") igual(f[1].quienes, "Ana Perez")
+    J.objetos["Base.SutureNeedle"] = { "medical", "FirstAid", "Aguja" } igual(LN.Canal.pedir("resolver", { id = "cura", cual = "aguja" }).ok, true) igual(LN.Busqueda.lista()[1].clave, "t:Base.SutureNeedle") igual(LN.Canal.pedir("base").orden.faltas[1].id, "curapedida") J.objetos["Base.SutureNeedle"] = nil
+    LN.Pedidos.empezar() igual(#LN.Pedidos.ver(), 0) fueraBase()
+end)
+
 prueba("despensa: donde esta cada cosa", function()
     base() L.objetos = nil
     local nevera, caja, hielo, bolsa = J.bolsa("fridge"), J.bolsa("crate"), J.bolsa("freezer"), J.bolsa("bag")
@@ -1513,8 +1570,8 @@ prueba("coste con doce personas", function()
     end
     local function pide(nombre, maximo, d) limite(nombre, maximo, function() LN.Canal.pedir(nombre, d) end) end
     limite("iconos, en cada fotograma", 120, LN.Marcas.dibujar) limite("conducta, en cada pensamiento", 3, function() LN.Conducta.activa(1, { orden = "follow", distancia = 3 }) end)
-    pide("estados", 170) pide("resumen", 45) pide("ajustes", 55) pide("panel", 445, { ids = todos, secciones = panel.abiertas })
-    pide("equipo", 400, { celdas = LN.UI.FilasEquipo.CELDAS }) pide("misiones", 25, { ids = todos }) pide("base", 60) pide("busqueda", 10)
+    pide("estados", 175) pide("resumen", 45) pide("ajustes", 55) pide("panel", 445, { ids = todos, secciones = panel.abiertas })
+    pide("equipo", 400, { celdas = LN.UI.FilasEquipo.CELDAS }) pide("misiones", 25, { ids = todos }) pide("base", 65) pide("busqueda", 10)
 end)
 
 prueba("solo se evaluan las secciones abiertas", function()
@@ -1720,7 +1777,7 @@ prueba("panel: pagina de la base", function()
     clic(filaCon(p.listaOrdenes, "Terminar la alarma de la base")) igual(L.datos.losAutoRally, nil)
     L.fichas[2].order = { kind = "follow" } p:actualizar() clic(filaCon(p.listaOrdenes, "Beto Perez")) igual(L.fichas[2].order.kind, "chores", "con un clic se pone a trabajar")
     f = filaCon(p.listaOrdenes, "Si llega una horda") clic(f, f.width - 10) igual(LN.Config.valor("PlanHorda"), 2)
-    p.cerradas.lugarguardia, p.cerradas.lugaraparcar = true, true p:actualizar() clic(filaCon(p.listaOrdenes, "Añadir donde estoy")) igual(#LN.Lugares.quema(), 1) J.llamadas = {} clic(filaCon(p.listaOrdenes, "Punto 1"), 60) igual(#LN.Lugares.quema(), 1, "la fila lo senala") igual(#llamadas("halo"), 1) f = filaCon(p.listaOrdenes, "Punto 1") clic(f, f.width - 10) igual(#LN.Lugares.quema(), 0)
+    p.cerradas.lugarguardia, p.cerradas.lugaraparcar, p.cerradas.lugarservir = true, true, true p:actualizar() clic(filaCon(p.listaOrdenes, "Añadir donde estoy")) igual(#LN.Lugares.quema(), 1) J.llamadas = {} clic(filaCon(p.listaOrdenes, "Punto 1"), 60) igual(#LN.Lugares.quema(), 1, "la fila lo senala") igual(#llamadas("halo"), 1) f = filaCon(p.listaOrdenes, "Punto 1") clic(f, f.width - 10) igual(#LN.Lugares.quema(), 0)
     clic(filaCon(p.listaOrdenes, "Puntos de quema")) igual(p.cerradas.lugarquema, true) clic(filaCon(p.listaOrdenes, "Puntos de quema"))
     clic(filaCon(p.listaOrdenes, "Todos a cubierto")) igual(LN.Refugio.activo(), true) p:irA("equipo") clic(filaCon(p.tabla, "Pasó el peligro")) igual(LN.Refugio.activo(), false) p:irA("base")
     local n = #p.listaOrdenes.dataSource clic(filaCon(p.listaOrdenes, "Reservas mínimas")) assert(#p.listaOrdenes.dataSource < n)
@@ -1819,7 +1876,7 @@ if fallos > 0 then for _, l in ipairs(J.registro) do if string.find(l, "ERROR", 
 -- Escena para tools/captura.py: escribe cada trazo del panel en una línea.
 if arg[5] then
     local f = assert(io.open(arg[5], "w"))
-    grupo()
+    grupo() J.emitir("OnGameStart") J.emitir("OnTick") grupo()
     L.fichas[1].order.kind = "cook" L.Brain.state[2] = { state = "medic", asleep = true } L.almacen = false
     L.fichas[3].health = { overall = 40, stats = { HUNGER = 0.6, THIRST = 0.8 } }
     LN.Comunidad.repasar()
@@ -1889,7 +1946,19 @@ if arg[5] then
         J.deposito(L, { ropa, nevera2, caja }) L.Storage.typeLabel = function(k) return ({ ammo = "Munición", clothing = "Ropa y armadura" })[k] or k end
         L.camas, SandboxVars.WaterShutModifier = { { key = "a", sleeps = 1, ids = { 1 } } }, 9
         L.Auto.isNearBase = function() return true end LN.Almacen.empezar() LN.Almacen.repasar(J.jugador)
-        p:irA("base") if arg[7] then p.cerradas = { trabajo = true, peligro = true } p:actualizar() end
+        if arg[7] == "comida" then
+            J.muebles["44,62"], L.camas = { { alto = 30, tabla = true } }, {} for i = 1, 4 do L.camas[i] = { key = "c" .. i, sleeps = 1, ids = { i } } end
+            LN.Lugares.servir()[1] = { x = 44, y = 62, z = 0 } LN.Estado.datos().despensa.mesas["44,62,0"] = { x = 44, y = 62, z = 0 }
+            for _ = 1, 3 do local it = J.plato("Base.Guiso", { cocido = true }) it:getModData().lnServido = J.hora J.casilla(44, 62):AddWorldInventoryItem(it, 0, 0, 0) end
+            local heridas = { J.herida({ profunda = true }), J.herida({ infectada = true }) }
+            for id, n in pairs(L.Bodies.byId) do
+                n.getBodyDamage = function() return { getBodyParts = function() return J.lista(id < 3 and heridas or {}) end } end
+                n.getMoodles = function() return { getMoodleLevel = function() return 0 end } end
+            end
+            J.objetos["Base.SutureNeedle"] = { "medical", "FirstAid", "Aguja" }
+            LN.Pedidos.repasar(J.jugador) LN.Pedidos.buscar("aguja") LN.Almacen.repasar(J.jugador)
+        end
+        p:irA("base") if arg[7] then p.cerradas = { trabajo = true, peligro = true, lugarguardia = true, falta = arg[7] == "lugares" } p:actualizar() end
     end
     if arg[6] == "ayuda" then p.temas = { panel = true, conducta = true } p:irA("ayuda") end
     if arg[6] == "misiones" then
@@ -1928,6 +1997,7 @@ if arg[5] then
     J.mx, J.my = p.x + p.width * 0.7, p.y + (p.filasY and p.filasY + 10 or 190)
     J.pintar(p) J.pintar(p)
     f:close()
+    for _, l in ipairs(J.registro) do if string.find(l, "ERROR", 1, true) then J.imprimir(l) end end
 end
 
 J.imprimir(string.format("%d pruebas de Lua, %d fallos", hechas, fallos))

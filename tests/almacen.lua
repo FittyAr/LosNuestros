@@ -40,7 +40,7 @@ function J.deposito(L, muebles, principales)
     St.mains = function() return lista(principal) end
     St.placeFor = function(tipo, _, _, _, salta)
         for _, clave in ipairs({ tipo, St.PARENT[tipo] or tipo, "anything" }) do
-            for _, e in ipairs(St.markedNearest()) do if e.mark.types[clave] and not salta(e.c) then return e.obj, e.c, e.sq end end
+            for _, e in ipairs(St.markedNearest()) do if e.mark.types[clave] and not (salta and salta(e.c)) then return e.obj, e.c, e.sq end end
         end
     end
     L.eachSquare = function(_, f) for _, o in ipairs(muebles) do

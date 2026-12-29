@@ -8,6 +8,8 @@ require "LosNuestros/LN_PuenteCamas"
 require "LosNuestros/LN_PuenteDespensa"
 require "LosNuestros/LN_PuenteRefugio"
 require "LosNuestros/LN_PuenteRoles"
+require "LosNuestros/LN_PuenteMesa"
+require "LosNuestros/LN_Pedidos"
 
 local Almacen = {}
 LN.Almacen = Almacen
@@ -106,13 +108,15 @@ end
 
 -- Repaso ---------------------------------------------------------------------------------------------------
 
-local function mirar(cuantos)
+local function mirar(cuantos, jugador)
     basura()
     local f = LN.Puente.revisarAlmacen()
     local dados = f and darSitio(f, cuantos) or 0
     if f and f.cubos > 0 and f.cubosLlenos == f.cubos and valor("BasuraSola") then avisar("cubolleno", LN.T("Almacen_CuboLleno")) end
     foto = f or {}
     foto.libres = camas()
+    local comida = LN.Puente.comidaHecha(jugador)
+    foto.podrida = comida and comida.podrida and comida.podrida.total or 0
     if dados > 0 then LN.Puente.ordenarYa() end
     return dados
 end
@@ -124,14 +128,14 @@ function Almacen.repasar(jugador)
     local somos = #LN.Puente.miembros()
     if hora() < proxima and somos == gente then return end
     proxima, gente = hora() + CADA, somos
-    mirar(POR_VEZ)
+    mirar(POR_VEZ, jugador)
 end
 
 --- A petición: da sitio a todo lo que pueda y hace que ordenen ya. Devuelve si pudo y el texto que lo explica.
 function Almacen.reordenar(jugador)
     if not LN.Puente.tiene("almacen") or not LN.Puente.hayBase() then return false, LN.T("Motivo_sinBase") end
     if not LN.Puente.enBase(jugador, CERCA) then return false, LN.T("Almacen_Lejos") end
-    local dados = mirar(DE_GOLPE)
+    local dados = mirar(DE_GOLPE, jugador)
     LN.Puente.ordenarYa()
     local trabajan = 0
     for _, id in ipairs(LN.Puente.miembros()) do if LN.Puente.trabajaEnBase(id) then trabajan = trabajan + 1 end end
@@ -142,22 +146,30 @@ end
 
 -- Lo que falta -------------------------------------------------------------------------------------------------
 
---- De lo más urgente a lo menos: { { id, nivel, dato, puede } }. puede: hay un botón que lo resuelve o lleva a donde se resuelve.
+--- De lo más urgente a lo menos: { { id, nivel, dato, puede, cual, quienes } }. puede: hay un botón que lo resuelve o lleva a donde se resuelve.
 function Almacen.faltas()
     local t, f = {}, foto or {}
     local function pon(id, nivel, dato, puede) t[#t + 1] = { id = id, nivel = nivel, dato = dato and tostring(dato) or nil, puede = puede == true } end
     local agua = Almacen.agua()
     if agua and agua.estado == "pronto" then pon("agua", "mal", agua.dias) end
+    for _, c in ipairs(LN.Pedidos.ver()) do
+        t[#t + 1] = { id = c.enLista and "curapedida" or "cura", cual = c.id, nivel = "mal", dato = LN.T("Cura_" .. c.id), quienes = c.quienes, puede = not c.enLista }
+    end
     local sin = #LN.Puente.sinCama()
     if sin > 0 then pon((f.libres or 0) > 0 and "camaslibres" or "camas", "mal", sin, (f.libres or 0) > 0) end
     if f.sinSitio and #f.sinSitio > 0 then pon("sitio", "mal", table.concat(f.sinSitio, ", ")) end
     if f.cubos == 0 then pon("cubo", "regular", f.basura) elseif f.cubos and f.cubosLlenos == f.cubos then pon("cubolleno", "regular") end
+    if (f.podrida or 0) > 0 and valor("UsarPodrida") and LN.Puente.hayCompost() == false then pon("compost", "regular", f.podrida) end
     if (f.fuera or 0) > 0 then pon("fuera", "regular", f.fuera, true) end
     return t
 end
 
 --- Resuelve una línea de la lista. Devuelve si pudo y el texto.
-function Almacen.resolver(id, jugador)
+function Almacen.resolver(id, jugador, cual)
+    if id == "cura" then
+        local si = LN.Pedidos.buscar(cual)
+        return si, LN.T(si and "Falta_cura_hecho" or "Falta_cura_no")
+    end
     if id == "fuera" then return Almacen.reordenar(jugador) end
     if id == "camaslibres" then
         if not LN.Puente.enBase(jugador, CERCA) then return false, LN.T("Almacen_Lejos") end

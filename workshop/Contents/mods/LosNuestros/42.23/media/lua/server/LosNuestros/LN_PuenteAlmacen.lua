@@ -329,7 +329,10 @@ function Puente.vigilarBotellas()
     los().Auto.lnBotellas = true
     local original = los().Auto.isTrashItem
     -- Si la llenaron después de contarla, ya no es basura.
-    los().Auto.isTrashItem = function(it) return original(it) or it ~= nil and sobran[it] == true and vacia(it) end
+    los().Auto.isTrashItem = function(it)
+        if original(it) then return not (instanceof(it, "Food") and Puente.paraCompost(it)) end
+        return it ~= nil and sobran[it] == true and vacia(it)
+    end
 end
 
 return Puente

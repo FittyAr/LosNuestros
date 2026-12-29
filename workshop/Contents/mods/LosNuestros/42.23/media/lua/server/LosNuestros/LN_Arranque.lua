@@ -93,7 +93,7 @@ C.atender("reordenar", function(_, jugador)
 end)
 C.atender("resolver", function(d, jugador)
     if not listaBase() or not jugador then return nil end
-    local ok, texto = LN.Almacen.resolver(d.id, jugador)
+    local ok, texto = LN.Almacen.resolver(d.id, jugador, d.cual)
     return { ok = ok, texto = texto }
 end)
 C.atender("quitarsitio", function(d) return listo() and LN.Almacen.deshacer(d.clave) end)
@@ -193,6 +193,8 @@ local function ponerEnMarcha()
     LN.intentar("Ventana de comercio", LN.Puente.arreglarComercio)
     LN.intentar("Costura", LN.Puente.completarEnhanced)
     LN.intentar("Comida hecha", LN.Puente.arreglarServir)
+    LN.intentar("Mesa", LN.Puente.vigilarMesa, LN.Lugares.servir)
+    LN.intentar("Pedidos", LN.Pedidos.empezar)
     LN.intentar("Luz", LN.Luz.empezar)
     LN.intentar("Guardias", LN.Guardia.empezar)
     LN.intentar("Misiones", LN.Misiones.empezar)
@@ -206,6 +208,7 @@ local function ponerEnMarcha()
     Events.EveryTenMinutes.Add(function() LN.cada("Agotados", LN.Vigilancia.avisarAgotados, getSpecificPlayer(0)) end)
     Events.OnTick.Add(function() LN.cada("Treguas", LN.Tregua.paso, getSpecificPlayer(0), getTimestampMs()) end)
     Events.EveryTenMinutes.Add(function() LN.cada("Almacen", LN.Almacen.repasar, getSpecificPlayer(0)) end)
+    if LN.Puente.tiene("pedidos") then Events.EveryTenMinutes.Add(function() LN.cada("Pedidos", LN.Pedidos.repasar, getSpecificPlayer(0)) end) end
     if LN.Puente.hayCarros() then Events.EveryTenMinutes.Add(function() LN.cada("Carros", LN.Carros.repasar) end) end
     if LN.Puente.tiene("refugio") then Events.OnTick.Add(function() LN.cada("Refugio", LN.Refugio.vigilar) end) end
     if LN.Puente.tiene("microondas") then

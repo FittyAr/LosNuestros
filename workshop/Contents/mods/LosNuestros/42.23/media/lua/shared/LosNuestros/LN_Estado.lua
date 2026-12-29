@@ -7,7 +7,7 @@ local Estado = {}
 LN.Estado = Estado
 
 local ETIQUETA = "LosNuestros"
-Estado.ESQUEMA = 13
+Estado.ESQUEMA = 14
 
 -- Paso N: lleva los datos del esquema N-1 al N.
 Estado.MIGRACIONES = {
@@ -49,6 +49,10 @@ Estado.MIGRACIONES = {
     [12] = function(d) d.almacen = d.almacen or { puestas = {}, cubos = {}, avisos = {} } end, -- ver LN_Almacen
     -- Las prioridades viven solo en la tabla de Enhanced: aquí queda qué rol se dio.
     [13] = function(d) for _, r in pairs(d.roles) do r.aplicadas = nil end end,
+    [14] = function(d)
+        d.lugares.servir = d.lugares.servir or {}  -- donde quiere el jugador que sirvan la comida
+        d.despensa.mesas = d.despensa.mesas or {}  -- ["x,y,z"] = casillas con comida servida
+    end,
 }
 
 function Estado.datos()

@@ -182,5 +182,13 @@
     "Sandbox_LosNuestros_AguaCorte_tooltip": "Qué se cuenta del día en que se corta el agua.",
     "Sandbox_LosNuestros_AguaCorte_option1": "Decir los días que quedan",
     "Sandbox_LosNuestros_AguaCorte_option2": "Solo avisar cuando falte poco",
-    "Sandbox_LosNuestros_AguaCorte_option3": "No decir nada"
+    "Sandbox_LosNuestros_AguaCorte_option3": "No decir nada",
+    "Sandbox_LosNuestros_ServirEnMesa": "Servir en la mesa",
+    "Sandbox_LosNuestros_ServirEnMesa_tooltip": "Dejan la comida hecha sobre una mesa y comen de ahí. Desactivado, la guardan en la nevera.",
+    "Sandbox_LosNuestros_ServidaHoras": "Horas con la mesa puesta",
+    "Sandbox_LosNuestros_ServidaHoras_tooltip": "Lo que nadie coma en ese tiempo vuelve a la nevera.",
+    "Sandbox_LosNuestros_UsarPodrida": "Aprovechar lo podrido",
+    "Sandbox_LosNuestros_UsarPodrida_tooltip": "Lo podrido va al compostador, si hay uno en la base, y guardan las lombrices que salen. Desactivado, va a la basura.",
+    "Sandbox_LosNuestros_PedirConcreto": "Pedir medicina por su nombre",
+    "Sandbox_LosNuestros_PedirConcreto_tooltip": "Dicen qué necesita cada herida, y solo si no hay en la base. Tampoco piden balas ni armas que la base ya tenga."
 }

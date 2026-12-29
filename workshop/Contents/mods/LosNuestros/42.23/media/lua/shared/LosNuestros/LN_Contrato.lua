@@ -39,6 +39,14 @@ LN.CONTRATO = {
     },
     basura = { "Auto.isTrashItem", "Auto.setTrashItemType", "Storage.markOf", "Storage.mark", "Storage.isPrivate", "Storage.base", "eachSquare", "Auto.hasBase" },
     camas = { "Beds.scan", "Beds.fill", "Beds.sleepers", "Beds.isSickBed", "Beds.bedOf", "Records.get", "Auto.hasBase" },
+    mesa = {
+        "Cook.step", "Objectives.resupply", "Objectives.walkTo", "Needs.isHungry", "Needs.readyFood", "Needs.foodProblem", "Needs.trivial", "Take.fromFloor",
+        "Behaviours.add", "Brain.standUp", "Scavenge.standingSquare", "Storage.inBase", "Storage.placeFor", "Storage.typeOf", "Compost.list", "Compost.placeFor",
+        "Compost.compostable", "Orders.of", "Auto.isNearBase",
+    },
+    pedidos = {
+        "Mind.step", "Trade.shortOf", "SelfCare.kit", "Storage.resupplySource", "sayRaw", "Auto.hasBase", "Auto.isNearBase",
+    },
     congelar = { "Storage.coldPlaces", "Storage.containers", "Cook.fetchSkip", "Cook.thawBatch", "Auto.getPriority", "Brain.calm", "Sleep.wants" },
     guardias = { "Sleep.wants", "Sleep.wake", "Auto.Jobs.release", "Auto.isNearBase", "Orders.of", "isDark" },
     zonas = { "lightAt", "isDark", "eachSquare", "Storage.base", "Auto.hasBase" },

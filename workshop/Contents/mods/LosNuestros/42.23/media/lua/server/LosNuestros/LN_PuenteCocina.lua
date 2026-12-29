@@ -156,12 +156,13 @@ local function lugarDe(sq) return sq:getX() .. "," .. sq:getY() .. "," .. sq:get
 local function congelador(c) return c:getType() == "freezer" end
 
 --- Dónde guardar algo de ese tipo, sin congelarlo si hay otro sitio. Devuelve objeto, contenedor y casilla.
-local function sitioPara(tipo, x, y)
+function Puente.sitioPara(tipo, x, y)
     local St = los().Storage
     local o, c, sq = St.placeFor(tipo, x, y, nil, congelador)
     if o then return o, c, sq end
     return St.placeFor(tipo, x, y)
 end
+local sitioPara = Puente.sitioPara
 
 -- Si alguien despierto y cerca cocina ahí. De paso lo apunta, por si lo deja.
 local function atendido(h)

@@ -87,10 +87,22 @@ option LosNuestros.LucesBase
     valueTranslation = LosNuestros_LucesBase,
 }
 
+option LosNuestros.UsarPodrida
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_UsarPodrida,
+}
+
 option LosNuestros.LimpiarSuciedad
 {
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_LimpiarSuciedad,
+}
+
+option LosNuestros.PedirConcreto
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_PedirConcreto,
 }
 
 option LosNuestros.RolAlTrabajo
@@ -365,6 +377,18 @@ option LosNuestros.Guardias
     type = enum, numValues = 3, default = 3,
     page = LosNuestros, translation = LosNuestros_Guardias,
     valueTranslation = LosNuestros_Guardias,
+}
+
+option LosNuestros.ServirEnMesa
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_ServirEnMesa,
+}
+
+option LosNuestros.ServidaHoras
+{
+    type = integer, min = 1, max = 24, default = 6,
+    page = LosNuestros, translation = LosNuestros_ServidaHoras,
 }
 
 option LosNuestros.CaducaDias

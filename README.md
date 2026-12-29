@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.10.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.11.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -81,8 +81,11 @@ luces.
   personas que digas. Con «Vuelve a la base», quien esté lejos va en uno cercano que tenga permitido.
 - **Cocina:** sirve una cocina con luz, una hoguera, una estufa, una chimenea o una barbacoa de carbón o de
   gas. Si solo hay un microondas, también, sin meter metal.
-- **Despensa:** con clic derecho en una nevera o un armario eliges dónde dejan la comida hecha. La página avisa de
-  lo que está por estropearse, y lo crudo que sobra lo llevan al congelador.
+- **Mesa:** sirven la comida en una mesa cercana a la cocina y comen de ahí; con clic derecho en una mesa eliges cuál.
+  Lo que sobra vuelve a la nevera.
+- **Despensa:** con clic derecho en una nevera o un armario eliges dónde guardan la comida hecha. La página avisa de
+  lo que está por estropearse, y lo crudo que sobra lo llevan al congelador. Lo podrido va al compostador.
+- **Medicina:** cada herido dice qué necesita, y solo si no lo hay en la base. Un clic lo añade a la lista de búsqueda.
 - **Guardias:** pon hasta seis puestos donde estés o con clic derecho en el suelo. Cada noche los cubre alguien
   descansado, con relevo. «Zonas a oscuras» señala dónde falta una lámpara.
 - **Cuerpos:** pon hasta cinco puntos de quema donde estés o con clic derecho en el suelo. Hacen falta

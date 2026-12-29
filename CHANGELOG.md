@@ -2,6 +2,21 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.11.0 (2026-12-29)
+
+La comida se sirve en la mesa, lo podrido se aprovecha y piden cada cosa por su nombre. Probado con simulaciones; falta comprobarlo dentro del juego.
+
+- **Comida servida**: dejan lo que cocinan sobre una mesa. Prefieren la que elijas, después una del mismo cuarto que la cocina, la
+  mesada y una mesa cercana de la base. Si no hay ninguna, usan la nevera como hasta ahora. Quien tiene hambre come de ahí.
+- **Dónde servir**: hasta tres mesas, con clic derecho en ellas o en «Base», «Lugares de la base». «Comida hecha» dice en qué mesa está.
+- **La mesa se recoge**: lo que nadie come en 6 horas vuelve a la nevera. Se cambia en «Ajustes».
+- **Comida podrida**: va al compostador si hay uno en la base, y guardan las lombrices para pescar. Lo que no sirve va a la basura. Si
+  no tienes compostador, «Qué falta en la base» dice cómo construirlo.
+- **Medicina por su nombre**: dicen si necesitan vendas, aguja de sutura, férula, pinzas, desinfectante, antibióticos o analgésicos,
+  y solo si no lo llevan ni lo hay en la base. Desde «Qué falta en la base» se añade a la lista de búsqueda con un clic.
+- **Balas y armas**: en la base ya no te piden lo que hay guardado en ella.
+- **Ajustes**: nuevo grupo «Comida» con todo lo de la cocina y la despensa.
+
 ## 1.10.0 (2026-12-29)
 
 Un solo sistema de prioridades y ventanas más cómodas. Probado con simulaciones; falta comprobarlo dentro del juego.

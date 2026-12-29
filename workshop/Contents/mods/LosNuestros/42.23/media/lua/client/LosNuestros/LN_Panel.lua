@@ -56,7 +56,7 @@ local PAGINAS = {
         local datos = LN.Canal.pedir("base")
         return datos and UI.FilasBase.crear(datos, r, p.cerradas, {
             ordenar = function(o, estado, ids) p:ordenar(o, estado, ids) end, actualizar = function() p:actualizar() end,
-            decir = function(texto, color) p:decir(texto, color) end, valores = p.valores,
+            decir = function(texto, color) p:decir(texto, color) end, valores = p.valores, irA = function(pagina) p:irA(pagina) end,
         }) or { { dibujar = UI.Filas.nota, nombre = LN.T("Motivo_noDisponible") } }
     end },
     { id = "misiones", icono = "mision", filas = function(p, r)

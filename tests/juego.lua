@@ -403,7 +403,7 @@ function J.mods()
     ISTimedActionQueue = { clear = function() end, add = function(a) anota(a.que, a.a) end }
     LOSStomp = { new = function(_, _, z) return { que = "pisa", a = z } end }
     L.propias = {}
-    L.Behaviours = { of = function(capa) return capa == "danger" and lista or {} end, add = function(b) if b.name == "lnCarro" then L.propias.carro = b else L.propia = b end end }
+    L.Behaviours = { of = function(capa) return capa == "danger" and lista or {} end, add = function(b) if b.name == "lnCarro" then L.propias.carro = b elseif b.name == "lnCarga" then L.propias.carga = b else L.propia = b end end }
     --- Una vuelta del cerebro de id viendo a ve. Devuelve lo que hizo.
     function J.pensar(id, ve, extra)
         J.hizo = {}
@@ -548,6 +548,7 @@ function J.mods()
         end
     end
     J.almacenes(L)
+    J.mesas(L)
     J.llamadas = {}
     return L
 end

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dibuja el panel en un PNG con datos de ejemplo, sin abrir el juego (requiere Pillow).
 
-  python3 tools/captura.py salida.png [equipo|ordenes|inventario|base|ajustes|rol|hostil|tregua|calma|radio|mios|pestana]
+  python3 tools/captura.py salida.png [equipo|ordenes|inventario|base [lugares|comida]|ajustes|rol|hostil|tregua|calma|radio|mios|pestana]
 
 Es una aproximación: sirve para revisar la composición, no la letra ni las texturas de NeatUI.
 """
@@ -20,7 +20,7 @@ def main():
     salida, pagina = sys.argv[1], sys.argv[2:4]
     with tempfile.TemporaryDirectory() as tmp:
         trazos = Path(tmp) / "trazos.tsv"
-        subprocess.run([sys.executable, str(ln.ROOT / "tests/run.py"), str(trazos), *pagina], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run([sys.executable, str(ln.ROOT / "tests/run.py"), str(trazos), *pagina], check=True)
         lineas = [l.split("\t") for l in trazos.read_text(encoding="utf-8").splitlines()]
     img = Image.new("RGBA", (W, H), (74, 82, 66, 255))
     recortes, limites = [(0, 0, W, H)], None

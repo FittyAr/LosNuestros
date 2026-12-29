@@ -49,5 +49,5 @@
 
     "horda": "skull_crossbones", "helicoptero": "helicopter", "refugio": "home_lock", "avanzado": "tune", "masopciones": "dots_horizontal", "almacen": "warehouse", "basura": "trash_can", "cama": "bed", "sincama": "bed_empty", "falta": "clipboard_alert",
 
-    "inventario": "bag_checked", "ficha": "card_account_details", "repartir": "auto_fix", "recolectar": "mushroom", "plegar": "arrow_collapse_up", "fijar": "pin", "quema": "fire"
+    "inventario": "bag_checked", "ficha": "card_account_details", "repartir": "auto_fix", "recolectar": "mushroom", "plegar": "arrow_collapse_up", "fijar": "pin", "quema": "fire", "servir": "silverware_fork_knife"
 }
