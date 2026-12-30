@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.15.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.16.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -76,6 +76,8 @@ luces.
 - **Qué falta en la base:** camas, sitio, cubo de basura o agua, con lo que hay que hacer en cada caso.
 - **Orden:** llevan cada cosa al contenedor de su categoría, que se elige en «Avanzado». Si una se llena, el mod le
   dedica uno vacío. «Reordenar la base» lo pone en marcha ya.
+- **Existencias mínimas:** elige objetos que no deben faltar, como 20 vendas o 50 clavos. Los fabrican con lo que hay en el
+  almacén y, si no pueden, los buscan en las salidas de la base.
 - **Basura y camas:** los cubos de la base se usan solos y las camas libres se reparten entre quienes no tienen.
   Quien vigila de noche comparte cama con quien duerme de noche, y las parejas duermen juntas. Las armas rotas y lo que pasa
   de un tope de prendas o armas iguales va al cubo. La ropa de tela se rasga antes, si faltan trapos.

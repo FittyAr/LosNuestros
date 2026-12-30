@@ -130,6 +130,7 @@ LN.CONTRATO = {
     suGrupo = { "Member.canAsk", "Member.ask" },
     marchar = { "Trespass.shoo", "Trespass.canShoo" },
     radioAjena = { "Hail.listening", "Hail.call", "Hail.ask", "Radio.playerRadio" },
+    fabricarsolo = { "Craft.recipes", "Craft.able", "Craft.look", "Craft.work", "Craft.start", "Brain.calm", "Records.get" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 

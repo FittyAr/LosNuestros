@@ -55,6 +55,7 @@ end
 dofile(aqui .. "/almacen.lua")(J)
 dofile(aqui .. "/mesa.lua")(J)
 dofile(aqui .. "/radio.lua")(J)
+J.comunidad = dofile(aqui .. "/comunidad.lua")(J)
 local L = J.mods()
 dofile(aqui .. "/carros.lua")(J)
 for _, m in ipairs({ "Nucleo", "Rodar", "Tecla" }) do require("LosNuestrosCarros/LNC_" .. m) end
@@ -2096,6 +2097,8 @@ prueba("multijugador", function()
     J.mp = true igual(LN.Puente.listo(), false) J.mp = nil
 end)
 
+J.comunidad.pruebas({ prueba = prueba, igual = igual, L = function() return L end, dar = dar, llamadas = llamadas, base = base, fueraBase = fueraBase, grupo = grupo })
+
 prueba("no faltan textos ni hubo errores ocultos", function()
     for clave in pairs(J.faltan) do error("falta el texto " .. clave) end
     for _, l in ipairs(J.registro) do
@@ -2230,6 +2233,10 @@ if arg[5] then
         p:actualizar()
     end
     if arg[6] == "ordenes" then p:irA("ordenes") end
+    J.comunidad.escena(p, arg[6], L, function(q, abiertas)
+        for _, s in ipairs({ "falta", "radio", "trabajo", "peligro", "lugares", "coches", "reservas", "existencias", "turnos", "avisos" }) do q.cerradas[s] = abiertas[s] == nil end
+        q:actualizar()
+    end)
     if arg[6] == "rol" then p:irA("ordenes") p.abiertas = { rol = true } p:actualizar() end
     if arg[6] == "hostil" or arg[6] == "tregua" or arg[6] == "calma" or arg[6] == "radio" or arg[6] == "mios" then
         encuentro()

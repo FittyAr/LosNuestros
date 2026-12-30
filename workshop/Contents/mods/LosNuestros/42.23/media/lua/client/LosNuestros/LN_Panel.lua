@@ -59,6 +59,12 @@ local PAGINAS = {
             decir = function(texto, color) p:decir(texto, color) end, valores = p.valores, irA = function(pagina) p:irA(pagina) end,
         }) or { { dibujar = UI.Filas.nota, nombre = LN.T("Motivo_noDisponible") } }
     end },
+    { id = "existencias", icono = "base", de = "base", buscador = true, filas = function(p)
+        local datos = LN.Canal.pedir("base")
+        return UI.FilasExistencias.elegir(datos and datos.existencias, p:textoBuscado(), {
+            volver = function() p:irA("base") end, actualizar = function() p:actualizar() end, decir = function(texto, color) p:decir(texto, color) end,
+        })
+    end },
     { id = "misiones", icono = "mision", filas = function(p, r)
         local datos = LN.Canal.pedir("misiones", { ids = p:idsElegidos() })
         return datos and UI.FilasMisiones.crear(datos, r, p:idsElegidos(), p.valores, {
@@ -209,6 +215,7 @@ function Panel:acomodar()
 end
 
 function Panel:irA(pagina)
+    if self.pagina.id ~= pagina and self:textoBuscado() ~= "" then self.buscador:setText("") end
     for _, q in ipairs(PAGINAS) do if q.id == pagina then self.pagina = q end end
     for _, b in ipairs(self.botones) do b.activo = b.pagina.id == (self.pagina.de or pagina) end
     self.tabla:setVisible(self.pagina.tabla == true)

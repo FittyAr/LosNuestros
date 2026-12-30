@@ -7,7 +7,7 @@ local Estado = {}
 LN.Estado = Estado
 
 local ETIQUETA = "LosNuestros"
-Estado.ESQUEMA = 16
+Estado.ESQUEMA = 17
 
 -- Paso N: lleva los datos del esquema N-1 al N.
 Estado.MIGRACIONES = {
@@ -59,6 +59,7 @@ Estado.MIGRACIONES = {
     end,
     -- No decían qué caja de una pila eran ni qué se les puso: no se puede saber si siguen siendo del mod.
     [16] = function(d) d.almacen.puestas = {} end,
+    [17] = function(d) d.existencias = d.existencias or { lista = {} } end, -- ver LN_Existencias
 }
 
 function Estado.datos()

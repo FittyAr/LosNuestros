@@ -8,6 +8,7 @@ require "LosNuestros/LN_PuenteCocina"
 require "LosNuestros/LN_Lugares"
 require "LosNuestros/LN_Refugio"
 require "LosNuestros/LN_Luz"
+require "LosNuestros/LN_Existencias"
 
 local Base = {}
 LN.Base = Base
@@ -62,16 +63,22 @@ end
 function Base.faltas()
     local d, viene, t = datos(), {}, {}
     if not d.existencias then return t end
+    local trae = {} -- Objetos concretos que ya vienen.
     for _, s in ipairs(LN.Salidas.abiertas()) do
         for _, p in ipairs(s.lista) do
             local c = LN.Categorias.de(p.clave)
-            if c then viene[c.id] = (viene[c.id] or 0) + (s.origen == "reserva" and p.cantidad or p.hechos) end
+            local n = s.origen == "reserva" and p.cantidad or p.hechos
+            if c then viene[c.id] = (viene[c.id] or 0) + n else trae[p.clave] = (trae[p.clave] or 0) + n end
         end
     end
     for _, c in ipairs(LN.Categorias.LISTA) do
         local minimo = d.reservas[c.id]
         local falta = minimo and minimo - (d.existencias[c.id] or 0) - (viene[c.id] or 0) or 0
         if falta > 0 then t[#t + 1] = { clave = c.clave, cantidad = math.min(falta, CADA_VEZ), parte = falta / minimo } end
+    end
+    for _, p in ipairs(LN.Existencias.faltan()) do
+        local falta = p.cantidad - (trae[p.clave] or 0)
+        if falta > 0 then t[#t + 1] = { clave = p.clave, cantidad = math.min(falta, CADA_VEZ), parte = p.parte } end
     end
     table.sort(t, function(a, b)
         if a.parte ~= b.parte then return a.parte > b.parte end
@@ -149,7 +156,7 @@ function Base.repasar(jugador)
     LN.info("Reservas: sale %s a por %s", tostring(id), table.concat(claves, ", "))
     if LN.Config.valor("AvisarSalidas") then
         local c = LN.Categorias.de(claves[1])
-        LN.Puente.anunciar(LN.T("Reserva_Sale", LN.Puente.nombre(id), LN.T("Categoria_" .. c.id)))
+        LN.Puente.anunciar(LN.T("Reserva_Sale", LN.Puente.nombre(id), c and LN.T("Categoria_" .. c.id) or LN.Puente.nombreObjeto(LN.Categorias.objetoDe(claves[1]))))
     end
 end
 
@@ -160,7 +167,7 @@ local function alCerrar(s)
     if not hay then return end
     for _, p in ipairs(s.lista) do
         local c = LN.Categorias.de(p.clave)
-        if c then hay[c.id] = (hay[c.id] or 0) + p.hechos end
+        if c then hay[c.id] = (hay[c.id] or 0) + p.hechos else LN.Existencias.sumar(LN.Categorias.objetoDe(p.clave), p.hechos) end
     end
 end
 
@@ -200,6 +207,7 @@ function Base.ver(jugador)
     t.lugares, t.refugio = LN.Lugares.ver(jugador), LN.Refugio.ver()
     for _, id in ipairs(LN.Puente.miembros()) do t.trabajo[#t.trabajo + 1] = { id = id, estado = LN.Puente.trabajo(id) } end
     t.orden = LN.Almacen and LN.Almacen.ver()
+    t.existencias = LN.Existencias.ver(jugador)
     local _, motivo = Base.elegir(jugador)
     t.motivo = motivo or "saldran"
     return t

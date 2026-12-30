@@ -8,6 +8,7 @@ require "LosNuestros/LN_FilasAjustes"
 require "LosNuestros/LN_FilasEquipo"
 require "LosNuestros/LN_MenuSuelo"
 require "LosNuestros/LN_FilasRadio"
+require "LosNuestros/LN_FilasExistencias"
 
 local C = LN.Tema.COLOR
 local Comun, Busqueda, Comunidad = LN.UI.Filas, LN.UI.FilasBusqueda, LN.UI.FilasComunidad
@@ -228,6 +229,7 @@ function SECCION.reservas(t, datos, _, h)
     for _, x in ipairs(datos.reservas) do t[#t + 1] = reserva(x, datos.contado, h.actualizar) end
 end
 
+function SECCION.existencias(t, datos, _, h) LN.UI.FilasExistencias.seccion(t, datos.existencias, h) end
 function SECCION.radio(t, datos, _, h) if datos.radio then LN.UI.FilasRadio.radio(t, datos.radio, h) end end
 function SECCION.avisos(t, datos) LN.UI.FilasRadio.avisos(t, datos.avisos) end
 
@@ -235,7 +237,8 @@ local ORDEN = {
     { id = "falta", icono = "falta", texto = "Falta_Titulo", base = true }, { id = "radio", icono = "radio", texto = "Radio_Titulo" },
     { id = "trabajo", icono = "integrantes", texto = "Trabajo_Titulo", base = true }, { id = "peligro", icono = "horda", texto = "Grupo_Peligro", base = true },
     { id = "lugares", icono = "zona", texto = "Lugar_Titulo", base = true }, { id = "coches", icono = "maletero", texto = "CocheBase_Titulo", base = true },
-    { id = "reservas", icono = "reserva", texto = "Reserva_Titulo" }, { id = "turnos", icono = "asignar", texto = "Seccion_asignacion" },
+    { id = "reservas", icono = "reserva", texto = "Reserva_Titulo" }, { id = "existencias", icono = "existencias", texto = "Existencia_Titulo", base = true },
+    { id = "turnos", icono = "asignar", texto = "Seccion_asignacion" },
     { id = "avisos", icono = "aviso", texto = "Avisos_Titulo" },
 }
 

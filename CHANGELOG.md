@@ -2,6 +2,17 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.16.0 (2026-12-29)
+
+La base mantiene sola lo que decidas que no debe faltar. Probado con simulaciones; falta comprobarlo dentro del juego.
+
+- **Existencias mínimas**, en la página Base: eliges objetos concretos («siempre 20 vendas, 50 clavos») y cada uno muestra cuántos hay, cuántos
+  quieres y qué se está haciendo para llegar.
+- **Lo fabrican si pueden**: alguien de la base que sepa la receta usa los materiales del almacén y después vuelve a su trabajo. Lo hace una
+  persona cada vez, y una receta que no aumenta lo que hay descansa un día.
+- **Si no, salen a buscarlo**: lo que no tiene receta, material o quien sepa hacerlo entra en las salidas automáticas de la base.
+- Dos ajustes nuevos en «Almacén»: fabricar lo que falte y buscar lo que no se pueda fabricar.
+
 ## 1.15.0 (2026-12-29)
 
 Menos trabajo inútil en la base y un medidor para saber qué frena el juego. Probado con simulaciones y, las marcas de las cajas, con el

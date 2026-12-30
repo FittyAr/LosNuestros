@@ -571,3 +571,15 @@ option LosNuestros.RegistroDetallado
     type = boolean, default = false,
     page = LosNuestros, translation = LosNuestros_RegistroDetallado,
 }
+
+option LosNuestros.Existencias
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_Existencias,
+}
+
+option LosNuestros.BuscarExistencias
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_BuscarExistencias,
+}

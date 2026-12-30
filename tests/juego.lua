@@ -150,7 +150,7 @@ end
 local guion = {
     getCraftRecipe = function(_, n) return n end,
     getVehicle = function() return { getExtents = function() return { x = function() return 2.2 end, z = function() return 5 end } end } end,
-    FindItem = function(_, tipo) return J.objetos[tipo] and { getActualWeight = function() return 1 end } end,
+    FindItem = function(_, tipo) return J.objetos[tipo] and { getActualWeight = function() return 1 end, getDisplayName = function() return J.objetos[tipo][3] end } end,
     getAllItems = function()
         local t = {}
         for tipo, o in pairs(J.objetos) do t[#t + 1] = {
@@ -553,7 +553,7 @@ function J.mods()
             r.losAutoPreRally, r.order = { order = r.order }, { kind = "guard", losAutoRally = true }
         end
     end
-    J.almacenes(L)
+    J.comunidad.mods(L) J.almacenes(L)
     J.mesas(L)
     J.radios(L)
     J.llamadas = {}
@@ -651,6 +651,7 @@ function NI_SquareButton:setActiveColor() end
 ISTextEntryBox = Base:derive("ISTextEntryBox")
 function ISTextEntryBox:new(s, ...) local o = Base.new(self, ...) o.escrito = s return o end
 function ISTextEntryBox:setPlaceholderText() end
+function ISTextEntryBox:setText(s) self.escrito = s end
 function ISTextEntryBox:setClearButton() end
 function ISTextEntryBox:getInternalText() assert(self.java) return self.escrito end
 function ISTextEntryBox:isFocused() return self.foco == true end

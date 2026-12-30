@@ -37,16 +37,16 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
-                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteAccesos, LN_PuenteMedidor,
+                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteAccesos, LN_PuenteMedidor, LN_PuenteFabricar,
                        LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteLuz, LN_PuenteGuardia, LN_PuenteAvanzado, LN_PuenteCarros, LN_PuenteInventario, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
                        LN_Busqueda (lista)   LN_Salidas (quién está fuera y qué lleva)   LN_Base (reservas)
                        LN_Refugio (horda y helicóptero)   LN_Lugares (quema, guardia, aparcamiento, mesas y refugio)   LN_Luz (la noche)   LN_Guardia (turnos)
                        LN_Misiones (zona, peligro y grupos)   LN_Viajes (coche de un viaje)   LN_Vehiculos (de quién es cada uno)   LN_Regresos (volver en coche)   LN_Carros (quién lleva uno)
-                       LN_Almacen (sitio, basura, camas, agua y qué falta en la base)   LN_Pedidos (qué cura le falta a cada herido)   LN_Radio (diagnóstico y emisora)   LN_Avisos (historial)   LN_Accesos (a qué no llegan y por qué)
+                       LN_Almacen (sitio, basura, camas, agua y qué falta en la base)   LN_Pedidos (qué cura le falta a cada herido)   LN_Radio (diagnóstico y emisora)   LN_Avisos (historial)   LN_Accesos (a qué no llegan y por qué)   LN_Existencias (mínimos por objeto)
   client/LosNuestros/  LN_Tema   LN_Componentes   LN_Panel (páginas)   LN_Filas (comunes)
-                       LN_FilasEquipo (tabla: primera página)   LN_FilasComunidad   LN_FilasBusqueda   LN_FilasBase   LN_FilasRadio   LN_FilasMisiones   LN_FilasInventario   LN_FilasAjustes
+                       LN_FilasEquipo (tabla: primera página)   LN_FilasComunidad   LN_FilasBusqueda   LN_FilasBase   LN_FilasExistencias   LN_FilasRadio   LN_FilasMisiones   LN_FilasInventario   LN_FilasAjustes
                        LN_FilasGuia (página Ayuda: temas y primeros pasos, como datos)
                        LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)   LN_MenuSuelo (clic derecho)
                        LN_VentanaTrato   LN_Pestana (riesgo, en un borde)   LN_Marcas (iconos sobre ellos)
@@ -76,6 +76,8 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   nuestra lista. Lo contado se marca en el `modData` del objeto (`lnSalida`), que LOS conserva.
 - **Base.** El trabajo diario es de LOS y Enhanced. `LN_Base` solo decide quién sale por las reservas; cada
   motivo para no salir tiene su texto `Reserva_`. El almacén solo se puede contar si está cargado.
+- **Existencias.** Fabrica LOS (`Craft.start`), que al terminar repone la orden anterior. `Craft.look` tiene un único resultado global, que
+  comparte su ventana: `Puente.puedeHacer` no lo toca si está a medias, y le pasa solo las recetas que interesan. Una persona cada vez.
 - **Trabajo.** Solo se trabaja con la orden `chores`; el rol y «Trabajo automático» no la dan por sí solos.
   La alarma de Enhanced guarda la orden anterior en `losAutoPreRally` y la repone al acabar: quien dé una
   orden nueva llama antes a `Puente.dejarAlarma`. `LucesBase` escribe en `Auto.cfg()` de la partida.
@@ -249,6 +251,15 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.14.1 | Muchas cajas y maleteros llenos ya no frenan el juego |
 | 1.14.2 | La primera caja de una pila ya se puede configurar |
 | 1.15.0 | No toca lo que configuras, sin vaivenes en la base, y medidor de rendimiento |
-| 1.16.0 | Otros idiomas |
+| 1.16.0 | Existencias mínimas: fabrican lo que falta o salen a buscarlo |
+| 1.17.0 | Formación: qué sabe la comunidad y quién aprende qué |
+| 1.18.0 | Ánimo y convivencia |
+| 1.19.0 | Obras de la base |
+| 1.20.0 | Diplomacia con los grupos vecinos |
+| 1.21.0 | Equipo por misión |
+| 1.22.0 | Diario de la comunidad |
+| 1.23.0 | Mudanza a otra base |
+| 1.24.0 | Relevo: seguir como uno de los tuyos |
+| 1.25.0 | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

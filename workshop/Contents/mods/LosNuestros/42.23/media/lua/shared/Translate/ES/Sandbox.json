@@ -216,5 +216,9 @@
     "Sandbox_LosNuestros_Medidor": "Medidor de rendimiento",
     "Sandbox_LosNuestros_Medidor_tooltip": "Para averiguar qué frena el juego. Cada minuto anota los FPS y el tiempo que gastan este mod, Last Ones Standing y Enhanced, y avisa de lo nuestro que tarde demasiado. Apagado no mide nada.",
     "Sandbox_LosNuestros_RegistroDetallado": "Registro detallado",
-    "Sandbox_LosNuestros_RegistroDetallado_tooltip": "Para buscar un fallo. Escribe en console.txt y en LosNuestros.log lo que hace el mod. Apagado solo se escriben los errores."
+    "Sandbox_LosNuestros_RegistroDetallado_tooltip": "Para buscar un fallo. Escribe en console.txt y en LosNuestros.log lo que hace el mod. Apagado solo se escriben los errores.",
+    "Sandbox_LosNuestros_Existencias": "Fabricar lo que falte de las existencias",
+    "Sandbox_LosNuestros_Existencias_tooltip": "Quien trabaja en la base fabrica los objetos de «Existencias mínimas» que no lleguen a su cantidad, con los materiales del almacén.",
+    "Sandbox_LosNuestros_BuscarExistencias": "Buscar lo que no se pueda fabricar",
+    "Sandbox_LosNuestros_BuscarExistencias_tooltip": "Las salidas automáticas de la base traen también lo que falte de «Existencias mínimas»."
 }
