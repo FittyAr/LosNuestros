@@ -126,6 +126,22 @@ function Puente.servidos(jugador)
     } }
 end
 
+--- Lo servido más cercano que valga, para tu personaje: { it, wo, sq } o nil.
+function Puente.platoServido(jugador, vale)
+    local mejor, menor
+    for _, s in ipairs(lista()) do
+        local d = IsoUtils.DistanceTo(jugador:getX(), jugador:getY(), s.sq:getX() + 0.5, s.sq:getY() + 0.5)
+        if s.it:getWorldItem() and vale(s.it) and (not menor or d < menor) then mejor, menor = s, d end
+    end
+    return mejor
+end
+
+--- Deja de contar como servido: ya no está en la mesa.
+function Puente.quitarServido(it)
+    local md = it:getModData()
+    if md.lnServido then md.LOS_Placed, md.lnServido, mirado = nil, nil, 0 end
+end
+
 --- Cuántas cosas hay servidas en una casilla.
 function Puente.platosEn(p)
     local n = 0

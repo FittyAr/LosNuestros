@@ -58,7 +58,7 @@ function M.pruebas(P)
 
     prueba("vista libre: su barra y la tecla Esc", function()
         local gx, gy = J.jugador.getX, J.jugador.getY empieza() LN.Camara.abrir() local b for i = #J.ventanas, 1, -1 do if J.ventanas[i].Type == "LN_BarraCamara" then b = J.ventanas[i] break end end assert(b)
-        J.pintar(b) LN.Camara.ir(20, 15) local ancho = LN.Tema.icono + LN.Tema.margen b:onMouseUp(b.width - ancho * 1.5) pasa(50) local x = donde() cerca(x, 10, "mirar al personaje") b:onMouseUp(20) igual(LN.Camara.activa(), true)
+        J.pintar(b) LN.Camara.ir(20, 15) local ancho = LN.Tema.icono + LN.Tema.margen b:onMouseUp(b.width - ancho * 1.5, 5) pasa(50) local x = donde() cerca(x, 10, "mirar al personaje") b:onMouseUp(20, 5) igual(LN.Camara.activa(), true)
         J.cursor = {} igual(b:isKeyConsumed(Keyboard.KEY_ESCAPE), false, "primero se suelta lo que lleva") b:onKeyRelease(Keyboard.KEY_ESCAPE) igual(LN.Camara.activa(), true) J.cursor = nil b:onKeyRelease(Keyboard.KEY_ESCAPE) igual(LN.Camara.activa(), false)
         LN.Camara.abrir() b = nil acaba() J.jugador.getX, J.jugador.getY = gx, gy
     end)
@@ -70,6 +70,7 @@ function M.escena()
     L.Storage.base = function() return { parts = { { x1 = 0, y1 = 0, x2 = 90, y2 = 90 } } } end
     J.trazo("nueve", 300, 0, 1300, 80, 0.29, 0.32, 0.26, 1)
     local puesto local de = ISUIElement.addToUIManager ISUIElement.addToUIManager = function(e) puesto = e return de(e) end
+    LN.Piloto.estado = { encendida = true, activa = true, que = "botellas", texto = LN.T("Auto_botellas") }
     assert(LN.Camara.abrir({ marcando = true })) ISUIElement.addToUIManager = de
     J.pintar(puesto)
 end

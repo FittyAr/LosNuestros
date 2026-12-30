@@ -203,7 +203,7 @@ J.jugador = {
     getStats = function() return { getNumChasingZombies = function() return J.persiguen or 0 end, getNumVeryCloseZombies = function() return J.encima or 0 end } end,
     getPrimaryHandItem = function() return J.arma end, Say = function(_, s) J.llamadas[#J.llamadas + 1] = { "digo", s } end,
     playEmote = function(_, g) J.llamadas[#J.llamadas + 1] = { "gesto", g } end,
-    getX = function() return 0 end, getY = function() return 0 end, isDead = function() return J.muerto == true end, isAsleep = function() return false end,
+    getX = function() return 0 end, getY = function() return 0 end, isDead = function() return J.muerto == true end, isAsleep = function() return false end, isDraggingCorpse = function() return false end,
     getBodyDamage = function() return { getOverallBodyHealth = function() return J.vida or 100 end } end }
 function getSpecificPlayer() return J.jugador end
 
@@ -412,7 +412,7 @@ function J.mods()
     L.notOneOfTheDead = function() return false end
     L.Loadout = { backupMelee = function(npc) return npc.palo end }
     L.Bodies.equip = function(npc, w) anota("empuna", npc.id, w) npc.arma = w end
-    ISTimedActionQueue = { clear = function() end, add = function(a) anota(a.que, a.a) if a.hacer then a.hacer() end end }
+    ISTimedActionQueue = { getTimedActionQueue = function() return { queue = {} } end, isPlayerDoingAction = function() return true end, clear = function() end, add = function(a) anota(a.que, a.a) if a.hacer then a.hacer() end end }
     LOSStomp = { new = function(_, _, z) return { que = "pisa", a = z } end }
     L.propias = {}
     L.Behaviours = { waiting = function(br) br.espera = true end, of = function(capa) return capa == "danger" and lista or {} end, add = function(b) if b.name == "lnCarro" then L.propias.carro = b elseif b.name == "lnCarga" then L.propias.carga = b elseif b.name == "lnTrapos" then L.propias.trapos = b elseif b.name == "lnQuemar" then L.propias.quemar = b elseif b.name == "lnObra" then L.propias.obra = b elseif b.name == "lnEquipo" then L.propias.equipo = b else L.propia = b end end }
@@ -567,6 +567,7 @@ function J.mods()
     J.asistente.mods(L)
     J.fantasma.mods(L)
     J.vista.mods(L)
+    J.autonomia.mods(L)
     J.llamadas = {}
     return L
 end

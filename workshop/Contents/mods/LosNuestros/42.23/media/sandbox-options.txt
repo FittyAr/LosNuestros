@@ -769,3 +769,75 @@ option LosNuestros.CamaraBordes
     type = boolean, default = false,
     page = LosNuestros, translation = LosNuestros_CamaraBordes,
 }
+
+option LosNuestros.AutonomiaCuando
+{
+    type = enum, numValues = 3, default = 3,
+    page = LosNuestros, translation = LosNuestros_AutonomiaCuando,
+}
+
+option LosNuestros.AutonomiaEspera
+{
+    type = integer, min = 10, max = 600, default = 30,
+    page = LosNuestros, translation = LosNuestros_AutonomiaEspera,
+}
+
+option LosNuestros.AutonomiaDecir
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AutonomiaDecir,
+}
+
+option LosNuestros.AutonomiaCuidarse
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AutonomiaCuidarse,
+}
+
+option LosNuestros.AutonomiaDormir
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AutonomiaDormir,
+}
+
+option LosNuestros.AutonomiaBotellas
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AutonomiaBotellas,
+}
+
+option LosNuestros.AutonomiaPilas
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AutonomiaPilas,
+}
+
+option LosNuestros.AutonomiaGenerador
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AutonomiaGenerador,
+}
+
+option LosNuestros.AutonomiaAseo
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AutonomiaAseo,
+}
+
+option LosNuestros.AutonomiaOrden
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AutonomiaOrden,
+}
+
+option LosNuestros.AutonomiaVideos
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AutonomiaVideos,
+}
+
+option LosNuestros.AutonomiaLeer
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AutonomiaLeer,
+}

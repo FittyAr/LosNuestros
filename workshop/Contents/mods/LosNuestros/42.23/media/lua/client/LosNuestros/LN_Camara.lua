@@ -104,27 +104,48 @@ end
 
 -- La barra --------------------------------------------------------------------------------------------------------
 
-local BOTONES = { { "salir", "quitar" }, { "centrar", "centrar" } }
+-- Una fila para la vista y otra para lo que hace tu personaje. Los botones, desde la derecha: { qué, icono }.
+local function filas(b)
+    local vista = { icono = "camara", texto = b.texto, botones = { { "salir", "quitar" }, { "centrar", "centrar" } } }
+    local e = LN.Piloto and LN.Piloto.estado
+    if not e then return { vista } end
+    local yo = { icono = "piloto", texto = LN.T("Auto_Titulo", e.texto or ""), vivo = e.que ~= nil, botones = { { "piloto", "automatico", e.encendida } } }
+    if e.que then yo.botones[2] = { "saltar", "saltar" } end
+    return { vista, yo }
+end
+
+local AYUDA = { salir = "Camara_salir", centrar = "Camara_centrar", saltar = "Auto_saltar" }
 
 local function claseBarra()
     if Barra then return Barra end
     Barra = ISUIElement:derive("LN_BarraCamara")
-    function Barra:botonEn(x)
-        local n = math.floor((self.width - x) / (Tema.icono + Tema.margen)) + 1
-        return BOTONES[n] and BOTONES[n][1] or nil
+    function Barra:botonEn(x, y)
+        local f = filas(self)[math.floor(y / self.alto) + 1]
+        local b = f and f.botones[math.floor((self.width - x) / (Tema.icono + Tema.margen)) + 1]
+        return b and b[1] or nil, b
     end
-    function Barra:prerender() Tema.panel(self, Tema.TEX.contenido, 0, 0, self.width, self.height, C.fondo, 0.85) end
+    function Barra:prerender()
+        self:setHeight(self.alto * #filas(self))
+        Tema.panel(self, Tema.TEX.contenido, 0, 0, self.width, self.height, C.fondo, 0.85)
+    end
     function Barra:render()
-        local m, lado, y = Tema.margen, Tema.icono, (self.height - Tema.FH) / 2
-        local sobre = self:isMouseOver() and self:botonEn(getMouseX() - self:getAbsoluteX()) or nil
-        Tema.dibujarIcono(self, "camara", m, m, lado, C.acento)
-        Tema.texto(self, sobre and LN.T("Camara_" .. sobre) or self.texto, m * 2 + lado, y, self.width, sobre and C.texto or C.tenue)
-        for i, b in ipairs(BOTONES) do Tema.dibujarIcono(self, b[2], self.width - i * (lado + m), m, lado, sobre == b[1] and C.acento or C.tenue) end
+        local m, lado, sobre, b = Tema.margen, Tema.icono, nil, nil
+        if self:isMouseOver() then sobre, b = self:botonEn(getMouseX() - self:getAbsoluteX(), getMouseY() - self:getAbsoluteY()) end
+        for n, f in ipairs(filas(self)) do
+            local y, aqui = (n - 1) * self.alto, nil
+            for i, o in ipairs(f.botones) do
+                if o[1] == sobre then aqui = LN.T(AYUDA[sobre] or b[3] and "Auto_piloto_no" or "Auto_piloto") end
+                Tema.dibujarIcono(self, o[2], self.width - i * (lado + m), y + m, lado, (o[1] == sobre or o[3]) and C.acento or C.tenue)
+            end
+            Tema.dibujarIcono(self, f.icono, m, y + m, lado, (n == 1 or f.vivo) and C.acento or C.tenue)
+            Tema.texto(self, aqui or f.texto, m * 2 + lado, y + (self.alto - Tema.FH) / 2, self.width - (lado + m) * #f.botones - m, (aqui or f.vivo) and C.texto or C.tenue)
+        end
     end
     function Barra:onMouseDown() return true end
-    function Barra:onMouseUp(x)
-        local que = self:botonEn(x)
-        if que == "salir" then Camara.cerrar() elseif que == "centrar" then Camara.ir(yo():getX(), yo():getY()) end
+    function Barra:onMouseUp(x, y)
+        local que = self:botonEn(x, y)
+        if que == "salir" then Camara.cerrar() elseif que == "centrar" then Camara.ir(yo():getX(), yo():getY())
+        elseif que == "piloto" then LN.Piloto.alternar() elseif que == "saltar" then LN.Piloto.saltar() end
         return true
     end
     -- Con algo en la mano, Esc es para soltarlo.
@@ -137,7 +158,7 @@ local function crearBarra()
     local texto = LN.T("Camara_Como", getKeyName(getCore():getKey(KeybindId.FORWARD)), getKeyName(getCore():getKey(KeybindId.LEFT)), getKeyName(getCore():getKey(KeybindId.BACKWARD)), getKeyName(getCore():getKey(KeybindId.RIGHT)))
     local ancho = getTextManager():MeasureStringX(UIFont.Small, texto) + Tema.margen * 5 + (Tema.icono + Tema.margen) * 3
     local b = ISUIElement.new(claseBarra(), (getCore():getScreenWidth() - ancho) / 2, ARRIBA, ancho, Tema.margen * 2 + Tema.icono)
-    b.texto = texto
+    b.texto, b.alto = texto, Tema.margen * 2 + Tema.icono
     b:initialise()
     b:addToUIManager()
     b:setWantKeyEvents(true)

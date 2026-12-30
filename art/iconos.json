@@ -73,5 +73,9 @@
 
     "plano": "floor_plan",
 
-    "camara": "camera_control", "centrar": "crosshairs_gps"
+    "camara": "camera_control", "centrar": "crosshairs_gps",
+
+    "piloto": "account_cog", "saltar": "skip_next",
+
+    "video": "television_play"
 }

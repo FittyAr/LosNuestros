@@ -56,14 +56,14 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
-                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteMuro, LN_PuenteAccesos, LN_PuenteMedidor, LN_PuenteFabricar, LN_PuenteFormacion, LN_PuenteAnimo, LN_PuenteObras, LN_PuenteDiplomacia, LN_PuenteTareas, LN_PuenteEquipo, LN_PuenteDiario, LN_PuenteMudanza, LN_PuenteRelevo, LN_PuenteFundar,
+                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteMuro, LN_PuenteAccesos, LN_PuenteMedidor, LN_PuenteFabricar, LN_PuenteFormacion, LN_PuenteAnimo, LN_PuenteObras, LN_PuenteDiplomacia, LN_PuenteTareas, LN_PuenteEquipo, LN_PuenteDiario, LN_PuenteMudanza, LN_PuenteRelevo, LN_PuenteFundar, LN_PuenteYo,
                        LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteLuz, LN_PuenteGuardia, LN_PuenteHorario, LN_PuenteAvanzado, LN_PuenteCarros, LN_PuenteInventario, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
                        LN_Busqueda (lista)   LN_Salidas (quién está fuera y qué lleva)   LN_Base (reservas)
                        LN_Refugio (horda y helicóptero)   LN_Lugares (quema, guardia, aparcamiento, mesas y refugio)   LN_Luz (la noche)   LN_Guardia (turnos)   LN_Planta (lo que enseña el plano; el escenario lo lee LN_PuentePlano)
                        LN_Misiones (zona, peligro y grupos)   LN_Viajes (coche de un viaje)   LN_Vehiculos (de quién es cada uno)   LN_Regresos (volver en coche)   LN_Carros (quién lleva uno)
-                       LN_Almacen (sitio, basura, camas, agua y qué falta en la base)   LN_Pedidos (qué cura le falta a cada herido)   LN_Radio (diagnóstico y emisora)   LN_Avisos (historial)   LN_Accesos (a qué no llegan y por qué)   LN_Existencias (reservas de un objeto concreto; las de un tipo, en LN_Base; las recomendadas, en LN_Categorias)   LN_Asistente (montar la base en cinco pasos)   LN_Formacion (quién aprende qué y clases)   LN_Animo (por qué está mal cada uno y qué lo arregla)   LN_Obras (qué construir y dónde)   LN_Diplomacia (grupos vecinos)   LN_Equipo (qué llevan en cada ocasión)   LN_Diario (llegadas, misiones y caídos)   LN_Mudanza (cambiar de base y traer lo que quedó)   LN_Relevo (seguir como uno de los tuyos)   LN_Trazas (lo pendiente y los sitios, para el escenario)
+                       LN_Almacen (sitio, basura, camas, agua y qué falta en la base)   LN_Pedidos (qué cura le falta a cada herido)   LN_Radio (diagnóstico y emisora)   LN_Avisos (historial)   LN_Accesos (a qué no llegan y por qué)   LN_Existencias (reservas de un objeto concreto; las de un tipo, en LN_Base; las recomendadas, en LN_Categorias)   LN_Asistente (montar la base en cinco pasos)   LN_Formacion (quién aprende qué y clases)   LN_Animo (por qué está mal cada uno y qué lo arregla)   LN_Obras (qué construir y dónde)   LN_Diplomacia (grupos vecinos)   LN_Equipo (qué llevan en cada ocasión)   LN_Diario (llegadas, misiones y caídos)   LN_Mudanza (cambiar de base y traer lo que quedó)   LN_Relevo (seguir como uno de los tuyos)   LN_Trazas (lo pendiente y los sitios, para el escenario)   LN_Autonomia (qué hace tu personaje por su cuenta en la base)
   client/LosNuestros/  LN_Tema   LN_Componentes   LN_Panel (páginas, subpestañas y columnas)   LN_Filas (comunes)
                        LN_FilasEquipo (tabla: primera página)   LN_FilasComunidad   LN_FilasBusqueda   LN_FilasBase   LN_FilasExistencias   LN_FilasRadio   LN_FilasMisiones   LN_FilasInventario   LN_FilasAjustes
                        LN_PaginaComunidad (subpestañas, una por archivo)   LN_FilasFormacion
@@ -78,6 +78,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        LN_FilasAsistente (página «Montar la base»: los pasos, como datos)
                        LN_Fantasmas (obras, muro y sitios sobre el escenario)
                        LN_Camara (vista libre de la base)
+                       LN_Piloto (si tocas algo o mueves al personaje, para la autonomía)
                        LN_FilasGuia (página Ayuda: temas y primeros pasos, como datos)
                        LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)   LN_MenuSuelo (clic derecho)   LN_Marcador (sitios sobre el escenario)   LN_VentanaAvisos (lo último, flotante)   LN_Atender (el botón de cada aviso)   LN_Plano (el plano de la base)
                        LN_VentanaTrato   LN_Pestana (riesgo, en un borde)   LN_Marcas (iconos sobre ellos)
@@ -145,6 +146,10 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Vista libre.** El juego centra la cámara en cada fotograma (`IsoCamera.update`, entre `OnTickEvenPaused` y `OnTick`). `LN_Camara` pone `setOffX/Y` en `OnTick` y,
   en pausa, en `OnTickEvenPaused` con `clearCameraCharacter`; no lo uses sin pausa: el juego dejaría de cargar el mapa. `setBlockMovement` cede las teclas a la
   vista y hay que quitarlo siempre, también si algo falla. Techos, planta y oscuridad siguen dependiendo de dónde está el personaje.
+- **Autonomía.** Tu personaje solo actúa con la cola de `ISTimedActionQueue` vacía: lo que ponga el usuario va primero. Lo que
+  añade el mod va firmado (`lnYo`) y solo eso se corta. `luautils.walkToContainer` y `walkAdj` vacían la cola: cada viaje es un
+  paso aparte (`traer` devuelve `true, true` y se vuelve a llamar). Lo que sale del almacén se apunta en `prestado` y vuelve.
+  Se usan las acciones del juego, nunca atajos que cambien objetos o necesidades por detrás.
 - **Trabajo.** Solo se trabaja con la orden `chores`; el rol y «Trabajo automático» no la dan por sí solos.
   La alarma de Enhanced guarda la orden anterior en `losAutoPreRally` y la repone al acabar: quien dé una
   orden nueva llama antes a `Puente.dejarAlarma`. `LucesBase` escribe en `Auto.cfg()` de la partida.
@@ -340,6 +345,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.31.0 | Asistente para montar la base en cinco pasos |
 | 1.32.0 | Siluetas de lo que está por construir e iconos en los sitios |
 | 1.33.0 | Vista libre para gestionar toda la base |
+| 1.34.0 | Tu personaje se cuida y hace tareas por su cuenta en la base |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

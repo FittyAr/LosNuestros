@@ -112,6 +112,7 @@ function M.pruebas(P)
     J.asistente.pruebas(P)
     J.fantasma.pruebas(P)
     J.vista.pruebas(P)
+    J.autonomia.pruebas(P)
 
     prueba("existencias: fabrican lo que falta y buscan lo que no pueden", function()
         P.base() local caja = J.mueble("crate", 41, 60, 99) caja.marca = { types = { medical = true } } J.deposito(L(), { caja }) local l = L()

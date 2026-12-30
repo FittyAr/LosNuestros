@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.33.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.34.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -117,6 +117,9 @@ luces.
 - **Vista libre:** la tecla Inicio separa la vista de tu personaje para recorrer la base entera, en marcha o en pausa. Se mueve con WASD, las flechas o
   arrastrando con el botón central, y se abre sola al poner algo en el escenario, también con las herramientas de Last Ones Standing y Enhanced.
   Vuelve a tu personaje con Esc o si te persiguen o te hieren. Se ve la planta en la que estás y lo que el juego tiene cargado.
+- **Tu personaje, por su cuenta:** dentro de la base se cura, bebe, come, descansa y duerme. También llena botellas y el generador, cambia pilas, recoge lo
+  suelto, se lava, ve vídeos y lee. Lo hace con la vista libre abierta o tras un rato sin tocar nada. Lo que tú le mandes va primero, y al moverlo lo deja.
+  Usa las mismas acciones del juego, devuelve al almacén lo que toma y no toca lo privado, lo favorito ni lo que colocaste a mano.
 - **Hordas y helicóptero:** los de la base se ponen a cubierto. Puedes elegir que vayan contigo o que
   defiendan, a partir de cuántos zombis y dónde se refugian.
 

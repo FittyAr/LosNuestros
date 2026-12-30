@@ -13,6 +13,7 @@ require "LosNuestros/LN_Fantasmas"
 require "LosNuestros/LN_Aviso"
 require "LosNuestros/LN_Marcador"
 require "LosNuestros/LN_Camara"
+require "LosNuestros/LN_Piloto"
 require "LosNuestros/LN_MenuSuelo"
 require "LosNuestros/LN_MenuCoche"
 
@@ -120,6 +121,7 @@ local function vigilar()
     LN.Marcas.vigilar(ajustes)
     LN.Fantasmas.vigilar(ajustes)
     LN.Camara.vigilar(ajustes)
+    LN.cada("Autonomia", LN.Piloto.vigilar, ajustes)
     local v = LN.VentanaTrato.instancia
     if v and ajustes then v.opacidad = ajustes.OpacidadRapidas / 100 end
 end
@@ -136,6 +138,9 @@ Events.OnGameStart.Add(function()
             vigilando = true
             Events.OnTick.Add(function() LN.cada("Interfaz en pantalla", vigilar) end)
             Events.OnTick.Add(LN.Camara.enMarcha)
+            Events.OnKeyStartPressed.Add(LN.Piloto.tocar)
+            Events.OnMouseDown.Add(function() LN.Piloto.tocar() end)
+            Events.OnRightMouseDown.Add(function() LN.Piloto.tocar() end)
             Events.OnTickEvenPaused.Add(LN.Camara.siempre)
             -- Antes que las ventanas: los iconos quedan sobre el mundo y debajo de ellas.
             Events.OnPreUIDraw.Add(function() LN.cada("Obras y sitios en el escenario", LN.Fantasmas.dibujar) end)

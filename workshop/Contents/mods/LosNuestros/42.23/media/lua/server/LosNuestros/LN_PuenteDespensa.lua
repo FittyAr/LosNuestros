@@ -38,6 +38,8 @@ local function contenedores()
     return t
 end
 
+Puente.contenedoresBase = contenedores
+
 --- Días que le quedan a un alimento donde está, o nil si no caduca o está congelado.
 function Puente.diasDeComida(it, c)
     if it:isFrozen() or it:isBurnt() or it:getOffAgeMax() >= NO_CADUCA then return nil end

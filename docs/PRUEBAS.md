@@ -217,3 +217,14 @@ Solo en una partida creada con su comienzo.
 5. Esc vuelve al personaje sin abrir el menú. Con algo en la mano, el primer Esc lo suelta.
 6. Con la vista lejos, deja que se acerque un zombi: debe volver sola y dejarte mover al momento.
 7. En «Plano», el botón de la cámara lleva la vista a lo elegido.
+
+## Autonomía de tu personaje (1.34.0)
+
+1. En la base, con hambre o sed, abre la vista libre: la segunda fila de la barra dice qué hace y tu personaje camina, come y bebe.
+2. Mándale algo con el botón derecho: debe hacerlo antes que nada y volver a lo suyo unos segundos después.
+3. Cierra la vista libre y no toques nada durante 30 segundos: debe empezar igual. Al pulsar W se detiene y lo llevas tú.
+4. Con el generador por debajo de la mitad y un bidón en el almacén, lo llena, devuelve el bidón y vuelve a empuñar su arma.
+5. Con una botella medio vacía encima y otra vacía en el almacén, llena las dos; la del almacén vuelve a su contenedor.
+6. De noche y con sueño, avisa diez segundos antes de acostarse. «Que deje esto» en la barra lo impide.
+7. Con la linterna gastada y una pila en el almacén, la cambia. Con un vídeo sin ver y un televisor con corriente, lo pone y al acabar lo guarda.
+8. Deja que se acerque un zombi: lo suelta todo al momento. En «Ajustes», «Escenario», cada tarea se apaga por separado.

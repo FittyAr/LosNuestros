@@ -143,6 +143,7 @@ LN.CONTRATO = {
     puestos = { "Auto.guardPosts", "Auto.addGuardPost", "Auto.removeGuardPost", "Auto.setGuardPostMode", "Auto.setGuardPostDir", "Auto.assignGuardPost", "Auto.nearestGuardDir", "Auto.baseAnchor" },
     fundar = { "Storage.base", "Storage.setBase", "Storage.addArea", "Storage.inBase", "Storage.list", "Storage.set", "Storage.mainOf", "Storage.cooksIn" },
     tramos = { "Walls.stateOf", "Walls.gateOf" },
+    autonomia = { "Water.isCleanSource", "Water.whyNotFillable", "Needs.foodProblem", "Needs.trivial", "Needs.vermin", "Needs.eatenBefore", "Needs.waterProblem", "Beds.isBed", "Beds.of", "Beds.sleepers", "Beds.isSickBed", "Storage.base", "Storage.containers", "Storage.coldPlaces", "Storage.placeFor", "Storage.typeOf", "Auto.isTrashItem", "Auto.hasBase", "Auto.isNearBase" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 

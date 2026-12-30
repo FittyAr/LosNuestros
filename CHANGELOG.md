@@ -2,6 +2,16 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.34.0 (2026-12-30)
+
+### Añadido
+- **Tu personaje actúa por su cuenta en la base.** Se cura, bebe, come, descansa y duerme sin que se lo pidas, para que gestiones la base mientras sigue con su vida.
+- **También hace deberes:** llena botellas y el generador, cambia las pilas de su linterna y de las radios, recoge lo suelto, se lava, ve vídeos y lee.
+- Empieza al abrir la vista libre o tras 30 segundos sin tocar nada. Lo que tú le mandes va siempre primero; al moverlo o si hay peligro lo deja todo.
+- La barra de la vista libre dice qué hace, con un botón para que deje eso y otro para apagar la autonomía.
+- Lo que toma del almacén vuelve a su contenedor. No toca lo privado, lo favorito ni lo que colocaste a mano.
+- Doce ajustes nuevos en «Ajustes», «Escenario»: cuándo actúa, cuánto espera y cada tarea por separado.
+
 ## 1.33.0 (2026-12-30)
 
 ### Añadido

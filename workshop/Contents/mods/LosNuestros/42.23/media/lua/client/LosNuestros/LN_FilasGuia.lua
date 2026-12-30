@@ -22,7 +22,7 @@ local TEMAS = {
     { id = "conducta", sub = "gente", icono = "conducta", frases = 4, tecla = "conducta" },
     { id = "trato", sub = "gente", icono = "encuentro", frases = 4, tecla = "encuentro" },
     { id = "busqueda", sub = "fuera", icono = "buscar", frases = 5 },
-    { id = "base", sub = "base", icono = "base", frases = 10, tecla = "vista" },
+    { id = "base", sub = "base", icono = "base", frases = 11, tecla = "vista" },
     { id = "comunidad", sub = "gente", icono = "comunidad", frases = 6 },
     { id = "mudanza", sub = "base", icono = "mudanza", frases = 5 },
     { id = "relevo", sub = "gente", icono = "relevo", frases = 3 },
