@@ -4,6 +4,7 @@
 
 require "LosNuestros/LN_Config"
 require "LosNuestros/LN_Puente"
+require "LosNuestros/LN_PuenteMedidor"
 
 local Puente = LN.Puente
 local function los() return LastOnesStanding end
@@ -262,6 +263,7 @@ function Puente.prepararEquipo()
     local original = A.registerInterval
     A.registerInterval = function(nombre, ms, fn, ...)
         if TAREAS[nombre] and type(fn) == "function" then fn = guardando(fn) end
+        if type(fn) == "function" then fn = Puente.medirTarea(nombre, fn) end
         return original(nombre, ms, fn, ...)
     end
     G._intervalAdded = nil
@@ -278,7 +280,21 @@ end
 
 -- Qué hay y dónde --------------------------------------------------------------------------------
 
-local function claveDe(sq, k) return sq:getX() .. "," .. sq:getY() .. "," .. sq:getZ() .. "," .. k end
+-- Como LOS: casilla, número de contenedor y, si hay varios muebles apilados, el puesto que ocupa.
+local function claveDe(sq, k, puesto) return sq:getX() .. "," .. sq:getY() .. "," .. sq:getZ() .. "," .. k .. (puesto > 1 and ":" .. puesto or "") end
+
+--- El puesto de un mueble entre los de su casilla con contenedor k, y el que ocupa el pedido, si se pide uno.
+local function puestoDe(sq, k, obj, pedido)
+    local cosas, n = sq:getObjects(), 0
+    for i = 0, cosas:size() - 1 do
+        local o = cosas:get(i)
+        if o:getContainerCount() > k then
+            n = n + 1
+            if o == obj or n == pedido then return n, o end
+        end
+    end
+    return 1, nil
+end
 
 local function ocupado(c)
     local cabe = c:getCapacity()
@@ -290,7 +306,8 @@ local function conHueco(c) return ocupado(c) < LLENO and libre(c) >= HUECO end
 
 local function caja(e)
     local k = indiceDe(e.obj, e.c)
-    return { obj = e.obj, c = e.c, sq = e.sq, k = k, clave = claveDe(e.sq, k), frio = FRIO[e.c:getType()] == true, tipos = tiposDe(los().Storage.markOf(e.obj, k)) }
+    local puesto = puestoDe(e.sq, k, e.obj)
+    return { obj = e.obj, c = e.c, sq = e.sq, k = k, puesto = puesto, clave = claveDe(e.sq, k, puesto), frio = FRIO[e.c:getType()] == true, tipos = tiposDe(los().Storage.markOf(e.obj, k)) }
 end
 
 --- Todos los contenedores de la base que usa el grupo. Los privados no están.
@@ -309,6 +326,25 @@ end
 
 Puente.cajasBase = cajas
 
+--- Un paso que recorre las cajas en varias llamadas: paso(hasta) mira las que quepan antes de ese milisegundo y
+-- devuelve si acabó. Sin hasta, las mira todas. todas: las de cajas(), si quien llama ya las tiene.
+local function recorrer(todas, porCaja, alAcabar)
+    local i = 0
+    return function(hasta)
+        todas = todas or cajas()
+        while i < #todas do
+            i = i + 1
+            porCaja(todas[i], i)
+            if hasta and getTimestampMs() >= hasta then break end
+        end
+        if i < #todas then return false end
+        alAcabar(todas)
+        return true
+    end
+end
+
+Puente.recorrerCajas = recorrer
+
 local function tipoDe(it) return los().Auto.isTrashItem(it) and "trash" or los().Storage.typeOf(it) end
 
 --- El mismo criterio que usa Enhanced al ordenar: su categoría, la que la engloba o cualquier comida.
@@ -324,54 +360,52 @@ local function malPuesto(b, tipo, it)
     return b.tipos ~= nil and not b.tipos.anything
 end
 
---- { sinSitio = { { tipo, n } }, fuera, basura, cubos, cubosLlenos }. sinSitio: categorías sin hueco, de la que
--- más cosas tiene mal puestas a la que menos. fuera: cuántas cosas están donde no deben.
-function Puente.revisarAlmacen()
-    if not Puente.tiene("almacen") or not los().Auto.hasBase() then return nil end
-    local f = { fuera = 0, basura = 0, cubos = 0, cubosLlenos = 0, sinSitio = {} }
-    local todas, mal, marcados, hueco = cajas(), {}, {}, {}
-    for _, b in ipairs(todas) do
+--- Rellena f = { sinSitio = { { tipo, n } }, fuera, basura, cubos, cubosLlenos }. sinSitio: categorías sin hueco, de la
+-- que más cosas tiene mal puestas a la que menos. fuera: cuántas cosas están donde no deben. Devuelve un paso.
+function Puente.revisor(f, todas)
+    f.fuera, f.basura, f.cubos, f.cubosLlenos, f.sinSitio = 0, 0, 0, 0, {}
+    local mal, marcados, hueco = {}, {}, {}
+    return recorrer(todas, function(b)
         local cabe = conHueco(b.c)
         for tipo, si in pairs(b.tipos or {}) do
             if si then marcados[tipo], hueco[tipo] = true, hueco[tipo] or cabe end
         end
-        if b.tipos and b.tipos.trash then f.cubos, f.cubosLlenos = f.cubos + 1, f.cubosLlenos + (cabe and 0 or 1) end
-    end
-    for _, b in ipairs(todas) do
+        local esCubo = b.tipos and b.tipos.trash
+        if esCubo then f.cubos, f.cubosLlenos = f.cubos + 1, f.cubosLlenos + (cabe and 0 or 1) end
         local cosas = b.c:getItems()
         for i = 0, cosas:size() - 1 do
             local it = cosas:get(i)
             local tipo = tipoDe(it)
-            if tipo == "trash" and not (b.tipos and b.tipos.trash) then f.basura = f.basura + 1 end
+            if tipo == "trash" and not esCubo then f.basura = f.basura + 1 end
             if tipo and malPuesto(b, tipo, it) then
                 f.fuera = f.fuera + 1
                 if tipo ~= "trash" then mal[tipo] = (mal[tipo] or 0) + 1 end
             end
         end
-    end
-    local falta = {}
-    for tipo in pairs(marcados) do if tipo ~= "trash" and not hueco[tipo] then falta[tipo] = mal[tipo] or 0 end end
-    for tipo, n in pairs(mal) do
-        local padre = los().Storage.PARENT[tipo]
-        if not hueco[tipo] and not (padre and hueco[padre]) and not (COMIDA[tipo] and tipo ~= "water") then falta[tipo] = n end
-    end
-    -- Los almacenes principales reciben de todo: con ellos llenos hace falta otro para lo que no tiene categoría.
-    local principales = los().Storage.mains(0, 0)
-    local cabe = #principales == 0 or hueco.anything
-    for _, e in ipairs(principales) do cabe = cabe or conHueco(e.c) end
-    if not cabe then falta.anything = falta.anything or 0 end
-    for tipo, n in pairs(falta) do f.sinSitio[#f.sinSitio + 1] = { tipo = tipo, n = n } end
-    table.sort(f.sinSitio, function(a, b)
-        if a.n ~= b.n then return a.n > b.n end
-        return a.tipo < b.tipo
+    end, function()
+        local falta = {}
+        for tipo in pairs(marcados) do if tipo ~= "trash" and not hueco[tipo] then falta[tipo] = mal[tipo] or 0 end end
+        for tipo, n in pairs(mal) do
+            local padre = los().Storage.PARENT[tipo]
+            if not hueco[tipo] and not (padre and hueco[padre]) and not (COMIDA[tipo] and tipo ~= "water") then falta[tipo] = n end
+        end
+        -- Los almacenes principales reciben de todo: con ellos llenos hace falta otro para lo que no tiene categoría.
+        local principales = los().Storage.mains(0, 0)
+        local cabe = #principales == 0 or hueco.anything
+        for _, e in ipairs(principales) do cabe = cabe or conHueco(e.c) end
+        if not cabe then falta.anything = falta.anything or 0 end
+        for tipo, n in pairs(falta) do f.sinSitio[#f.sinSitio + 1] = { tipo = tipo, n = n } end
+        table.sort(f.sinSitio, function(a, b)
+            if a.n ~= b.n then return a.n > b.n end
+            return a.tipo < b.tipo
+        end)
     end)
-    return f
 end
 
 --- Los contenedores de basura de la base sin hueco.
-function Puente.cubosLlenos()
+function Puente.cubosLlenos(todas)
     local t = {}
-    for _, b in ipairs(cajas()) do if b.tipos and b.tipos.trash and not conHueco(b.c) then t[#t + 1] = b end end
+    for _, b in ipairs(todas or cajas()) do if b.tipos and b.tipos.trash and not conHueco(b.c) then t[#t + 1] = b end end
     return t
 end
 
@@ -385,17 +419,40 @@ local function cuantos(tipos)
     return n
 end
 
+local function losQueSi(tipos)
+    local t = {}
+    for tipo, si in pairs(tipos or {}) do if si then t[tipo] = true end end
+    return t
+end
+
+local function iguales(a, b)
+    for tipo in pairs(a) do if not b[tipo] then return false end end
+    for tipo in pairs(b) do if not a[tipo] then return false end end
+    return true
+end
+
+--- Si un contenedor sigue como lo dejó el mod: el mismo tipo de mueble y las categorías que le puso, ni una más ni una
+-- menos. Si no, es del jugador. nil: su sitio no está cargado. Devuelve también el mueble.
+function Puente.sigueNuestra(p)
+    local sq = getCell():getGridSquare(p.x, p.y, p.z)
+    if not sq then return nil end
+    local _, o = puestoDe(sq, p.k, nil, p.puesto)
+    if not o or o:getContainerByIndex(p.k):getType() ~= p.ctype then return false end
+    local marca = los().Storage.markOf(o, p.k)
+    return marca ~= nil and not marca.private and iguales(losQueSi(marca.types), p.puso), o
+end
+
 -- Donde hubo otro mueble puede quedar su marca vieja: LOS escribe en ella y el nuevo sigue sin marcar.
 local noSeMarcan = {}
 
 --- Dedica un contenedor a una categoría: uno de los que ya eligió el mod si le queda sitio, o el mayor de los
--- vacíos sin marcar. nuestras: { [clave] = datos }. Devuelve { clave, x, y, z, k, nombre } o nil si no hay ninguno.
+-- vacíos sin marcar. nuestras: { [clave] = datos }. Devuelve { clave, x, y, z, k, puesto, ctype, nombre, puso } o nil si no hay ninguno.
 function Puente.ampliar(tipo, nuestras)
     local St, mejor, nota = los().Storage, nil, nil
     local todas = cajas()
     for _, b in ipairs(todas) do
-        if not b.frio and not noSeMarcan[b.c] and libre(b.c) >= HUECO * 5 then
-            local propia = nuestras[b.clave] and b.tipos and not b.tipos.anything and tipo ~= "anything" and cuantos(b.tipos) < TIPOS_JUNTOS and ocupado(b.c) <= MEDIO
+        if not b.frio and not noSeMarcan[b.c] and not Puente.apartado(b.sq) and libre(b.c) >= HUECO * 5 then
+            local propia = nuestras[b.clave] and Puente.sigueNuestra(nuestras[b.clave]) and b.tipos and not b.tipos.anything and tipo ~= "anything" and cuantos(b.tipos) < TIPOS_JUNTOS and ocupado(b.c) <= MEDIO
             local vacia = not b.tipos and not St.mainOf(b.obj, b.k) and St.markOf(b.obj, b.k) == nil and b.c:getItems():size() <= CASI_VACIO
             local n = (propia or vacia) and libre(b.c) + (propia and 1000 or 0)
             if n and (not nota or n > nota) then mejor, nota = b, n end
@@ -403,7 +460,7 @@ function Puente.ampliar(tipo, nuestras)
     end
     if not mejor then return nil end
     -- El nombre se mira antes: al marcarlo, LOS le pone el de la categoría.
-    local d = { clave = mejor.clave, x = mejor.sq:getX(), y = mejor.sq:getY(), z = mejor.sq:getZ(), k = mejor.k, nombre = Puente.nombreContenedor(mejor.c) }
+    local d = { clave = mejor.clave, x = mejor.sq:getX(), y = mejor.sq:getY(), z = mejor.sq:getZ(), k = mejor.k, puesto = mejor.puesto, ctype = mejor.c:getType(), nombre = Puente.nombreContenedor(mejor.c) }
     St.mark(mejor.obj, mejor.k, tipo, true)
     local puestos = tiposDe(St.markOf(mejor.obj, mejor.k))
     if not (puestos and puestos[tipo]) then
@@ -414,21 +471,15 @@ function Puente.ampliar(tipo, nuestras)
         LN.info("Almacen: %s no se deja marcar", mejor.clave)
         return Puente.ampliar(tipo, nuestras)
     end
+    d.puso = losQueSi(puestos)
     return d
 end
 
---- Devuelve un contenedor a como estaba. No falla si ya no existe.
+--- Le quita las categorías a un contenedor, solo si sigue como lo dejó el mod.
 function Puente.desmarcar(d)
-    local sq = getCell():getGridSquare(d.x, d.y, d.z)
-    local cosas = sq and sq:getObjects()
-    for i = 0, cosas and cosas:size() - 1 or -1 do
-        local o = cosas:get(i)
-        if o:getContainerCount() > d.k and los().Storage.markOf(o, d.k) then
-            los().Storage.clearMark(o, d.k)
-            return true
-        end
-    end
-    return false
+    local si, o = Puente.sigueNuestra(d)
+    if si then los().Storage.clearMark(o, d.k) end
+    return si == true
 end
 
 --- Que vuelvan a mirar ya qué hay que ordenar.
@@ -463,12 +514,14 @@ function Puente.marcarCubos(ya)
     local L, n = los(), 0
     local St, base = L.Storage, L.Storage.base()
     L.eachSquare(base and base.parts or {}, function(sq)
-        local cosas = sq:getObjects()
+        local cosas, puestos = sq:getObjects(), nil
         for i = 0, cosas:size() - 1 do
             local o = cosas:get(i)
             for k = 0, o:getContainerCount() - 1 do
+                puestos = puestos or {}
+                puestos[k] = (puestos[k] or 0) + 1
                 local c = o:getContainerByIndex(k)
-                local clave = c and St.GARBAGE[c:getType()] and claveDe(sq, k)
+                local clave = c and St.GARBAGE[c:getType()] and claveDe(sq, k, puestos[k])
                 if clave and not ya[clave] and not St.isPrivate(o, k) then
                     ya[clave] = true
                     if not tiposDe(St.markOf(o, k)) then
@@ -485,6 +538,7 @@ end
 
 local TRAPO = { ["Base.RippedSheets"] = true, ["Base.RippedSheetsDirty"] = true }
 local sobran, trapos = {}, {}
+local contando = false -- Mientras se cuenta, lo apuntado la vez anterior no influye.
 
 --- Prendas de tela que sobran y se van a rasgar: { { it, c, sq } }.
 function Puente.paraTrapos() return trapos end
@@ -494,60 +548,75 @@ local function vacia(it)
     return f ~= nil and f ~= false and f:isEmpty() == true
 end
 
--- Lo que sobra va a la basura, salvo la ropa de tela mientras falten trapos. Devuelve cuántos faltan después.
-local function sobra(it, b, faltan)
-    if faltan > 0 and instanceof(it, "Clothing") and it:hasTag(ItemTag.RIP_CLOTHING_COTTON) then
-        sobran[it], trapos[#trapos + 1] = "trapos", { it = it, c = b.c, sq = b.sq }
-        return faltan - 1
-    end
-    sobran[it] = "resto"
-    return faltan
-end
-
--- Ropa y armas por tipo, para el tope. Lo roto sobra siempre; lo favorito, nunca.
-local function apuntar(it, b, tipos, rotas)
-    local arma = instanceof(it, "HandWeapon")
-    if not arma and not instanceof(it, "Clothing") or it:isFavorite() then return end
-    if it:isBroken() then
-        rotas[#rotas + 1] = { it = it, b = b }
-        return
-    end
-    local t = tipos[it:getFullType()] or {}
-    tipos[it:getFullType()] = t
-    t[#t + 1] = { it = it, b = b }
-end
+-- De verdad para pelear: un destornillador o un lápiz también son armas para el juego, pero no sobran.
+local ARMAS = { melee = true, guns = true }
 
 --- Las botellas vacías que pasan del mínimo cuentan como basura; el resto se queda para llenarlas de agua.
 -- topes: { ropa, armas, trapos }: iguales que se guardan (0: todas) y trapos hasta los que se rasga ropa; sin él no se
--- miran. Se quedan las mejores.
-function Puente.contarBotellas(minimo, topes)
-    if not Puente.tiene("basura") or not los().Auto.hasBase() then return 0 end
-    for it in pairs(sobran) do sobran[it] = nil end
-    trapos = {}
-    local quedan, n, tipos, rotas = minimo, 0, {}, {}
+-- miran. Se quedan las mejores de fuera del cubo: si lo tirado contase igual, irían y volverían sin fin. Lo roto sobra
+-- siempre; lo favorito, nunca. Devuelve un paso.
+function Puente.contador(minimo, topes, todas)
+    local nuevas, telas, enCubo = {}, {}, {}
+    local quedan, tipos, rotas, n = minimo, {}, {}, 0
     local faltan = topes and Puente.tiene("trapos") and topes.trapos or 0
-    for _, b in ipairs(cajas()) do
-        local cosas = b.c:getItems()
+
+    -- Lo que sobra va a la basura, salvo la ropa de tela mientras falten trapos.
+    local function sobra(it, b)
+        if faltan > 0 and instanceof(it, "Clothing") and it:hasTag(ItemTag.RIP_CLOTHING_COTTON) then
+            nuevas[it], telas[#telas + 1] = "trapos", { it = it, c = b.c, sq = b.sq }
+            faltan = faltan - 1
+        else nuevas[it] = "resto" end
+    end
+    local function botella(it) if quedan > 0 then quedan = quedan - 1 else nuevas[it] = true end end
+    local function apuntar(it, b, cubo)
+        local arma = instanceof(it, "HandWeapon")
+        if not arma and not instanceof(it, "Clothing") or it:isFavorite() then return end
+        if it:isBroken() then
+            rotas[#rotas + 1] = { it = it, b = b }
+            return
+        end
+        if arma and not ARMAS[los().Storage.typeOf(it)] then return end
+        local t = tipos[it:getFullType()] or {}
+        tipos[it:getFullType()], n = t, n + 1
+        t[#t + 1] = { it = it, b = b, cubo = cubo, i = n }
+    end
+
+    local paso = recorrer(todas, function(b)
+        local cubo, cosas = b.tipos ~= nil and b.tipos.trash == true, b.c:getItems()
         for i = 0, cosas:size() - 1 do
             local it = cosas:get(i)
             if vacia(it) then
-                if quedan > 0 then quedan = quedan - 1 else sobran[it], n = true, n + 1 end
+                if cubo then enCubo[#enCubo + 1] = it else botella(it) end
             elseif topes then
                 if TRAPO[it:getFullType()] then faltan = faltan - 1 end
-                apuntar(it, b, tipos, rotas)
+                apuntar(it, b, cubo)
             end
         end
-    end
-    for _, r in ipairs(rotas) do faltan = sobra(r.it, r.b, faltan) end
-    for clase, t in pairs(tipos) do
-        local tope = instanceof(t[1].it, "Clothing") and topes.ropa or topes.armas
-        if tope > 0 and #t > tope then
-            table.sort(t, function(a, b) return a.it:getCondition() > b.it:getCondition() end)
-            for i = tope + 1, #t do faltan = sobra(t[i].it, t[i].b, faltan) end
-            LN.info("Almacen: sobran %d de %s", #t - tope, clase)
+    end, function()
+        for _, it in ipairs(enCubo) do botella(it) end
+        for _, r in ipairs(rotas) do sobra(r.it, r.b) end
+        for clase, t in pairs(tipos) do
+            local tope = instanceof(t[1].it, "Clothing") and topes.ropa or topes.armas
+            if tope > 0 and #t > tope then
+                table.sort(t, function(a, b)
+                    if a.cubo ~= b.cubo then return b.cubo end
+                    local x, y = a.it:getCondition(), b.it:getCondition()
+                    if x ~= y then return x > y end
+                    return a.i < b.i
+                end)
+                for i = tope + 1, #t do sobra(t[i].it, t[i].b) end
+                LN.info("Almacen: sobran %d de %s", #t - tope, clase)
+            end
         end
+        sobran, trapos = nuevas, telas
+    end)
+    return function(hasta)
+        contando = true
+        local ok, r = pcall(paso, hasta)
+        contando = false
+        if not ok then error(r, 0) end
+        return r
     end
-    return n
 end
 
 function Puente.vigilarBotellas()
@@ -557,7 +626,7 @@ function Puente.vigilarBotellas()
     -- Si la llenaron después de contarla, ya no es basura.
     los().Auto.isTrashItem = function(it)
         if original(it) then return not (instanceof(it, "Food") and Puente.paraCompost(it)) end
-        return it ~= nil and (sobran[it] == "resto" or sobran[it] == true and vacia(it))
+        return it ~= nil and not contando and (sobran[it] == "resto" or sobran[it] == true and vacia(it))
     end
 end
 

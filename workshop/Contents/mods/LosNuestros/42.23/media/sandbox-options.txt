@@ -553,3 +553,21 @@ option LosNuestros.AguaCorte
     page = LosNuestros, translation = LosNuestros_AguaCorte,
     valueTranslation = LosNuestros_AguaCorte,
 }
+
+option LosNuestros.DescansoAcceso
+{
+    type = integer, min = 0, max = 24, default = 4,
+    page = LosNuestros, translation = LosNuestros_DescansoAcceso,
+}
+
+option LosNuestros.Medidor
+{
+    type = boolean, default = false,
+    page = LosNuestros, translation = LosNuestros_Medidor,
+}
+
+option LosNuestros.RegistroDetallado
+{
+    type = boolean, default = false,
+    page = LosNuestros, translation = LosNuestros_RegistroDetallado,
+}

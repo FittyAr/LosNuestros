@@ -949,7 +949,8 @@ prueba("despensa: lo que sobra se congela", function()
 end)
 
 -- Almacén, basura, camas y agua.
-local function repasarAlmacen() J.hora = J.hora + 1.1 J.llamadas = {} LN.Almacen.repasar(J.jugador) end
+local function revisa() local f = {} LN.Puente.revisor(f)() return f end
+local function repasarAlmacen() J.hora = J.hora + 1.1 J.llamadas = {} LN.Almacen.repasar(J.jugador) while LN.Almacen.avanzar() do end end
 
 prueba("almacen: lo que no cabe no acaba en la heladera", function()
     base()
@@ -975,7 +976,7 @@ prueba("almacen: dar sitio a lo que no cabe", function()
     ropa.marca = { types = { clothing = true } } for _ = 1, 5 do ropa.c:AddItem(J.cosa("Base.Camisa", "clothing")) end
     for _ = 1, 3 do nevera.c:AddItem(J.cosa("Base.Balas", "ammo")) end nevera.c:AddItem(J.cosa("Base.Pantalon", "clothing")) nevera.c:AddItem(J.comida("Base.Carne"))
     J.deposito(L, { ropa, nevera, chica, grande }) LN.Almacen.empezar() L.Storage.typeOf = function(it) return it.clase or "freshfood" end
-    local f = LN.Puente.revisarAlmacen() igual(f.fuera, 4) igual(f.sinSitio[1].tipo, "ammo", "primero lo que mas hay") igual(f.sinSitio[2].tipo, "clothing") igual(#f.sinSitio, 2)
+    local f = revisa() igual(f.fuera, 4) igual(f.sinSitio[1].tipo, "ammo", "primero lo que mas hay") igual(f.sinSitio[2].tipo, "clothing") igual(#f.sinSitio, 2)
     repasarAlmacen() igual(grande.marca.types.ammo, true) igual(grande.marca.types.clothing, true, "el mismo sirve para dos mientras quepa") igual(chica.marca, nil) igual(nevera.marca, nil) igual(#llamadas("ordenar"), 1)
     igual(#llamadas("halo"), 2) repasarAlmacen() igual(#llamadas("halo"), 0) igual(#llamadas("ordenar"), 0, "ya hay hueco")
     local v = LN.Canal.pedir("base").orden igual(#v.puestas, 1) igual(v.puestas[1].tipos, "[ammo], [clothing]") igual(v.faltas[#v.faltas].id, "fuera") igual(v.faltas[#v.faltas].dato, "4")
@@ -986,10 +987,51 @@ prueba("almacen: dar sitio a lo que no cabe", function()
     fueraBase() LN.Almacen.repasar(J.jugador)
 end)
 
+prueba("almacen: lo que cambia el jugador es suyo", function()
+    base() local ropa, caja = J.mueble("wardrobe", 3, 0, 5), J.mueble("crate", 6, 0, 40) ropa.marca = { types = { clothing = true } } for _ = 1, 5 do ropa.c:AddItem(J.cosa("Base.Camisa", "clothing")) end
+    J.deposito(L, { ropa, caja }) LN.Almacen.empezar() repasarAlmacen() igual(caja.marca.types.clothing, true) local clave = LN.Canal.pedir("base").orden.puestas[1].clave igual(clave, "6,0,0,0")
+    -- Le pone lo suyo: no se le añade nada, ni se borra al pedir que se deshaga.
+    caja.marca = { types = { farming = true } } igual(LN.Canal.pedir("quitarsitio", { clave = clave }), true) igual(caja.marca.types.farming, true, "deshacer no borra lo del jugador")
+    local d = LN.Estado.datos().almacen caja.marca = nil J.hora = J.hora + 30 repasarAlmacen() igual(caja.marca.types.clothing, true) caja.marca.types.farming = true
+    igual(#LN.Canal.pedir("base").orden.puestas, 0, "ya no figura") J.hora = J.hora + 30 repasarAlmacen() igual(caja.marca.types.clothing, true) igual(caja.marca.types.anything, nil) igual(#LN.Canal.pedir("base").orden.puestas, 0)
+    d.puestas = { vieja = { clave = "vieja", tipos = { "Ropa" } } } LN.Estado.MIGRACIONES[16]({ almacen = d }) igual(next(d.puestas), nil) fueraBase()
+end)
+
+prueba("almacen: cada caja de una pila es distinta", function()
+    base() local a, b = J.mueble("crate", 5, 5, 40), J.mueble("crate", 5, 5, 60) local ropa = J.mueble("wardrobe", 3, 0, 5) ropa.marca = { types = { clothing = true } } for _ = 1, 5 do ropa.c:AddItem(J.cosa("Base.Camisa", "clothing")) end
+    J.deposito(L, { ropa, a, b }) local sq = J.casilla(5, 5) sq.getObjects = function() return J.lista({ a, b }) end for _, o in ipairs({ a, b }) do o.getSquare = function() return sq end end
+    local de = getCell local celda = getCell() getCell = function() return setmetatable({ getGridSquare = function(_, x, y, z) if x == 5 and y == 5 then return sq end return celda:getGridSquare(x, y, z) end }, { __index = celda }) end
+    a.marca = { types = { ammo = true } } LN.Almacen.empezar() L.Storage.boxOfMark = function(m) for _, o in ipairs({ ropa, a, b }) do if o.marca == m then return o, o.c, o == ropa and J.casilla(3, 0) or sq end end end
+    for _, lista in ipairs({ "containers", "looseBoxes" }) do local f = L.Storage[lista] L.Storage[lista] = function(...) local t = f(...) for _, e in ipairs(t) do if e.obj ~= ropa then e.sq = sq end end return t end end
+    local d = LN.Puente.ampliar("clothing", {}) igual(d.clave, "5,5,0,0:2") igual(b.marca.types.clothing, true) igual(LN.Puente.sigueNuestra(d), true) igual(LN.Puente.desmarcar(d), true) igual(a.marca.types.ammo, true, "la de abajo no se toca") getCell = de fueraBase()
+end)
+
+prueba("almacen: lo que sobra no va y viene", function()
+    for vez = 1, 2 do
+        base() local est, cubo = J.mueble("shelves", 3, 0, 99), J.mueble("bin", 9, 0, 99) cubo.marca = { types = { trash = true } } J.deposito(L, vez == 1 and { est, cubo } or { cubo, est }) LN.Almacen.empezar() L.Storage.typeOf = function(it) return L.Auto.isTrashItem(it) and "trash" or it.clase end
+        for _ = 1, 13 do est.c:AddItem(J.cosa("Base.Machete", "melee", 0.1, { es = "HandWeapon", estado = 10 })) est.c:AddItem(J.cosa("Base.Screwdriver", "tools", 0.1, { es = "HandWeapon", estado = 10 })) est.c:AddItem(J.botella and J.botella() or J.cosa("Base.Nada", "misc")) end
+        -- Como Enhanced: la basura al cubo, y lo que no lo es, fuera de él.
+        local function mueve(de, a, si) local van = {} for _, it in ipairs(de.c.t) do if L.Auto.isTrashItem(it) == si then van[#van + 1] = it end end for _, it in ipairs(van) do de.c:Remove(it) a.c:AddItem(it) end return #van end
+        local function hora() LN.Puente.contador(10, { ropa = 10, armas = 10, trapos = 0 })() return mueve(est, cubo, true), mueve(cubo, est, false) end
+        local van, vuelven = hora() igual(van, 6, "tres machetes y tres botellas") igual(vuelven, 0) for _ = 1, 4 do van, vuelven = hora() igual(van + vuelven, 0, "se queda donde esta") end
+        for _, it in ipairs(cubo.c.t) do assert(it:getFullType() ~= "Base.Screwdriver", "las herramientas no sobran") end est.c:Remove(est.c.t[1]) for i = #est.c.t, 1, -1 do if est.c.t[i]:getFullType() == "Base.Machete" then est.c:Remove(est.c.t[i]) break end end van, vuelven = hora() igual(van, 0) assert(vuelven >= 1, "si falta una, vuelve") fueraBase()
+    end
+end)
+
+prueba("almacen: el repaso se reparte entre fotogramas", function()
+    base() local muebles = {} for i = 1, 60 do muebles[i] = J.mueble("crate", i, 0, 99) muebles[i].marca = { types = { ammo = true } } for _ = 1, 10 do muebles[i].c:AddItem(J.cosa("Base.Tela", "materials", 1, { es = "InventoryItem" })) end end
+    J.deposito(L, muebles) LN.Almacen.empezar() local de, miradas = L.Storage.typeOf, 0 L.Storage.typeOf = function(it) miradas = miradas + 1 if miradas % 10 == 0 then J.reloj = J.reloj + 1 end return it.clase end
+    J.hora = J.hora + 1.1 LN.Almacen.repasar(J.jugador) igual(miradas, 0, "al llegar la hora no se hace nada de golpe") igual(LN.Almacen.ver().mirado, false)
+    local cuadros, mas = 0, 0 repeat local antes = miradas local sigue = LN.Almacen.avanzar() cuadros, mas = cuadros + 1, math.max(mas, miradas - antes) until not sigue or cuadros > 500
+    assert(cuadros > 10 and cuadros < 200, "fotogramas: " .. cuadros) assert(mas <= 60, "demasiado en uno: " .. mas) igual(LN.Almacen.ver().mirado, true) igual(LN.Almacen.faltas()[#LN.Almacen.faltas()].dato, "600") igual(LN.Almacen.avanzar(), false)
+    -- A petición, de una vez.
+    L.fichas[1].order = { kind = "chores" } J.llamadas = {} igual(LN.Canal.pedir("reordenar").ok, true) igual(LN.Almacen.avanzar(), false) L.Storage.typeOf = de fueraBase()
+end)
+
 prueba("almacen: un principal lleno pide otro para todo", function()
     base() local caja, otra = J.mueble("crate", 3, 0, 5), J.mueble("crate", 4, 0) for _ = 1, 5 do caja.c:AddItem(J.cosa("Base.X", "misc")) end
     J.deposito(L, { caja, otra }, { caja }) LN.Almacen.empezar() repasarAlmacen() igual(otra.marca.types.anything, true) igual(caja.marca, nil)
-    caja.c:Remove(caja.c.t[1]) igual(#LN.Puente.revisarAlmacen().sinSitio, 0) fueraBase()
+    caja.c:Remove(caja.c.t[1]) igual(#revisa().sinSitio, 0) fueraBase()
 end)
 
 prueba("basura: cubos, lista y botellas", function()
@@ -1729,7 +1771,7 @@ prueba("almacen: se desecha lo roto y lo que pasa del tope", function()
     base() local ropa = J.mueble("wardrobe", 3, 0, 99) for i = 1, 12 do ropa.c:AddItem(J.cosa("Base.Camisa", "clothing", 0.1, { es = "Clothing", estado = i })) end
     local rota, buena, suya = J.cosa("Base.Axe", "weapon", 0.1, { es = "HandWeapon", estado = 0 }), J.cosa("Base.Axe", "weapon", 0.1, { es = "HandWeapon" }), J.cosa("Base.Axe", "weapon", 0.1, { es = "HandWeapon", estado = 0, favorito = true })
     for _, it in ipairs({ rota, buena, suya }) do ropa.c:AddItem(it) end J.deposito(L, { ropa }) LN.Almacen.empezar() L.basura = L.basura or {}
-    local function mira() LN.Puente.contarBotellas(10, LN.Config.valor("DesecharResto") and { ropa = LN.Config.valor("TopeRopa"), armas = LN.Config.valor("TopeArmas") } or nil) local n = 0 for _, it in ipairs(ropa.c.t) do if L.Auto.isTrashItem(it) then n = n + 1 end end return n end
+    local function mira() LN.Puente.contador(10, LN.Config.valor("DesecharResto") and { ropa = LN.Config.valor("TopeRopa"), armas = LN.Config.valor("TopeArmas") } or nil)() local n = 0 for _, it in ipairs(ropa.c.t) do if L.Auto.isTrashItem(it) then n = n + 1 end end return n end
     igual(mira(), 3) igual(L.Auto.isTrashItem(ropa.c.t[1]), true, "la peor") igual(L.Auto.isTrashItem(ropa.c.t[12]), false) igual(L.Auto.isTrashItem(rota), true) igual(L.Auto.isTrashItem(suya), false, "la favorita se queda") igual(L.Auto.isTrashItem(buena), false)
     LN.Config.fijar("TopeRopa", 0) igual(mira(), 1) LN.Config.fijar("DesecharResto", false) igual(mira(), 0) LN.Config.fijar("DesecharResto", true) LN.Config.fijar("TopeRopa", 10) fueraBase()
 end)
@@ -1739,7 +1781,7 @@ prueba("trapos: la ropa de tela que sobra se rasga", function()
     local ropa, cubo = J.mueble("wardrobe", 3, 0, 99), J.mueble("bin", 9, 0, 99) J.deposito(L, { ropa, cubo }) LN.Almacen.empezar() L.basura = L.basura or {} L.Auto.isNearBase = function() return true end
     for i = 1, 12 do ropa.c:AddItem(camisa(i)) end local rota, suya, cuero = camisa(0), camisa(0, { favorito = true }), J.cosa("Base.Chaqueta", "clothing", 0.1, { es = "Clothing", estado = 0 })
     for _, it in ipairs({ rota, suya, cuero }) do ropa.c:AddItem(it) end
-    local function mira(n) LN.Puente.contarBotellas(10, { ropa = 10, armas = 10, trapos = n }) return #LN.Puente.paraTrapos() end
+    local function mira(n) LN.Puente.contador(10, { ropa = 10, armas = 10, trapos = n })() return #LN.Puente.paraTrapos() end
     igual(mira(0), 0) igual(L.Auto.isTrashItem(rota), true, "sin trapos que hacer, a la basura") igual(mira(40), 3, "la rota y las dos peores") igual(L.Auto.isTrashItem(rota), false) igual(L.Auto.isTrashItem(cuero), true, "el cuero no se rasga") igual(L.Auto.isTrashItem(suya), false) igual(mira(2), 2) mira(40)
     local npc, br, k = L.Bodies.byId[2], {}, L.propias.trapos L.Brain.state[2], L.fichas[2].order = br, { kind = "chores" } npc.getWornItems = function() return { contains = function() return false end } end
     local inv = npc:getInventory() local function hace() J.reloj = J.reloj + 31000 J.llamadas = {} local x = { id = 2, npc = npc, br = br, rec = L.fichas[2], role = "companion", now = J.reloj } local n = 0 while k.wants(x) and n < 20 do k.run(x) n = n + 1 end return #llamadas("rasga") end
@@ -1794,7 +1836,7 @@ prueba("accesos: a que no llegan y por que", function()
     igual(falla(), "No llego a esto: Armario. Está cerrado con llave.") igual(falla(), nil, "no lo repite") local f = faltas()[1] igual(f.causa, "llave") igual(f.lugar.x, 4, "se señala la puerta") igual(f.lugar.y, 1) igual(f.dato, "Armario")
     puerta.tablas = true LN.Accesos.repasar() igual(faltas()[1].causa, "tapiada") hueco = false LN.Accesos.repasar() igual(faltas()[1].causa, "muebles") hueco, puerta.abierta = true, true LN.Accesos.repasar() igual(#faltas(), 0, "abierta, se quita")
     -- Lo que nadie puede abrir se ve sin que lo intenten.
-    local de = L.Scavenge.standingSquare L.Scavenge.standingSquare = function() return nil end LN.Accesos.mirar() igual(faltas()[1].causa, "tapado") L.Scavenge.standingSquare = de J.pared, J.puerta, J.tapadas = nil, nil, nil LN.Accesos.repasar() igual(#faltas(), 0)
+    local de = L.Scavenge.standingSquare L.Scavenge.standingSquare = function() return nil end LN.Accesos.mirador()() igual(faltas()[1].causa, "tapado") L.Scavenge.standingSquare = de J.pared, J.puerta, J.tapadas = nil, nil, nil LN.Accesos.repasar() igual(#faltas(), 0)
     -- Al ir por comida: solo cuenta si no llegó, no si ya no estaba.
     J.hora = J.hora + 7 local job = { container = armario.c, object = armario } local function va(r) br.resupplyJob, br.resupplyAvoid = job, {} job.refused = r L.alAbastecer = function() br.resupplyJob = nil br.resupplyAvoid[job.container] = 1 end L.Objectives.resupply(2, npc, br, L.fichas[2], "companion", nil, 0, L.Brain.ctx) L.alAbastecer = nil end
     va("none") va("none") igual(#faltas(), 0) va() va() igual(#faltas(), 1)
@@ -2028,6 +2070,28 @@ prueba("pestana: arrastrar, bordes, conducta y ajustes", function()
     J.mx, J.my = 0, 0
 end)
 
+prueba("accesos: tras varios fallos se deja descansar", function()
+    base() L.Storage.inBase = function() return true end local armario, otro = J.mueble("wardrobe", 3, 0, 99), J.mueble("crate", 8, 0, 99) armario.marca, otro.marca = { types = { clothing = true } }, { types = { tools = true } } J.deposito(L, { armario, otro }) LN.Almacen.empezar()
+    local npc, br, sq = L.Bodies.byId[2], {}, J.casilla(3, 0) L.Brain.state[2] = br local function falla(id) L.Steps.noReach(L.Bodies.byId[id], br, sq, 0, "x") end local function abastece() L.Objectives.resupply(2, npc, br, L.fichas[2], "companion", nil, 0, L.Brain.ctx) end
+    falla(1) falla(2) igual(L.Steps.resting({}, sq, 0), false) igual(L.Auto.BaseSort.step(), 2) falla(1) igual(L.Steps.resting({}, sq, 0), true, "para todos") igual(L.Steps.resting({}, J.casilla(8, 0), 0), false) igual(L.Auto.BaseSort.step(), 1) igual(L.Storage.isPrivate(armario, 0), false, "no queda como privado")
+    abastece() assert(br.resupplyAvoid[armario.c] > J.reloj) igual(br.resupplyAvoid[otro.c], nil) local f for _, x in ipairs(LN.Canal.pedir("base").orden.faltas) do if x.id == "acceso" then f = x end end igual(f.espera, 4)
+    J.hora = J.hora + 3 LN.Accesos.repasar() igual(L.Steps.resting({}, sq, 0), true) J.hora = J.hora + 1.1 LN.Accesos.repasar() igual(L.Steps.resting({}, sq, 0), false, "vuelven a probar") falla(2) igual(L.Steps.resting({}, sq, 0), true, "y si falla, otra vez")
+    LN.Canal.pedir("reordenar") igual(L.Steps.resting({}, sq, 0), false) J.hora = J.hora + 7 LN.Accesos.repasar() LN.Config.fijar("DescansoAcceso", 0) for _ = 1, 5 do falla(1) end igual(L.Steps.resting({}, sq, 0), false) LN.Config.fijar("DescansoAcceso", 4)
+    LN.Config.fijar("AvisarAcceso", false) falla(1) igual(L.Steps.resting({}, sq, 0), true, "tambien sin avisos") LN.Config.fijar("AvisarAcceso", true) LN.Accesos.empezar() igual(L.Steps.resting({}, sq, 0), false) fueraBase()
+end)
+
+prueba("depuracion: apagada no mide ni escribe", function()
+    grupo() igual(LN.detalla, false) igual(LN.mide, false) local tick, n, reloj = L.Brain.tick, #J.registro, 0 LN.info("nada") LN.aviso("nada") igual(#J.registro, n) igual(LN.Canal.pedir("medidor"), nil)
+    local de = getTimestampMs getTimestampMs = function() reloj = reloj + 1 return de() end for _ = 1, 50 do LN.cada("cosa", function() end) LN.intentar("cosa", function() end) end igual(reloj, 0, "ni mira el reloj") getTimestampMs = de
+    L.Brain.tick = function() J.reloj = J.reloj + 10 LN.cada("dentro", function() J.reloj = J.reloj + 5 end) return 7 end local original, cuantos = L.Brain.tick, #J.eventos.OnTick
+    local tarea = LN.Puente.medirTarea("vigila", function() J.reloj = J.reloj + 5 end)
+    LN.Config.fijar("Medidor", true) igual(#J.eventos.OnTick, cuantos + 1) igual(LN.Canal.pedir("medidor").vacio, true) assert(L.Brain.tick ~= original)
+    local cuadro = J.eventos.OnTick[cuantos + 1] cuadro() for _ = 1, 700 do igual(L.Brain.tick(), 7) tarea() J.reloj = J.reloj + 80 cuadro() end
+    local m = LN.Canal.pedir("medidor") igual(m.fps, 10) igual(m.partes.los, 10) igual(m.partes.nuestro, 5, "lo nuestro dentro de LOS cuenta como nuestro") igual(m.partes.enhanced, 5) igual(m.partes.resto, 80) igual(m.lentos, 600) assert(string.find(J.registro[#J.registro], "Medidor: 10 FPS", 1, true))
+    LN.Config.fijar("Medidor", false) igual(L.Brain.tick, original) igual(#J.eventos.OnTick, cuantos) igual(LN.Canal.pedir("medidor"), nil) L.Brain.tick = tick
+    n = #J.registro LN.Config.fijar("RegistroDetallado", true) LN.info("si") igual(#J.registro, n + 2) LN.Config.restablecer() igual(LN.detalla, false)
+end)
+
 prueba("multijugador", function()
     J.mp = true igual(LN.Puente.listo(), false) J.mp = nil
 end)
@@ -2087,7 +2151,13 @@ if arg[5] then
         LN.Marcas.dibujar()
         f:close() os.exit(0)
     end
-    if arg[6] == "ajustes" then p:irA("ajustes") end
+    if arg[6] == "ajustes" then
+        if arg[7] == "medidor" then
+            LN.Config.fijar("Medidor", true) LN.Canal.atender("medidor", function() return { fps = 47, peor = 184, lentos = 3, partes = { nuestro = 0.6, los = 13.8, enhanced = 1.2, resto = 84.4 } } end, true)
+        end
+        p:irA("ajustes")
+        if arg[7] then for i = #LN.Config.LISTA, 1, -1 do local g = LN.Config.LISTA[i].grupo if g ~= "Depuracion" and g ~= "Interfaz" then table.remove(LN.Config.LISTA, i) end end p:actualizar() end
+    end
     if arg[6] == "inventario" then
         local suyo = L.Bodies.byId[1]:getInventory() for _, k in ipairs({ "Base.Nails", "Base.Nails", "Base.TinnedBeans", "Base.Bandage" }) do suyo:AddItem(J.objeto(k)) end
         p.persona = 1 p:irA("inventario")

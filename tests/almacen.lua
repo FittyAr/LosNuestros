@@ -114,6 +114,9 @@ function J.almacenes(L)
     L.isNight, L.walkableSquare = function() return J.noche == true end, function(x, y) return J.casilla(x, y) end
     L.Scavenge.weightRoom = function() return L.caben or 20 end
     L.Steps.noReach = function(_, br, sq) br.apartado = sq end
+    L.Steps.resting = function() return false end
+    -- Como Enhanced: ordena lo que no es privado.
+    A.BaseSort.step = function() local n = 0 for _, e in ipairs(St.containers()) do if not St.isPrivate(e.obj, 0) then n = n + 1 end end return n end
     local faccion = L.Orders.playerFaction
     L.Orders.playerFaction = function()
         local f = faccion()

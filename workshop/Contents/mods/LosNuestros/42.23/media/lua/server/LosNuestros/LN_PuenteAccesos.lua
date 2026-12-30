@@ -1,5 +1,5 @@
 -- Adaptador, parte de los accesos: cuándo alguien no llega a un contenedor de la base y qué se lo impide.
--- LOS solo apunta que no llegó; el causa se deduce aquí recorriendo las casillas desde el contenedor.
+-- LOS solo apunta que no llegó; la causa se deduce aquí recorriendo las casillas desde el contenedor.
 
 require "LosNuestros/LN_PuenteAlmacen"
 
@@ -7,6 +7,7 @@ local Puente = LN.Puente
 local function los() return LastOnesStanding end
 
 local CASILLAS = 600 -- Hasta dónde se recorre. Si sigue abierto, el problema no es una puerta.
+local APARTAR_MS = 60000 -- Cada cuánto se le recuerda a cada uno lo apartado; dura el doble.
 local LADOS = { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } }
 
 local function clave(sq) return sq:getX() .. "," .. sq:getY() .. "," .. sq:getZ() end
@@ -20,6 +21,52 @@ local function nombreEn(sq)
     end
     return nil
 end
+
+-- Lo apartado --------------------------------------------------------------------------------------
+
+local apartados, cuantos = {}, 0
+
+--- Que nadie vaya a los contenedores de una casilla, o que vuelvan a ir.
+function Puente.apartar(x, y, z, si)
+    local k = x .. "," .. y .. "," .. z
+    if si and not apartados[k] then apartados[k], cuantos = { x = x, y = y, z = z }, cuantos + 1
+    elseif not si and apartados[k] then apartados[k], cuantos = nil, cuantos - 1 end
+end
+
+function Puente.olvidarApartados() apartados, cuantos = {}, 0 end
+
+function Puente.apartado(sq) return cuantos > 0 and sq ~= nil and apartados[clave(sq)] ~= nil end
+
+-- LOS lleva por persona la lista de contenedores a los que no ir por comida, agua o munición.
+local function evitar(br, ahora)
+    if cuantos == 0 or ahora < (br.lnApartados or 0) then return end
+    br.lnApartados = ahora + APARTAR_MS
+    br.resupplyAvoid = br.resupplyAvoid or {}
+    for _, p in pairs(apartados) do
+        local sq = getCell():getGridSquare(p.x, p.y, p.z)
+        local cosas = sq and sq:getObjects()
+        for i = 0, cosas and cosas:size() - 1 or -1 do
+            local o = cosas:get(i)
+            for k = 0, o:getContainerCount() - 1 do br.resupplyAvoid[o:getContainerByIndex(k)] = ahora + APARTAR_MS * 2 end
+        end
+    end
+end
+
+-- Enhanced ordena sin preguntar a LOS por lo inalcanzable, pero respeta lo privado: solo mientras ordena, lo parece.
+local function sinApartados(fn)
+    return function(...)
+        if cuantos == 0 then return fn(...) end
+        local St = los().Storage
+        local esPrivado = St.isPrivate
+        St.isPrivate = function(obj, k) return Puente.apartado(obj and obj:getSquare()) or esPrivado(obj, k) end
+        local r = { pcall(fn, ...) }
+        St.isPrivate = esPrivado
+        if not r[1] then error(r[2], 0) end
+        return r[2], r[3]
+    end
+end
+
+-- Por qué no llegan ---------------------------------------------------------------------------------
 
 local function cerrada(puerta)
     if puerta:IsOpen() then return nil end
@@ -62,18 +109,16 @@ function Puente.cuerpoDe(id)
     return npc and not npc:isDead() and npc or nil
 end
 
---- Contenedores de la base sin ninguna casilla desde la que abrirlos: { { sq, nombre } }.
-function Puente.contenedoresTapados(npc)
-    local t, visto = {}, {}
-    if not Puente.tiene("accesos") or not los().Auto.hasBase() then return t end
-    for _, b in ipairs(Puente.cajasBase()) do
+--- fn(sq, nombre) con cada contenedor de la base sin ninguna casilla desde la que abrirlo. Devuelve un paso.
+function Puente.buscarTapados(npc, todas, fn)
+    local visto = {}
+    return Puente.recorrerCajas(todas, function(b)
         local k = clave(b.sq)
         if not visto[k] then
             visto[k] = true
-            if not los().Scavenge.standingSquare(npc, b.sq) then t[#t + 1] = { sq = b.sq, nombre = Puente.nombreContenedor(b.c) } end
+            if not los().Scavenge.standingSquare(npc, b.sq) then fn(b.sq, Puente.nombreContenedor(b.c)) end
         end
-    end
-    return t
+    end, function() end)
 end
 
 --- fn(id, npc, sq, nombre) cada vez que uno de los nuestros no llega a un contenedor de la base.
@@ -87,7 +132,10 @@ function Puente.vigilarAccesos(fn)
         local nombre = nombreEn(sq)
         if nombre then fn(id, npc, sq, nombre) end
     end
-    local noLlega, abastecer = L.Steps.noReach, L.Objectives.resupply
+    local noLlega, abastecer, descansa = L.Steps.noReach, L.Objectives.resupply, L.Steps.resting
+    L.Steps.resting = function(br, sq, ...) return Puente.apartado(sq) or descansa(br, sq, ...) end
+    local orden = L.Auto.BaseSort
+    orden.step, orden.hasWork = sinApartados(orden.step), sinApartados(orden.hasWork)
     L.Steps.noReach = function(npc, br, sq, ...)
         noLlega(npc, br, sq, ...)
         LN.cada("Accesos", avisar, npc, sq)
@@ -95,6 +143,7 @@ function Puente.vigilarAccesos(fn)
     -- Al ir por comida, agua o munición LOS no pasa por ahí: deja el contenedor apartado y prueba en otro.
     L.Objectives.resupply = function(id, npc, br, ...)
         local job = br.resupplyJob
+        if not job then LN.cada("Apartados", evitar, br, getTimestampMs()) end
         local r = abastecer(id, npc, br, ...)
         if job and not br.resupplyJob and not job.refused and not job.trunk and br.resupplyAvoid and br.resupplyAvoid[job.container] then
             LN.cada("Accesos", avisar, npc, job.object:getSquare())

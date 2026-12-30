@@ -49,6 +49,31 @@ function Filas.opcion(d, v, alCambiar)
     return fila
 end
 
+local PARTES = { { "nuestro", "integrantes" }, { "los", "quienes" }, { "enhanced", "automatico" }, { "resto", "mods" } }
+-- Tanto por ciento del tiempo desde el que se nota.
+local MUCHO, BASTANTE = 25, 10
+
+local function decimal(n) return (string.gsub(string.format("%.1f", n), "%.", ",")) end
+
+--- Lo que mide el medidor: fotogramas por segundo y qué parte del tiempo se lleva cada mod.
+local function medidas(t)
+    local m = LN.Canal.pedir("medidor")
+    if not m then return end
+    if m.vacio then
+        t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Medidor_Esperando") }
+        return
+    end
+    t[#t + 1] = {
+        dibujar = Comun.detalle, parte = 0.45, icono = "velocidad", color = m.fps >= 50 and C.bien or m.fps >= 25 and C.regular or C.mal,
+        nombre = LN.T("Medidor_FPS"), detalle = LN.T("Medidor_FPS_detalle", tostring(m.fps), tostring(m.peor)), ayuda = LN.T("Medidor_FPS_ayuda"),
+    }
+    for _, p in ipairs(PARTES) do
+        local n = m.partes[p[1]]
+        local color = p[1] == "resto" and C.tenue or n >= MUCHO and C.mal or n >= BASTANTE and C.regular or C.bien
+        t[#t + 1] = { dibujar = Comun.detalle, parte = 0.45, icono = p[2], color = color, nombre = LN.T("Medidor_" .. p[1]), detalle = LN.T("Medidor_Parte", decimal(n)), ayuda = LN.T("Medidor_" .. p[1] .. "_ayuda") }
+    end
+end
+
 function Filas.crear(alCambiar)
     local t, valores = {}, LN.Canal.pedir("ajustes") or {}
     local grupo = nil
@@ -59,6 +84,7 @@ function Filas.crear(alCambiar)
         end
         if not d.mod or getActivatedMods():contains(d.mod) then t[#t + 1] = Filas.opcion(d, valores[d.id], alCambiar) end
     end
+    medidas(t)
     t[#t + 1] = {
         dibujar = Comun.detalle, icono = "refresco", nombre = LN.T("Ajustes_Restablecer"), detalle = "", color = C.tenue,
         ayuda = LN.T("Ajustes_Restablecer_ayuda"),

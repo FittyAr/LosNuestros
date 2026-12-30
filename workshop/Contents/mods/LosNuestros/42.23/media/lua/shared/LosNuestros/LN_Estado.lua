@@ -7,7 +7,7 @@ local Estado = {}
 LN.Estado = Estado
 
 local ETIQUETA = "LosNuestros"
-Estado.ESQUEMA = 15
+Estado.ESQUEMA = 16
 
 -- Paso N: lleva los datos del esquema N-1 al N.
 Estado.MIGRACIONES = {
@@ -57,6 +57,8 @@ Estado.MIGRACIONES = {
         d.avisos = d.avisos or {} -- ver LN_Avisos
         d.radio = d.radio or {}   -- emisora: lo último que se supo de la de la base
     end,
+    -- No decían qué caja de una pila eran ni qué se les puso: no se puede saber si siguen siendo del mod.
+    [16] = function(d) d.almacen.puestas = {} end,
 }
 
 function Estado.datos()

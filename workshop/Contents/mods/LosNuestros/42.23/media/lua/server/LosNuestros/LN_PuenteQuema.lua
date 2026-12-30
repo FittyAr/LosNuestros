@@ -114,10 +114,10 @@ end
 
 --- Apunta los cubos llenos para que los vacíen. Devuelve nil si no hay ninguno, "pronto" si los van a quemar o por
 -- qué no: "punto" (no hay), "sitio" (no se puede encender en ellos), "material" o "ajeno" (no es basura).
-function Puente.encargarQuema()
+function Puente.encargarQuema(todas)
     cubos = {}
     if not Puente.tiene("quemabasura") then return nil end
-    local llenos = Puente.cubosLlenos()
+    local llenos = Puente.cubosLlenos(todas)
     if #llenos == 0 then return nil end
     if #puntos() == 0 then return "punto" end
     if not puntoLibre() then return "sitio" end

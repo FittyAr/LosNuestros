@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.14.2.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.15.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -47,7 +47,8 @@ con **F7** o con el botón de la pantalla. La [guía de pruebas](docs/PRUEBAS.md
 - Un clic en un nombre abre todas sus órdenes, su rol y sus necesidades.
 - «Avanzado» cambia a la ventana completa de Last Ones Standing y Enhanced; «Modo simple» vuelve.
 - «Ayuda» dice qué te falta para empezar y cómo se usa cada parte.
-- «Ajustes» cambia las opciones de la partida y muestra las versiones de los mods.
+- «Ajustes» cambia las opciones de la partida y muestra las versiones de los mods. En «Depuración» hay un medidor de FPS y un registro
+  detallado: vienen apagados y solo hacen falta para buscar un problema.
 
 ![Página de ayuda](docs/img/ayuda.png)
 

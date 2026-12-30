@@ -33,11 +33,11 @@ búsqueda por tipo, las misiones, los vehículos y la guía dentro del juego.
 ```
 workshop/Contents/mods/LosNuestros/42.23/media/lua/
   shared/LosNuestros/  LN_Nucleo (registro, LN.intentar, LN.T)   LN_Version   LN_Estado (datos guardados)
-                       LN_Config (ajustes)   LN_Dependencias   LN_Contrato   LN_Canal
+                       LN_Config (ajustes)   LN_Dependencias   LN_Contrato   LN_Canal   LN_Medidor (FPS y tiempos)
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
-                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteAccesos,
+                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteAccesos, LN_PuenteMedidor,
                        LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteLuz, LN_PuenteGuardia, LN_PuenteAvanzado, LN_PuenteCarros, LN_PuenteInventario, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
@@ -110,7 +110,8 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Radio.** Todo contacto de LOS y Enhanced pasa por `Radio.companionRadio(id)`: se envuelve para que quien está en la base
   o junto a una mesa de Knox tenga la emisora, en el canal del grupo. No se enciende la emisora sola: hace ruido.
 - **Avisos.** `Puente.anunciar(texto, siempre)` pasa por `LN_Avisos`; `siempre` es solo para el peligro.
-- **Sobrantes.** `contarBotellas` marca en `sobran` lo que `Auto.isTrashItem` dará por basura. Va al cubo; solo se destruye al quemarla. Lo
+- **Sobrantes.** `Puente.contador` marca en `sobran` lo que `Auto.isTrashItem` dará por basura. Cuenta primero lo que está fuera del cubo y en
+  orden fijo, o lo que sobra iría y vendría sin fin. Va al cubo; solo se destruye al quemarla. Lo
   marcado como "trapos" no es basura: lo rasga la conducta `lnTrapos`. La receta elige sola la prenda entre las que lleva
   sueltas, así que `llevaOtra` lo impide si tiene otra que se pueda rasgar.
 - **Quemar basura.** `lnQuemar`: material, cubo, punto y apartarse. El fuego se prende antes de retirar los objetos, para no perder nada
@@ -118,6 +119,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   acción en cola llama a `Behaviours.waiting`, o LOS lo da por atascado a los 40 segundos.
 - **Accesos.** LOS solo apunta que no llegó (`Steps.noReach`, `resupplyAvoid`); `porQueNoLlega` recorre las casillas desde el
   contenedor hasta dar con la puerta cerrada. Es caro: solo tras un fallo, y cada diez minutos con lo que sigue pendiente.
+  Tras tres fallos `Puente.apartar` lo deja descansar para todos: se envuelve `Steps.resting` y se oculta a `BaseSort` como si fuera privado.
 - **Pesos.** En la capa `life` de LOS los pesos van de 0 a 1. Uno mayor taparía comer y dormir.
 - **Camas.** LOS no admite más gente que plazas: para los turnos se escribe en `playerFaction().beds[clave].ids`, y `separar` lo
   deshace si dejan de ser opuestos.
@@ -130,6 +132,10 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   `acelerarMarcas` descarta antes las casillas sin marca; `recordando` guarda las respuestas mientras corre una función. Todo lo nuestro
   que recorra muebles va dentro de `Puente.recordando`. No envuelvas ahí `mark`: Enhanced lo envuelve también y perdería su aviso.
   LOS las guarda por casilla y puesto en la pila: `quitarVieja` retira la de un mueble que ya no está, o la caja nueva no se deja marcar.
+- **Contenedores del jugador.** `Puente.sigueNuestra(p)` dice si uno que eligió el mod sigue como lo dejó (`puso`). Si no, es del jugador: ni
+  se amplía, ni se desmarca, ni se guarda en `puestas`. La clave lleva el puesto en la pila.
+- **Repaso del almacén.** `Almacen.repasar` solo lo deja pendiente; `Almacen.avanzar` hace unos 3 ms por fotograma (`Puente.recorrerCajas`).
+  Kahlua se usa sin corrutinas: cada tarea es una función `paso(hasta)` que devuelve si acabó. Los resultados se cambian al terminar, no a medias.
 - **Maletero.** Enhanced recalcula el destino de cada objeto en cada pensamiento, también de camino; `sinRepetir` lo espacia.
 - **Guardias.** Usan la orden `guard` de LOS con `lnGuardia`. LOS acuesta a quien no tenga turno de noche, así que
   se envuelve `Sleep.wants`. La orden anterior espera en `guardia.gente`; quien recibe otra orden (`soltar`) queda
@@ -172,7 +178,9 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   Solo afecta a los objetos concretos que se buscan lejos; las categorías traen cosas corrientes.
 - **Rendimiento.** La prueba «coste con doce personas» cuenta instrucciones de Lua. Si salta, abarata el
   código; sube el límite solo con una razón. Lo que se dibuja en cada fotograma no crea textos ni recorre mapas.
-  `LN.intentar` escribe «Lento: qué, ms» en el registro si algo nuestro pasa de 100 ms, una vez por minuto.
+- **Depuración.** Todo lo que solo sirva para depurar lleva su ajuste en el grupo «Depuracion», apagado por defecto, y apagado no mide ni
+  escribe: `LN.info` y `LN.aviso` dependen de `LN.detalla`, y `LN_Medidor`, de `LN.mide`. Solo `LN.error` sale siempre. El medidor cuenta el
+  tiempo propio de cada parte, sin repetir lo de dentro, y devuelve a los otros mods sus funciones al apagarse.
 - **Estado.** Solo `LN_Estado.lua` toca `ModData`. Un cambio de formato sube `ESQUEMA` y añade su migración.
 - **Ajustes.** `LN_Config.lua`, `sandbox-options.txt` y `Sandbox.json` declaran lo mismo. Prioridad:
   partida, sandbox, valor por defecto.
@@ -240,6 +248,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.14.0 | Queman la basura cuando el cubo se llena |
 | 1.14.1 | Muchas cajas y maleteros llenos ya no frenan el juego |
 | 1.14.2 | La primera caja de una pila ya se puede configurar |
-| 1.15.0 | Otros idiomas |
+| 1.15.0 | No toca lo que configuras, sin vaivenes en la base, y medidor de rendimiento |
+| 1.16.0 | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

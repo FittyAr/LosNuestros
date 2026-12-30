@@ -4,6 +4,7 @@
 
 require "LosNuestros/LN_Nucleo"
 require "LosNuestros/LN_Estado"
+require "LosNuestros/LN_Medidor"
 
 local Config = {}
 LN.Config = Config
@@ -60,6 +61,7 @@ Config.LISTA = {
     { id = "TopeArmas", tipo = "integer", min = 0, max = 40, paso = 5, defecto = 10, icono = "catarmas", grupo = "Almacen" },
     { id = "TopeTrapos", tipo = "integer", min = 0, max = 100, paso = 10, defecto = 40, icono = "trapos", grupo = "Almacen" },
     { id = "AvisarAcceso", tipo = "boolean", defecto = true, icono = "acceso", grupo = "Almacen" },
+    { id = "DescansoAcceso", tipo = "integer", min = 0, max = 24, paso = 1, defecto = 4, icono = "hora", grupo = "Almacen" },
     { id = "CamasSolas", tipo = "boolean", defecto = true, icono = "cama", grupo = "Almacen" },
     { id = "CamasCompartidas", tipo = "boolean", defecto = true, icono = "cama", grupo = "Almacen" },
     { id = "AvisarCama", tipo = "boolean", defecto = true, icono = "sincama", grupo = "Almacen" },
@@ -101,6 +103,8 @@ Config.LISTA = {
     { id = "Refresco", tipo = "integer", min = 1, max = 10, paso = 1, defecto = 2, icono = "refresco", grupo = "Interfaz" },
     { id = "AvisosRepetir", tipo = "integer", min = 0, max = 24, paso = 1, defecto = 3, icono = "aviso", grupo = "Interfaz" },
     { id = "AvisarDependencias", tipo = "boolean", defecto = true, icono = "aviso", grupo = "Interfaz" },
+    { id = "Medidor", tipo = "boolean", defecto = false, icono = "velocidad", grupo = "Depuracion" },
+    { id = "RegistroDetallado", tipo = "boolean", defecto = false, icono = "informe", grupo = "Depuracion" },
 }
 
 Config.porId = {}
@@ -126,11 +130,18 @@ function Config.valor(id)
     return d.defecto
 end
 
+--- Pone en marcha o apaga lo que es solo para depurar, según los ajustes.
+function Config.depurar()
+    LN.detalla = Config.valor("RegistroDetallado")
+    LN.Medidor.activar(Config.valor("Medidor"))
+end
+
 --- Cambia un ajuste en esta partida. Devuelve false si el valor no es válido.
 function Config.fijar(id, valor)
     local d = Config.porId[id]
     if not d or not valido(d, valor) then return false end
     LN.Estado.datos().ajustes[id] = valor
+    Config.depurar()
     LN.info("Ajuste %s = %s", id, tostring(valor))
     return true
 end
@@ -138,6 +149,7 @@ end
 --- Vuelve a los valores elegidos en el sandbox.
 function Config.restablecer()
     LN.Estado.datos().ajustes = {}
+    Config.depurar()
     LN.info("Ajustes restablecidos")
     return true
 end

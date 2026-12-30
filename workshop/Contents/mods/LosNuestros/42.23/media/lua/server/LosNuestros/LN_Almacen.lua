@@ -22,6 +22,7 @@ local CERCA = 40               -- Casillas a las que la base está cargada y se 
 local CADA, AL_DIA = 1, 24     -- Horas entre repasos y entre avisos iguales.
 local POR_VEZ, DE_GOLPE = 2, 8 -- Contenedores que se dedican en un repaso y al pedirlo tú.
 local AGUA_PRONTO = 3
+local POR_FOTOGRAMA = 3        -- Milisegundos del repaso en cada fotograma.
 
 local function datos() return LN.Estado.datos().almacen end
 local function hora() return getGameTime():getWorldAgeHours() end
@@ -40,6 +41,11 @@ end
 
 -- Sitio ------------------------------------------------------------------------------------------
 
+--- Olvida las que cambió el jugador o ya no están: desde entonces son suyas.
+local function conciliar()
+    for clave, p in pairs(datos().puestas) do if LN.Puente.sigueNuestra(p) == false then datos().puestas[clave] = nil end end
+end
+
 local function darSitio(f, cuantos)
     local d, dados, quedan = datos(), 0, {}
     for _, s in ipairs(f.sinSitio) do
@@ -48,9 +54,7 @@ local function darSitio(f, cuantos)
         if nueva then
             dados = dados + 1
             local antes = d.puestas[nueva.clave]
-            nueva.tipos = antes and antes.tipos or {}
             nueva.nombre = antes and antes.nombre or nueva.nombre
-            nueva.tipos[#nueva.tipos + 1] = nombre
             d.puestas[nueva.clave] = nueva
             LN.info("Almacen: %s guarda ahora %s", nueva.clave, s.tipo)
             avisar("sitio" .. s.tipo, LN.T("Almacen_Nuevo", nombre, nueva.nombre))
@@ -61,7 +65,7 @@ local function darSitio(f, cuantos)
     return dados
 end
 
---- Deshace lo que eligió el mod para un contenedor. No lo vuelve a usar por su cuenta.
+--- Deshace lo que eligió el mod para un contenedor. No lo vuelve a usar por su cuenta. Lo que cambiaste tú no se toca.
 function Almacen.deshacer(clave)
     local p = datos().puestas[clave]
     if not p then return false end
@@ -72,12 +76,17 @@ end
 
 -- Basura -------------------------------------------------------------------------------------------
 
-local function basura()
-    if not valor("BasuraSola") then return LN.Puente.contarBotellas(1000000) end
+-- Los cubos. Devuelve el paso que cuenta lo que sobra.
+local function basura(todas)
+    if not valor("BasuraSola") then return LN.Puente.contador(1000000, nil, todas) end
+    return LN.Puente.contador(valor("BotellasMinimo"), valor("DesecharResto") and { ropa = valor("TopeRopa"), armas = valor("TopeArmas"), trapos = valor("TopeTrapos") } or nil, todas)
+end
+
+local function cubos()
+    if not valor("BasuraSola") then return end
     local d = datos()
     if not d.basura then d.basura = LN.Puente.ponerBasura() end
     if LN.Puente.marcarCubos(d.cubos) > 0 then avisar("cubos", LN.T("Almacen_Cubos")) end
-    LN.Puente.contarBotellas(valor("BotellasMinimo"), valor("DesecharResto") and { ropa = valor("TopeRopa"), armas = valor("TopeArmas"), trapos = valor("TopeTrapos") } or nil)
 end
 
 -- Camas ----------------------------------------------------------------------------------------------
@@ -112,39 +121,80 @@ end
 
 -- Repaso ---------------------------------------------------------------------------------------------------
 
-local function revisar(cuantos, jugador)
-    basura()
-    local f = LN.Puente.revisarAlmacen()
-    local dados = f and darSitio(f, cuantos) or 0
-    local quema = f and valor("QuemarBasura") and valor("BasuraSola") and LN.Puente.encargarQuema() or nil
-    if f and f.cubos > 0 and f.cubosLlenos == f.cubos and quema ~= "pronto" and valor("BasuraSola") then avisar("cubolleno", LN.T("Almacen_CuboLleno")) end
-    LN.Accesos.mirar()
-    foto = f or {}
-    foto.quema = quema
-    foto.libres = camas()
-    local comida = LN.Puente.comidaHecha(jugador)
-    foto.podrida = comida and comida.podrida and comida.podrida.total or 0
-    if dados > 0 then LN.Puente.ordenarYa() end
-    return dados
+-- Mirarlo todo de una vez son unas décimas de segundo, que se notan, y al dormir pasa una hora de juego cada pocos
+-- segundos. Por eso son pasos: cada uno devuelve false si le queda trabajo, y se reparten entre fotogramas.
+local pendiente = nil -- El repaso a medias: { pasos, i, dados }.
+
+local function preparar(cuantos, jugador)
+    local r, f, todas = { i = 1, dados = 0 }, {}, nil
+    -- Un paso que se crea al llegarle el turno, porque necesita lo que hicieron los anteriores.
+    local function despues(crear)
+        local paso = nil
+        return function(hasta)
+            paso = paso or crear()
+            return not paso or paso(hasta)
+        end
+    end
+    local puede = LN.Puente.tiene("almacen") and LN.Puente.hayBase()
+    r.pasos = {
+        conciliar, cubos,
+        function() todas = puede and LN.Puente.cajasBase() or {} end,
+        despues(function() return LN.Puente.tiene("basura") and puede and basura(todas) end),
+        despues(function() return puede and LN.Puente.revisor(f, todas) end),
+        function() if puede then r.dados = darSitio(f, cuantos) end end,
+        function()
+            if puede and valor("QuemarBasura") and valor("BasuraSola") then f.quema = LN.Puente.encargarQuema(todas) end
+            if puede and f.cubos > 0 and f.cubosLlenos == f.cubos and f.quema ~= "pronto" and valor("BasuraSola") then avisar("cubolleno", LN.T("Almacen_CuboLleno")) end
+        end,
+        despues(function() return LN.Accesos.mirador(todas) end),
+        function() f.libres = camas() end,
+        despues(function() return LN.Puente.contarDespensa(jugador) end),
+        function()
+            local comida = LN.Puente.comidaHecha(jugador)
+            f.podrida = comida and comida.podrida and comida.podrida.total or 0
+            foto = f
+            if r.dados > 0 then LN.Puente.ordenarYa() end
+        end,
+    }
+    return r
 end
 
-local function mirar(...) return LN.Puente.recordando(revisar, ...) end
+local function seguir(r, hasta)
+    while r.pasos[r.i] do
+        if r.pasos[r.i](hasta) ~= false then r.i = r.i + 1 end
+        if hasta and getTimestampMs() >= hasta then break end
+    end
+end
+
+--- En cada fotograma: un trozo del repaso pendiente. Si falla, se deja para la hora siguiente. Devuelve si queda algo.
+function Almacen.avanzar()
+    local r = pendiente
+    if not r then return false end
+    pendiente = nil
+    LN.Puente.recordando(seguir, r, getTimestampMs() + POR_FOTOGRAMA)
+    if r.pasos[r.i] then pendiente = r end
+    return pendiente ~= nil
+end
 
 --- Cada diez minutos del juego; mira la base una vez por hora, o antes si cambió el grupo.
 function Almacen.repasar(jugador)
     vigilarAgua()
-    if not jugador or not LN.Puente.enBase(jugador, CERCA) then return end
+    if pendiente or not jugador or not LN.Puente.enBase(jugador, CERCA) then return end
     local somos = #LN.Puente.miembros()
     if hora() < proxima and somos == gente then return end
     proxima, gente = hora() + CADA, somos
-    mirar(POR_VEZ, jugador)
+    pendiente = preparar(POR_VEZ, jugador)
 end
 
 --- A petición: da sitio a todo lo que pueda y hace que ordenen ya. Devuelve si pudo y el texto que lo explica.
 function Almacen.reordenar(jugador)
     if not LN.Puente.tiene("almacen") or not LN.Puente.hayBase() then return false, LN.T("Motivo_sinBase") end
     if not LN.Puente.enBase(jugador, CERCA) then return false, LN.T("Almacen_Lejos") end
-    local dados = mirar(DE_GOLPE, jugador)
+    LN.Accesos.reintentar()
+    pendiente = nil
+    local r = preparar(DE_GOLPE, jugador)
+    LN.Puente.recordando(seguir, r)
+    local dados = r.dados
     LN.Puente.ordenarYa()
     local trabajan = 0
     for _, id in ipairs(LN.Puente.miembros()) do if LN.Puente.trabajaEnBase(id) then trabajan = trabajan + 1 end end
@@ -155,7 +205,7 @@ end
 
 -- Lo que falta -------------------------------------------------------------------------------------------------
 
---- De lo más urgente a lo menos: { { id, nivel, dato, puede, cual, quienes, causa, lugar } }. puede: hay un botón que lo resuelve o lleva a donde se resuelve.
+--- De lo más urgente a lo menos: { { id, nivel, dato, puede, cual, quienes, causa, espera, lugar } }. puede: hay un botón que lo resuelve o lleva a donde se resuelve.
 function Almacen.faltas()
     local t, f = {}, foto or {}
     local function pon(id, nivel, dato, puede) t[#t + 1] = { id = id, nivel = nivel, dato = dato and tostring(dato) or nil, puede = puede == true } end
@@ -167,7 +217,7 @@ function Almacen.faltas()
     local sin = #LN.Puente.sinCama()
     if sin > 0 then pon((f.libres or 0) > 0 and "camaslibres" or "camas", "mal", sin, (f.libres or 0) > 0) end
     if f.sinSitio and #f.sinSitio > 0 then pon("sitio", "mal", table.concat(f.sinSitio, ", ")) end
-    for _, a in ipairs(LN.Accesos.ver()) do t[#t + 1] = { id = "acceso", nivel = "regular", dato = a.nombre, causa = a.causa, lugar = LN.copiar(a.lugar), puede = true } end
+    for _, a in ipairs(LN.Accesos.ver()) do t[#t + 1] = { id = "acceso", nivel = "regular", dato = a.nombre, causa = a.causa, espera = a.espera, lugar = LN.copiar(a.lugar), puede = true } end
     if f.cubos == 0 then pon("cubo", "regular", f.basura) elseif f.cubos and f.cubosLlenos == f.cubos then
         pon("cubolleno", "regular")
         t[#t].causa = f.quema
@@ -198,13 +248,19 @@ end
 --- Para la página de la base: { faltas, puestas, agua, mirado }.
 function Almacen.ver()
     local t = { faltas = Almacen.faltas(), puestas = {}, agua = Almacen.agua(), mirado = foto ~= nil }
-    for clave, p in pairs(datos().puestas) do t.puestas[#t.puestas + 1] = { clave = clave, nombre = p.nombre, tipos = table.concat(p.tipos, ", "), x = p.x, y = p.y, z = p.z } end
+    conciliar()
+    for clave, p in pairs(datos().puestas) do
+        local tipos = {}
+        for tipo in pairs(p.puso) do tipos[#tipos + 1] = LN.Puente.nombreTipo(tipo) end
+        table.sort(tipos)
+        t.puestas[#t.puestas + 1] = { clave = clave, nombre = p.nombre, tipos = table.concat(tipos, ", "), x = p.x, y = p.y, z = p.z }
+    end
     table.sort(t.puestas, function(a, b) return a.clave < b.clave end)
     return t
 end
 
 function Almacen.empezar()
-    proxima, gente, foto = 0, 0, nil
+    proxima, gente, foto, pendiente = 0, 0, nil, nil
     LN.Puente.olvidarCamas()
     LN.Puente.acelerarMarcas()
     LN.Puente.guardarCargas()

@@ -1,5 +1,5 @@
 -- Adaptador, parte de los trapos: la ropa de tela que sobra se rasga en vez de tirarse. Qué prendas son lo decide
--- contarBotellas (LN_PuenteAlmacen); aquí alguien de la base va por ellas y las rasga con la receta del juego.
+-- Puente.contador (LN_PuenteAlmacen); aquí alguien de la base va por ellas y las rasga con la receta del juego.
 
 require "LosNuestros/LN_PuenteAlmacen"
 

@@ -2,6 +2,24 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.15.0 (2026-12-29)
+
+Menos trabajo inútil en la base y un medidor para saber qué frena el juego. Probado con simulaciones y, las marcas de las cajas, con el
+código real de Last Ones Standing fuera del juego; falta comprobarlo dentro.
+
+- **Tus contenedores son tuyos**: el mod añadía categorías a cajas que ya habías configurado, y «Deshacer» borraba también las tuyas.
+  Ahora solo toca las que eligió él y siguen como las dejó. En las pilas distingue cada caja. La lista de contenedores elegidos por el mod
+  se vacía una vez al actualizar; las categorías puestas se conservan.
+- **Lo que sobra ya no va y viene** entre el armario y el cubo cada hora.
+- **Las herramientas no cuentan como armas**: destornilladores, martillos y demás ya no acaban en la basura por el tope de armas.
+- **El repaso de la base se reparte** entre muchos fotogramas, en vez de dar un tirón cada hora de juego.
+- **Lo que no alcanzan descansa**: tras tres intentos fallidos dejan ese contenedor cuatro horas de juego, y «Reordenar la base» hace que
+  prueben ya. Ajuste «Horas sin insistir en lo que no alcanzan».
+- **Medidor de rendimiento**, en «Ajustes», «Depuración»: FPS y qué parte del tiempo gastan este mod, Last Ones Standing, Enhanced y el
+  resto. Cada minuto lo anota en el registro.
+- **La depuración se enciende cuando hace falta**: el medidor y el nuevo «Registro detallado» vienen apagados, y apagados no miden ni
+  escriben. Los errores se anotan siempre.
+
 ## 1.14.2 (2026-12-29)
 
 Corrige un fallo de Last Ones Standing con las cajas apiladas. Comprobado con su código real fuera del juego; falta comprobarlo dentro.

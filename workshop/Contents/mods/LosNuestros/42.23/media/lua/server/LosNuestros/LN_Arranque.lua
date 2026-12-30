@@ -46,6 +46,7 @@ local function alAjustar(ok)
     end
     return ok
 end
+C.atender("medidor", LN.Medidor.ver, true)
 C.atender("ajuste", function(d) return alAjustar(LN.Config.fijar(d.id, d.valor)) end)
 C.atender("restablecer", function() return alAjustar(LN.Config.restablecer()) end)
 C.atender("panel", function(d, jugador)
@@ -218,6 +219,7 @@ local function ponerEnMarcha()
     Events.EveryTenMinutes.Add(function() LN.cada("Agotados", LN.Vigilancia.avisarAgotados, getSpecificPlayer(0)) end)
     Events.OnTick.Add(function() LN.cada("Treguas", LN.Tregua.paso, getSpecificPlayer(0), getTimestampMs()) end)
     Events.EveryTenMinutes.Add(function() LN.cada("Almacen", LN.Almacen.repasar, getSpecificPlayer(0)) end)
+    Events.OnTick.Add(function() LN.cada("Repaso del almacen", LN.Almacen.avanzar) end)
     if LN.Puente.tiene("accesos") then Events.EveryTenMinutes.Add(function() LN.cada("Accesos", LN.Accesos.repasar) end) end
     if LN.Puente.tiene("pedidos") then Events.EveryTenMinutes.Add(function() LN.cada("Pedidos", LN.Pedidos.repasar, getSpecificPlayer(0)) end) end
     if LN.Puente.tiene("radios") then Events.EveryTenMinutes.Add(function() LN.cada("Radio", LN.Radio.repasar, getSpecificPlayer(0)) end) end
@@ -253,6 +255,7 @@ end
 Events.OnInitGlobalModData.Add(function() LN.intentar("Guardar el equipo", LN.Puente.prepararEquipo) end)
 
 Events.OnGameStart.Add(function()
+    LN.intentar("Depuracion", LN.Config.depurar)
     LN.info("Los Nuestros %s", LN.VERSION)
     LN.intentar("Revisar dependencias", revisar)
     if listo() then ponerEnMarcha() end

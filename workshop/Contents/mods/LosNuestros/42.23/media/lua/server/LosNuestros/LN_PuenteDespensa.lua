@@ -80,17 +80,24 @@ local function mirar(f, e, cosas, d, avisar, hondo)
     end
 end
 
+--- Cuenta la despensa por partes. Devuelve un paso como los de Puente.recorrerCajas.
+function Puente.contarDespensa(jugador)
+    if not Puente.tiene("despensa") or not los().Auto.hasBase() then return function()
+        foto = nil
+        return true
+    end end
+    local f, avisar = { tipos = {}, comida = {} }, LN.Config.valor("CaducaDias")
+    return Puente.recorrerCajas(contenedores(), function(e)
+        mirar(f, e, e.c:getItems(), IsoUtils.DistanceTo(jugador:getX(), jugador:getY(), e.sq:getX(), e.sq:getY()), avisar, 0)
+    end, function() foto, proxima = f, getTimestampMs() + CONTAR_MS end)
+end
+
 local function mirarTodo(jugador)
     local ahora = getTimestampMs()
     if foto and ahora < proxima then return foto end
     proxima, foto = ahora + CONTAR_MS, nil
-    if not Puente.tiene("despensa") or not los().Auto.hasBase() then return nil end
-    local f, avisar = { tipos = {}, comida = {} }, LN.Config.valor("CaducaDias")
-    for _, e in ipairs(contenedores()) do
-        mirar(f, e, e.c:getItems(), IsoUtils.DistanceTo(jugador:getX(), jugador:getY(), e.sq:getX(), e.sq:getY()), avisar, 0)
-    end
-    foto = f
-    return f
+    Puente.contarDespensa(jugador)()
+    return foto
 end
 
 --- La comida de la base: { total, lugar, pronto, podrida }. lugar: donde hay más comida hecha o, si no

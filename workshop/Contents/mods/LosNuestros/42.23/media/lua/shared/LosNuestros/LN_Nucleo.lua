@@ -4,7 +4,7 @@
 
 LN = LN or {}
 LN.ID = "LosNuestros"
-LN.VERSION = "1.14.2"
+LN.VERSION = "1.15.0"
 
 local ARCHIVO = "LosNuestros.log"
 -- El almacén pertenece al mod que lo pide: hay que pedirlo al cargar este archivo.
@@ -33,34 +33,43 @@ local function registrar(nivel, fmt, ...)
     escribir(linea)
 end
 
-function LN.info(fmt, ...) registrar("INFO", fmt, ...) end
-function LN.aviso(fmt, ...) registrar("WARN", fmt, ...) end
-function LN.error(fmt, ...) registrar("ERROR", fmt, ...) end
+-- Depuración: apagada no mide ni escribe nada. Las dos cambian con sus ajustes (LN_Config).
+LN.detalla = false -- Contar en el registro lo que hace el mod.
+LN.mide = false    -- Medir lo que tarda (LN_Medidor).
 
-local LENTO_MS, CADA_AVISO_MS = 100, 60000
-local lentos = {}
--- Lo nuestro que tarde tanto como para notarse queda en el registro, una vez por minuto y por función.
-local function medir(que, desde)
-    local ahora = getTimestampMs()
-    if ahora - desde < LENTO_MS or ahora < (lentos[que] or 0) then return end
-    lentos[que] = ahora + CADA_AVISO_MS
-    LN.info("Lento: %s, %d ms", que, ahora - desde)
+function LN.info(fmt, ...) if LN.detalla then registrar("INFO", fmt, ...) end end
+function LN.aviso(fmt, ...) if LN.detalla then registrar("WARN", fmt, ...) end end
+
+local cabecera = false
+--- Los errores se escriben siempre; el primero, con la versión.
+function LN.error(fmt, ...)
+    if not cabecera then
+        cabecera = true
+        registrar("INFO", "Los Nuestros %s", LN.VERSION)
+    end
+    registrar("ERROR", fmt, ...)
 end
+
+--- Lo que pide el medidor, aunque el detalle esté apagado.
+function LN.medida(fmt, ...) registrar("INFO", fmt, ...) end
 
 local vistos = {}
 --- Registra un fallo una sola vez por clave (para código que corre a cada instante).
 function LN.unaVez(clave, fmt, ...)
     if vistos[clave] then return end
     vistos[clave] = true
-    registrar("ERROR", fmt, ...)
+    LN.error(fmt, ...)
 end
 
 --- Ejecuta fn sin que un fallo nuestro afecte al juego ni a los mods base.
 -- Devuelve ok y hasta tres resultados. Cada fallo distinto se registra una vez.
 function LN.intentar(que, fn, ...)
-    local desde = getTimestampMs()
-    local ok, a, b, c = pcall(fn, ...)
-    medir(que, desde)
+    local ok, a, b, c
+    if LN.mide then
+        local desde, antes = LN.Medidor.entrar()
+        ok, a, b, c = pcall(fn, ...)
+        LN.Medidor.salir("nuestro", que, desde, antes)
+    else ok, a, b, c = pcall(fn, ...) end
     if not ok then
         LN.unaVez(que .. tostring(a), "%s: %s", que, tostring(a))
         return false, nil
@@ -75,7 +84,8 @@ local pausas = {}
 -- libra: la cuenta se olvida cuando lleva un minuto sin fallar.
 local MAXIMO_MS, OLVIDO_MS = 300000, 60000
 function LN.cada(que, fn, ...)
-    local p, ahora = pausas[que], getTimestampMs()
+    local p = pausas[que]
+    local ahora = p and getTimestampMs()
     if p and ahora < p.hasta then return false, nil end
     local ok, a, b, c = LN.intentar(que, fn, ...)
     if ok then
@@ -83,7 +93,7 @@ function LN.cada(que, fn, ...)
         return true, a, b, c
     end
     local espera = p and math.min(p.espera * 2, MAXIMO_MS) or 1000
-    pausas[que] = { espera = espera, hasta = ahora + espera }
+    pausas[que] = { espera = espera, hasta = getTimestampMs() + espera }
     return false, nil
 end
 
