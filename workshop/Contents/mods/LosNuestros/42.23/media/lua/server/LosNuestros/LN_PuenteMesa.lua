@@ -241,6 +241,8 @@ end
 local function comer(_, npc, br, rec, role, cur, ahora, ctx)
     local N, job = los().Needs, br.lnComer
     if cur then return job ~= nil and cur.tag == "lnComer" end
+    -- El puesto de guardia no se deja por esto; si el hambre aprieta, Enhanced lo deja ir a por comida.
+    if type(rec.order) == "table" and rec.order.losAutoPostId and not job then return false end
     if not job then
         if ahora < (br.lnComerEn or 0) or br.resupplyJob then return false end
         br.lnComerEn = ahora + ESPERA_COMER

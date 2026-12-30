@@ -276,6 +276,9 @@ function Puente.guardarCargas()
     if T.lnGuardando then return end
     T.lnGuardando = true
     T.step, T.checkAuto = sinRepetir(guardando(T.step)), guardando(T.checkAuto)
+    -- Al ponerse un conjunto, Enhanced guarda al momento el arma que sustituye.
+    local G = los().Auto.GearBarricade
+    if G and type(G.applyOutfit) == "function" then G.applyOutfit = guardando(G.applyOutfit) end
 end
 
 -- Qué hay y dónde --------------------------------------------------------------------------------

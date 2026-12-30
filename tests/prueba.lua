@@ -857,7 +857,8 @@ prueba("mesa: se sirve, comen de ella y se recoge", function()
     J.reloj = J.reloj + 5000 local c = LN.Canal.pedir("base") igual(c.comida.total, 2) igual(c.comida.lugar.x, 15) igual(c.comida.lugar.nombre, "la mesa") igual(c.lugares.servir[1].platos, 2)
     -- Quien tiene hambre va a la mesa antes que a la nevera.
     local function come() J.reloj = J.reloj + 11000 J.llamadas = {} return L.Objectives.resupply(2, npc, br, L.fichas[2], "companion", nil, J.reloj, L.Brain.ctx) end
-    igual(come(), false) igual(#llamadas("abastece"), 1, "sin hambre, como siempre") npc.hambriento = true igual(come(), true) igual(llamadas("va")[1][2], 15) igual(come(), true) igual(#llamadas("come"), 1, "come alli mismo") igual(npc:getInventory():contains(guiso), true) igual(guiso:getModData().LOS_Placed, nil) igual(#J.enSuelo["15,5"], 1)
+    igual(come(), false) igual(#llamadas("abastece"), 1, "sin hambre, como siempre") npc.hambriento = true
+    local suya = L.fichas[2].order L.fichas[2].order = { kind = "keep", losAutoPostId = 1 } igual(come(), false) igual(#llamadas("va"), 0, "de guardia no deja el puesto") L.fichas[2].order = suya igual(come(), true) igual(llamadas("va")[1][2], 15) igual(come(), true) igual(#llamadas("come"), 1, "come alli mismo") igual(npc:getInventory():contains(guiso), true) igual(guiso:getModData().LOS_Placed, nil) igual(#J.enSuelo["15,5"], 1)
     igual(come(), false, "ya lleva comida") npc:getInventory():Remove(guiso) L.falla = true igual(come(), false) L.falla = nil igual(come(), false, "un rato sin insistir") npc.hambriento = nil
     -- Quien trabaja al lado se apunta aunque tenga poca hambre.
     local otra, br1 = L.Bodies.byId[1], {} L.Brain.state[1], L.fichas[1].order = br1, { kind = "chores" }
@@ -950,7 +951,8 @@ prueba("almacen: lo que no cabe no acaba en la heladera", function()
     local camisa = J.cosa("Base.Camisa", "clothing")
     -- Así se reproduce el fallo de Enhanced.
     L.Auto.Trunk.step(camisa) igual(camisa.caja, nevera.c, "sin el arreglo va a la heladera") nevera.c:Remove(camisa)
-    LN.Almacen.empezar() igual(L.Auto.Trunk.step(camisa), true) igual(camisa.caja, suelta.c, "a uno sin categoria") igual(#nevera.c.t, 0) igual(#balas.c.t, 0)
+    local G = L.Auto.GearBarricade or {} L.Auto.GearBarricade, G.applyOutfit = G, L.Auto.Trunk.step
+    LN.Almacen.empezar() local otraCamisa = J.cosa("Base.Camisa", "clothing") igual(G.applyOutfit(otraCamisa), true) igual(otraCamisa.caja, suelta.c, "lo que se cambia, tampoco a la nevera") igual(L.Auto.Trunk.step(camisa), true) igual(camisa.caja, suelta.c, "a uno sin categoria") igual(#nevera.c.t, 0) igual(#balas.c.t, 0)
     suelta.privado = true igual(L.Auto.Trunk.step(J.cosa("Base.Camisa", "clothing")), false, "sin sitio no lo guarda") igual(#nevera.c.t, 0)
     igual(#L.Storage.markedNearest(), 3, "fuera de esas funciones LOS lo ve todo")
     LN.Config.fijar("AlmacenOrdenado", false) L.Auto.Trunk.step(camisa) igual(camisa.caja, nevera.c) LN.Config.fijar("AlmacenOrdenado", true) nevera.c:Remove(camisa)

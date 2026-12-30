@@ -320,6 +320,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.26.0 | Reservas unidas y ya configuradas; subpestañas y dos columnas en el panel |
 | 1.27.0 | Marcar los lugares, las obras y el muro sobre el escenario |
 | 1.28.0 | Ventana flotante de avisos |
+| 1.28.1 | Guardias en su puesto y armas cambiadas a su sitio |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

@@ -2,6 +2,15 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.28.1 (2026-12-30)
+
+### Corregido
+- Quien está en un puesto de guardia ya no lo deja para ir a comer a la mesa, salvo que el hambre apriete.
+- El arma que alguien cambia al ponerse un conjunto ya no puede acabar en una nevera ni en un contenedor de otra cosa.
+
+### Cambiado
+- Revisada la versión de Enhanced del 30/12/2026: compatible.
+
 ## 1.28.0 (2026-12-30)
 
 ### Añadido
