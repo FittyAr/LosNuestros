@@ -2,6 +2,7 @@
 
 require "LosNuestros/LN_Filas"
 require "LosNuestros/LN_FilasFormacion"
+require "LosNuestros/LN_FilasAnimo"
 
 local Comun = LN.UI.Filas
 local Pagina = {}
@@ -9,6 +10,7 @@ LN.UI.PaginaComunidad = Pagina
 
 -- Orden de las secciones. crear(t, h) añade sus filas.
 Pagina.SECCIONES = {
+    { id = "animo", icono = "animobien", crear = function(t, h) LN.UI.FilasAnimo.seccion(t, LN.Canal.pedir("animo"), h) end },
     { id = "formacion", icono = "formacion", crear = function(t, h) LN.UI.FilasFormacion.seccion(t, LN.Canal.pedir("formacion", { abierta = h.abiertas.formacion }), h) end },
 }
 

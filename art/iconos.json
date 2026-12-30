@@ -53,5 +53,7 @@
 
     "existencias": "playlist_check",
 
-    "formacion": "school", "comunidad": "account_heart"
+    "formacion": "school", "comunidad": "account_heart",
+
+    "animobien": "emoticon_happy_outline", "animoregular": "emoticon_neutral", "animomal": "emoticon_sad"
 }

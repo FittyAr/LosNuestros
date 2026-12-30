@@ -41,6 +41,14 @@ function M.mods(L)
     }
     L.Leisure = L.Leisure or {}
     L.Leisure.study = function() end
+    L.Leisure.endBreak = function(id, br) br.breakUntilH = nil J.llamadas[#J.llamadas + 1] = { "finlibre", id } end
+    local function rec(x) return type(x) == "table" and x or L.fichas[x] end
+    L.Morale = {
+        of = function(r) return r.morale or 65 end, ask = function(id) J.llamadas[#J.llamadas + 1] = { "pregunta", id } end,
+        canPromise = function(id) local r = rec(id) return (r.morale or 65) < 25 and r.moraleAsked ~= nil and r.moralePromiseAt == nil end, promise = function(id) rec(id).moralePromiseAt = J.hora end,
+        bump = function(r, n, que) J.llamadas[#J.llamadas + 1] = { "anima", r.id, n, que } r.morale = (r.morale or 65) + n end,
+    }
+    L.Bonds = { closest = function(r) return r.mejor end, kindOf = function() return "close" end, add = function(r, otro, n) J.llamadas[#J.llamadas + 1] = { "vinculo", r.id, otro, n } end }
     local mira
     L.Craft = {
         recipes = lista, able = function(npc, r) local s = L.recetas[r.nombre].sabe return s == nil or s[npc.id] == true end,
@@ -106,6 +114,28 @@ function M.pruebas(P)
         J.hora = J.hora + 25 LN.Config.fijar("Clases", false) LN.Formacion.repasar(J.jugador) igual(#llamadas("xp"), 1) LN.Config.fijar("Clases", true) ana.getPerkLevel = function() return 3 end LN.Formacion.repasar(J.jugador) igual(#llamadas("xp"), 1, "un nivel no basta")
         igual(LN.Canal.pedir("meta", { id = 2, habilidad = "Woodwork", nivel = 2 }), true) igual(l.fichas[2].studyFor, nil, "bajar al nivel que tiene la quita") P.fueraBase()
     end)
+
+    prueba("animo: por que, que lo arregla y aviso antes de irse", function()
+        P.base() local l = L() J.hora = 100
+        for id, n in pairs(l.Bodies.byId) do n.getStats = function() return { get = function() return 0.2 end } end n.getZ = function() return 0 end l.Brain.state[id] = {} end
+        for _, id in ipairs({ 1, 2 }) do l.fichas[id].order = { kind = "chores" } end local beto = l.fichas[2] beto.mejor, beto.morale, beto.moraleWhy, beto.moraleWhyName = 1, 22, "grief", "Eva"
+        local function ver(id) for _, p in ipairs(LN.Canal.pedir("animo").gente) do if p.id == id then return p end end end
+        local p = ver(2) igual(p.nivel, "critico") igual(p.causa, "grief") igual(p.remedio, "amigo") igual(p.amigo, "Ana Perez") igual(p.quedan, nil) igual(ver(1).nivel, "bien") igual(ver(1).causa, nil) assert(LN.Canal.esSimple(LN.Canal.pedir("animo")))
+        beto.moraleAsked = 90 igual(ver(2).quedan, 14) igual(ver(2).puedePrometer, true) igual(LN.Canal.pedir("animar", { id = 2, accion = "prometer" }), true) igual(ver(2).promesa, true) igual(LN.Canal.pedir("animar", { id = 2, accion = "prometer" }), false)
+        J.llamadas = {} LN.Config.fijar("DiasLibres", false) LN.Animo.repasar(J.jugador) local aviso = llamadas("halo") igual(#aviso, 1) assert(string.find(aviso[1][2], "Eva", 1, true)) LN.Animo.repasar(J.jugador) igual(#llamadas("halo"), 1, "avisa una vez")
+        LN.Config.fijar("DiasLibres", true) LN.Animo.repasar(J.jugador) assert(ver(2).libre) igual(#llamadas("anima"), 0, "el premio llega al terminar") J.hora = J.hora + 9 LN.Animo.repasar(J.jugador) igual(llamadas("anima")[1][3], 8) igual(ver(2).libre, nil)
+        beto.morale = 30 J.llamadas = {} LN.Animo.repasar(J.jugador) igual(ver(2).libre, nil, "uno cada tres dias") igual(LN.Canal.pedir("animar", { id = 2, accion = "libre" }), true) J.hora = J.hora + 9 LN.Animo.repasar(J.jugador) igual(#llamadas("anima"), 0, "sin premio repetido")
+        -- Con un amigo, y otra orden lo termina.
+        J.hora = J.hora + 80 igual(LN.Canal.pedir("animar", { id = 2, accion = "amigo" }), true) assert(ver(1).libre and ver(2).libre) dar("seguir", { 1 }) igual(ver(1).libre, nil) J.hora = J.hora + 9 J.llamadas = {} LN.Animo.repasar(J.jugador) igual(#llamadas("anima"), 1)
+        igual(LN.Canal.pedir("animar", { id = 3, accion = "libre" }), false, "lejos") igual(LN.Canal.pedir("animar", { id = 99, accion = "hablar" }), false) P.fueraBase()
+    end)
+
+    prueba("animo: comer todos juntos", function()
+        P.base() J.hora = 200 local antes = LN.Puente.servidos igual(LN.Canal.pedir("animo").cena, "sinPlatos") igual(LN.Canal.pedir("cenar"), false)
+        LN.Puente.servidos = function() return { total = 3 } end igual(LN.Canal.pedir("cenar"), true) igual(LN.Canal.pedir("animo").cena, "yaComen") local gente = LN.Puente.comensales() igual(#gente, 0)
+        local original = LN.Puente.comensales LN.Puente.comensales = function() return { 1, 2 }, false end J.llamadas = {} LN.Animo.repasar(J.jugador) LN.Puente.comensales = original
+        igual(#llamadas("anima"), 2) igual(#llamadas("vinculo"), 2) igual(LN.Puente.comensales(), nil) igual(LN.Canal.pedir("animo").cena, "hacePoco") LN.Puente.servidos = antes P.fueraBase()
+    end)
 end
 
 --- Escenas para tools/captura.py. Devuelve si la vista era suya.
@@ -117,7 +147,7 @@ function M.escena(p, vista, L, cerrar)
             { tipo = "Base.Battery", minimo = 5, hay = 1, estado = "buscando" }, { tipo = "Base.SpearCrafted", minimo = 5, hay = 0, estado = "sinMaterial" },
         } end
         p:irA("base") cerrar(p, { existencias = false })
-    elseif vista == "comunidad" then
+    elseif vista == "comunidad" or vista == "formacion" then
         LN.Formacion.ver = function() return {
             { id = "Woodwork", nombre = "Carpintería", nivel = 5, quien = "Ana Perez", como = "bien", aprenden = 2, gente = {
                 { id = 1, nombre = "Ana Perez", nivel = 5 }, { id = 2, nombre = "Beto Perez", nivel = 1, meta = 4, estado = "sinLibro", libro = "Base.Nails", maestro = "Ana Perez" },
@@ -125,6 +155,11 @@ function M.escena(p, vista, L, cerrar)
             { id = "Doctor", nombre = "Primeros auxilios", nivel = 3, quien = "Dani Perez", como = "regular", aprenden = 0 }, { id = "Mechanics", nombre = "Mecánica", nivel = 0, como = "mal", aprenden = 0 },
             { id = "Tailoring", nombre = "Sastrería", nivel = 1, quien = "Beto Perez", como = "mal", aprenden = 1 },
         } end
+        LN.Animo.ver = function() return { cena = "sinPlatos", gente = {
+            { id = 1, nombre = "Ana Perez", valor = 72, nivel = "bien", presente = true }, { id = 3, nombre = "Caro Perez", valor = 34, nivel = "mal", causa = "tired", remedio = "libre", libre = 5, presente = true },
+            { id = 2, nombre = "Beto Perez", valor = 21, nivel = "critico", causa = "grief", porQuien = "Eva", remedio = "amigo", quedan = 14, amigo = "Ana Perez", vinculo = "close", puedePrometer = true, presente = true },
+        } } end
+        p.cerradas.formacion, p.abiertas.animo = vista == "comunidad", "a2" if vista == "formacion" then p.cerradas.animo = true end
         p:irA("comunidad")
     elseif vista == "elegir" then p:irA("existencias")
     else return false end

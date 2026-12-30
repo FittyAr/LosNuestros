@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.17.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.18.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -110,6 +110,8 @@ menos de 60 casillas; lejos vale la última cuenta más lo que hayan traído.
 
 ### Comunidad
 
+- **Ánimo:** cómo se siente cada uno, por qué y qué lo arregla: escucharle, prometerle que mejorará, un día libre o pasarlo con
+  un amigo. Avisa antes de que alguien se marche. Con comida servida, puedes hacer que coman todos juntos.
 - **Formación:** qué saben hacer entre todos y qué falta. Con + eliges hasta qué nivel debe aprender cada uno. Leen el libro que les
   sirve en su tiempo libre; si no está, lo traen las salidas de la base. Quien sabe más les da clase una vez al día.
 

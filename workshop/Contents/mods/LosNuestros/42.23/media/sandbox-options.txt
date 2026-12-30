@@ -601,3 +601,9 @@ option LosNuestros.ClasesAvance
     type = integer, min = 2, max = 50, default = 10,
     page = LosNuestros, translation = LosNuestros_ClasesAvance,
 }
+
+option LosNuestros.DiasLibres
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_DiasLibres,
+}

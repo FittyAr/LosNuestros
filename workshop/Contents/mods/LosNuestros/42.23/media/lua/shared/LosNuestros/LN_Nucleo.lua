@@ -4,7 +4,7 @@
 
 LN = LN or {}
 LN.ID = "LosNuestros"
-LN.VERSION = "1.17.0"
+LN.VERSION = "1.18.0"
 
 local ARCHIVO = "LosNuestros.log"
 -- El almacén pertenece al mod que lo pide: hay que pedirlo al cargar este archivo.
@@ -103,8 +103,8 @@ function LN.T(clave, ...)
 end
 
 --- Como LN.T, pero devuelve nil si la clave no existe.
-function LN.TO(clave)
-    return getTextOrNull("IGUI_LosNuestros_" .. clave)
+function LN.TO(clave, ...)
+    return getTextOrNull("IGUI_LosNuestros_" .. clave, ...)
 end
 
 --- Copia profunda de datos simples.

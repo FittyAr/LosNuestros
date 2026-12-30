@@ -201,8 +201,28 @@ local comio = 0
 
 local function hambre(npc) return npc:getStats():get(CharacterStat.HUNGER) end
 
+-- Comida de grupo: mientras dura, quien trabaja en la base va a la mesa una vez aunque no tenga hambre.
+local cena = nil -- { hasta, gente = { ["id"] = true } }
+
+function Puente.convocar(horas) cena = { hasta = getGameTime():getWorldAgeHours() + horas, gente = {} } end
+
+--- Quiénes han comido y si aún dura; nil si no hay ninguna.
+function Puente.comensales()
+    if not cena then return nil end
+    local t = {}
+    for id in pairs(cena.gente) do t[#t + 1] = tonumber(id) or id end
+    return t, getGameTime():getWorldAgeHours() < cena.hasta
+end
+
+function Puente.levantarMesa() cena = nil end
+
+local function convidado(rec)
+    return cena ~= nil and not cena.gente[tostring(rec.id)] and getGameTime():getWorldAgeHours() < cena.hasta and los().Orders.of(rec).kind == "chores"
+end
+
 -- Si alguien está comiendo de la mesa ahora, quien trabaja en la base y tiene algo de hambre va también.
 local function seApunta(npc, rec, ahora)
+    if convidado(rec) then return true end
     return LN.Config.valor("ComerJuntos") and ahora - comio < JUNTOS and hambre(npc) >= ANIMA and los().Orders.of(rec).kind == "chores"
 end
 
@@ -241,6 +261,7 @@ local function comer(_, npc, br, rec, role, cur, ahora, ctx)
     for _, s in ipairs(lista()) do
         if claveDe(s.sq) == claveDe(job.sq) and comible(s.it) and recoger(npc, s) then
             probar(npc, s.it)
+            if cena then cena.gente[tostring(rec.id)] = true end
             return true
         end
     end

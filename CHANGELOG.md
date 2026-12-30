@@ -2,6 +2,18 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.18.0 (2026-12-29)
+
+Cómo se siente la gente, por qué, y qué hacer antes de que se marche. Probado con simulaciones; falta comprobarlo dentro del juego.
+
+- **Ánimo**, en la página Comunidad: de peor a mejor, con la causa (hambre, cansancio, un duelo, demasiados combates…), qué ayuda y con quién
+  se lleva bien cada uno.
+- **Aviso antes de perder a alguien**: cuando piensa en irse, sale un aviso con el motivo, y la página dice cuántas horas quedan.
+- **Lo que puedes hacer**: preguntarle qué le pasa, prometerle que mejorará, darle un día libre o que lo pase con su mejor amigo.
+- **Días libres solos**: a quien trabaja en la base y baja mucho de ánimo le dan uno, de uno en uno y como mucho cada tres días. Se desactiva en
+  «Ajustes», «Ánimo».
+- **Comer todos juntos**: con comida servida, un botón reúne a la base en la mesa. Mejora el ánimo y la relación entre quienes coman.
+
 ## 1.17.0 (2026-12-29)
 
 Página nueva, «Comunidad», que empieza por la formación. Probado con simulaciones; falta comprobarlo dentro del juego.

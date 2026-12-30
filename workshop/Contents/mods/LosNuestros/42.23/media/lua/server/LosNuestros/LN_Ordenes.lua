@@ -12,6 +12,7 @@ require "LosNuestros/LN_Misiones"
 require "LosNuestros/LN_PuenteKnox"
 require "LosNuestros/LN_Refugio"
 require "LosNuestros/LN_Carros"
+require "LosNuestros/LN_Animo"
 
 local Ordenes = {}
 LN.Ordenes = Ordenes
@@ -81,6 +82,7 @@ local function soltar(id)
     LN.Refugio.dejar(id)
     LN.Guardia.dejar(id)
     LN.Regresos.dejar(id)
+    LN.Animo.soltar(id)
 end
 
 -- Se marca la zona y, al confirmar, sale quien aún pueda recibir la orden.
