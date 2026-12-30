@@ -583,3 +583,21 @@ option LosNuestros.BuscarExistencias
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_BuscarExistencias,
 }
+
+option LosNuestros.BuscarLibros
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_BuscarLibros,
+}
+
+option LosNuestros.Clases
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_Clases,
+}
+
+option LosNuestros.ClasesAvance
+{
+    type = integer, min = 2, max = 50, default = 10,
+    page = LosNuestros, translation = LosNuestros_ClasesAvance,
+}

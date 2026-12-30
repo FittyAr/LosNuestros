@@ -2,6 +2,17 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.17.0 (2026-12-29)
+
+Página nueva, «Comunidad», que empieza por la formación. Probado con simulaciones; falta comprobarlo dentro del juego.
+
+- **Qué sabe la comunidad**: cada habilidad con quien mejor la domina, en verde, ámbar o rojo, y cuántos la están aprendiendo.
+- **Quién aprende qué**: con + eliges hasta qué nivel debe llegar cada uno, y ves en qué punto está: si tiene el libro, si falta, si ya solo
+  le queda practicar y con qué trabajo.
+- **Buscan el libro que falta** en las salidas automáticas de la base, y lo leen en su tiempo libre.
+- **Clases**: quien sabe más enseña una vez al día a quien quiere aprender, si los dos están en la base y en calma. Se puede desactivar o
+  cambiar cuánto se avanza, en «Ajustes», «Formación».
+
 ## 1.16.0 (2026-12-29)
 
 La base mantiene sola lo que decidas que no debe faltar. Probado con simulaciones; falta comprobarlo dentro del juego.

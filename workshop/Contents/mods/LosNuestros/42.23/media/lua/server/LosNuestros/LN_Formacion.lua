@@ -1,0 +1,141 @@
+-- Formación: qué sabe la comunidad, qué le falta y quién aprende qué. La meta la guarda LOS; aquí se busca el libro que
+-- falta, se reúne a maestro y alumno una vez al día y se explica en qué punto está cada uno.
+--   datos = { clases = { ["id"] = hora de la última } }
+
+require "LosNuestros/LN_Estado"
+require "LosNuestros/LN_Salidas"
+require "LosNuestros/LN_PuenteFormacion"
+
+local Formacion = {}
+LN.Formacion = Formacion
+
+local MAXIMO = 10
+local VENTAJA = 2      -- Niveles que debe llevar quien enseña.
+local CADA = 24        -- Horas entre clases de un mismo alumno.
+local JUNTOS = 30      -- Casillas.
+local BUENO, FLOJO = 5, 3
+
+local function clases() return LN.Estado.datos().formacion.clases end
+
+local function conocida(habilidad)
+    for _, h in ipairs(LN.Puente.habilidades()) do if h.id == habilidad then return h end end
+    return nil
+end
+
+local function esNuestro(id)
+    for _, x in ipairs(LN.Puente.miembros()) do if x == id then return true end end
+    return false
+end
+
+--- Hasta qué nivel debe aprender; un nivel que ya tiene quita la meta.
+function Formacion.fijar(id, habilidad, nivel)
+    if not conocida(habilidad) or not esNuestro(id) then return false end
+    if nivel ~= nil and (type(nivel) ~= "number" or nivel ~= math.floor(nivel) or nivel < 0 or nivel > MAXIMO) then return false end
+    if nivel and nivel <= LN.Puente.nivelDe(id, habilidad) then nivel = nil end
+    return LN.Puente.fijarMeta(id, habilidad, nivel)
+end
+
+-- El mejor de los demás que le lleve ventaja.
+local function maestroDe(id, habilidad, vale)
+    local mio, mejor, nivel = LN.Puente.nivelDe(id, habilidad), nil, 0
+    for _, x in ipairs(LN.Puente.miembros()) do
+        local n = x ~= id and LN.Puente.nivelDe(x, habilidad) or 0
+        if n >= mio + VENTAJA and n > nivel and (not vale or vale(x)) then mejor, nivel = x, n end
+    end
+    return mejor
+end
+
+-- Cada meta con su libro: f(id, habilidad, nivel, meta, libro).
+local function cadaMeta(f)
+    for _, id in ipairs(LN.Puente.miembros()) do
+        for habilidad, meta in pairs(LN.Puente.metasDe(id)) do
+            local nivel = LN.Puente.nivelDe(id, habilidad)
+            if conocida(habilidad) and nivel < meta then f(id, habilidad, nivel, meta, LN.Puente.libroPara(habilidad, nivel)) end
+        end
+    end
+end
+
+local function enBase(tipos, jugador)
+    local claves = {}
+    for _, tipo in ipairs(tipos) do claves[#claves + 1] = "t:" .. tipo end
+    return #claves > 0 and jugador and LN.Puente.guardados(claves, jugador) or {}
+end
+
+--- Libros que hacen falta y no están: { { clave, cantidad, parte } } para las salidas de la base.
+function Formacion.faltan()
+    local t, tipos, vistos = {}, {}, {}
+    if not LN.Config.valor("BuscarLibros") or not LN.Puente.tiene("formacion") then return t end
+    cadaMeta(function(id, _, _, _, libro)
+        if libro and not vistos[libro.tipo] and LN.Puente.lectura(id, libro) == nil then
+            vistos[libro.tipo] = true
+            tipos[#tipos + 1] = libro.tipo
+        end
+    end)
+    table.sort(tipos)
+    local hay = enBase(tipos, getSpecificPlayer(0))
+    for _, tipo in ipairs(tipos) do if not hay["t:" .. tipo] then t[#t + 1] = { clave = "t:" .. tipo, cantidad = 1, parte = 0.5 } end end
+    return t
+end
+
+--- Cada diez minutos: como mucho una clase, entre dos que estén en la base y en calma.
+function Formacion.repasar(jugador)
+    if not LN.Config.valor("Clases") or not jugador or not LN.Puente.tiene("formacion") or not LN.Puente.enBase(jugador, JUNTOS * 2) then return end
+    local ahora, dada = getGameTime():getWorldAgeHours(), false
+    cadaMeta(function(id, habilidad)
+        if dada or ahora - (clases()[tostring(id)] or -CADA) < CADA or not LN.Puente.enForma(id, jugador) then return end
+        local maestro = maestroDe(id, habilidad, function(x) return LN.Puente.juntos(id, x, JUNTOS) and LN.Puente.enForma(x, jugador) end)
+        if not maestro then return end
+        local materia = conocida(habilidad).nombre
+        dada = LN.Puente.clase(maestro, id, habilidad, LN.Config.valor("ClasesAvance") / 100, LN.T("Clase_Dice", materia), LN.T("Clase_Responde"))
+        if dada then
+            clases()[tostring(id)] = ahora
+            LN.Puente.anunciar(LN.T("Clase_Aviso", LN.Puente.nombre(maestro), LN.Puente.nombre(id), materia))
+        end
+    end)
+end
+
+local function buscandolo(tipo)
+    for _, s in ipairs(LN.Salidas.abiertas()) do
+        for _, p in ipairs(s.lista) do if p.clave == "t:" .. tipo then return true end end
+    end
+    return false
+end
+
+-- En qué punto está una meta y qué hace falta.
+local function punto(id, habilidad, nivel, jugador)
+    local libro = LN.Puente.libroPara(habilidad, nivel)
+    if not libro then return "practica" end
+    local como = LN.Puente.lectura(id, libro)
+    if como == "leido" then return "practica" elseif como == "lejos" or como == "noLee" then return como end
+    if como == "encima" or enBase({ libro.tipo }, jugador)["t:" .. libro.tipo] then return "leera", libro.tipo end
+    return buscandolo(libro.tipo) and "buscando" or "sinLibro", libro.tipo
+end
+
+--- abierta: la única habilidad de la que se da el detalle por persona.
+function Formacion.ver(abierta, jugador)
+    if not LN.Puente.tiene("formacion") then return nil end
+    local t, gente = {}, LN.Puente.miembros()
+    for _, h in ipairs(LN.Puente.habilidades()) do
+        local e = { id = h.id, nombre = h.nombre, nivel = 0, aprenden = 0 }
+        for _, id in ipairs(gente) do
+            local n, meta = LN.Puente.nivelDe(id, h.id), LN.Puente.metasDe(id)[h.id]
+            if n > e.nivel then e.nivel, e.quien = n, LN.Puente.nombre(id) end
+            if meta and meta > n then e.aprenden = e.aprenden + 1 else meta = nil end
+            if h.id == abierta then
+                e.gente = e.gente or {}
+                local p = { id = id, nombre = LN.Puente.nombre(id), nivel = n, meta = meta }
+                if meta then
+                    p.estado, p.libro = punto(id, h.id, n, jugador)
+                    local m = maestroDe(id, h.id)
+                    p.maestro = m and LN.Puente.nombre(m) or nil
+                end
+                e.gente[#e.gente + 1] = p
+            end
+        end
+        e.como = e.nivel >= BUENO and "bien" or e.nivel >= FLOJO and "regular" or "mal"
+        t[#t + 1] = e
+    end
+    return t
+end
+
+return Formacion

@@ -9,6 +9,7 @@ require "LosNuestros/LN_Lugares"
 require "LosNuestros/LN_Refugio"
 require "LosNuestros/LN_Luz"
 require "LosNuestros/LN_Existencias"
+require "LosNuestros/LN_Formacion"
 
 local Base = {}
 LN.Base = Base
@@ -76,9 +77,11 @@ function Base.faltas()
         local falta = minimo and minimo - (d.existencias[c.id] or 0) - (viene[c.id] or 0) or 0
         if falta > 0 then t[#t + 1] = { clave = c.clave, cantidad = math.min(falta, CADA_VEZ), parte = falta / minimo } end
     end
-    for _, p in ipairs(LN.Existencias.faltan()) do
-        local falta = p.cantidad - (trae[p.clave] or 0)
-        if falta > 0 then t[#t + 1] = { clave = p.clave, cantidad = math.min(falta, CADA_VEZ), parte = p.parte } end
+    for _, otros in ipairs({ LN.Existencias.faltan(), LN.Formacion.faltan() }) do
+        for _, p in ipairs(otros) do
+            local falta = p.cantidad - (trae[p.clave] or 0)
+            if falta > 0 then t[#t + 1] = { clave = p.clave, cantidad = math.min(falta, CADA_VEZ), parte = p.parte } end
+        end
     end
     table.sort(t, function(a, b)
         if a.parte ~= b.parte then return a.parte > b.parte end

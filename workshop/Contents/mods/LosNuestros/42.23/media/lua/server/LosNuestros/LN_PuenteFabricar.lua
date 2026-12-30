@@ -64,12 +64,15 @@ function Puente.fabricando(id)
     return o and o.kind == "craft" and o.recipe or nil
 end
 
---- Si está en condiciones de ponerse con un encargo de la base.
-function Puente.disponible(id, jugador)
+--- Si está despierto, en calma y sin una necesidad urgente.
+function Puente.enForma(id, jugador)
     local L = los()
-    local p, br = Puente.trabajaEnBase(id) and L.Bodies.byId[id] and Puente.integrante(id, jugador), L.Brain.state[id]
+    local p, br = L.Bodies.byId[id] and Puente.integrante(id, jugador), L.Brain.state[id]
     return p ~= nil and p ~= false and not p.perdido and not p.duerme and p.hambre < 0.6 and p.sed < 0.6 and p.cansancio < 0.7 and (br == nil or L.Brain.calm(br))
 end
+
+--- Si está en condiciones de ponerse con un encargo de la base.
+function Puente.disponible(id, jugador) return Puente.trabajaEnBase(id) and Puente.enForma(id, jugador) end
 
 --- El nombre de un objeto por su tipo.
 function Puente.nombreObjeto(tipo)

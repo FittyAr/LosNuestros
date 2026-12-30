@@ -1618,7 +1618,8 @@ prueba("coste con doce personas", function()
     end
     local function pide(nombre, maximo, d) limite(nombre, maximo, function() LN.Canal.pedir(nombre, d) end) end
     limite("iconos, en cada fotograma", 120, LN.Marcas.dibujar) limite("conducta, en cada pensamiento", 3, function() LN.Conducta.activa(1, { orden = "follow", distancia = 3 }) end)
-    pide("estados", 185) pide("resumen", 45) pide("ajustes", 62) pide("panel", 445, { ids = todos, secciones = panel.abiertas })
+    -- "ajustes" crece con la lista: lo que se vigila es el coste de cada uno.
+    pide("estados", 185) pide("resumen", 45) pide("ajustes", math.ceil(#LN.Config.LISTA * 0.7)) pide("panel", 445, { ids = todos, secciones = panel.abiertas })
     pide("equipo", 400, { celdas = LN.UI.FilasEquipo.CELDAS }) pide("misiones", 25, { ids = todos }) pide("base", 115) pide("busqueda", 10)
 end)
 

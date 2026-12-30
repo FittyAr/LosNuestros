@@ -220,5 +220,11 @@
     "Sandbox_LosNuestros_Existencias": "Fabricar lo que falte de las existencias",
     "Sandbox_LosNuestros_Existencias_tooltip": "Quien trabaja en la base fabrica los objetos de «Existencias mínimas» que no lleguen a su cantidad, con los materiales del almacén.",
     "Sandbox_LosNuestros_BuscarExistencias": "Buscar lo que no se pueda fabricar",
-    "Sandbox_LosNuestros_BuscarExistencias_tooltip": "Las salidas automáticas de la base traen también lo que falte de «Existencias mínimas»."
+    "Sandbox_LosNuestros_BuscarExistencias_tooltip": "Las salidas automáticas de la base traen también lo que falte de «Existencias mínimas».",
+    "Sandbox_LosNuestros_BuscarLibros": "Buscar los libros que hagan falta",
+    "Sandbox_LosNuestros_BuscarLibros_tooltip": "Las salidas automáticas de la base traen el libro que necesite quien está aprendiendo, si no lo hay en la base.",
+    "Sandbox_LosNuestros_Clases": "Clases entre compañeros",
+    "Sandbox_LosNuestros_Clases_tooltip": "Quien sabe más enseña una vez al día a quien quiere aprender, si los dos están en la base y en calma.",
+    "Sandbox_LosNuestros_ClasesAvance": "Lo que se avanza en cada clase",
+    "Sandbox_LosNuestros_ClasesAvance_tooltip": "Parte del nivel siguiente que se gana en una clase, en tanto por ciento."
 }

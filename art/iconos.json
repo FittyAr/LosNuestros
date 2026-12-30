@@ -51,5 +51,7 @@
 
     "inventario": "bag_checked", "ficha": "card_account_details", "repartir": "auto_fix", "recolectar": "mushroom", "plegar": "arrow_collapse_up", "fijar": "pin", "quema": "fire", "servir": "silverware_fork_knife",
 
-    "existencias": "playlist_check"
+    "existencias": "playlist_check",
+
+    "formacion": "school", "comunidad": "account_heart"
 }

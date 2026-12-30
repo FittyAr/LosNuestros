@@ -10,6 +10,7 @@ require "LosNuestros/LN_FilasEquipo"
 require "LosNuestros/LN_FilasBusqueda"
 require "LosNuestros/LN_FilasBase"
 require "LosNuestros/LN_FilasMisiones"
+require "LosNuestros/LN_PaginaComunidad"
 require "LosNuestros/LN_FilasAjustes"
 require "LosNuestros/LN_FilasGuia"
 require "LosNuestros/LN_FilasInventario"
@@ -63,6 +64,11 @@ local PAGINAS = {
         local datos = LN.Canal.pedir("base")
         return UI.FilasExistencias.elegir(datos and datos.existencias, p:textoBuscado(), {
             volver = function() p:irA("base") end, actualizar = function() p:actualizar() end, decir = function(texto, color) p:decir(texto, color) end,
+        })
+    end },
+    { id = "comunidad", icono = "comunidad", sola = true, filas = function(p)
+        return UI.PaginaComunidad.crear({
+            cerradas = p.cerradas, abiertas = p.abiertas, actualizar = function() p:actualizar() end, decir = function(texto, color) p:decir(texto, color) end,
         })
     end },
     { id = "misiones", icono = "mision", filas = function(p, r)

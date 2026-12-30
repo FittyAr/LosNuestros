@@ -190,6 +190,8 @@ C.atender("trato", function(d, jugador)
 end)
 
 C.atender("existencia", function(d) return listaBase() and LN.Existencias.poner(d.tipo, d.minimo) end)
+C.atender("formacion", function(d, jugador) return listo() and LN.Formacion.ver(d.abierta, jugador) or nil end, true)
+C.atender("meta", function(d) return listo() and LN.Puente.tiene("formacion") and LN.Formacion.fijar(d.id, d.habilidad, d.nivel) end)
 local enMarcha = false
 local function ponerEnMarcha()
     LN.Puente.ruedas(function() return LN.Config.valor("OcultarRuedas") end)
@@ -249,6 +251,7 @@ local function ponerEnMarcha()
         if LN.Puente.tiene("aparcar") then Events.OnTick.Add(function() LN.cada("Aparcados", LN.Puente.enderezarRecientes, getTimestampMs()) end) end
     end
     if listaBase() then Events.EveryTenMinutes.Add(function() LN.cada("Existencias", LN.Existencias.repasar, getSpecificPlayer(0)) end) end
+    if listaBase() then Events.EveryTenMinutes.Add(function() LN.cada("Clases", LN.Formacion.repasar, getSpecificPlayer(0)) end) end
     Events.OnTick.Add(function() LN.cada("Senal", LN.Puente.vigilarSenal, getSpecificPlayer(0)) end)
     if LN.Puente.tiene("salidas") then Events.OnTick.Add(function() LN.cada("Salidas", LN.Salidas.paso, getTimestampMs()) end) end
 end

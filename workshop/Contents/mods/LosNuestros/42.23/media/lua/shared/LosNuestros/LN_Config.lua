@@ -105,6 +105,9 @@ Config.LISTA = {
     { id = "Refresco", tipo = "integer", min = 1, max = 10, paso = 1, defecto = 2, icono = "refresco", grupo = "Interfaz" },
     { id = "AvisosRepetir", tipo = "integer", min = 0, max = 24, paso = 1, defecto = 3, icono = "aviso", grupo = "Interfaz" },
     { id = "AvisarDependencias", tipo = "boolean", defecto = true, icono = "aviso", grupo = "Interfaz" },
+    { id = "BuscarLibros", tipo = "boolean", defecto = true, icono = "buscar", grupo = "Formacion" },
+    { id = "Clases", tipo = "boolean", defecto = true, icono = "formacion", grupo = "Formacion" },
+    { id = "ClasesAvance", tipo = "integer", min = 2, max = 50, paso = 2, defecto = 10, icono = "formacion", grupo = "Formacion" },
     { id = "Medidor", tipo = "boolean", defecto = false, icono = "velocidad", grupo = "Depuracion" },
     { id = "RegistroDetallado", tipo = "boolean", defecto = false, icono = "informe", grupo = "Depuracion" },
 }

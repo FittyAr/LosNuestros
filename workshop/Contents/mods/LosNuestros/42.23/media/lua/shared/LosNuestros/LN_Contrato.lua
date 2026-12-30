@@ -131,6 +131,7 @@ LN.CONTRATO = {
     marchar = { "Trespass.shoo", "Trespass.canShoo" },
     radioAjena = { "Hail.listening", "Hail.call", "Hail.ask", "Radio.playerRadio" },
     fabricarsolo = { "Craft.recipes", "Craft.able", "Craft.look", "Craft.work", "Craft.start", "Brain.calm", "Records.get" },
+    formacion = { "Skills.level", "Skills.nameOf", "Skills.addXp", "Records.get", "sayRaw", "Leisure.study" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 
