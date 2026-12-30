@@ -2247,8 +2247,8 @@ if arg[5] then
         if arg[6] == "calma" then p.elegido = "s20" elseif arg[6] == "radio" then p.elegido = "rfz" elseif arg[6] == "mios" then p.elegido = "mios" end
         p:actualizar()
     end
-    J.mx, J.my = p.x + p.width * 0.7, p.y + (p.filasY and p.filasY + 10 or 190)
-    J.pintar(p) J.pintar(p)
+    if arg[6] ~= "avisos" then J.mx, J.my = p.x + p.width * 0.7, p.y + (p.filasY and p.filasY + 10 or 190) end
+    J.pintar(p) J.pintar(p) if arg[6] == "avisos" then J.pintar(p.barra) J.pintar(p.boton) end
     f:close()
     for _, l in ipairs(J.registro) do if string.find(l, "ERROR", 1, true) then J.imprimir(l) end end
 end

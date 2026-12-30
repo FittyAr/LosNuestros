@@ -73,7 +73,7 @@ function Misiones.salir(ids, zona, hora)
         local motivo
         viaje, motivo = LN.Puente.nuevoViaje(elegido, ids, math.floor((zona.x1 + zona.x2) / 2), math.floor((zona.y1 + zona.y2) / 2), getSpecificPlayer(0))
         if not viaje then
-            LN.Puente.anunciar("salida", LN.T("Viaje_NoSale", LN.T("Motivo_" .. motivo)))
+            LN.Puente.anunciar("salida", LN.T("Viaje_NoSale", LN.T("Motivo_" .. motivo)), nil, { va = "pagina", pagina = "misiones/vehiculos" })
             return 0
         end
         elegido = nil
@@ -89,7 +89,7 @@ function Misiones.salir(ids, zona, hora)
         if ok and fue then n = n + 1 end
     end
     LN.info("Mision %d: salen %d de %d a %d,%d - %d,%d", s.n, n, #ids, zona.x1, zona.y1, zona.x2, zona.y2)
-    LN.Puente.anunciar("salida", LN.T(n == #ids and "Mision_Salen" or n > 0 and "Mision_SalenParte" or "Mision_NadieSale", tostring(n), tostring(#ids)))
+    LN.Puente.anunciar("salida", LN.T(n == #ids and "Mision_Salen" or n > 0 and "Mision_SalenParte" or "Mision_NadieSale", tostring(n), tostring(#ids)), nil, n > 0 and { va = "pagina", pagina = "misiones/curso" } or nil)
     return n
 end
 

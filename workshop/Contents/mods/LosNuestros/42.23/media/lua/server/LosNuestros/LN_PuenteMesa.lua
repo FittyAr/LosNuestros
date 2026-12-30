@@ -155,6 +155,7 @@ local function plato(m)
         contains = function(_, it) return it:getWorldItem() ~= nil and it:getModData().LOS_Placed == claveDe(m.sq) end,
         getCustomName = function() return LN.T("Mesa_Nombre") end,
         getType = function() return "table" end,
+        casilla = m.sq,
     }
 end
 

@@ -2,6 +2,16 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.29.0 (2026-12-30)
+
+### Añadido
+- Los avisos que se pueden atender llevan una flecha. Al pasar por encima sale su botón: señala el sitio, abre la página del
+  panel que toca, manda descansar a quien está agotado o te deja marcar la cama o el punto de quema que falta.
+- Los mismos botones en «Base», «Últimos avisos» del panel.
+- Ajuste «Botones en los avisos», por si prefieres la ventana solo para leer.
+
+El resto de la ventana sigue sin recibir clics, y los botones no salen mientras apuntas o construyes.
+
 ## 1.28.1 (2026-12-30)
 
 ### Corregido

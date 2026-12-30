@@ -1,15 +1,17 @@
 -- Ventana flotante con los últimos avisos, siempre a la vista. El ratón la atraviesa: no estorba para apuntar, construir
--- ni usar lo que haya debajo. Al pasar por encima sale una barra, que es lo único que recibe clics.
+-- ni usar lo que haya debajo. Al pasar por encima salen una barra y, en los avisos que se pueden atender, un botón: solo ellos reciben clics.
 
 require "ISUI/ISUIElement"
 require "ISUI/ISLayoutManager"
 require "LosNuestros/LN_Tema"
 require "LosNuestros/LN_Canal"
+require "LosNuestros/LN_Atender"
 
-local Tema = LN.Tema
+local Tema, Atender = LN.Tema, LN.UI.Atender
 local C = Tema.COLOR
 local Ventana = ISUIElement:derive("LN_VentanaAvisos")
 local Barra = ISUIElement:derive("LN_BarraAvisos")
+local Boton = ISUIElement:derive("LN_BotonAviso")
 LN.VentanaAvisos = Ventana
 
 local ANCHO = { 16, 22, 30 }     -- En letras de alto, según el ajuste.
@@ -64,7 +66,7 @@ function Ventana:componer(avisos, ajustes)
     firma = table.concat(firma, "|")
     if firma ~= self.firma then
         self.firma, self.filas = firma, {}
-        self.conHora = getTextManager():MeasureStringX(UIFont.Small, LN.T("Avisos_Min", "59")) + m
+        self.conHora = getTextManager():MeasureStringX(UIFont.Small, LN.T("Avisos_Min", "59")) + m + Tema.iconoMini
         local alto = m
         for i, a in ipairs(avisos) do
             local texto = a.n > 1 and LN.T("Avisos_Repetido", a.texto, tostring(a.n)) or a.texto
@@ -115,8 +117,12 @@ function Ventana:dibujar()
         local alfa = a.minutos < RECIENTE and 1 or VIEJO
         Tema.dibujarIcono(self, tipo[1], m, f.y + (Tema.FH - Tema.iconoMini) / 2, Tema.iconoMini, tipo[2], alfa)
         for n, linea in ipairs(f.lineas) do escribir(self, linea, m * 2 + Tema.iconoMini, f.y + (n - 1) * Tema.FH, a.urgente and C.regular or C.texto, alfa) end
-        local cuando = hace(a.minutos)
-        escribir(self, cuando, self.width - m - getTextManager():MeasureStringX(UIFont.Small, cuando), f.y, C.tenue, alfa)
+        if a ~= self.boton.aviso then -- Ahí va el botón.
+            local cuando, fin = hace(a.minutos), self.width - m - Tema.iconoMini
+            -- La punta de flecha dice que ese aviso tiene botón.
+            if a.accion and self.conBotones then Tema.dibujarIcono(self, "cerrada", fin, f.y + (Tema.FH - Tema.iconoMini) / 2, Tema.iconoMini, C.acento, alfa) end
+            escribir(self, cuando, fin - getTextManager():MeasureStringX(UIFont.Small, cuando), f.y, C.tenue, alfa)
+        end
     end
 end
 
@@ -125,7 +131,9 @@ end
 --- Sale al pasar por encima, salvo si está fijada o si se está apuntando o construyendo.
 function Ventana:vigilarBarra()
     local b, j = self.barra, getSpecificPlayer(0)
-    local si = b.pulsada or not self.fijada and j ~= nil and not j:isAiming() and getCell():getDrag(0) == nil and (dentro(self) or b:getIsVisible() and dentro(b))
+    local puede = j ~= nil and not j:isAiming() and getCell():getDrag(0) == nil
+    self.boton:vigilar(puede and self.conBotones and not b.pulsada)
+    local si = b.pulsada or not self.fijada and puede and (dentro(self) or b:getIsVisible() and dentro(b))
     if si then
         b:setWidth(self.width)
         b:setHeight(Tema.icono + Tema.margen)
@@ -172,8 +180,8 @@ end
 
 local function usar(q)
     if not q.id then
-        if not (LN.Panel.instancia and LN.Panel.instancia:getIsVisible()) then LN.Panel.alternar() end
-        LN.Panel.instancia:irA("ajustes/avisos")
+        LN.Panel.abrir()
+        if LN.Panel.instancia then LN.Panel.instancia:irA("ajustes/avisos") end
         return
     end
     LN.Canal.pedir("ajuste", { id = q.id, valor = q.valor })
@@ -188,17 +196,75 @@ function Barra:onMouseUp()
     return true
 end
 
+-- El botón de un aviso ------------------------------------------------------------------------------------------------
+
+--- Se pone al final del aviso que hay bajo el cursor, si se puede atender.
+function Boton:vigilar(puede)
+    local v, m, cual = self.ventana, Tema.margen, nil
+    -- El botón sobresale un poco de su fila: con el cursor en él no cambia de aviso.
+    local sigue = self.cual and v.avisos[self.cual]
+    if puede and sigue and self:getIsVisible() and dentro(self) and self.aviso and sigue.accion and sigue.texto == self.aviso.texto then cual = self.cual
+    elseif puede and dentro(v) then
+        local y = getMouseY() - v:getY()
+        for i, a in ipairs(v.avisos) do
+            local f = v.filas[i]
+            if a.accion and y >= f.y and y < f.y + #f.lineas * Tema.FH + m / 2 then cual = i end
+        end
+    end
+    self.cual, self.aviso = cual, cual and v.avisos[cual] or nil
+    if self.aviso then
+        local f = v.filas[cual]
+        self:setHeight(Tema.FH + m)
+        self:setWidth(getTextManager():MeasureStringX(UIFont.Small, Atender.etiqueta(self.aviso.accion)) + Tema.iconoMini + m * 3)
+        self:setX(v:getX() + v.width - self.width - math.floor(m / 2))
+        self:setY(v:getY() + f.y + math.floor((#f.lineas * Tema.FH - self.height) / 2))
+    end
+    if self:getIsVisible() ~= (cual ~= nil) then
+        self:setVisible(cual ~= nil)
+        if cual then self:bringToTop() end
+    end
+end
+
+function Boton:render()
+    if not self.aviso then return end
+    local m, a = Tema.margen, self.aviso.accion
+    Tema.panel(self, Tema.TEX.tarjeta, 0, 0, self.width, self.height, dentro(self) and C.elegida or C.fondo, 1)
+    Tema.dibujarIcono(self, Atender.ICONO[a.va], m, (self.height - Tema.iconoMini) / 2, Tema.iconoMini, C.acento)
+    Tema.texto(self, Atender.etiqueta(a), m * 2 + Tema.iconoMini, (self.height - Tema.FH) / 2, self.width, C.texto)
+end
+
+function Boton:onMouseDown()
+    self.pulsado = self.aviso
+    return true
+end
+function Boton:onMouseUpOutside() self.pulsado = nil end
+
+function Boton:onMouseUp()
+    local a = self.pulsado
+    self.pulsado = nil
+    -- Mientras se pulsa puede haber entrado otro aviso y correr las filas.
+    if a and self.aviso and self.aviso.texto == a.texto then
+        Atender.hacer(a)
+        Ventana.vigilar(LN.Canal.pedir("ajustes"))
+    end
+    return true
+end
+
 -- Vida ----------------------------------------------------------------------------------------------------------------
 
 local function crear()
     local v, b = ISUIElement.new(Ventana, 0, 0, 10, 10), ISUIElement.new(Barra, 0, 0, 10, 10)
-    v.avisos, v.filas, v.fondo, v.barra, b.ventana = {}, {}, 0, b, v
+    local q = ISUIElement.new(Boton, 0, 0, 10, 10)
+    v.avisos, v.filas, v.fondo, v.barra, v.boton, b.ventana, q.ventana = {}, {}, 0, b, q, v, v
     v:initialise()
     v:setWantMouseEvents(false)
     v:addToUIManager()
     b:initialise()
     b:addToUIManager()
     b:setVisible(false)
+    q:initialise()
+    q:addToUIManager()
+    q:setVisible(false)
     Ventana.instancia = v
     ISLayoutManager.RegisterWindow("LosNuestros_Avisos", Ventana, v)
     return v
@@ -212,12 +278,13 @@ function Ventana.vigilar(ajustes)
         if v and v:getIsVisible() then
             v:setVisible(false)
             v.barra:setVisible(false)
+            v.boton:setVisible(false)
             v.barra.pulsada = false
         end
         return
     end
     v = v or crear()
-    v.fondo, v.fijada = ajustes.AvisosOpacidad / 100, ajustes.AvisosFijar
+    v.fondo, v.fijada, v.conBotones = ajustes.AvisosOpacidad / 100, ajustes.AvisosFijar, ajustes.AvisosBotones
     v:componer(avisos, ajustes)
     if not v:getIsVisible() then v:setVisible(true) end
 end

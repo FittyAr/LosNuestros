@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.28.1.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.29.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -89,6 +89,7 @@ luces.
 - **Avisos:** una ventana flotante y translúcida, siempre a la vista, con lo último que pasó: salidas, peligro, base, llegadas y bajas.
   El ratón la atraviesa; al pasar por encima sale una barra para moverla, fijarla u ocultarla. En «Ajustes», «Avisos», se eligen el
   fondo, el ancho, cuántos se ven, cuándo se quitan y si además salen sobre tu personaje. Los repetidos se agrupan.
+  Los marcados con una flecha se pueden atender: pasa por encima y sale su botón, que señala el sitio, abre la página o da la orden.
 - **Vehículos:** vacían el maletero de todo lo aparcado en la base, salvo el que desmarques.
 - **De quién es cada vehículo:** clic derecho en él, o en «Misiones», y elige: del grupo, solo tuyo o de las
   personas que digas. Con «Vuelve a la base», quien esté lejos va en uno cercano que tenga permitido.

@@ -113,6 +113,7 @@ Config.LISTA = {
     { id = "AvisosHoras", tipo = "integer", min = 0, max = 72, paso = 6, defecto = 24, icono = "hora", grupo = "Avisos" },
     { id = "AvisosFijar", tipo = "boolean", defecto = false, icono = "fijar", grupo = "Avisos" },
     { id = "AvisosSobre", tipo = "enum", opciones = 3, defecto = 2, icono = "integrantes", grupo = "Avisos" },
+    { id = "AvisosBotones", tipo = "boolean", defecto = true, icono = "senal", grupo = "Avisos" },
     { id = "AvisarDependencias", tipo = "boolean", defecto = true, icono = "aviso", grupo = "Interfaz" },
     { id = "BuscarLibros", tipo = "boolean", defecto = true, icono = "buscar", grupo = "Formacion" },
     { id = "Clases", tipo = "boolean", defecto = true, icono = "formacion", grupo = "Formacion" },

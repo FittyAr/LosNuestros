@@ -25,9 +25,9 @@ local AVISA = { llegada = "gente", marcha = "gente", vuelta = "gente", caida = "
 local function activo() return LN.Config.valor("Diario") end
 local function dias(desde, hasta) return math.max(0, math.floor((hasta - desde) / 24)) end
 
---- Apunta algo. El texto se guarda ya escrito: quien lo protagoniza puede faltar mañana.
-function Diario.anotar(tipo, texto)
-    if AVISA[tipo] then LN.Avisos.anotar(texto, tipo == "caida", AVISA[tipo]) end
+--- Apunta algo. accion: la del aviso, si también sale en ellos. El texto se guarda ya escrito: quien lo protagoniza puede faltar mañana.
+function Diario.anotar(tipo, texto, accion)
+    if AVISA[tipo] then LN.Avisos.anotar(texto, tipo == "caida", AVISA[tipo], accion) end
     if not activo() then return end
     local t = datos().notas
     table.insert(t, 1, { tipo = tipo, texto = texto, fecha = fecha() })
@@ -36,7 +36,7 @@ end
 
 local function llega(id, h, primera)
     datos().gente[tostring(id)] = { nombre = h.nombre, desde = hora() }
-    if not primera then Diario.anotar("llegada", LN.T("Diario_llegada", h.nombre)) end
+    if not primera then Diario.anotar("llegada", LN.T("Diario_llegada", h.nombre), { va = "pagina", pagina = "ordenes", ids = { id } }) end
 end
 
 local function seFue(k, p)
@@ -49,7 +49,7 @@ local function seFue(k, p)
     local causa = m.causa == "heridas" and p.mordida and "infeccion" or m.causa
     table.insert(d.caidos, 1, { nombre = p.nombre, dias = dias(p.desde, hora()), fecha = fecha(), causa = causa, x = m.x, y = m.y, z = m.z, zombis = p.zombis or 0, personas = p.personas or 0, arma = p.arma })
     while #d.caidos > CAIDOS do table.remove(d.caidos) end
-    Diario.anotar("caida", LN.T("Diario_caida", p.nombre, LN.T("Causa_" .. causa)))
+    Diario.anotar("caida", LN.T("Diario_caida", p.nombre, LN.T("Causa_" .. causa)), LN.Avisos.lugar(m, p.nombre))
 end
 
 --- Alguien pasa a ser el jugador: no se marchó. antes: cómo acabó el personaje anterior.

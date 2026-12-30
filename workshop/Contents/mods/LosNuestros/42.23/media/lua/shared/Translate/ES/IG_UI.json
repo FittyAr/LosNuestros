@@ -1777,5 +1777,11 @@
     "IGUI_LosNuestros_Avisos_Fijada": "Para soltarla: Ajustes, Avisos.",
     "IGUI_LosNuestros_Avisos_Oculta": "Para volver a verla: Ajustes, Avisos.",
     "IGUI_LosNuestros_Avisos_Ya": "ahora",
-    "IGUI_LosNuestros_Sub_ajustes_avisos": "Avisos"
+    "IGUI_LosNuestros_Sub_ajustes_avisos": "Avisos",
+    "IGUI_LosNuestros_Avisos_Va_lugar": "Ver dónde",
+    "IGUI_LosNuestros_Avisos_Va_pagina": "Abrir",
+    "IGUI_LosNuestros_Avisos_Va_descansar": "Que descansen",
+    "IGUI_LosNuestros_Avisos_Va_obra": "Marcar una cama",
+    "IGUI_LosNuestros_Avisos_Va_quema": "Marcar dónde quemar",
+    "IGUI_LosNuestros_Avisos_Ordenado": "Van a descansar: %1"
 }

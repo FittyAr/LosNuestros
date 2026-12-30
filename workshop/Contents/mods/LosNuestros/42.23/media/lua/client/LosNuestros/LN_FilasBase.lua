@@ -201,7 +201,7 @@ function SECCION.mudanza(t, datos, h)
     Busqueda.salidas(t, datos.salidas, "mudanza")
 end
 function SECCION.radio(t, datos, h) if datos.radio then LN.UI.FilasRadio.radio(t, datos.radio, h) end end
-function SECCION.avisos(t, datos) LN.UI.FilasRadio.avisos(t, datos.avisos) end
+function SECCION.avisos(t, datos, h) LN.UI.FilasRadio.avisos(t, datos.avisos, h) end
 
 -- Subpestañas: qué secciones lleva cada columna. icono y título, solo donde hay más de una.
 Filas.SUBS = {

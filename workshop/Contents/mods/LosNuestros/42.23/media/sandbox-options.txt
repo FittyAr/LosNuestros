@@ -721,3 +721,9 @@ option LosNuestros.ErroresEnAvisos
     type = boolean, default = false,
     page = LosNuestros, translation = LosNuestros_ErroresEnAvisos,
 }
+
+option LosNuestros.AvisosBotones
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AvisosBotones,
+}

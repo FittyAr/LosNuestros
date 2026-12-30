@@ -63,7 +63,7 @@ local avisados = {}
 function Vigilancia.avisarAgotados(jugador)
     local acostar, avisar = LN.Config.valor("DormirSolos"), LN.Config.valor("AvisarAgotado")
     if not jugador or not (acostar or avisar) then return end
-    local nombres, peligro = {}, LN.Puente.hayAlarma()
+    local nombres, ids, peligro = {}, {}, LN.Puente.hayAlarma()
     for _, id in ipairs(LN.Puente.miembros()) do
         local p = LN.Puente.integrante(id, jugador)
         local c = p and p.presente and p.cansancio
@@ -73,11 +73,11 @@ function Vigilancia.avisarAgotados(jugador)
             local ya = acostar and not peligro and not LN.Refugio.esta(id) and LN.Puente.estaEnBase(id) and LN.Puente.descansar(id, jugador, nil, true)
             if not ya and avisar and not avisados[id] then
                 avisados[id] = true
-                nombres[#nombres + 1] = LN.Puente.nombre(id)
+                nombres[#nombres + 1], ids[#ids + 1] = LN.Puente.nombre(id), id
             end
         end
     end
-    if #nombres > 0 then LN.Puente.anunciar("gente", LN.T(#nombres == 1 and "Agotado_Aviso" or "Agotados_Aviso", table.concat(nombres, ", ")), true) end
+    if #nombres > 0 then LN.Puente.anunciar("gente", LN.T(#nombres == 1 and "Agotado_Aviso" or "Agotados_Aviso", table.concat(nombres, ", ")), true, { va = "orden", orden = "descansar", ids = ids }) end
 end
 
 function Vigilancia.posiciones(jugador) return LN.Puente.posiciones(jugador, ALCANCE) end

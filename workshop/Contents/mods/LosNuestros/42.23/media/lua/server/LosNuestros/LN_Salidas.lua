@@ -149,7 +149,7 @@ local function cerrar(s)
     while #d.informes > INFORMES do table.remove(d.informes) end
     LN.info("Salida %d (%s) terminada: %d cosas, %d de vuelta, %d bajas", s.n, s.origen, s.total, #informe.nombres, #informe.perdidos)
     if s.origen ~= "mudanza" and #informe.nombres + #informe.perdidos > 0 and LN.Config.valor("AvisarSalidas") then
-        LN.Puente.anunciar("salida", LN.T(informe.completa and "Salida_Completa" or "Salida_Terminada", tostring(s.total)))
+        LN.Puente.anunciar("salida", LN.T(informe.completa and "Salida_Completa" or "Salida_Terminada", tostring(s.total)), nil, { va = "pagina", pagina = "busqueda/fuera" })
     end
     for nombre, fn in pairs(Salidas.alCerrar) do LN.intentar("Al cerrar: " .. nombre, fn, s, informe) end
 end

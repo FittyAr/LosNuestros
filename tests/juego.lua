@@ -108,7 +108,7 @@ J.objetos = {
 function J.bolsa(tipo, ...)
     local t = { ... }
     local b
-    b = { t = t, AddItem = function(_, it) t[#t + 1] = it it.caja = b end, getItems = function() return J.lista(t) end, getType = function() return tipo or "none" end, getCapacityWeight = function() return #t end,
+    b = { t = t, getParent = function() end, AddItem = function(_, it) t[#t + 1] = it it.caja = b end, getItems = function() return J.lista(t) end, getType = function() return tipo or "none" end, getCapacityWeight = function() return #t end,
         getCustomName = function() return b.titulo end, hasRoomFor = function() return b.llena ~= true end, isPowered = function() return true end,
         Remove = function(_, it) for i, x in ipairs(t) do if x == it then table.remove(t, i) return end end end,
         containsRecursive = function(_, it) return b:contains(it) end,

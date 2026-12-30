@@ -32,11 +32,11 @@ local proxima, gente = 0, 0
 local foto = nil -- Lo último que se vio: { fuera, basura, cubos, cubosLlenos, sinSitio = { nombres }, libres }.
 
 --- Un aviso del mismo asunto, como mucho una vez al día.
-local function avisar(asunto, texto)
+local function avisar(asunto, texto, accion)
     local avisos = datos().avisos
     if hora() - (avisos[asunto] or -AL_DIA) < AL_DIA then return end
     avisos[asunto] = hora()
-    LN.Puente.anunciar("base", texto)
+    LN.Puente.anunciar("base", texto, nil, accion or { va = "pagina", pagina = "base/estado" })
 end
 
 -- Sitio ------------------------------------------------------------------------------------------
@@ -57,7 +57,7 @@ local function darSitio(f, cuantos)
             nueva.nombre = antes and antes.nombre or nueva.nombre
             d.puestas[nueva.clave] = nueva
             LN.info("Almacen: %s guarda ahora %s", nueva.clave, s.tipo)
-            avisar("sitio" .. s.tipo, LN.T("Almacen_Nuevo", nombre, nueva.nombre))
+            avisar("sitio" .. s.tipo, LN.T("Almacen_Nuevo", nombre, nueva.nombre), LN.Avisos.lugar(nueva))
         else quedan[#quedan + 1] = nombre end
     end
     f.sinSitio = quedan
@@ -96,7 +96,7 @@ local function camas()
     local dadas, libres = LN.Puente.repartirCamas(valor("CamasSolas"))
     local sin = LN.Puente.sinCama()
     if dadas > 0 then LN.Puente.anunciar("base", LN.T("Camas_Repartidas", tostring(dadas))) end
-    if #sin > 0 and libres == 0 and valor("AvisarCama") then avisar("camas", LN.T("Camas_Faltan", tostring(#sin))) end
+    if #sin > 0 and libres == 0 and valor("AvisarCama") then avisar("camas", LN.T("Camas_Faltan", tostring(#sin)), { va = "marcar", cual = "obra", id = "cama" }) end
     return libres
 end
 
@@ -115,7 +115,7 @@ local function vigilarAgua()
     local a, d = Almacen.agua(), datos()
     if not a or a.estado == "bien" or d.agua == a.estado then return end
     -- Quien ya la tenía cortada al instalar el mod no necesita saberlo.
-    if a.estado == "pronto" or d.agua == "pronto" then LN.Puente.anunciar("base", LN.T("Agua_Aviso_" .. a.estado)) end
+    if a.estado == "pronto" or d.agua == "pronto" then LN.Puente.anunciar("base", LN.T("Agua_Aviso_" .. a.estado), nil, { va = "pagina", pagina = "base/estado" }) end
     d.agua = a.estado
 end
 
@@ -144,7 +144,7 @@ local function preparar(cuantos, jugador)
         function() if puede then r.dados = darSitio(f, cuantos) end end,
         function()
             if puede and valor("QuemarBasura") and valor("BasuraSola") then f.quema = LN.Puente.encargarQuema(todas) end
-            if puede and f.cubos > 0 and f.cubosLlenos == f.cubos and f.quema ~= "pronto" and valor("BasuraSola") then avisar("cubolleno", LN.T("Almacen_CuboLleno")) end
+            if puede and f.cubos > 0 and f.cubosLlenos == f.cubos and f.quema ~= "pronto" and valor("BasuraSola") then avisar("cubolleno", LN.T("Almacen_CuboLleno"), #LN.Lugares.quema() == 0 and { va = "marcar", cual = "quema" } or nil) end
         end,
         despues(function() return LN.Accesos.mirador(todas) end),
         function() f.libres = camas() end,

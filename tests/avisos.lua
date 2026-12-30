@@ -35,13 +35,28 @@ function M.pruebas(P)
         P.base() limpia() local antes = #J.registro LN.error("aviso de prueba 1") igual(#LN.Canal.pedir("avisos"), 0) LN.Config.fijar("ErroresEnAvisos", true) LN.Config.depurar() LN.error("aviso de %s 2", "prueba") local t = LN.Canal.pedir("avisos") igual(#t, 1) igual(t[1].tipo, "fallo") igual(t[1].texto, "aviso de prueba 2")
         local de = LN.Avisos.anotar LN.Avisos.anotar = function() LN.error("aviso de prueba 3") end LN.error("aviso de prueba 4") LN.Avisos.anotar = de assert(LN.alFallar) LN.Config.fijar("ErroresEnAvisos", false) LN.Config.depurar() igual(LN.alFallar, nil) assert(#J.registro > antes) limpia() J.hora = nil P.fueraBase()
     end)
+
+    prueba("avisos: el boton lleva, abre, marca u ordena", function()
+        P.base() limpia() local L = P.L() local v = ver() local q = v.boton
+        local function sobre(n) ver() local f = v.filas[n] raton(v, v.x + 5, v.y + f.y + 2) return q:getIsVisible() end
+        local function pulsa() J.mx, J.my = q.x + 3, q.y + 3 J.pintar(v) J.pintar(q) q:onMouseDown() q:onMouseUp() end
+        LN.Puente.anunciar("base", "nada que hacer") igual(sobre(1), false, "sin accion no hay boton")
+        LN.Puente.anunciar("base", "algo", nil, LN.Avisos.lugar({ x = 3, y = 4 }, "la mesa")) igual(sobre(1), true) assert(q.x >= v.x and q.x + q.width <= v.x + v.width) igual(sobre(2), false) sobre(1) J.llamadas = {} pulsa() igual(#llamadas("flecha"), 1) igual(#LN.Canal.pedir("avisos"), 2)
+        LN.Puente.anunciar("salida", "salen", nil, { va = "pagina", pagina = "misiones/curso", ids = { 1 } }) sobre(1) pulsa() local p = LN.Panel.instancia igual(p:getIsVisible(), true) igual(p.pagina.id, "misiones") igual(p.subs.misiones, "curso") igual(#p:idsElegidos(), 1)
+        LN.Puente.anunciar("base", "faltan camas", nil, { va = "marcar", cual = "obra", id = "cama" }) sobre(1) pulsa() igual(LN.UI.Marcador.cursor.id, "cama") igual(sobre(1), false, "marcando no estorba") LN.UI.Marcador.terminar()
+        LN.Puente.anunciar("gente", "agotada", true, { va = "orden", orden = "descansar", ids = { 1 } }) sobre(1) J.llamadas = {} pulsa() igual(#llamadas("halo"), 1) igual(LN.Canal.pedir("avisos")[1].accion, nil, "ya atendido") igual(LN.Canal.pedir("ordenaviso", { texto = "agotada" }).motivo, "cambio")
+        -- Los del panel hacen lo mismo.
+        local filas, veces = {}, 0 LN.UI.FilasRadio.avisos(filas, LN.Canal.pedir("avisos"), { actualizar = function() veces = veces + 1 end }) igual(filas[1].boton, nil) igual(filas[4].boton, LN.T("Avisos_Va_lugar")) J.llamadas = {} filas[4].pulsar() igual(#llamadas("flecha"), 1) igual(veces, 1)
+        sobre(3) igual(q:getIsVisible(), true) LN.Config.fijar("AvisosBotones", false) igual(sobre(3), false) LN.Config.fijar("AvisosBotones", true) J.apunta = true igual(sobre(3), false, "apuntando no") J.apunta = nil
+        p:setVisible(false) J.mx, J.my = 0, 0 limpia() J.hora = nil P.fueraBase()
+    end)
 end
 
 --- Para la captura.
 function M.escena(que)
-    LN.Estado.datos().avisos = {} J.hora = 90 LN.Puente.anunciar("vecinos", "Los del puente esperan respuesta: piden comida") J.hora = 97 LN.Puente.anunciar("gente", "Ana se acostó: estaba agotada")
-    J.hora = 98.6 LN.Puente.anunciar("base", "Ana cocinó 4 raciones: están en la mesa") LN.Puente.anunciar("base", "Ana cocinó 4 raciones: están en la mesa") J.hora = 99.6 LN.Puente.anunciar("salida", "Beto sale a buscar medicina porque quedan menos de las que pide la reserva de la base") J.hora = 100 LN.Puente.anunciar("peligro", "Se acerca una horda: a cubierto", true)
-    local v = ver() if que then raton(v, v.x + 5, v.y + 5) J.pintar(v.barra) end
+    LN.Estado.datos().avisos = {} J.hora = 90 LN.Puente.anunciar("vecinos", "Los del puente esperan respuesta: piden comida", nil, { va = "pagina", pagina = "comunidad/vecinos" }) J.hora = 97 LN.Puente.anunciar("gente", "Ana se acostó: estaba agotada")
+    J.hora = 98.6 LN.Puente.anunciar("base", "Ana cocinó 4 raciones: están en la mesa") LN.Puente.anunciar("base", "Ana cocinó 4 raciones: están en la mesa", nil, LN.Avisos.lugar({ x = 1, y = 1 }, "la mesa")) J.hora = 99.6 LN.Puente.anunciar("salida", "Beto sale a buscar medicina porque quedan menos de las que pide la reserva de la base") J.hora = 100 LN.Puente.anunciar("peligro", "Se acerca una horda: a cubierto", true)
+    local v = ver() if que then raton(v, v.x + 5, v.y + v.filas[3].y + 3) J.pintar(v.barra) J.pintar(v.boton) end
     return v
 end
 

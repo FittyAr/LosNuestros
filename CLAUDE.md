@@ -76,7 +76,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        LN_FilasHorario
                        LN_VentanaRelevo
                        LN_FilasGuia (página Ayuda: temas y primeros pasos, como datos)
-                       LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)   LN_MenuSuelo (clic derecho)   LN_Marcador (sitios sobre el escenario)   LN_VentanaAvisos (lo último, flotante)
+                       LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)   LN_MenuSuelo (clic derecho)   LN_Marcador (sitios sobre el escenario)   LN_VentanaAvisos (lo último, flotante)   LN_Atender (el botón de cada aviso)
                        LN_VentanaTrato   LN_Pestana (riesgo, en un borde)   LN_Marcas (iconos sobre ellos)
                        LN_Aviso   LN_Entrada (teclas y vigilancia)
 ```
@@ -112,7 +112,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   repaso, porque dura una hora. Cualquier orden lo corta (`soltar`). `Morale.bump` solo se llama al terminar, para que no se pueda repetir sin fin.
 - **Obras.** El catálogo son datos (`Obras.LISTA`, con el nombre de la entidad del juego). Lo llevado al sitio se cuenta en `obra.puesto`, no se deja en el
   suelo; `Camps.buildThing` de LOS crea sus propios materiales y retira los que sobran, así que el coste lo pone nuestra cuenta. El muro es de LOS.
-- **Avisos.** Todo pasa por `Puente.anunciar(tipo, texto, siempre)`: `tipo` elige icono y color en `LN_VentanaAvisos` y `siempre` es solo para lo urgente, lo
+- **Avisos.** Todo pasa por `Puente.anunciar(tipo, texto, siempre, accion)`: `tipo` elige icono y color en `LN_VentanaAvisos` y `siempre` es solo para lo urgente, lo
   único que además sale sobre el personaje. La ventana no define `onMouseDown`: así el ratón la atraviesa. Los clics los recibe su barra, que es otra ventana.
 - **Marcar en el escenario.** `LN.UI.Marcador.empezar({ cual })` usa el cursor de construcción del juego (`ISBuildingObject`). Un tipo nuevo es una línea en
   `Marcador.TIPO`, sus textos `Marcar_<cual>` y `Marcar_Hecho_<cual>` y un servicio que admita `d.probar`: dice si se puede sin guardar nada. La clase se
@@ -165,7 +165,8 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Pedidos.** `callarPedidos` tapa `Trade.shortOf` solo mientras corre `Mind.step`; al comerciar cuenta como siempre.
 - **Radio.** Todo contacto de LOS y Enhanced pasa por `Radio.companionRadio(id)`: se envuelve para que quien está en la base
   o junto a una mesa de Knox tenga la emisora, en el canal del grupo. No se enciende la emisora sola: hace ruido.
-- **Avisos.** `Puente.anunciar(texto, siempre)` pasa por `LN_Avisos`; `siempre` es solo para el peligro.
+- **Acciones de los avisos.** `accion` son datos simples, porque se guardan con la partida: un lugar, una página, una orden o algo que marcar (`LN_Avisos`).
+  Lo que hace cada una está en `LN_Atender`, para la ventana y para el panel. Si un aviso nuevo se puede atender, dale la suya.
 - **Sobrantes.** `Puente.contador` marca en `sobran` lo que `Auto.isTrashItem` dará por basura. Cuenta primero lo que está fuera del cubo y en
   orden fijo, o lo que sobra iría y vendría sin fin. Va al cubo; solo se destruye al quemarla. Lo
   marcado como "trapos" no es basura: lo rasga la conducta `lnTrapos`. La receta elige sola la prenda entre las que lleva
@@ -321,6 +322,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.27.0 | Marcar los lugares, las obras y el muro sobre el escenario |
 | 1.28.0 | Ventana flotante de avisos |
 | 1.28.1 | Guardias en su puesto y armas cambiadas a su sitio |
+| 1.29.0 | Avisos que llevan al sitio, abren la página o dan la orden |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

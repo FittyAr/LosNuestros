@@ -1,6 +1,7 @@
 -- Secciones «Radio» y «Últimos avisos» de la página de la base.
 
 require "LosNuestros/LN_Filas"
+require "LosNuestros/LN_Atender"
 
 local C = LN.Tema.COLOR
 local Comun = LN.UI.Filas
@@ -44,11 +45,18 @@ function Filas.radio(t, r, h)
 end
 
 --- Los últimos avisos, por si se escapó alguno.
-function Filas.avisos(t, avisos)
+function Filas.avisos(t, avisos, h)
     if #avisos == 0 then t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Avisos_Ninguno") } end
     for _, a in ipairs(avisos) do
         local hace = a.hace == 0 and LN.T("Avisos_Ahora") or LN.T("Avisos_Hace", tostring(a.hace))
-        t[#t + 1] = { dibujar = Comun.detalle, parte = 0.78, icono = "aviso", color = C.tenue, nombre = a.texto, detalle = a.n > 1 and LN.T("Avisos_Veces", hace, tostring(a.n)) or hace, ayuda = a.texto }
+        t[#t + 1] = {
+            dibujar = Comun.detalle, parte = 0.78, icono = "aviso", color = C.tenue, nombre = a.texto, detalle = a.n > 1 and LN.T("Avisos_Veces", hace, tostring(a.n)) or hace, ayuda = a.texto,
+            boton = a.accion and LN.UI.Atender.etiqueta(a.accion) or nil,
+            pulsar = a.accion and function()
+                LN.UI.Atender.hacer(a)
+                h.actualizar()
+            end or nil,
+        }
     end
 end
 

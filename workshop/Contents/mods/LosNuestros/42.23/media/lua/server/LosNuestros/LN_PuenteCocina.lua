@@ -232,7 +232,13 @@ end
 -- Lo ya cocinado ----------------------------------------------------------------------------
 
 local sirviendo, mirarServir = {}, 0
---- Llama a alServir(id, cuantas, nombre del contenedor) cuando alguien guarda lo que cocinó.
+local function casillaDe(c)
+    if c.casilla then return c.casilla end -- La mesa, que no es un contenedor del juego.
+    local o = c:getParent()
+    return o and o:getSquare()
+end
+
+--- Llama a alServir(id, cuantas, nombre del contenedor, { x, y, z } o nil) cuando alguien guarda lo que cocinó.
 function Puente.vigilarServir(alServir)
     local L, ahora = los(), getTimestampMs()
     if ahora < mirarServir then return end
@@ -249,7 +255,8 @@ function Puente.vigilarServir(alServir)
             end
             if n > 0 then
                 Puente.recontar()
-                alServir(id, n, Puente.nombreContenedor(antes.dest))
+                local ok, sq = LN.intentar("Lugar de lo servido", casillaDe, antes.dest)
+                alServir(id, n, Puente.nombreContenedor(antes.dest), ok and sq and { x = sq:getX(), y = sq:getY(), z = sq:getZ() } or nil)
             end
         end
     end
