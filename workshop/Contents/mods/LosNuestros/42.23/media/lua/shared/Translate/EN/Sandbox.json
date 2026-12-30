@@ -217,10 +217,10 @@
     "Sandbox_LosNuestros_Medidor_tooltip": "Para averiguar qué frena el juego. Cada minuto anota los FPS y el tiempo que gastan este mod, Last Ones Standing y Enhanced, y avisa de lo nuestro que tarde demasiado. Apagado no mide nada.",
     "Sandbox_LosNuestros_RegistroDetallado": "Registro detallado",
     "Sandbox_LosNuestros_RegistroDetallado_tooltip": "Para buscar un fallo. Escribe en console.txt y en LosNuestros.log lo que hace el mod. Apagado solo se escriben los errores.",
-    "Sandbox_LosNuestros_Existencias": "Fabricar lo que falte de las existencias",
-    "Sandbox_LosNuestros_Existencias_tooltip": "Quien trabaja en la base fabrica los objetos de «Existencias mínimas» que no lleguen a su cantidad, con los materiales del almacén.",
+    "Sandbox_LosNuestros_Existencias": "Fabricar lo que falte",
+    "Sandbox_LosNuestros_Existencias_tooltip": "Quien trabaja en la base fabrica los objetos concretos de «Reservas» que no lleguen a su cantidad, con los materiales del almacén.",
     "Sandbox_LosNuestros_BuscarExistencias": "Buscar lo que no se pueda fabricar",
-    "Sandbox_LosNuestros_BuscarExistencias_tooltip": "Las salidas automáticas de la base traen también lo que falte de «Existencias mínimas».",
+    "Sandbox_LosNuestros_BuscarExistencias_tooltip": "Las salidas automáticas de la base traen también los objetos concretos de «Reservas» que falten.",
     "Sandbox_LosNuestros_BuscarLibros": "Buscar los libros que hagan falta",
     "Sandbox_LosNuestros_BuscarLibros_tooltip": "Las salidas automáticas de la base traen el libro que necesite quien está aprendiendo, si no lo hay en la base.",
     "Sandbox_LosNuestros_Clases": "Clases entre compañeros",
@@ -248,5 +248,7 @@
     "Sandbox_LosNuestros_Relevo": "Seguir como uno de los tuyos al morir",
     "Sandbox_LosNuestros_Relevo_tooltip": "Al morir puedes elegir a alguien de tu grupo y continuar la partida con esa persona. Conservas el grupo y la base.",
     "Sandbox_LosNuestros_DormirSolos": "Que descansen solos",
-    "Sandbox_LosNuestros_DormirSolos_tooltip": "Quien no puede más de sueño y está en la base se va a dormir sin que se lo digas. Con la alarma activa no."
+    "Sandbox_LosNuestros_DormirSolos_tooltip": "Quien no puede más de sueño y está en la base se va a dormir sin que se lo digas. Con la alarma activa no.",
+    "Sandbox_LosNuestros_ReservasRecomendadas": "Reservas recomendadas",
+    "Sandbox_LosNuestros_ReservasRecomendadas_tooltip": "La base empieza con unos mínimos de comida, bebida, medicinas y demás según cuántas personas haya. Lo que cambies tú se respeta."
 }

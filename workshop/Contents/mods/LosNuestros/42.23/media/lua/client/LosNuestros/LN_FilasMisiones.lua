@@ -47,9 +47,37 @@ local function vehiculo(v, elegidos, p)
     }
 end
 
+local function enCurso(datos, p)
+    local t, informe = {}, {}
+    for _, s in ipairs(datos.salidas) do
+        if s.origen == "mision" then
+            t[#t + 1] = { dibujar = Comun.titulo, icono = "mision", nombre = LN.T(s.hora and "Mision_Hasta" or "Mision_EnCurso", tostring(s.n), tostring(s.hora or "")) }
+            if s.coche then t[#t + 1] = { dibujar = Comun.detalle, icono = "coche", nombre = s.coche, detalle = "" } end
+            Busqueda.salidas(t, { s }, "mision")
+            local ids = {}
+            for _, g in ipairs(s.gente) do ids[#ids + 1] = g.id end
+            t[#t + 1] = {
+                dibujar = Comun.accion, icono = "regresar", nombre = LN.T(s.volver and "Mision_Volviendo" or "Mision_QueVuelvan"), apagada = s.volver,
+                ayuda = LN.T("Mision_QueVuelvan_ayuda"), pulsar = function() if not s.volver then p.ordenar("regresar", { ok = true }, ids) end end,
+            }
+        end
+    end
+    if #t == 0 then t[1] = { dibujar = Comun.nota, nombre = LN.T("Mision_Ninguna") } end
+    Busqueda.informe(informe, datos.informes, "mision")
+    return t, informe
+end
+
+local function vehiculos(datos, elegidos, p)
+    local t = {}
+    if #(datos.vehiculos or {}) == 0 then t[1] = { dibujar = Comun.nota, nombre = LN.T("Vehiculo_Ninguno") } end
+    for _, v in ipairs(datos.vehiculos or {}) do t[#t + 1] = vehiculo(v, elegidos, p) end
+    return t
+end
+
 --- p: acciones del panel { ordenar(orden, estado, ids), elegir(ids), irA(pagina), actualizar() }.
 -- r: respuesta de "panel". elegidos: ids elegidos.
-function Filas.crear(datos, r, elegidos, valores, p)
+function Filas.crear(datos, sub, r, elegidos, valores, p)
+    if sub == "curso" then return enCurso(datos, p) elseif sub == "vehiculos" then return vehiculos(datos, elegidos, p) end
     local t, nombres = {}, {}
     for _, i in ipairs(r.integrantes) do nombres[i.id] = i.nombre end
     local estado = r.ordenes.mision
@@ -105,24 +133,6 @@ function Filas.crear(datos, r, elegidos, valores, p)
             colorDetalle = TRATO[region.trato], ayuda = LN.T("Region_Ayuda"),
         }
     end
-    for _, s in ipairs(datos.salidas) do
-        if s.origen == "mision" then
-            t[#t + 1] = { dibujar = Comun.titulo, icono = "mision", nombre = LN.T(s.hora and "Mision_Hasta" or "Mision_EnCurso", tostring(s.n), tostring(s.hora or "")) }
-            if s.coche then t[#t + 1] = { dibujar = Comun.detalle, icono = "coche", nombre = s.coche, detalle = "" } end
-            Busqueda.salidas(t, { s }, "mision")
-            local ids = {}
-            for _, g in ipairs(s.gente) do ids[#ids + 1] = g.id end
-            t[#t + 1] = {
-                dibujar = Comun.accion, icono = "regresar", nombre = LN.T(s.volver and "Mision_Volviendo" or "Mision_QueVuelvan"), apagada = s.volver,
-                ayuda = LN.T("Mision_QueVuelvan_ayuda"), pulsar = function() if not s.volver then p.ordenar("regresar", { ok = true }, ids) end end,
-            }
-        end
-    end
-    if datos.vehiculos then
-        t[#t + 1] = { dibujar = Comun.titulo, icono = "llave", nombre = LN.T("Vehiculo_Titulo") }
-        if #datos.vehiculos == 0 then t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Vehiculo_Ninguno") } end
-        for _, v in ipairs(datos.vehiculos) do t[#t + 1] = vehiculo(v, elegidos, p) end
-    end
     t[#t + 1] = { dibujar = Comun.titulo, icono = "integrantes", nombre = LN.T("Mision_Grupos") }
     for _, g in ipairs(datos.grupos) do
         local gente = {}
@@ -146,7 +156,6 @@ function Filas.crear(datos, r, elegidos, valores, p)
             p.actualizar()
         end,
     }
-    Busqueda.informe(t, datos.informes, "mision")
     return t
 end
 

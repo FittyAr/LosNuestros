@@ -1,5 +1,5 @@
 -- Página de la base: quién trabaja, qué hacer ante el peligro, sitios, vehículos, turnos y reservas.
--- Cada sección se pliega.
+-- Cada subpestaña lleva una o dos columnas.
 
 require "LosNuestros/LN_Filas"
 require "LosNuestros/LN_FilasBusqueda"
@@ -18,22 +18,6 @@ local Comun, Busqueda, Comunidad = LN.UI.Filas, LN.UI.FilasBusqueda, LN.UI.Filas
 local Filas = {}
 LN.UI.FilasBase = Filas
 
-local function reserva(r, contado, alCambiar)
-    local c = LN.Categorias.porId[r.id]
-    local hay = contado and tostring(r.hay) or "?"
-    local color = r.minimo == 0 and C.tenue or not contado and C.regular or r.hay >= r.minimo and C.bien or r.hay * 2 >= r.minimo and C.regular or C.mal
-    return {
-        dibujar = Comun.numero, icono = c.icono, nombre = LN.T("Categoria_" .. r.id), colorValor = color, ayuda = LN.T("Reserva_Ayuda"),
-        textoValor = r.minimo == 0 and hay or LN.T("Salida_Progreso", hay, tostring(r.minimo)),
-        pulsar = function(d, x, ancho)
-            local sentido = Comun.parteNumero(d, x, ancho)
-            if not sentido then return end
-            LN.Canal.pedir("reserva", { id = r.id, cantidad = Busqueda.paso(r.minimo, sentido) })
-            alCambiar()
-        end,
-    }
-end
-
 -- Estado de cada uno -> icono y color. Quien no trabaja lleva un botón para asignarlo a la base.
 local ESTADO = {
     trabaja = { "oficio", C.bien }, alDia = { "relajarse", C.bien }, defiende = { "conductadefender", C.bien }, guardia = { "puesto", C.bien }, duerme = { "duerme", C.radio },
@@ -48,7 +32,7 @@ local SECCION = {}
 -- Lo que falta: icono de cada línea. Las que tienen solución la aplican con un clic; el resto dice qué hacer.
 local FALTA = { agua = "agua", camas = "sincama", camaslibres = "cama", sitio = "almacen", cubo = "basura", cubolleno = "basura", fuera = "ordenar", cura = "catmedicina", curapedida = "catmedicina", compost = "podrida" }
 
-function SECCION.falta(t, datos, _, h)
+function SECCION.falta(t, datos, h)
     local o = datos.orden
     for _, x in ipairs(o.faltas) do
         t[#t + 1] = x.id == "acceso" and {
@@ -83,16 +67,21 @@ function SECCION.falta(t, datos, _, h)
     end
 end
 
-function SECCION.trabajo(t, datos, r, h)
-    local de = {}
-    for _, p in ipairs(r.integrantes) do de[p.id] = p end
+function SECCION.trabajo(t, datos, h)
+    t[#t + 1] = {
+        dibujar = Comun.casilla, icono = "automatico", nombre = LN.T("Base_Automatico"), valor = datos.automatico, ayuda = LN.T("Base_Automatico_ayuda"),
+        pulsar = function()
+            LN.Canal.pedir("automatico", { valor = not datos.automatico })
+            h.actualizar()
+        end,
+    }
     if datos.alarma then Comun.boton(t, "alerta", "Trabajo_FinAlarma", "finalarma", h.actualizar) end
     for _, q in ipairs(datos.trabajo) do
-        local p, e = de[q.id], ESTADO[q.estado]
-        if p then
+        local e = ESTADO[q.estado]
+        if q.nombre then
             local propio = q.estado ~= "trabaja" and q.estado ~= "otra" and LN.T("Trabajo_" .. q.estado)
             t[#t + 1] = {
-                dibujar = Comun.detalle, parte = 0.45, icono = e[1], color = e[2], nombre = p.nombre, detalle = propio or p.actividad,
+                dibujar = Comun.detalle, parte = 0.45, icono = e[1], color = e[2], nombre = q.nombre, detalle = propio or q.actividad,
                 boton = PENDIENTE[q.estado] and LN.T("Trabajo_Boton") or nil,
                 ayuda = LN.T(PENDIENTE[q.estado] and "Trabajo_Asignar" or "Trabajo_" .. q.estado .. "_ayuda"),
                 pulsar = PENDIENTE[q.estado] and function() h.ordenar("asignar", { ok = true }, { q.id }) end or nil,
@@ -111,7 +100,7 @@ function SECCION.trabajo(t, datos, r, h)
 end
 
 -- Los mismos ajustes que en su página, donde hacen falta.
-function SECCION.peligro(t, datos, _, h)
+function SECCION.peligro(t, datos, h)
     if datos.refugio.motivo then Comun.boton(t, "refugio", "Refugio_Terminar", "finrefugio", h.actualizar)
     else Comun.boton(t, "refugio", "Refugio_Pedir", "refugio", h.actualizar) end
     for _, d in ipairs(LN.Config.LISTA) do
@@ -161,7 +150,7 @@ local LUGARES = {
     { id = "refugio", icono = "refugio", uno = true, detalle = function(l) return aDistancia(l), false end },
 }
 
-function SECCION.lugares(t, datos, _, h)
+function SECCION.lugares(t, datos, h)
     local l = datos.lugares
     for _, q in ipairs(LUGARES) do
         local puestos, clave = l[q.id] or {}, "lugar" .. q.id
@@ -201,7 +190,7 @@ function SECCION.lugares(t, datos, _, h)
     end
 end
 
-function SECCION.coches(t, datos, _, h)
+function SECCION.coches(t, datos, h)
     t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T(#datos.coches == 0 and "CocheBase_Ninguno" or h.valores.VaciarCoches and "CocheBase_Nota" or "CocheBase_NotaDos") }
     for _, v in ipairs(datos.coches) do
         t[#t + 1] = {
@@ -215,69 +204,57 @@ function SECCION.coches(t, datos, _, h)
     end
 end
 
-function SECCION.turnos(t, datos, r, h)
-    for _, o in ipairs(LN.Catalogo.ORDENES) do
-        if o.seccion == "asignacion" then t[#t + 1] = Comunidad.orden(o, r.ordenes[o.id], h.ordenar) end
-    end
-    t[#t + 1] = {
-        dibujar = Comun.casilla, icono = "automatico", nombre = LN.T("Base_Automatico"), valor = datos.automatico, ayuda = LN.T("Base_Automatico_ayuda"),
-        pulsar = function()
-            LN.Canal.pedir("automatico", { valor = not datos.automatico })
-            h.actualizar()
-        end,
-    }
+function SECCION.fuera(t, datos)
+    local antes = #t
+    Busqueda.salidas(t, datos.salidas, "reserva")
+    if #t == antes then t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Reserva_" .. datos.motivo) } end
+    Busqueda.informe(t, datos.informes, "reserva")
 end
 
-function SECCION.reservas(t, datos, _, h)
-    t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Reserva_" .. datos.motivo) }
-    for _, x in ipairs(datos.reservas) do t[#t + 1] = reserva(x, datos.contado, h.actualizar) end
-end
-
-function SECCION.horario(t, _, _, h) LN.UI.FilasHorario.seccion(t, h) end
-function SECCION.existencias(t, datos, _, h) LN.UI.FilasExistencias.seccion(t, datos.existencias, h) end
-function SECCION.obras(t, datos, _, h) LN.UI.FilasObras.seccion(t, datos.obras, h) end
-function SECCION.mudanza(t, datos, _, h)
+function SECCION.reservas(t, datos, h) LN.UI.FilasExistencias.seccion(t, datos, h) end
+function SECCION.horario(t, _, h) LN.UI.FilasHorario.seccion(t, h) end
+function SECCION.obras(t, datos, h) LN.UI.FilasObras.seccion(t, datos.obras, h) end
+function SECCION.mudanza(t, datos, h)
     LN.UI.FilasMudanza.seccion(t, datos.mudanza, h)
     Busqueda.salidas(t, datos.salidas, "mudanza")
 end
-function SECCION.radio(t, datos, _, h) if datos.radio then LN.UI.FilasRadio.radio(t, datos.radio, h) end end
+function SECCION.radio(t, datos, h) if datos.radio then LN.UI.FilasRadio.radio(t, datos.radio, h) end end
 function SECCION.avisos(t, datos) LN.UI.FilasRadio.avisos(t, datos.avisos) end
 
-local ORDEN = {
-    { id = "falta", icono = "falta", texto = "Falta_Titulo", base = true }, { id = "radio", icono = "radio", texto = "Radio_Titulo" },
-    { id = "trabajo", icono = "integrantes", texto = "Trabajo_Titulo", base = true }, { id = "peligro", icono = "horda", texto = "Grupo_Peligro", base = true },
-    { id = "lugares", icono = "zona", texto = "Lugar_Titulo", base = true }, { id = "coches", icono = "maletero", texto = "CocheBase_Titulo", base = true },
-    { id = "reservas", icono = "reserva", texto = "Reserva_Titulo" }, { id = "existencias", icono = "existencias", texto = "Existencia_Titulo", base = true },
-    { id = "obras", icono = "obras", texto = "Obra_Titulo", base = true },
-    { id = "mudanza", icono = "mudanza", texto = "Mudanza_Titulo", base = true },
-    { id = "horario", icono = "turnolibre", texto = "Horario_Titulo" }, { id = "turnos", icono = "asignar", texto = "Seccion_asignacion" },
-    { id = "avisos", icono = "aviso", texto = "Avisos_Titulo" },
+-- Subpestañas: qué secciones lleva cada columna. icono y título, solo donde hay más de una.
+Filas.SUBS = {
+    { id = "estado", icono = "falta", sola = true, { "falta" }, { "fuera" } },
+    { id = "gente", icono = "oficio", sola = true, { "trabajo" }, { "horario" } },
+    { id = "reservas", icono = "reserva", sola = true, { "reservas" } },
+    { id = "lugares", icono = "zona", sola = true, { "lugares" }, { "coches" } },
+    { id = "obras", icono = "obras", sola = true, { "obras" }, { "mudanza" } },
+    { id = "peligro", icono = "horda", sola = true, { "peligro" } },
+    { id = "radio", icono = "radio", sola = true, { "radio" }, { "avisos" } },
 }
+local TITULO = {
+    falta = { "falta", "Falta_Titulo" }, fuera = { "explorar", "Salida_Fuera" }, trabajo = { "integrantes", "Trabajo_Titulo" }, horario = { "turnolibre", "Horario_Titulo" },
+    lugares = { "zona", "Lugar_Titulo" }, coches = { "maletero", "CocheBase_Titulo" }, obras = { "obras", "Obra_Titulo" }, mudanza = { "mudanza", "Mudanza_Titulo" },
+    radio = { "radio", "Radio_Titulo" }, avisos = { "aviso", "Avisos_Titulo" },
+}
+local SIN_BASE = { reservas = true, radio = true, avisos = true, horario = true, fuera = true } -- Las que valen también sin base.
 
---- datos: respuesta de "base". r: respuesta de "panel" para la selección. cerradas: { [sección] = true }.
--- h: { ordenar(orden, estado, ids), actualizar(), decir(texto, color), valores }.
-function Filas.crear(datos, r, cerradas, h)
-    local t = {}
-    h.cerradas = cerradas
-    if not datos.base or not datos.almacen then t[1] = { dibujar = Comun.nota, nombre = LN.T(datos.base and "Base_SinAlmacen" or "Base_SinBase") } end
-    for _, s in ipairs(ORDEN) do
-        if datos.base or not s.base then
-            t[#t + 1] = {
-                dibujar = Comun.seccion, icono = s.icono, nombre = LN.T(s.texto), abierta = not cerradas[s.id],
-                pulsar = function()
-                    cerradas[s.id] = not cerradas[s.id]
-                    h.actualizar()
-                end,
-            }
-            if not cerradas[s.id] then SECCION[s.id](t, datos, r, h) end
+--- datos: respuesta de "base" para esa parte. h: { ordenar(orden, estado, ids), actualizar(), decir(texto, color), valores, cerradas }.
+function Filas.crear(datos, sub, h)
+    local columnas = {}
+    for _, s in ipairs(Filas.SUBS) do
+        for i, secciones in ipairs(s.id == sub and s or {}) do
+            local t = {}
+            if i == 1 and (not datos.base or not datos.almacen) then t[1] = { dibujar = Comun.nota, nombre = LN.T(datos.base and "Base_SinAlmacen" or "Base_SinBase") } end
+            for _, id in ipairs(secciones) do
+                if datos.base or SIN_BASE[id] then
+                    if TITULO[id] then t[#t + 1] = { dibujar = Comun.titulo, icono = TITULO[id][1], nombre = LN.T(TITULO[id][2]) } end
+                    SECCION[id](t, datos, h)
+                end
+            end
+            columnas[i] = t
         end
     end
-    t[#t + 1] = { dibujar = Comun.titulo, icono = "explorar", nombre = LN.T("Salida_Fuera") }
-    local antes = #t
-    Busqueda.salidas(t, datos.salidas, "reserva")
-    if #t == antes then t[#t] = nil end
-    Busqueda.informe(t, datos.informes, "reserva")
-    return t
+    return columnas[1], columnas[2]
 end
 
 return Filas

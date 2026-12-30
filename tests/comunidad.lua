@@ -126,6 +126,17 @@ function M.pruebas(P)
         igual(LN.Canal.pedir("existencia", { tipo = "Base.Nails" }), true) igual(#LN.Canal.pedir("base").existencias, 1) P.fueraBase()
     end)
 
+    prueba("reservas: recomendadas hasta que pongas las tuyas", function()
+        P.base() LN.Config.fijar("ReservasRecomendadas", true) J.objetos["Base.Nails"], J.objetos["Base.Bandage"] = { "materials", "Material", "Clavo" }, { "medical", "FirstAid", "Venda" }
+        local n = #LN.Puente.miembros() local function de(id) for _, r in ipairs(LN.Canal.pedir("base").reservas) do if r.id == id then return r end end end
+        local function obj(tipo) for _, r in ipairs(LN.Canal.pedir("base").existencias) do if r.tipo == tipo then return r end end end
+        igual(de("comida").minimo, 10 + 10 * n) igual(de("comida").recomendada, true) igual(de("ropa").minimo, 0) igual(obj("Base.Nails").minimo, 50) igual(obj("Base.Nails").categoria, "materiales") igual(obj("Base.Bandage").minimo, 2 + n)
+        LN.Canal.pedir("reserva", { id = "comida", cantidad = 0 }) igual(de("comida").minimo, 0, "cero tambien es una eleccion") igual(de("comida").recomendada, false)
+        LN.Canal.pedir("existencia", { tipo = "Base.Nails" }) igual(obj("Base.Nails"), nil, "lo quitado no vuelve") LN.Canal.pedir("existencia", { tipo = "Base.Bandage", minimo = 3 }) igual(obj("Base.Bandage").minimo, 3) igual(obj("Base.Bandage").recomendada, false)
+        igual(LN.Canal.pedir("recomendadas"), true) igual(de("comida").recomendada, true) igual(obj("Base.Nails").minimo, 50)
+        LN.Config.fijar("ReservasRecomendadas", false) igual(de("comida").minimo, 0) igual(obj("Base.Nails"), nil) LN.Estado.datos().existencias.quitados = nil J.objetos["Base.Nails"] = nil P.fueraBase()
+    end)
+
     prueba("existencias: por que no se hace", function()
         P.base() local caja = J.mueble("crate", 41, 60, 99) caja.marca = { types = { medical = true } } J.deposito(L(), { caja }) local l = L() l.fichas[1].order = { kind = "chores" }
         l.Bodies.byId[1].getStats = function() return { get = function() return 0.2 end } end
@@ -265,14 +276,14 @@ function M.pruebas(P)
 end
 
 --- Escenas para tools/captura.py. Devuelve si la vista era suya.
-function M.escena(p, vista, L, cerrar)
+function M.escena(p, vista, L)
     if vista == "existencias" then
         for tipo, nombre in pairs({ ["Base.RippedSheets"] = "Tiras de tela", ["Base.Plank"] = "Tablón", ["Base.Rope"] = "Cuerda", ["Base.Battery"] = "Pila", ["Base.SpearCrafted"] = "Lanza" }) do J.objetos[tipo] = { "materials", "Material", nombre } end
         LN.Existencias.ver = function() return {
             { tipo = "Base.Bandage", minimo = 20, hay = 12, estado = "haciendo", quien = "Ana Perez" }, { tipo = "Base.Nails", minimo = 100, hay = 140, estado = "bien" },
             { tipo = "Base.Battery", minimo = 5, hay = 1, estado = "buscando" }, { tipo = "Base.SpearCrafted", minimo = 5, hay = 0, estado = "sinMaterial" },
         } end
-        p:irA("base") cerrar(p, { existencias = false })
+        LN.Config.fijar("ReservasRecomendadas", true) p.cerradas.reservasin = nil p:irA("base/reservas")
     elseif vista == "comunidad" or vista == "formacion" then
         LN.Formacion.ver = function() return {
             { id = "Woodwork", nombre = "Carpintería", nivel = 5, quien = "Ana Perez", como = "bien", aprenden = 2, gente = {
@@ -285,42 +296,34 @@ function M.escena(p, vista, L, cerrar)
             { id = 1, nombre = "Ana Perez", valor = 72, nivel = "bien", presente = true }, { id = 3, nombre = "Caro Perez", valor = 34, nivel = "mal", causa = "tired", remedio = "libre", libre = 5, presente = true },
             { id = 2, nombre = "Beto Perez", valor = 21, nivel = "critico", causa = "grief", porQuien = "Eva", remedio = "amigo", quedan = 14, amigo = "Ana Perez", vinculo = "close", puedePrometer = true, presente = true },
         } } end
-        p.cerradas.formacion, p.abiertas.animo = vista == "comunidad", "a2" if vista == "formacion" then p.cerradas.animo = true end
-        p:irA("comunidad")
+        p.abiertas.animo = "a2" p:irA(vista == "comunidad" and "comunidad/animo" or "comunidad/formacion")
     elseif vista == "vecinos" then
         LN.Diplomacia.ver = function() return {
             { clave = "a", nombre = "Los Halcones", nivel = "friendly", relacion = 38, gente = 6, x = 1, y = 2, z = 0, distancia = 420, rumbo = "ne", pide = "medical", faltan = 3, sePuedeBuscar = true, encargos = { { tipo = "clear", x = 1, y = 1 }, { tipo = "bring", que = "food", van = 2, n = 5, hecho = true } },
                 asuntos = { { id = 1, tipo = "side", otro = "Los Cuervos", horas = 20, respuestas = { { id = "with" }, { id = "out" } } } }, decir = { { id = "need" }, { id = "trade" }, { id = "help", motivo = "soloAliados" }, { id = "tribute" } } },
             { clave = "b", nombre = "Los Cuervos", nivel = "hostile", relacion = -60, gente = 9, encargos = {}, asuntos = {}, decir = {} }, { clave = "c", nombre = "Familia Ruiz", nivel = "neutral", relacion = 5, gente = 3, encargos = {}, asuntos = {}, decir = {} },
         } end
-        p.cerradas.animo, p.cerradas.formacion, p.abiertas.vecinos = true, true, "a" p:irA("comunidad")
+        p.abiertas.vecinos = "a" p:irA("comunidad/vecinos")
     elseif vista == "conjuntos" then
         for tipo, nombre in pairs({ ["Base.HandTorch"] = "Linterna", ["Base.Rope"] = "Cuerda" }) do J.objetos[tipo] = { "tools", "Material", nombre } end
         local gente = { { id = 1, nombre = "Ana Perez", prendas = 9, arma = "Hacha", puesto = true }, { id = 2, nombre = "Beto Perez", prendas = 7 }, { id = 3, nombre = "Caro Perez" } }
         LN.Equipo.ver = function() return { { id = "saqueo", llevar = { { tipo = "Base.HandTorch", n = 1, hay = 4 }, { tipo = "Base.Bandage", n = 3, hay = 2 } }, gente = gente }, { id = "combate", llevar = {}, gente = {} }, { id = "noche", llevar = { {} }, gente = {} }, { id = "base", llevar = {}, gente = gente } } end
-        p.cerradas.animo, p.cerradas.formacion, p.cerradas.vecinos, p.abiertas.equipo = true, true, true, "saqueo" p:irA("comunidad")
+        p.abiertas.equipo = "saqueo" p:irA("comunidad/equipo")
     elseif vista == "diario" then
         LN.Diario.ver = function() return { dias = 41, zombis = 387, gente = { {}, {}, {} }, caidos = { { nombre = "Nora Paz", dias = 23, fecha = "02/08", causa = "infeccion", zombis = 41, personas = 0, arma = "Hacha", x = 1, y = 1, z = 0 } }, notas = {
             { tipo = "obra", texto = LN.T("Obra_Hecha", "Ana Perez", "Compostador"), fecha = "09/08" }, { tipo = "mision", texto = LN.T("Diario_mision", "Beto Perez, Caro Perez", "18"), fecha = "07/08" }, { tipo = "caida", texto = LN.T("Diario_caida", "Nora Paz", LN.T("Causa_infeccion")), fecha = "02/08" },
             { tipo = "peligro", texto = LN.T("Diario_peligro", LN.T("Refugio_Motivo_horda")), fecha = "01/08" }, { tipo = "llegada", texto = LN.T("Diario_llegada", "Caro Perez"), fecha = "28/07" } } } end
-        p.cerradas.animo, p.cerradas.formacion, p.cerradas.vecinos, p.cerradas.equipo, p.abiertas.diario_Caidos = true, true, true, true, true p:irA("comunidad")
+        p.abiertas.diario_Caidos = true p:irA("comunidad/diario")
     elseif vista == "mudanza" then
         LN.Mudanza.ver = function() return { fase = "activa", viajes = 3, enCamino = 1, entregas = 2, faltan = 0, quedan = 1, motivo = "sinCoche", muebles = 38, objetos = 1240, peso = 610, punto = { x = 1, y = 1, z = 0 } } end
-        p:irA("base")
-        -- La captura no se desplaza: se deja solo esta sección.
-        p.pagina.filas = function(q)
-            local t = { { dibujar = LN.UI.Filas.seccion, icono = "mudanza", nombre = LN.T("Mudanza_Titulo"), abierta = true, pulsar = function() end } }
-            LN.UI.FilasMudanza.seccion(t, LN.Mudanza.ver(), q)
-            return t
-        end
-        p:actualizar()
+        p:irA("base/obras")
     elseif vista == "obras" then
         for tipo, nombre in pairs({ ["Base.Plank"] = "Tablón", ["Base.Tarp"] = "Lona", ["Base.Nails"] = "Clavos" }) do J.objetos[tipo] = { "tools", "Material", nombre } end
         LN.Obras.ver = function() return { muro = { activo = true, hecho = 12, total = 60, gente = 1 }, lista = {
             { n = 1, id = "recolector", x = 9, y = 0, z = 0, estado = "sinMaterial", habilidad = "Carpintería", nivel = 3, materiales = { { tipo = "Base.Plank", n = 4, puesto = 4, hay = 0 }, { tipo = "Base.Nails", n = 4, puesto = 0, hay = 60 }, { tipo = "Base.Tarp", n = 1, puesto = 0, hay = 0 } } },
             { n = 2, id = "estanteria", x = 9, y = 2, z = 0, estado = "enMarcha", quien = "Ana Perez", materiales = {} }, { n = 3, id = "cama", x = 9, y = 4, z = 0, estado = "sinSaber", habilidad = "Carpintería", nivel = 4, materiales = {} }, { n = 4, id = "silla", x = 1, y = 1, z = 0, estado = "fallo", fallo = "estorba", materiales = {} },
         } } end
-        p:irA("base") cerrar(p, { obras = false, obra1 = false })
+        p.cerradas.obra1 = false p:irA("base/obras")
     elseif vista == "construir" then
         for tipo, nombre in pairs({ ["Base.Plank"] = "Tablón", ["Base.Tarp"] = "Lona", ["Base.Nails"] = "Clavos", ["Base.Mattress"] = "Colchón" }) do J.objetos[tipo] = { "tools", "Material", nombre } end
         L.niveles = { RainCollector_Tarp = 3, Wood_Bed = 4 } p:irA("obras")

@@ -74,16 +74,32 @@ local function medidas(t)
     end
 end
 
-function Filas.crear(alCambiar)
+-- Subpestañas y los grupos de LN_Config que lleva cada una.
+Filas.SUBS = {
+    { id = "panel", icono = "ajustes", sola = true, grupos = { "Interfaz", "Avisos", "Pestana", "Iconos" } },
+    { id = "gente", icono = "integrantes", sola = true, grupos = { "Ordenes", "Encuentros", "Formacion", "Animo", "Diplomacia", "Diario", "Relevo" } },
+    { id = "base", icono = "base", sola = true, grupos = { "Base", "Obras", "Mudanza", "Comida" } },
+    { id = "almacen", icono = "almacen", sola = true, grupos = { "Almacen" } },
+    { id = "peligro", icono = "horda", sola = true, grupos = { "Peligro", "Combate", "Noche" } },
+    { id = "salidas", icono = "explorar", sola = true, grupos = { "Salidas", "Equipo" } },
+    { id = "sistema", icono = "mods", sola = true, grupos = { "Depuracion" } },
+}
+
+function Filas.crear(sub, alCambiar)
     local t, valores = {}, LN.Canal.pedir("ajustes") or {}
-    local grupo = nil
-    for _, d in ipairs(LN.Config.LISTA) do
-        if d.grupo ~= grupo then
-            grupo = d.grupo
-            t[#t + 1] = { dibujar = Comun.titulo, icono = "ajustes", nombre = LN.T("Grupo_" .. grupo) }
+    for _, s in ipairs(Filas.SUBS) do
+        for _, grupo in ipairs(s.id == sub and s.grupos or {}) do
+            local primera = true
+            for _, d in ipairs(LN.Config.LISTA) do
+                if d.grupo == grupo and (not d.mod or getActivatedMods():contains(d.mod)) then
+                    if primera then t[#t + 1] = { dibujar = Comun.titulo, icono = s.icono, nombre = LN.T("Grupo_" .. grupo) } end
+                    primera = false
+                    t[#t + 1] = Filas.opcion(d, valores[d.id], alCambiar)
+                end
+            end
         end
-        if not d.mod or getActivatedMods():contains(d.mod) then t[#t + 1] = Filas.opcion(d, valores[d.id], alCambiar) end
     end
+    if sub ~= "sistema" then return t end
     medidas(t)
     t[#t + 1] = {
         dibujar = Comun.detalle, icono = "refresco", nombre = LN.T("Ajustes_Restablecer"), detalle = "", color = C.tenue,

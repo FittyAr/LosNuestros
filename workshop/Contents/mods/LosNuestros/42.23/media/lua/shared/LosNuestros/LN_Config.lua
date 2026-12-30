@@ -80,6 +80,7 @@ Config.LISTA = {
     { id = "MinimoEnBase", tipo = "integer", min = 0, max = 5, paso = 1, defecto = 1, icono = "integrantes", grupo = "Base" },
     { id = "SaludSalida", tipo = "integer", min = 40, max = 100, paso = 10, defecto = 80, icono = "salud", grupo = "Base" },
     { id = "DescansoSalida", tipo = "integer", min = 0, max = 24, paso = 2, defecto = 6, icono = "descansar", grupo = "Base" },
+    { id = "ReservasRecomendadas", tipo = "boolean", defecto = true, icono = "reserva", grupo = "Base" },
     { id = "ConductaInicial", tipo = "enum", opciones = 3, defecto = 2, icono = "conducta", grupo = "Combate" },
     { id = "AvisarAgotado", tipo = "boolean", defecto = true, icono = "cansancio", grupo = "Combate" },
     { id = "DormirSolos", tipo = "boolean", defecto = true, icono = "duerme", grupo = "Combate" },

@@ -48,7 +48,23 @@ end
 
 function Base.fijarReserva(id, cantidad)
     if not LN.Categorias.porId[id] or type(cantidad) ~= "number" or cantidad ~= math.floor(cantidad) or cantidad < 0 or cantidad > MAXIMO then return false end
-    datos().reservas[id] = cantidad > 0 and cantidad or nil
+    datos().reservas[id] = cantidad
+    return true
+end
+
+--- El mínimo de una categoría y si es el recomendado: vale hasta que pongas el tuyo, aunque sea cero.
+-- gente: cuántos sois, o nil si no se usan las recomendadas.
+local function minimo(c, gente)
+    local tuyo = datos().reservas[c.id]
+    if tuyo then return tuyo, false end
+    return gente and LN.Categorias.recomendado(c, gente) or 0, true
+end
+local function gente() return LN.Config.valor("ReservasRecomendadas") and #LN.Puente.miembros() or nil end
+
+--- Olvida lo que fijaste y vuelve a lo recomendado.
+function Base.recomendar()
+    datos().reservas = {}
+    LN.Existencias.recomendar()
     return true
 end
 
@@ -66,7 +82,7 @@ end
 function Base.faltas()
     local d, viene, t = datos(), {}, {}
     if not d.existencias then return t end
-    local trae = {} -- Objetos concretos que ya vienen.
+    local trae, somos = {}, gente() -- Objetos concretos que ya vienen.
     for _, s in ipairs(LN.Salidas.abiertas()) do
         for _, p in ipairs(s.lista) do
             local c = LN.Categorias.de(p.clave)
@@ -75,9 +91,9 @@ function Base.faltas()
         end
     end
     for _, c in ipairs(LN.Categorias.LISTA) do
-        local minimo = d.reservas[c.id]
-        local falta = minimo and minimo - (d.existencias[c.id] or 0) - (viene[c.id] or 0) or 0
-        if falta > 0 then t[#t + 1] = { clave = c.clave, cantidad = math.min(falta, CADA_VEZ), parte = falta / minimo } end
+        local debe = minimo(c, somos)
+        local falta = debe - (d.existencias[c.id] or 0) - (viene[c.id] or 0)
+        if falta > 0 then t[#t + 1] = { clave = c.clave, cantidad = math.min(falta, CADA_VEZ), parte = falta / debe } end
     end
     for _, otros in ipairs({ LN.Existencias.faltan(), LN.Formacion.faltan(), LN.Obras.faltan() }) do
         for _, p in ipairs(otros) do
@@ -219,24 +235,45 @@ function Base.servida(id, cuantas, lugar)
     if LN.Config.valor("AvisarComida") then LN.Puente.anunciar(LN.T("Comida_Aviso", LN.Puente.nombre(id), tostring(cuantas), lugar)) end
 end
 
---- Lo que muestra la página de la base.
-function Base.ver(jugador)
+-- Lo que hace falta para cada subpestaña de la base.
+local PARTE = {
+    estado = function(t)
+        t.orden = LN.Almacen and LN.Almacen.ver()
+    end,
+    gente = function(t, jugador)
+        t.automatico, t.trabajo = LN.Puente.automatico(), {}
+        for _, id in ipairs(LN.Puente.miembros()) do
+            local p = LN.Puente.integrante(id, jugador)
+            t.trabajo[#t.trabajo + 1] = { id = id, estado = LN.Puente.trabajo(id), nombre = p and p.nombre, actividad = p and p.actividad }
+        end
+        t.cocina, t.fuego = LN.Puente.cocina()
+        t.comida, t.linternas = LN.Puente.comidaHecha(jugador), LN.Luz.ver()
+    end,
+    reservas = function(t, jugador)
+        local d, somos = datos(), gente()
+        t.contado, t.reservas = d.existencias ~= nil, {}
+        for _, c in ipairs(LN.Categorias.LISTA) do
+            local debe, recomendada = minimo(c, somos)
+            t.reservas[#t.reservas + 1] = { id = c.id, minimo = debe, recomendada = recomendada, hay = d.existencias and d.existencias[c.id] or 0 }
+        end
+        t.existencias = LN.Existencias.ver(jugador)
+    end,
+    lugares = function(t, jugador) t.lugares, t.coches = LN.Lugares.ver(jugador), LN.Puente.cochesBase() end,
+    obras = function(t, jugador) t.obras, t.mudanza = LN.Obras.ver(jugador), LN.Mudanza and LN.Mudanza.ver() or nil end,
+    radio = function(t, jugador) t.radio, t.avisos = LN.Radio.ver(jugador), LN.Avisos.ver() end,
+}
+
+--- Lo que muestra la página de la base. parte: la subpestaña; sin ella, todo.
+function Base.ver(jugador, parte)
     contar(jugador)
-    local d, base, almacen = datos(), LN.Puente.hayBase()
-    local t = { base = base, almacen = almacen, automatico = LN.Puente.automatico(), contado = d.existencias ~= nil, reservas = {}, salidas = {}, informes = LN.copiar(LN.Salidas.informes()) }
-    for _, c in ipairs(LN.Categorias.LISTA) do t.reservas[#t.reservas + 1] = { id = c.id, minimo = d.reservas[c.id] or 0, hay = d.existencias and d.existencias[c.id] or 0 } end
+    local base, almacen = LN.Puente.hayBase()
+    local t = { base = base, almacen = almacen, salidas = {}, informes = LN.copiar(LN.Salidas.informes()), alarma = LN.Puente.hayAlarma(), refugio = LN.Refugio.ver() }
     for _, s in ipairs(LN.Salidas.abiertas()) do t.salidas[#t.salidas + 1] = LN.Salidas.ver(s) end
-    t.alarma, t.trabajo, t.coches = LN.Puente.hayAlarma(), {}, LN.Puente.cochesBase()
-    t.cocina, t.fuego = LN.Puente.cocina()
-    t.comida, t.linternas = LN.Puente.comidaHecha(jugador), LN.Luz.ver()
-    t.lugares, t.refugio = LN.Lugares.ver(jugador), LN.Refugio.ver()
-    for _, id in ipairs(LN.Puente.miembros()) do t.trabajo[#t.trabajo + 1] = { id = id, estado = LN.Puente.trabajo(id) } end
-    t.orden = LN.Almacen and LN.Almacen.ver()
-    t.existencias = LN.Existencias.ver(jugador)
-    t.obras = LN.Obras.ver(jugador)
-    t.mudanza = LN.Mudanza and LN.Mudanza.ver() or nil
-    local _, motivo = Base.elegir(jugador)
-    t.motivo = motivo or "saldran"
+    for id, fn in pairs(PARTE) do if parte == nil or parte == id then fn(t, jugador) end end
+    if parte == nil or parte == "estado" or parte == "reservas" then
+        local _, motivo = Base.elegir(jugador)
+        t.motivo = motivo or "saldran"
+    end
     return t
 end
 

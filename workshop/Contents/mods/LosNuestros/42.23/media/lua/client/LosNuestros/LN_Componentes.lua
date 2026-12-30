@@ -95,7 +95,11 @@ end
 function Boton:render()
     local C = Tema.COLOR
     local encima = self:isMouseOver()
-    Tema.panel(self, Tema.TEX.tarjeta, 0, 0, self.width, self.height, self.activo and C.elegida or (encima and C.encima or C.tarjeta), 1)
+    if not self.ligero then Tema.panel(self, Tema.TEX.tarjeta, 0, 0, self.width, self.height, self.activo and C.elegida or (encima and C.encima or C.tarjeta), 1)
+    else -- Subpestaña: sin fondo y con una línea debajo de la elegida.
+        if encima or self.activo then Tema.panel(self, Tema.TEX.tarjeta, 0, 0, self.width, self.height, encima and C.encima or C.tarjeta, 1) end
+        if self.activo then self:drawRect(Tema.margen, self.height - 2, self.width - Tema.margen * 2, 2, 1, C.acento.r, C.acento.g, C.acento.b) end
+    end
     local color = (self.activo or encima) and C.texto or C.tenue
     Tema.dibujarIcono(self, self.icono, Tema.margen, (self.height - Tema.icono) / 2, Tema.icono, self.activo and C.acento or color)
     if encima and self.compacto and self.alPasar then self.alPasar({ ayuda = self.texto }) end

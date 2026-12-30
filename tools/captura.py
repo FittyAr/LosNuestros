@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dibuja el panel en un PNG con datos de ejemplo, sin abrir el juego (requiere Pillow).
 
-  python3 tools/captura.py salida.png [equipo|ordenes|inventario|base [lugares|comida|radio]|ajustes [medidor]|rol|hostil|tregua|calma|radio|mios|pestana|existencias|elegir|comunidad|formacion|vecinos|conjuntos|diario|mudanza|relevo|obras|construir]
+  python3 tools/captura.py salida.png [equipo|ordenes|inventario|base [estado|gente|reservas|lugares|obras|peligro|radio|comida]|busqueda [anadir|fuera]|ajustes [medidor|panel|gente|base…]|rol|hostil|tregua|calma|radio|mios|pestana|existencias|elegir|comunidad|formacion|vecinos|conjuntos|diario|mudanza|relevo|obras|construir]
 
 Es una aproximación: sirve para revisar la composición, no la letra ni las texturas de NeatUI.
 """
@@ -21,7 +21,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         trazos = Path(tmp) / "trazos.tsv"
         subprocess.run([sys.executable, str(ln.ROOT / "tests/run.py"), str(trazos), *pagina], check=True)
-        lineas = [l.split("\t") for l in trazos.read_text(encoding="utf-8").splitlines()]
+        lineas = [l.split("\t") for l in trazos.read_text(encoding="utf-8", errors="replace").splitlines()]
     img = Image.new("RGBA", (W, H), (74, 82, 66, 255))
     recortes, limites = [(0, 0, W, H)], None
     for t, *v in lineas:

@@ -29,6 +29,16 @@ Se juega con zombis cerca: la interfaz se usa en segundos y mirando poco. Antes 
 10. **Contar clics en las cinco tareas comunes** antes y después: cambiar de tarea, de prioridad, de conducta,
     enviar a buscar y ponerse a cubierto. Si suben, no se publica.
 
+11. **Sin desplazarse.** Lo de una página cabe a la vista con el tamaño inicial: si no, va en otra subpestaña o en la
+    segunda columna. El pedido al servidor lleva la subpestaña para no calcular lo que no se ve.
+
+## Páginas
+
+- `PAGINAS` en `LN_Panel.lua`; `subs = { { id, icono, sola } }` crea subpestañas y pide el texto `Sub_<página>_<id>`.
+- Con `sola` hay dos columnas. `filas` puede devolver las dos; si devuelve una, se reparte sola (`enColumnas`) o, con
+  `detalle`, lo de la fila abierta (`hondo`) va a la derecha.
+- Se llega con `irA("base/lugares")`. En capturas: `tools/captura.py salida.png base lugares`.
+
 ## Piezas
 
 | Pieza | Uso |

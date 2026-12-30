@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.25.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.26.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -76,8 +76,9 @@ luces.
 - **Qué falta en la base:** camas, sitio, cubo de basura o agua, con lo que hay que hacer en cada caso.
 - **Orden:** llevan cada cosa al contenedor de su categoría, que se elige en «Avanzado». Si una se llena, el mod le
   dedica uno vacío. «Reordenar la base» lo pone en marcha ya.
-- **Existencias mínimas:** elige objetos que no deben faltar, como 20 vendas o 50 clavos. Los fabrican con lo que hay en el
-  almacén y, si no pueden, los buscan en las salidas de la base.
+- **Reservas:** cuánto debe haber siempre en la base, en una sola lista. Cada fila es un tipo (20 de comida, valga lo que
+  valga) y dentro van los objetos concretos (20 vendas, 50 clavos). Vienen con cantidades recomendadas según cuántos sean y
+  cambian con el grupo; si tocas una, se queda la tuya. Lo que falta lo fabrican o salen a buscarlo.
 - **Basura y camas:** los cubos de la base se usan solos y las camas libres se reparten entre quienes no tienen.
   Quien vigila de noche comparte cama con quien duerme de noche, y las parejas duermen juntas. Las armas rotas y lo que pasa
   de un tope de prendas o armas iguales va al cubo. La ropa de tela se rasga antes, si faltan trapos.
@@ -100,14 +101,14 @@ luces.
   no tienen a nadie los cubre cada noche una persona descansada, que se releva al cansarse.
 - **Horario:** qué hace cada persona a cada hora, en la misma tabla que Enhanced. En sus horas de sueño, ocio o
   ejercicio no se le encarga nada, y quien tiene horas de guardia es la primera opción para los puestos.
+- **Zonas a oscuras:** señala los puestos de guardia donde falta una lámpara.
 - **Cuerpos:** pon hasta cinco puntos de quema donde estés o con clic derecho en el suelo. Hacen falta
   gasolina y mechero.
 - **Hordas y helicóptero:** los de la base se ponen a cubierto. Puedes elegir que vayan contigo o que
   defiendan, a partir de cuántos zombis y dónde se refugian.
 
-En «Base» asigna también quién vive en
-ella, su turno y el mínimo que quieres de cada cosa. Cuando falte algo saldrá alguien a buscarlo, con el
-horario, la salud y la gente que se queda que fijes en «Ajustes». Lo guardado se cuenta cuando estás a
+El turno de cada persona se elige en sus órdenes o en el horario. Cuando falte algo de las reservas saldrá alguien a
+buscarlo, con el horario, la salud y la gente que se queda que fijes en «Ajustes». Lo guardado se cuenta cuando estás a
 menos de 60 casillas; lejos vale la última cuenta más lo que hayan traído.
 
 **Obras.** En la página Base, «Añadir una obra» o clic derecho en el suelo: recolectores de lluvia, compostador, gallinero, cajones, camas,

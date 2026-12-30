@@ -115,17 +115,7 @@ local function objetos(texto, enLista, alCambiar)
     return t
 end
 
---- datos: respuesta de "busqueda". estado: el de la orden buscarlista. alOrdenar(orden, estado).
-function Filas.crear(datos, estado, texto, motivo, alCambiar, alOrdenar)
-    local t, enLista = {}, {}
-    for _, p in ipairs(datos.lista) do enLista[p.clave] = p end
-    if string.find(texto, "%S") then return objetos(texto, enLista, alCambiar) end
-    t[#t + 1] = {
-        dibujar = Comun.accion, icono = "buscarlista", nombre = LN.T("Orden_buscarlista"), apagada = not estado.ok,
-        detalle = not estado.ok and motivo(estado.motivo) or nil, ayuda = LN.T("Ayuda_buscarlista"),
-        pulsar = function() alOrdenar("buscarlista", estado) end,
-    }
-    t[#t + 1] = { dibujar = Comun.titulo, icono = "informe", nombre = LN.T("Busqueda_Lista") }
+local function lista(t, datos, h)
     if #datos.lista == 0 then t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Busqueda_Vacia") } end
     for _, p in ipairs(datos.lista) do
         local nombre, textura, icono = Buscador.pedido(p.clave)
@@ -138,7 +128,7 @@ function Filas.crear(datos, estado, texto, motivo, alCambiar, alOrdenar)
                 local que = Comun.parteNumero(d, x, ancho)
                 if not que then return end
                 pedir(p.clave, que ~= "quitar" and Filas.paso(p.cantidad, que) or nil)
-                alCambiar()
+                h.actualizar()
             end,
         }
     end
@@ -147,16 +137,14 @@ function Filas.crear(datos, estado, texto, motivo, alCambiar, alOrdenar)
             dibujar = Comun.detalle, icono = "quitar", nombre = LN.T("Busqueda_Vaciar"), detalle = "", ayuda = LN.T("Busqueda_Vaciar_ayuda"),
             pulsar = function()
                 LN.Canal.pedir("vaciarlista")
-                alCambiar()
+                h.actualizar()
             end,
         }
     end
-    local antes = #t
-    t[#t + 1] = { dibujar = Comun.titulo, icono = "explorar", nombre = LN.T("Salida_Fuera") }
-    Filas.salidas(t, datos.salidas, "lista")
-    if #t == antes + 1 then t[#t] = nil end
-    t[#t + 1] = { dibujar = Comun.titulo, icono = "mas", nombre = LN.T("Busqueda_Categorias") }
-    local claves = {}
+end
+
+local function categorias(enLista, h)
+    local t, claves = {}, {}
     for i, c in ipairs(LN.Categorias.LISTA) do claves[i] = c.clave end
     local guardados = LN.Canal.pedir("guardados", { claves = claves }) or {}
     for _, c in ipairs(LN.Categorias.LISTA) do
@@ -164,11 +152,37 @@ function Filas.crear(datos, estado, texto, motivo, alCambiar, alOrdenar)
             dibujar = Comun.casilla, icono = c.icono, nombre = LN.T("Categoria_" .. c.id), valor = enLista[c.clave] ~= nil, ayuda = LN.T("CategoriaAyuda_" .. c.id),
             pulsar = function()
                 pedir(c.clave, enLista[c.clave] == nil and 0 or nil)
-                alCambiar()
+                h.actualizar()
             end,
         }, guardados[c.clave])
     end
-    Filas.informe(t, datos.informes, "lista")
+    return t
+end
+
+--- datos: respuesta de "busqueda". estado: el de la orden buscarlista. h: { actualizar, ordenar(orden, estado), irA }.
+-- «lista» manda a los elegidos; «anadir» pone a un lado qué hay para elegir y al otro la lista; «fuera», quién ha salido.
+function Filas.crear(datos, sub, estado, texto, motivo, h)
+    local t, enLista = {}, {}
+    for _, p in ipairs(datos.lista) do enLista[p.clave] = p end
+    if sub == "anadir" then
+        t[1] = { dibujar = Comun.titulo, icono = "informe", nombre = LN.T("Busqueda_Lista") }
+        lista(t, datos, h)
+        t[#t + 1] = { dibujar = Comun.accion, icono = "integrantes", nombre = LN.T("Busqueda_Elegir"), ayuda = LN.T("Busqueda_Elegir_ayuda"), pulsar = function() h.irA("busqueda/lista") end }
+        return string.find(texto, "%S") and objetos(texto, enLista, h.actualizar) or categorias(enLista, h), t
+    elseif sub == "fuera" then
+        Filas.salidas(t, datos.salidas, "lista")
+        if #t == 0 then t[1] = { dibujar = Comun.nota, nombre = LN.T("Busqueda_NadieFuera") } end
+        local informe = {}
+        Filas.informe(informe, datos.informes, "lista")
+        return t, informe
+    end
+    t[1] = {
+        dibujar = Comun.accion, icono = "buscarlista", nombre = LN.T("Orden_buscarlista"), apagada = not estado.ok,
+        detalle = not estado.ok and motivo(estado.motivo) or nil, ayuda = LN.T("Ayuda_buscarlista"),
+        pulsar = function() h.ordenar("buscarlista", estado) end,
+    }
+    lista(t, datos, h)
+    t[#t + 1] = { dibujar = Comun.accion, icono = "mas", nombre = LN.T("Busqueda_Mas"), ayuda = LN.T("Busqueda_Mas_ayuda"), pulsar = function() h.irA("busqueda/anadir") end }
     return t
 end
 

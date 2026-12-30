@@ -88,12 +88,7 @@ C.atender("pedir", function(d) return listo() and LN.Busqueda.poner(d.clave, d.c
 C.atender("vaciarlista", function() return listo() and LN.Busqueda.vaciar() end)
 
 local function listaBase() return listo() and LN.Puente.tiene("reservas") and LN.Puente.tiene("salidas") end
-C.atender("base", function(_, jugador)
-    if not jugador or not listaBase() then return nil end
-    local t = LN.Base.ver(jugador)
-    t.radio, t.avisos = LN.Radio.ver(jugador), LN.Avisos.ver()
-    return t
-end, true)
+C.atender("base", function(d, jugador) return jugador and listaBase() and LN.Base.ver(jugador, d and d.parte) or nil end, true)
 C.atender("reordenar", function(_, jugador)
     if not listaBase() or not jugador then return nil end
     local ok, texto = LN.Almacen.reordenar(jugador)
@@ -105,6 +100,7 @@ C.atender("resolver", function(d, jugador)
     return { ok = ok, texto = texto }
 end)
 C.atender("quitarsitio", function(d) return listo() and LN.Almacen.deshacer(d.clave) end)
+C.atender("recomendadas", function() return listaBase() and LN.Base.recomendar() end)
 C.atender("reserva", function(d) return listaBase() and LN.Base.fijarReserva(d.id, d.cantidad) end)
 C.atender("automatico", function(d, jugador) return listaBase() and LN.Puente.fijarAutomatico(d.valor == true, jugador) end)
 

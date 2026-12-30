@@ -13,7 +13,7 @@ local BLOQUES = {
     { letra = "a", icono = "turnolibre", color = C.apagado }, { letra = "w", icono = "oficio", color = C.bien }, { letra = "r", icono = "relajarse", color = C.regular },
     { letra = "e", icono = "salud", color = C.mal }, { letra = "s", icono = "duerme", color = C.radio }, { letra = "g", icono = "puesto", color = C.texto },
 }
-local PREAJUSTES = { "default", "day", "pt", "night", "watch" }
+local PREAJUSTES = { { letra = "default", icono = "quitar" }, { letra = "day", icono = "turnodia" }, { letra = "pt", icono = "salud" }, { letra = "night", icono = "turnonoche" }, { letra = "watch", icono = "puesto" } }
 local COLOR = {}
 for _, b in ipairs(BLOQUES) do COLOR[b.letra] = b.color end
 
@@ -52,11 +52,37 @@ local function regla(f)
     for h = 0, 21, 3 do Tema.texto(f, tostring(h), desde + h * lado, (f.height - Tema.FH) / 2, lado * 3, C.tenue) end
 end
 
+-- Varios botones en una fila. El nombre completo y la explicación salen al pasar el ratón.
+local function tira(lista, elegida, ayuda, alPulsar)
+    local d = { ayuda = LN.T(ayuda) }
+    d.dibujar = function(f, _, encima)
+        local s, m = Comun.sangrar(f, d), 4
+        local lado = (f.width - s) / #lista
+        local sobre = encima and math.floor((getMouseX() - f:getAbsoluteX() - s) / lado) + 1
+        d.desde = s
+        for i, q in ipairs(lista) do
+            local x, suya = s + (i - 1) * lado, q.letra == elegida
+            Tema.panel(f, Tema.TEX.tarjeta, x, 0, lado - 3, f.height, suya and C.elegida or i == sobre and C.encima or C.tarjeta, 1)
+            Tema.dibujarIcono(f, q.icono, x + m, (f.height - Tema.iconoMini) / 2, Tema.iconoMini, q.color or C.acento)
+            if q.color then f:drawRect(x + m, f.height - 3, lado - 3 - m * 2, 2, 1, q.color.r, q.color.g, q.color.b) end
+            Tema.texto(f, LN.T("Horario_" .. q.letra), x + m * 2 + Tema.iconoMini, (f.height - Tema.FH) / 2, lado - Tema.iconoMini - m * 2 - 3, suya and C.texto or C.tenue)
+        end
+        local q = sobre and lista[sobre]
+        d.globo, d.ayuda = q and LN.T("Horario_" .. q.letra) or nil, q and LN.T("Horario_" .. q.letra .. "_ayuda") or LN.T(ayuda)
+    end
+    d.pulsar = function(_, x, ancho) alPulsar(lista[math.max(1, math.min(#lista, math.floor((x - (d.desde or 0)) / ((ancho - (d.desde or 0)) / #lista)) + 1))]) end
+    return d
+end
+
 --- h: { decir, actualizar }.
 function Filas.seccion(t, h)
     local r = LN.Canal.pedir("horario", {})
     if not r then t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Motivo_noDisponible") } return end
     t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Horario_Explica") }
+    t[#t + 1] = tira(BLOQUES, pincel, "Horario_Pincel_ayuda", function(q)
+        pincel = q.letra
+        h.actualizar()
+    end)
     t[#t + 1] = { dibujar = regla }
     for _, p in ipairs(r.gente) do
         t[#t + 1] = {
@@ -72,27 +98,12 @@ function Filas.seccion(t, h)
             end,
         }
     end
-    t[#t + 1] = { dibujar = Comun.titulo, icono = "oficio", nombre = LN.T("Horario_Pincel") }
-    for _, b in ipairs(BLOQUES) do
-        t[#t + 1] = {
-            dibujar = Comun.casilla, icono = b.icono, color = b.color, valor = pincel == b.letra, nombre = LN.T("Horario_" .. b.letra), ayuda = LN.T("Horario_" .. b.letra .. "_ayuda"),
-            pulsar = function()
-                pincel = b.letra
-                h.actualizar()
-            end,
-        }
-    end
-    t[#t + 1] = { dibujar = Comun.titulo, icono = "todos", nombre = LN.T("Horario_Todos") }
-    for _, p in ipairs(PREAJUSTES) do
-        t[#t + 1] = {
-            dibujar = Comun.accion, icono = "turnolibre", nombre = LN.T("Horario_" .. p), ayuda = LN.T("Horario_" .. p .. "_ayuda"),
-            pulsar = function()
-                LN.Canal.pedir("horario", { preajuste = p })
-                h.decir(LN.T("Horario_Aplicado", LN.T("Horario_" .. p)), C.bien)
-                h.actualizar()
-            end,
-        }
-    end
+    t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Horario_Todos") }
+    t[#t + 1] = tira(PREAJUSTES, nil, "Horario_Todos_ayuda", function(q)
+        LN.Canal.pedir("horario", { preajuste = q.letra })
+        h.decir(LN.T("Horario_Aplicado", LN.T("Horario_" .. q.letra)), C.bien)
+        h.actualizar()
+    end)
 end
 
 return Filas

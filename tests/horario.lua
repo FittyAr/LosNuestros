@@ -49,7 +49,7 @@ function M.pruebas(P)
         local function x(h) return 216 + (h + 0.5) * (720 - 216 - LN.Tema.margen) / 24 end
         fila.pulsar(fila, x(3), 720) igual(L.fichas[1].losAutoSchedule, "aaaw" .. string.rep("a", 20))
         isShiftKeyDown = function() return true end fila.cadena = L.fichas[1].losAutoSchedule fila.pulsar(fila, x(6), 720) igual(L.fichas[1].losAutoSchedule, "aaawwww" .. string.rep("a", 17), "con Mayus, el tramo") isShiftKeyDown = function() return false end
-        for _, d in ipairs(t) do if d.nombre == LN.T("Horario_watch") then d.pulsar() end end igual(L.fichas[2].losAutoSchedule, PRE.watch) assert(dicho)
+        local tira = t[#t] tira.pulsar(tira, 499, 500) igual(L.fichas[2].losAutoSchedule, PRE.watch) assert(dicho)
         LN.Canal.pedir("horario", { preajuste = "default" }) fueraBase()
     end)
 

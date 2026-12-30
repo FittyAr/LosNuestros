@@ -2,6 +2,19 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.26.0 (2026-12-30)
+
+### Añadido
+- Subpestañas en todas las páginas del panel y dos columnas en las que no muestran a la gente: casi nada obliga a desplazarse.
+- Reservas ya configuradas: cantidades recomendadas según cuántos sean. Ajuste «Reservas recomendadas» y botón para volver a ellas.
+
+### Cambiado
+- «Reservas mínimas» y «Existencias mínimas» son una sola lista: cada tipo con su cantidad y, dentro, los objetos concretos.
+  Antes de esta versión hacían casi lo mismo en dos sitios. Lo que tenías configurado se conserva.
+- En «Comunidad», la lista queda a la izquierda y lo que abres, a la derecha.
+- La página de la base solo calcula la subpestaña que se ve.
+- El horario elige qué pintar en una fila de botones, en lugar de seis filas.
+
 ## 1.25.0 (2026-12-30)
 
 ### Añadido

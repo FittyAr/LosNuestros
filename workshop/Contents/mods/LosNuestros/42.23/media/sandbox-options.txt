@@ -667,3 +667,9 @@ option LosNuestros.DormirSolos
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_DormirSolos,
 }
+
+option LosNuestros.ReservasRecomendadas
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_ReservasRecomendadas,
+}

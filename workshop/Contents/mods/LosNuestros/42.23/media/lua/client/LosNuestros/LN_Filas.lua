@@ -88,6 +88,10 @@ end
 --- Texto suelto, sin tarjeta.
 function Filas.nota(f, d)
     local x = Filas.sangrar(f, d) + Tema.margen * 2
+    if d.icono then
+        Tema.dibujarIcono(f, d.icono, x - Tema.margen, (f.height - Tema.icono) / 2, Tema.icono, d.color or C.tenue)
+        x = x + Tema.icono
+    end
     Tema.parrafo(f, d.nombre, x, 2, f.width - x - Tema.margen * 2, C.tenue, 2)
 end
 

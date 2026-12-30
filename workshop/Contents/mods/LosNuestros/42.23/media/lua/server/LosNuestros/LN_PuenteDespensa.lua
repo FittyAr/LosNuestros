@@ -126,6 +126,12 @@ local function categoriaDe(tipo)
     return categoria[tipo]
 end
 
+--- El id de la categoría de un objeto, o nil.
+function Puente.categoriaDe(tipo)
+    local clave = categoriaDe(tipo)
+    return clave and LN.Categorias.de(clave).id or nil
+end
+
 --- Cuánto hay de cada clave ("t:Base.Nails", "c:comida") y el contenedor más cercano que lo tiene.
 -- Solo salen las que hay: { [clave] = lugar }.
 function Puente.guardados(claves, jugador)

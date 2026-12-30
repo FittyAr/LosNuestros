@@ -112,7 +112,7 @@ catalogo = lua[L.LUA / "shared/LosNuestros/LN_Catalogo.lua"]
 propios = dict(re.findall(r'\{ id = "(\w+)", seccion = [^\n]*?icono = "(\w+)"', catalogo))
 usados = {propios.get(o, o) for o, _ in ordenes} | {i for _, i in secciones} | set(re.findall(r'icono = "(\w+)"', config))
 usados |= {(re.search(r'(?:icono|orden) = "(\w+)"', r) or [None, t])[1] for t, r in tratos}
-categorias = re.findall(r'\{ id = "(\w+)", icono = "(\w+)", (?:clases|etiqueta)', lua[L.LUA / "shared/LosNuestros/LN_Categorias.lua"])
+categorias = re.findall(r'\{ id = "(\w+)", icono = "(\w+)", (?:fijo|clases|etiqueta)', lua[L.LUA / "shared/LosNuestros/LN_Categorias.lua"])
 pide(len(categorias) > 12, "no se pudo leer LN_Categorias.lua")
 usados |= {i for _, i in categorias}
 for c, _ in categorias:

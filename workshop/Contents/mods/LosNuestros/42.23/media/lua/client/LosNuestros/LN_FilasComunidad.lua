@@ -114,19 +114,10 @@ function Filas.orden(o, estado, alOrdenar)
     }
 end
 
-function Filas.ordenes(estados, abiertas, alAbrir, alOrdenar)
+--- Las órdenes de una sección.
+function Filas.ordenes(estados, seccion, alOrdenar)
     local t = {}
-    for _, s in ipairs(LN.Catalogo.SECCIONES) do
-        t[#t + 1] = {
-            dibujar = LN.UI.Filas.seccion, icono = s.icono, nombre = LN.T("Seccion_" .. s.id), abierta = abiertas[s.id] == true,
-            pulsar = function() alAbrir(s.id) end,
-        }
-        if abiertas[s.id] then
-            for _, o in ipairs(LN.Catalogo.ORDENES) do
-                if o.seccion == s.id then t[#t + 1] = Filas.orden(o, estados[o.id], alOrdenar) end
-            end
-        end
-    end
+    for _, o in ipairs(LN.Catalogo.ORDENES) do if o.seccion == seccion then t[#t + 1] = Filas.orden(o, estados[o.id], alOrdenar) end end
     return t
 end
 

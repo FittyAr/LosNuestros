@@ -66,7 +66,7 @@ for _, m in ipairs({ "Nucleo", "Version", "Estado", "Config", "Canal", "Contrato
 
 local function grupo()
     L = J.mods()
-    J.guardado, SandboxVars.LosNuestros = {}, {}
+    J.guardado, SandboxVars.LosNuestros = {}, { ReservasRecomendadas = false } -- Las recomendadas tienen su prueba.
     J.persona(1, "Ana", 3, { trade = "medic" })
     J.persona(2, "Beto", 8, { sangra = true })
     J.persona(3, "Caro", 200, { lejos = true })
@@ -1592,7 +1592,7 @@ prueba("carros: la tecla, el freno y el ruido", function()
 end)
 
 prueba("coste con doce personas", function()
-    grupo() for id = 5, 12 do J.persona(id, "P" .. id, id * 2, { sangra = true }) end
+    grupo() LN.Config.fijar("ReservasRecomendadas", true) for id = 5, 12 do J.persona(id, "P" .. id, id * 2, { sangra = true }) end
     LN.Misiones.empezar()
     LN.Marcas.vigilar(LN.Canal.pedir("ajustes")) LN.Marcas.dibujar()
     local todos, panel = {}, LN.Panel:new() for id = 1, 12 do todos[id] = id end
@@ -1605,8 +1605,9 @@ prueba("coste con doce personas", function()
     local function pide(nombre, maximo, d) limite(nombre, maximo, function() LN.Canal.pedir(nombre, d) end) end
     limite("iconos, en cada fotograma", 120, LN.Marcas.dibujar) limite("conducta, en cada pensamiento", 3, function() LN.Conducta.activa(1, { orden = "follow", distancia = 3 }) end)
     -- "ajustes" crece con la lista: lo que se vigila es el coste de cada uno.
-    pide("estados", 190) pide("resumen", 45) pide("ajustes", math.ceil(#LN.Config.LISTA * 0.7)) pide("panel", 445, { ids = todos, secciones = panel.abiertas })
-    pide("equipo", 400, { celdas = LN.UI.FilasEquipo.CELDAS }) pide("misiones", 25, { ids = todos }) pide("base", 115) pide("busqueda", 10)
+    pide("estados", 190) pide("resumen", 45) pide("ajustes", math.ceil(#LN.Config.LISTA * 0.7)) pide("panel", 445, { ids = todos, secciones = { mover = true } })
+    pide("equipo", 400, { celdas = LN.UI.FilasEquipo.CELDAS }) pide("misiones", 25, { ids = todos }) pide("busqueda", 10)
+    for parte, maximo in pairs({ estado = 25, gente = 115, reservas = 60, lugares = 25, obras = 25, peligro = 15, radio = 70 }) do pide("base", maximo, { parte = parte }) end
 end)
 
 prueba("almacen: muchas cajas no frenan el juego", function()
@@ -1662,16 +1663,16 @@ end)
 prueba("guia", function()
     grupo() local g = LN.Canal.pedir("guia") igual(g.gente, true) igual(g.radio, false) igual(g.asignados, false)
     LN.Base.asignar(1, true) igual(LN.Canal.pedir("guia").asignados, true)
-    local F, todo = LN.UI.FilasGuia, {}
+    local F, subs = LN.UI.FilasGuia, {} for _, s in ipairs(F.SUBS) do subs[s.id] = true end
     for _, m in ipairs(F.TEMAS) do
-        todo[m.id] = true
+        igual(subs[m.sub], true, m.id) local _, texto = F.crear(m.sub, m.id, function() end) igual(#texto, m.frases + 1)
         assert(LN.TO("Guia_" .. m.id), m.id) assert(not LN.TO("Guia_" .. m.id .. "_" .. (m.frases + 1)), "sobra una frase en " .. m.id)
         for n = 1, m.frases do assert(LN.TO("Guia_" .. m.id .. "_" .. n), m.id .. n) end
     end
     for _, p in ipairs(F.PASOS) do assert(LN.TO("GuiaPaso_" .. p.id), p.id) assert(g[p.id] ~= nil, p.id) end
-    local abierto, ido local t = F.crear({}, function(m) abierto = m end, function(p) ido = p end) local n = #t
-    t[6].pulsar() igual(ido, "base") t[8].pulsar() igual(abierto, "panel") assert(#F.crear(todo, function() end) > n + 30)
-    assert(string.find(F.crear({ panel = true }, function() end)[9].nombre, "F7", 1, true), "nombra la tecla") assert(string.find(t[2].nombre, "Bloq", 1, true))
+    local abierto, ido local t, texto = F.crear("panel", nil, function(m) abierto = m end, function(p) ido = p end)
+    t[6].pulsar() igual(ido, "base/gente") t[8].pulsar() igual(abierto, "panel")
+    assert(string.find(texto[2].nombre, "F7", 1, true), "sin elegir, el primero, y nombra la tecla") assert(string.find(t[2].nombre, "Bloq", 1, true))
 end)
 
 -- Knox Dominion -------------------------------------------------------------------------
@@ -1880,8 +1881,11 @@ prueba("iconos de estado", function()
 end)
 
 local function filaCon(lista, texto)
-    for _, f in ipairs(lista.itemPool) do
-        if f.visible and f.dato and (f.dato.nombre == texto or (f.dato.persona and f.dato.persona.nombre == texto)) then return f end
+    local p = LN.Panel.instancia
+    for _, l in ipairs({ lista, lista == p.listaOrdenes and p.columna.visible and p.columna or nil }) do
+        for _, f in ipairs(l.itemPool) do
+            if f.visible and f.dato and (f.dato.nombre == texto or (f.dato.persona and f.dato.persona.nombre == texto)) then return f end
+        end
     end
     error("no hay fila " .. texto, 2)
 end
@@ -1922,19 +1926,25 @@ end)
 
 prueba("panel: secciones, ajustes y tamano", function()
     local p = LN.Panel.instancia
-    local antes = #p.listaOrdenes.dataSource
-    clic(filaCon(p.listaOrdenes, "Moverse y descansar")) assert(#p.listaOrdenes.dataSource < antes)
-    clic(boton(p, "ajustes")) igual(p.pagina.id, "ajustes") igual(p.lista.visible, false) p:setHeight(4500) J.pintar(p)
+    local function pestana(id) for _, b in ipairs(p.pestanas) do if b.visible and b.sub.id == id then return b end end error("no hay subpestana " .. id, 2) end
+    clic(pestana("rol")) igual(p:sub(), "rol") igual(pestana("rol").activo, true) igual(#p.listaOrdenes.dataSource > 2, true) p:irA("equipo") igual(#p.pestanas > 20, true) p:irA("ordenes") igual(p:sub(), "rol", "recuerda la ultima")
+    clic(boton(p, "ajustes")) igual(p.pagina.id, "ajustes") igual(p.lista.visible, false) igual(p.columna.visible, true) p:setHeight(900) J.pintar(p)
+    -- Lo que no cabe en una columna sigue en la otra, y no se pierde ni se repite nada.
+    for _, s in ipairs(LN.UI.FilasAjustes.SUBS) do
+        clic(pestana(s.id)) local todo = LN.UI.FilasAjustes.crear(s.id, function() end) local n, partido = #p.listaOrdenes.dataSource + #p.columna.dataSource, false for _, d in ipairs(todo) do local a = p.columna.dataSource[1] if a and a.dibujar == LN.UI.Filas.titulo and a.nombre == d.nombre and #p.listaOrdenes.dataSource > 0 then for _, x in ipairs(p.listaOrdenes.dataSource) do if x.nombre == a.nombre then partido = true end end end end igual(n, #todo + (partido and 1 or 0), s.id)
+    end
+    local de = {} for _, s in ipairs(LN.UI.FilasAjustes.SUBS) do for _, g in ipairs(s.grupos) do igual(de[g], nil, g) de[g] = true end end for _, d in ipairs(LN.Config.LISTA) do assert(de[d.grupo], "sin subpestana: " .. d.grupo) end
+    clic(pestana("panel"))
     local f = filaCon(p.listaOrdenes, "Opacidad del panel")
     clic(f, f.width - 10) igual(LN.Config.valor("Opacidad"), 95) J.pintar(p)
-    clic(filaCon(p.listaOrdenes, "Que conteste solo uno")) igual(LN.Config.valor("UnaVoz"), false)
+    p:irA("ajustes/gente") clic(filaCon(p.listaOrdenes, "Que conteste solo uno")) igual(LN.Config.valor("UnaVoz"), false)
     p:setWidth(700) p:setHeight(1000) J.pintar(p) igual(p.anchoVisto, 700)
     p:irA("ordenes") p:setWidth(p.minimumWidth) p:setHeight(p.minimumHeight) J.pintar(p)
     p:onMouseDoubleClick(50, 5) igual(p.isCollapsed, true, "doble clic en el titulo") igual(p.altoMaximo, p:titleBarHeight()) J.pintar(p)
     p:onMouseDoubleClick(50, 5) igual(p.isCollapsed, false) igual(p.altoMaximo, nil) p:onMouseDoubleClick(50, 200) igual(p.isCollapsed, false)
     igual(p.keepOnScreen, false) p:setX(-5000) igual(p.x < 0 and p.x + p.width > 50, true, "queda un trozo a mano") p:setX(5000) igual(p.x < 1920 and p.x + p.width > 1920, true) p:setY(-50) igual(p.y, 0) p:setX(100)
     for _, t in ipairs(J.lista and { true } or {}) do J.reloj = J.reloj + 5000 J.pintar(p) end
-    for _, s in ipairs(LN.Catalogo.SECCIONES) do p.abiertas[s.id] = true end
+    for _, s in ipairs(LN.Catalogo.SECCIONES) do p:irA("ordenes/" .. s.id) J.pintar(p) end p:irA("ordenes/mover")
     p:setHeight(3000) p:actualizar() J.pintar(p)
     igual(J.recortes, 0)
     LN.Panel.alternar() igual(p.visible, false) LN.Panel.alternar() igual(p.visible, true)
@@ -1943,15 +1953,15 @@ end)
 prueba("panel: pagina de busqueda", function()
     grupo()
     local p = LN.Panel.instancia
-    p.elegidos = nil p:setHeight(3000) clic(boton(p, "busqueda")) J.pintar(p)
+    p.elegidos = nil p:setHeight(3000) clic(boton(p, "busqueda")) p:irA("busqueda/lista") J.pintar(p) clic(filaCon(p.listaOrdenes, "Añadir algo a la lista")) igual(p:sub(), "anadir")
     clic(filaCon(p.listaOrdenes, "Comida")) igual(LN.Busqueda.lista()[1].clave, "c:comida")
-    local f = filaCon(p.listaOrdenes, "Comida") clic(f, f.width - 10) igual(LN.Busqueda.lista()[1].cantidad, 1)
+    local f = filaCon(p.columna, "Comida") clic(f, f.width - 10) igual(LN.Busqueda.lista()[1].cantidad, 1)
     p.buscador.escrito = "CAÑA" J.pintar(p) igual(#p.listaOrdenes.dataSource, 1)
     clic(filaCon(p.listaOrdenes, "Caña de pescar")) igual(LN.Busqueda.lista()[2].clave, "t:Base.Cana")
     igual(#LN.UI.Buscador.buscar("clavos"), 2, "los ocultos no salen") igual(LN.UI.Buscador.buscar("clavos")[1].tipo, "Base.Nails")
     p.buscador.escrito = "zzz" J.pintar(p) p.buscador.escrito = "" J.pintar(p)
     clic(filaCon(p.listaOrdenes, "Comida"), 5) igual(#LN.Busqueda.lista(), 1)
-    p.buscador.foco = true clic(filaCon(p.listaOrdenes, "Busca lo de la lista")) igual(LN.Salidas.deQuien(1) ~= nil, true) J.pintar(p)
+    clic(filaCon(p.columna, "Elegir quién va")) igual(p:sub(), "lista") igual(p.lista.visible, true) clic(filaCon(p.listaOrdenes, "Busca lo de la lista")) igual(LN.Salidas.deQuien(1) ~= nil, true) J.pintar(p) p:irA("busqueda/fuera") assert(#p.listaOrdenes.dataSource > 1) p:irA("busqueda/anadir") p.buscador.foco = true
     p:setWidth(p.minimumWidth) J.pintar(p) p:irA("ordenes") igual(p.buscador.foco, false) igual(p.buscador.visible, false)
     igual(J.recortes, 0) local pasos = LN.UI.FilasBusqueda.paso igual(pasos(0, -1), 0) igual(pasos(8, 1), 10) igual(pasos(500, 1), 500)
 end)
@@ -1959,26 +1969,26 @@ end)
 prueba("panel: pagina de la base", function()
     base("Base.TinnedBeans")
     local p = LN.Panel.instancia
-    p.elegidos, p.cerradas = nil, { horario = true } J.reloj = J.reloj + 11000 p:setHeight(3000) p:actualizar()
-    for _, b in ipairs(p.botones) do clic(b) local l = b.pagina.tabla and p.tabla or p.listaOrdenes igual(l.itemPool[1].dato, l.dataSource[1], "al cambiar de pagina se ve la nueva")
+    p.elegidos, p.cerradas = nil, {} J.reloj = J.reloj + 11000 p:setHeight(3000) p:actualizar()
+    local sitios = {} for _, b in ipairs(p.botones) do if b.pagina.subs then for _, s in ipairs(b.pagina.subs) do sitios[#sitios + 1] = { pagina = b.pagina, a = b.pagina.id .. "/" .. s.id } end else sitios[#sitios + 1] = { pagina = b.pagina, a = b.pagina.id } end end
+    for _, b in ipairs(sitios) do p:irA(b.a) J.pintar(p) local l = b.pagina.tabla and p.tabla or p.listaOrdenes assert(#l.dataSource > 0, "vacia: " .. b.a) igual(l.itemPool[1].dato, l.dataSource[1], "al cambiar de pagina se ve la nueva")
         local dentro, U = false, LN.UI.Filas
         for _, d in ipairs(l.dataSource) do
             if d.dibujar == U.seccion or d.dibujar == U.titulo then dentro = true igual(d.nivel, 0) else igual(d.nivel > 0, dentro, "lo que va tras una cabecera se sangra: " .. b.pagina.id) end
         end
     end
-    p.cerradas.radio = true clic(boton(p, "base")) J.pintar(p)
+    clic(boton(p, "base")) p:irA("ordenes/asignacion") J.pintar(p)
     clic(filaCon(p.listaOrdenes, "Asignar a la base")) igual(LN.Base.asignada(1), true)
-    local f = filaCon(p.listaOrdenes, "Comida") clic(f, f.width - 10) igual(LN.Estado.datos().base.reservas.comida, 1)
-    clic(filaCon(p.listaOrdenes, "Trabajo automático")) igual(L.automatico, true)
-    p:irA("equipo") f = filaCon(p.tabla, "Radio") clic(f, f.width - 10) igual(p.pagina.id, "base") igual(p.cerradas.radio, nil) clic(filaCon(p.listaOrdenes, "Tu radio")) p.cerradas.avisos = nil p.cerradas.radio = true p:actualizar() J.pintar(p)
-    J.coche(7, 10) J.alarma() p:actualizar() J.pintar(p) clic(filaCon(p.listaOrdenes, "Van: 0 objetos")) igual(LN.Canal.pedir("base").coches[1].marcado, false)
+    p:irA("base/reservas") clic(filaCon(p.listaOrdenes, "Tipos sin mínimo")) local f = filaCon(p.listaOrdenes, "Comida") clic(f, f.width - 10) igual(LN.Estado.datos().base.reservas.comida, 1)
+    p:irA("base/gente") clic(filaCon(p.listaOrdenes, "Trabajo automático")) igual(L.automatico, true)
+    p:irA("equipo") f = filaCon(p.tabla, "Radio") clic(f, f.width - 10) igual(p.pagina.id, "base") igual(p:sub(), "radio") clic(filaCon(p.listaOrdenes, "Tu radio")) p:irA("base/lugares")
+    J.coche(7, 10) J.alarma() p:actualizar() J.pintar(p) clic(filaCon(p.listaOrdenes, "Van: 0 objetos")) igual(LN.Canal.pedir("base").coches[1].marcado, false) p:irA("base/gente")
     clic(filaCon(p.listaOrdenes, "Terminar la alarma de la base")) igual(L.datos.losAutoRally, nil)
     L.fichas[2].order = { kind = "follow" } p:actualizar() clic(filaCon(p.listaOrdenes, "Beto Perez")) igual(L.fichas[2].order.kind, "chores", "con un clic se pone a trabajar")
-    f = filaCon(p.listaOrdenes, "Si llega una horda") clic(f, f.width - 10) igual(LN.Config.valor("PlanHorda"), 2)
-    p.cerradas.lugarguardia, p.cerradas.lugaraparcar, p.cerradas.lugarservir = true, true, true p:actualizar() clic(filaCon(p.listaOrdenes, "Añadir donde estoy")) igual(#LN.Lugares.quema(), 1) J.llamadas = {} clic(filaCon(p.listaOrdenes, "Punto 1"), 60) igual(#LN.Lugares.quema(), 1, "la fila lo senala") igual(#llamadas("halo"), 1) f = filaCon(p.listaOrdenes, "Punto 1") clic(f, f.width - 10) igual(#LN.Lugares.quema(), 0)
+    p:irA("base/peligro") f = filaCon(p.listaOrdenes, "Si llega una horda") clic(f, f.width - 10) igual(LN.Config.valor("PlanHorda"), 2)
+    p:irA("base/lugares") p.cerradas.lugarguardia, p.cerradas.lugaraparcar, p.cerradas.lugarservir = true, true, true p:actualizar() clic(filaCon(p.listaOrdenes, "Añadir donde estoy")) igual(#LN.Lugares.quema(), 1) J.llamadas = {} clic(filaCon(p.listaOrdenes, "Punto 1"), 60) igual(#LN.Lugares.quema(), 1, "la fila lo senala") igual(#llamadas("halo"), 1) f = filaCon(p.listaOrdenes, "Punto 1") clic(f, f.width - 10) igual(#LN.Lugares.quema(), 0)
     clic(filaCon(p.listaOrdenes, "Puntos de quema")) igual(p.cerradas.lugarquema, true) clic(filaCon(p.listaOrdenes, "Puntos de quema"))
-    clic(filaCon(p.listaOrdenes, "Todos a cubierto")) igual(LN.Refugio.activo(), true) p:irA("equipo") clic(filaCon(p.tabla, "Pasó el peligro")) igual(LN.Refugio.activo(), false) p:irA("base")
-    local n = #p.listaOrdenes.dataSource clic(filaCon(p.listaOrdenes, "Reservas mínimas")) assert(#p.listaOrdenes.dataSource < n)
+    p:irA("base/peligro") clic(filaCon(p.listaOrdenes, "Todos a cubierto")) igual(LN.Refugio.activo(), true) p:irA("equipo") clic(filaCon(p.tabla, "Pasó el peligro")) igual(LN.Refugio.activo(), false) 
     p:irA("equipo") clic(p.botonAvanzado) igual(p.visible, false) igual(llamadas("plan")[1][2], "priorities") local w = L.StoragePlan.instance w:setX(33) w.children[1].pulsarlo() igual(w.cerrada, true) igual(p.visible, true) igual(p.x, 33)
     L.base, L.almacen = false, false p:actualizar() J.pintar(p) clic(p.botonAvanzado) igual(p.visible, true, "sin base no hay a donde ir") p:irA("base") J.pintar(p) igual(J.recortes, 0) p:irA("ordenes")
     fueraBase()
@@ -1987,17 +1997,17 @@ end)
 prueba("panel: pagina de misiones", function()
     empezar() LN.Misiones.empezar()
     local p = LN.Panel.instancia
-    p.elegidos = nil p:setHeight(3000) clic(boton(p, "misiones")) J.pintar(p)
+    p.elegidos = nil p:setHeight(3000) clic(boton(p, "misiones")) p:irA("misiones/preparar") J.pintar(p)
     p:elegirA({ 1, 2 })
     local f = filaCon(p.listaOrdenes, "Alpha") clic(f, f.width - 10) igual(#LN.Puente.grupos()[1].ids, 2)
     p:elegirA({ 4 }) clic(filaCon(p.listaOrdenes, "Nuevo grupo con los elegidos")) clic(filaCon(p.listaOrdenes, "Alpha"), 60) igual(#p:idsElegidos(), 2) igual(p:idsElegidos()[1], 1)
     f = filaCon(p.listaOrdenes, "Ante el peligro") clic(f, f.width - 10) igual(LN.Config.valor("PeligroMision"), 3) clic(filaCon(p.listaOrdenes, "Ante el peligro"), f.width - 10) igual(LN.Config.valor("PeligroMision"), 1)
     clic(filaCon(p.listaOrdenes, "Misión: marcar zona en el mapa")) L.capa.rect = ZONA L.capa:onSend() p:elegirA({ 4 }) J.pintar(p)
-    clic(filaCon(p.listaOrdenes, "Que vuelvan ya")) igual(LN.Salidas.abiertas()[1].volver, true, "va a la mision, no a los elegidos")
-    J.coche(7, 10) p:actualizar() f = filaCon(p.listaOrdenes, "Vehículo") clic(f, f.width - 10) assert(filaCon(p.listaOrdenes, "Depósito"))
-    p:elegirA({ 2 }) f = filaCon(p.listaOrdenes, "Van") clic(f, f.width - 10) igual(LN.Vehiculos.uso("1007:Base.Van"), "grupo") f = filaCon(p.listaOrdenes, "Van") clic(f, f.width - 10) f = filaCon(p.listaOrdenes, "Van") clic(f, f.width - 10) igual(LN.Vehiculos.uso("1007:Base.Van"), "gente")
+    p:irA("misiones/curso") clic(filaCon(p.listaOrdenes, "Que vuelvan ya")) igual(LN.Salidas.abiertas()[1].volver, true, "va a la mision, no a los elegidos")
+    p:irA("misiones/preparar") J.coche(7, 10) p:actualizar() f = filaCon(p.listaOrdenes, "Vehículo") clic(f, f.width - 10) assert(filaCon(p.listaOrdenes, "Depósito"))
+    p:irA("misiones/vehiculos") p:elegirA({ 2 }) f = filaCon(p.listaOrdenes, "Van") clic(f, f.width - 10) igual(LN.Vehiculos.uso("1007:Base.Van"), "grupo") f = filaCon(p.listaOrdenes, "Van") clic(f, f.width - 10) f = filaCon(p.listaOrdenes, "Van") clic(f, f.width - 10) igual(LN.Vehiculos.uso("1007:Base.Van"), "gente")
     J.llamadas = {} clic(filaCon(p.listaOrdenes, "Van"), 60) igual(#llamadas("halo"), 1, "senala donde esta")
-    clic(filaCon(p.listaOrdenes, "Qué buscan")) igual(p.pagina.id, "busqueda") p:irA("ordenes") igual(J.recortes, 0)
+    p:irA("misiones/preparar") clic(filaCon(p.listaOrdenes, "Qué buscan")) igual(p.pagina.id, "busqueda") p:irA("ordenes") igual(J.recortes, 0)
 end)
 
 prueba("panel sin nadie y boton en pantalla", function()
@@ -2146,7 +2156,7 @@ if arg[5] then
             LN.Config.fijar("Medidor", true) LN.Canal.atender("medidor", function() return { fps = 47, peor = 184, lentos = 3, partes = { nuestro = 0.6, los = 13.8, enhanced = 1.2, resto = 84.4 } } end, true)
         end
         p:irA("ajustes")
-        if arg[7] then for i = #LN.Config.LISTA, 1, -1 do local g = LN.Config.LISTA[i].grupo if g ~= "Depuracion" and g ~= "Interfaz" then table.remove(LN.Config.LISTA, i) end end p:actualizar() end
+        if arg[7] then p:irA("ajustes/" .. (arg[7] == "medidor" and "sistema" or arg[7])) end
     end
     if arg[6] == "inventario" then
         local suyo = L.Bodies.byId[1]:getInventory() for _, k in ipairs({ "Base.Nails", "Base.Nails", "Base.TinnedBeans", "Base.Bandage" }) do suyo:AddItem(J.objeto(k)) end
@@ -2194,9 +2204,9 @@ if arg[5] then
             LN.Estado.datos().radio.emisora = { lista = false, corriente = true, x = 1, y = 1, z = 0, canal = 98600, alcance = 7500 } LN.Radio.empezar()
             knox() J.mensajes = 3 p.mensaje = nil
         end
-        p:irA("base") if arg[7] then p.cerradas = { trabajo = true, peligro = true, lugarguardia = true, falta = arg[7] ~= "comida", lugares = arg[7] == "radio", coches = arg[7] == "radio", reservas = arg[7] == "radio", turnos = true, radio = arg[7] ~= "radio" } p:actualizar() end
+        p:irA("base/" .. (arg[7] == "comida" and "estado" or arg[7] or "estado"))
     end
-    if arg[6] == "ayuda" then p.temas = { panel = true, conducta = true } p:irA("ayuda") end
+    if arg[6] == "ayuda" then p:irA("ayuda") end
     if arg[6] == "misiones" then
         LN.Busqueda.poner("c:medicina", 10) LN.Busqueda.poner("t:Base.Nails", 50)
         LN.Misiones.agrupar("Alpha", { 1, 2 }) LN.Misiones.agrupar("Base", { 3 })
@@ -2206,7 +2216,7 @@ if arg[5] then
             L.fichas[2].order.phase = "search" LN.Salidas.abiertas()[1].lista[1].hechos = 6
         end
         J.coche(8, 12) J.coche(9, 22) LN.Vehiculos.marcar("1008:Base.Van", "grupo") LN.Vehiculos.marcar("1009:Base.Van", "mio") if arg[7] then J.coche(6, 28) LN.Vehiculos.marcar("1006:Base.Van", "gente", { 2 }) end
-        LN.Canal.pedir("coche", { sentido = 1 }) p:elegirA({ 1 }) p:irA("misiones")
+        LN.Canal.pedir("coche", { sentido = 1 }) p:elegirA({ 1 }) p:irA("misiones/" .. (arg[7] and "vehiculos" or "preparar"))
     end
     if arg[6] == "busqueda" or arg[6] == "buscador" then
         LN.Busqueda.poner("c:comida", 10) LN.Busqueda.poner("t:Base.Nails", 50) LN.Busqueda.poner("c:mochilas", 0)
@@ -2215,16 +2225,13 @@ if arg[5] then
         for _ = 1, 12 do caja:AddItem({ getFullType = function() return "Base.Nails" end }) end
         L.Storage.containers = function() return { { c = caja, sq = J.casilla(5, 0) } } end
         LN.Puente.revisarContrato() L.base = true J.reloj = J.reloj + 4000
-        p:irA("busqueda") if arg[6] == "busqueda" and arg[7] then LN.Busqueda.vaciar() p:actualizar() end
-        if arg[6] == "buscador" then p.buscador.escrito = "cla" end
+        p:irA("busqueda") if arg[7] then p:irA("busqueda/" .. arg[7]) end
+        if arg[6] == "buscador" then p:irA("busqueda/anadir") p.buscador.escrito = "cla" end
         p:actualizar()
     end
     if arg[6] == "ordenes" then p:irA("ordenes") end
-    J.comunidad.escena(p, arg[6], L, function(q, abiertas)
-        for _, s in ipairs({ "falta", "radio", "trabajo", "peligro", "lugares", "coches", "reservas", "existencias", "turnos", "avisos" }) do q.cerradas[s] = abiertas[s] == nil end
-        q:actualizar()
-    end)
-    if arg[6] == "rol" then p:irA("ordenes") p.abiertas = { rol = true } p:actualizar() end
+    J.comunidad.escena(p, arg[6], L)
+    if arg[6] == "rol" then p:irA("ordenes/rol") end
     if arg[6] == "relevo" then p = J.relevo.escena() end
     if arg[6] == "hostil" or arg[6] == "tregua" or arg[6] == "calma" or arg[6] == "radio" or arg[6] == "mios" then
         encuentro()

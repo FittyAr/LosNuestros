@@ -4,6 +4,7 @@
 --   objetos       objetos concretos que también cuentan
 --   salas         palabras del nombre de una habitación donde suele haber
 --   muestra       lo que se encuentra lejos de ti, donde el juego no carga los contenedores
+--   fijo, persona reserva recomendada: una parte igual para cualquier base y otra por cada integrante
 -- Un pedido se nombra con una clave: "c:comida" (categoría) o "t:Base.Nails" (objeto).
 
 require "LosNuestros/LN_Nucleo"
@@ -12,41 +13,50 @@ local Categorias = {}
 LN.Categorias = Categorias
 
 Categorias.LISTA = {
-    { id = "comida", icono = "catcomida", clases = { "dryfood", "freshfood", "usefirst" }, salas = { "kitchen", "grocery", "gigamart", "restaurant", "cafe", "pantry", "store", "bar", "dining" },
+    { id = "comida", icono = "catcomida", fijo = 10, persona = 10, clases = { "dryfood", "freshfood", "usefirst" }, salas = { "kitchen", "grocery", "gigamart", "restaurant", "cafe", "pantry", "store", "bar", "dining" },
         muestra = { "Base.TinnedBeans", "Base.CannedChili", "Base.CannedCornedBeef", "Base.CannedSardines", "Base.TinnedSoup", "Base.Crackers", "Base.BeefJerky" } },
-    { id = "bebida", icono = "sed", clases = { "water" }, salas = { "kitchen", "grocery", "gigamart", "restaurant", "store", "bar" },
+    { id = "bebida", icono = "sed", fijo = 4, persona = 4, clases = { "water" }, salas = { "kitchen", "grocery", "gigamart", "restaurant", "store", "bar" },
         muestra = { "Base.WaterBottle" } },
-    { id = "medicina", icono = "catmedicina", clases = { "medical" }, salas = { "bathroom", "pharmacy", "medical", "clinic", "hospital" },
+    { id = "medicina", icono = "catmedicina", fijo = 4, persona = 2, clases = { "medical" }, salas = { "bathroom", "pharmacy", "medical", "clinic", "hospital" },
         muestra = { "Base.Bandage", "Base.AlcoholWipes", "Base.Pills", "Base.Disinfectant", "Base.SutureNeedle" } },
-    { id = "armas", icono = "catarmas", clases = { "melee", "guns", "gunparts" }, salas = { "gun", "police", "armory", "army", "hunting", "garage", "shed" },
+    { id = "armas", icono = "catarmas", fijo = 2, persona = 1, clases = { "melee", "guns", "gunparts" }, salas = { "gun", "police", "armory", "army", "hunting", "garage", "shed" },
         muestra = { "Base.BaseballBat", "Base.Crowbar", "Base.HuntingKnife", "Base.Pistol" } },
-    { id = "municion", icono = "catmunicion", clases = { "ammo", "magazines", "reloading" }, salas = { "gun", "police", "armory", "army", "hunting" },
+    { id = "municion", icono = "catmunicion", fijo = 4, persona = 1, clases = { "ammo", "magazines", "reloading" }, salas = { "gun", "police", "armory", "army", "hunting" },
         muestra = { "Base.Bullets9mmBox", "Base.ShotgunShellsBox", "Base.308Box" } },
-    { id = "herramientas", icono = "catherramientas", clases = { "tools" }, salas = { "garage", "shed", "storage", "tool", "warehouse" },
+    { id = "herramientas", icono = "catherramientas", fijo = 6, persona = 0, clases = { "tools" }, salas = { "garage", "shed", "storage", "tool", "warehouse" },
         muestra = { "Base.Hammer", "Base.Screwdriver", "Base.Saw", "Base.Wrench" } },
-    { id = "materiales", icono = "catmateriales", clases = { "materials" }, salas = { "garage", "shed", "storage", "tool", "warehouse", "construction" },
+    { id = "materiales", icono = "catmateriales", fijo = 20, persona = 0, clases = { "materials" }, salas = { "garage", "shed", "storage", "tool", "warehouse", "construction" },
         muestra = { "Base.NailsBox", "Base.DuctTape", "Base.Woodglue", "Base.Plank", "Base.SheetMetal" } },
     { id = "ropa", icono = "catropa", clases = { "clothing" }, salas = { "bedroom", "clothing", "clothes", "laundry", "closet" },
         muestra = { "Base.Jacket_WhiteTINT", "Base.Shoes_ArmyBoots", "Base.Trousers_Denim" } },
     { id = "mochilas", icono = "catmochilas", etiqueta = "Bag", salas = { "bedroom", "camping", "school", "closet", "army" },
         muestra = { "Base.Bag_Schoolbag", "Base.Bag_NormalHikingBag" } },
-    { id = "linternas", icono = "linterna", etiqueta = "LightSource", objetos = { "Base.Battery" }, salas = { "garage", "shed", "storage", "tool", "camping", "police", "gas" },
+    { id = "linternas", icono = "linterna", fijo = 2, persona = 2, etiqueta = "LightSource", objetos = { "Base.Battery" }, salas = { "garage", "shed", "storage", "tool", "camping", "police", "gas" },
         muestra = { "Base.HandTorch", "Base.Battery", "Base.PenLight" } },
     { id = "electronica", icono = "catelectronica", clases = { "radios" }, salas = { "electronic", "garage", "living", "bedroom", "office" },
         muestra = { "Base.Battery", "Base.HandTorch", "Base.WalkieTalkie1" } },
     { id = "libros", icono = "catlibros", clases = { "books" }, salas = { "book", "library", "living", "bedroom", "office", "school", "class" },
         muestra = { "Base.Book", "Base.Magazine", "Base.BookCarpentry1", "Base.BookFirstAid1" } },
-    { id = "cocina", icono = "catcocina", clases = { "cooking" }, salas = { "kitchen", "restaurant", "cafe" },
+    { id = "cocina", icono = "catcocina", fijo = 4, persona = 0, clases = { "cooking" }, salas = { "kitchen", "restaurant", "cafe" },
         muestra = { "Base.TinOpener", "Base.Pot", "Base.Pan" } },
     { id = "huerto", icono = "cathuerto", clases = { "farming", "animalfeed" }, salas = { "garden", "shed", "farm", "barn", "greenhouse" },
         muestra = { "Base.CarrotSeed", "Base.PotatoSeed", "Base.HandShovel" } },
-    { id = "coche", icono = "catcoche", clases = { "carparts" }, salas = { "garage", "mechanic", "gas" },
+    { id = "coche", icono = "catcoche", fijo = 2, persona = 0, clases = { "carparts" }, salas = { "garage", "mechanic", "gas" },
         muestra = { "Base.PetrolCan", "Base.Jack", "Base.LugWrench", "Base.CarBattery1" } },
-    { id = "acampar", icono = "catacampar", clases = { "outdoors" }, salas = { "camping", "fishing", "hunting", "shed", "garage" },
+    { id = "acampar", icono = "catacampar", fijo = 2, persona = 0, clases = { "outdoors" }, salas = { "camping", "fishing", "hunting", "shed", "garage" },
         muestra = { "Base.Matches", "Base.FishingRod", "Base.TrapMouse" } },
-    { id = "hogar", icono = "cathogar", clases = { "household" }, salas = { "kitchen", "bathroom", "laundry", "living", "storage" },
+    { id = "hogar", icono = "cathogar", fijo = 4, persona = 0, clases = { "household" }, salas = { "kitchen", "bathroom", "laundry", "living", "storage" },
         muestra = { "Base.Bleach", "Base.Soap2", "Base.Sponge" } },
 }
+
+-- Objetos concretos que no deberían faltar en ninguna base, con la misma cuenta.
+Categorias.OBJETOS = {
+    { tipo = "Base.Bandage", fijo = 2, persona = 1 }, { tipo = "Base.RippedSheets", fijo = 10, persona = 2 }, { tipo = "Base.Disinfectant", fijo = 1, persona = 0 },
+    { tipo = "Base.Battery", fijo = 2, persona = 1 }, { tipo = "Base.Nails", fijo = 50, persona = 0 }, { tipo = "Base.PetrolCan", fijo = 1, persona = 0 },
+}
+
+--- Lo recomendado para ese número de personas.
+function Categorias.recomendado(c, gente) return (c.fijo or 0) + (c.persona or 0) * gente end
 
 Categorias.porId = {}
 for _, c in ipairs(Categorias.LISTA) do

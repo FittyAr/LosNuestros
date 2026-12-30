@@ -1,6 +1,7 @@
 -- Existencias mínimas: cuánto debe haber siempre de cada objeto. Lo que falta se fabrica con lo que hay en la base; lo que
 -- no se puede fabricar se añade a lo que buscan las salidas de la base (LN_Base).
---   datos = { lista = { { tipo, minimo, hay, pausa } }, encargo = { id, tipo, receta, habia } }
+--   datos = { lista = { { tipo, minimo, hay, pausa, recomendada } }, quitados = { [tipo] = true }, visto = personas con las que se calcularon, encargo = { id, tipo, receta, habia } }
+-- Los recomendados (LN_Categorias.OBJETOS) entran solos y siguen al número de personas hasta que los cambies o los quites.
 
 require "LosNuestros/LN_Estado"
 require "LosNuestros/LN_Salidas"
@@ -29,17 +30,47 @@ function Existencias.poner(tipo, minimo)
     if type(tipo) ~= "string" then return false end
     local lista, i = datos().lista, posicion(tipo)
     if minimo == nil then
-        if i then table.remove(lista, i) end
-        return i ~= nil
+        if not i then return false end
+        datos().quitados = datos().quitados or {}
+        datos().quitados[tipo] = true
+        table.remove(lista, i)
+        return true
     end
     if type(minimo) ~= "number" or minimo ~= math.floor(minimo) or minimo < 1 or minimo > TOPE then return false end
-    if i then lista[i].minimo = minimo
+    if i then lista[i].minimo, lista[i].recomendada = minimo, nil
     elseif #lista >= MAXIMO or not LN.Puente.existeObjeto(tipo) then return false
     else lista[#lista + 1] = { tipo = tipo, minimo = minimo } end
     return true
 end
 
+-- Añade los recomendados que falten y ajusta sus cantidades al grupo.
+local function completar()
+    local d, si = datos(), LN.Config.valor("ReservasRecomendadas")
+    local como = si and #LN.Puente.miembros() or 0
+    if d.visto == como then return end
+    d.visto = como
+    if not si then
+        for i = #d.lista, 1, -1 do if d.lista[i].recomendada then table.remove(d.lista, i) end end
+        return
+    end
+    local gente = como
+    for _, o in ipairs(LN.Categorias.OBJETOS) do
+        local i = posicion(o.tipo)
+        if i and d.lista[i].recomendada then d.lista[i].minimo = LN.Categorias.recomendado(o, gente)
+        elseif not i and not (d.quitados or {})[o.tipo] and #d.lista < MAXIMO and LN.Puente.existeObjeto(o.tipo) then
+            d.lista[#d.lista + 1] = { tipo = o.tipo, minimo = LN.Categorias.recomendado(o, gente), recomendada = true }
+        end
+    end
+end
+
+--- Quita los que añadiste y vuelve a los recomendados.
+function Existencias.recomendar()
+    datos().lista, datos().quitados, datos().visto = {}, nil, nil
+    completar()
+end
+
 local function contar(jugador)
+    completar()
     local lista, claves = datos().lista, {}
     if #lista == 0 or not jugador or not LN.Puente.enBase(jugador, CERCA) then return false end
     for i, p in ipairs(lista) do claves[i] = "t:" .. p.tipo end
@@ -156,7 +187,7 @@ function Existencias.ver(jugador)
         local falta = p.hay and p.hay < p.minimo
         local como = p.hay == nil and "sinContar" or not falta and "bien" or e and e.tipo == p.tipo and "haciendo" or buscandolo(p.tipo) and "buscando"
             or not LN.Config.valor("Existencias") and "apagadas" or estado[p.tipo] or "pendiente"
-        t[i] = { tipo = p.tipo, minimo = p.minimo, hay = p.hay or 0, estado = como, quien = como == "haciendo" and LN.Puente.nombre(e.id) or nil }
+        t[i] = { tipo = p.tipo, recomendada = p.recomendada == true, categoria = LN.Puente.categoriaDe(p.tipo), minimo = p.minimo, hay = p.hay or 0, estado = como, quien = como == "haciendo" and LN.Puente.nombre(e.id) or nil }
     end
     return t
 end

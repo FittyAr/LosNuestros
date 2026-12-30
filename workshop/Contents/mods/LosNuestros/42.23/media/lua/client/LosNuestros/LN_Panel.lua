@@ -22,82 +22,85 @@ LN.Panel = Panel
 
 local MENSAJE_MS = 7000
 
--- Páginas. filas(panel, r) devuelve lo que va a la derecha; r es la respuesta de "panel".
--- sola: ocupa todo el ancho. tabla: además lleva la cabecera del equipo. buscador: lleva el cuadro de texto.
--- de: no tiene botón propio, se abre desde esa página.
+-- Páginas. filas(panel, r, sub) devuelve las filas y, si se colocan a mano, las de la segunda columna.
+--   subs: subpestañas { id, icono, sola }. sola: ocupa todo el ancho, en dos columnas; sin ella, a la izquierda va la gente.
+--   tabla: lleva la cabecera del equipo. busca: subpestañas con cuadro de texto (true: siempre). una: no se parte en columnas.
+--   de: no tiene botón propio, se abre desde esa página; conSub: la subpestaña de ella a la que pertenece.
+--   detalle: lo de la fila abierta va en la segunda columna.
+--   lenta: se refresca cada pocos segundos.
+local function acciones(p)
+    return {
+        cerradas = p.cerradas, abiertas = p.abiertas, valores = p.valores, actualizar = function() p:actualizar() end, decir = function(texto, color) p:decir(texto, color) end,
+        irA = function(pagina) p:irA(pagina) end, avanzado = function(pagina) p:modoAvanzado(pagina) end, ordenar = function(o, estado, ids) p:ordenar(o, estado, ids) end,
+        elegirObjeto = function(ocasion)
+            p.ocasion = ocasion
+            p:irA("llevar")
+        end,
+    }
+end
+
 local PAGINAS = {
     { id = "equipo", icono = "integrantes", sola = true, tabla = true, filas = function(p, r)
         return UI.FilasEquipo.crear(r, LN.Canal.pedir("vistazo"), {
             ordenar = function(orden, ids) p:ordenar(orden, { ok = true }, ids) end, actualizar = function() p:actualizar() end, irA = function(pagina) p:irA(pagina) end,
-            nivelar = function(orden, ids) p:nivelar(orden, ids) end, radio = function() p.cerradas.radio = nil p:irA("base") end, repartir = function() p:repartir() end, inventario = function(id) p:inventario(id) end,
+            nivelar = function(orden, ids) p:nivelar(orden, ids) end, radio = function() p:irA("base/radio") end, repartir = function() p:repartir() end, inventario = function(id) p:inventario(id) end,
             abrir = function(ids)
                 p:irA("ordenes")
                 p:elegirA(ids)
             end,
         })
     end },
-    { id = "ordenes", icono = "integrantes", de = "equipo", filas = function(p, r)
-        return UI.FilasComunidad.ordenes(r.ordenes, p.abiertas, function(s)
-            p.abiertas[s] = not p.abiertas[s]
-            p:actualizar()
-        end, function(o, estado) p:ordenar(o, estado) end)
+    { id = "ordenes", icono = "integrantes", de = "equipo", subs = LN.Catalogo.SECCIONES, filas = function(p, r, sub)
+        return UI.FilasComunidad.ordenes(r.ordenes, sub, function(o, estado) p:ordenar(o, estado) end)
     end },
-    { id = "inventario", icono = "integrantes", de = "equipo", sola = true, filas = function(p)
+    { id = "inventario", icono = "integrantes", de = "equipo", sola = true, lenta = true, filas = function(p)
         local function abrir(orden) p:ordenar(orden, { ok = true }, { p.persona }) end
         return UI.FilasInventario.crear(LN.Canal.pedir("inventario", { id = p.persona, leer = true }), {
             abrir = function() abrir("intercambiar") end, ficha = function() abrir("ficha") end, volver = function() p:irA("equipo") end,
         })
     end },
-    { id = "busqueda", icono = "buscar", buscador = true, filas = function(p, r)
-        local datos = LN.Canal.pedir("busqueda")
-        return datos and UI.FilasBusqueda.crear(datos, r.ordenes.buscarlista, p:textoBuscado(), UI.FilasComunidad.motivo,
-            function() p:actualizar() end, function(o, estado) p:ordenar(o, estado) end) or {}
+    { id = "busqueda", icono = "buscar", busca = { anadir = true }, subs = { { id = "lista", icono = "buscarlista" }, { id = "anadir", icono = "mas", sola = true }, { id = "fuera", icono = "explorar", sola = true } },
+        filas = function(p, r, sub)
+            local datos = LN.Canal.pedir("busqueda")
+            if not datos then return {} end
+            return UI.FilasBusqueda.crear(datos, sub, r.ordenes and r.ordenes.buscarlista, p:textoBuscado(), UI.FilasComunidad.motivo, acciones(p))
+        end },
+    { id = "base", icono = "base", subs = UI.FilasBase.SUBS, filas = function(p, _, sub)
+        local datos = LN.Canal.pedir("base", { parte = sub })
+        if not datos then return { { dibujar = UI.Filas.nota, nombre = LN.T("Motivo_noDisponible") } } end
+        return UI.FilasBase.crear(datos, sub, acciones(p))
     end },
-    { id = "base", icono = "base", filas = function(p, r)
-        local datos = LN.Canal.pedir("base")
-        return datos and UI.FilasBase.crear(datos, r, p.cerradas, {
-            ordenar = function(o, estado, ids) p:ordenar(o, estado, ids) end, actualizar = function() p:actualizar() end,
-            decir = function(texto, color) p:decir(texto, color) end, valores = p.valores, irA = function(pagina) p:irA(pagina) end, avanzado = function(pagina) p:modoAvanzado(pagina) end,
-        }) or { { dibujar = UI.Filas.nota, nombre = LN.T("Motivo_noDisponible") } }
+    { id = "existencias", icono = "base", de = "base", conSub = "reservas", sola = true, busca = true, lenta = true, filas = function(p)
+        local datos, h = LN.Canal.pedir("base", { parte = "reservas" }), acciones(p)
+        h.volver = function() p:irA("base/reservas") end
+        return UI.FilasExistencias.elegir(datos and datos.existencias, p:textoBuscado(), h)
     end },
-    { id = "existencias", icono = "base", de = "base", buscador = true, filas = function(p)
-        local datos = LN.Canal.pedir("base")
-        return UI.FilasExistencias.elegir(datos and datos.existencias, p:textoBuscado(), {
-            volver = function() p:irA("base") end, actualizar = function() p:actualizar() end, decir = function(texto, color) p:decir(texto, color) end,
-        })
+    { id = "obras", icono = "base", de = "base", conSub = "obras", sola = true, lenta = true, filas = function(p)
+        local h = acciones(p)
+        h.volver = function() p:irA("base/obras") end
+        return UI.FilasObras.elegir(LN.Canal.pedir("obras") or {}, h)
     end },
-    { id = "obras", icono = "base", de = "base", filas = function(p)
-        return UI.FilasObras.elegir(LN.Canal.pedir("obras") or {}, { volver = function() p:irA("base") end, decir = function(texto, color) p:decir(texto, color) end })
+    { id = "comunidad", icono = "comunidad", lenta = true, detalle = true, subs = UI.PaginaComunidad.SECCIONES, filas = function(p, _, sub) return UI.PaginaComunidad.crear(sub, acciones(p)) end },
+    { id = "llevar", icono = "comunidad", de = "comunidad", conSub = "equipo", sola = true, busca = true, lenta = true, filas = function(p)
+        local h = acciones(p)
+        h.ocasion, h.volver = p.ocasion, function() p:irA("comunidad/equipo") end
+        return UI.FilasConjuntos.elegir(p:textoBuscado(), h)
     end },
-    { id = "comunidad", icono = "comunidad", sola = true, filas = function(p)
-        return UI.PaginaComunidad.crear({
-            cerradas = p.cerradas, abiertas = p.abiertas, actualizar = function() p:actualizar() end, decir = function(texto, color) p:decir(texto, color) end,
-            elegirObjeto = function(ocasion)
-                p.ocasion = ocasion
-                p:irA("llevar")
-            end,
-        })
+    { id = "misiones", icono = "mision", subs = { { id = "preparar", icono = "mision" }, { id = "curso", icono = "regresar", sola = true }, { id = "vehiculos", icono = "llave" } }, filas = function(p, r, sub)
+        local datos, h = LN.Canal.pedir("misiones", { ids = p:idsElegidos() }), acciones(p)
+        h.elegir = function(ids) p:elegirA(ids) end
+        return datos and UI.FilasMisiones.crear(datos, sub, r, p:idsElegidos(), p.valores, h) or { { dibujar = UI.Filas.nota, nombre = LN.T("Motivo_noDisponible") } }
     end },
-    { id = "llevar", icono = "comunidad", de = "comunidad", sola = true, buscador = true, filas = function(p)
-        return UI.FilasConjuntos.elegir(p:textoBuscado(), {
-            ocasion = p.ocasion, volver = function() p:irA("comunidad") end, actualizar = function() p:actualizar() end, decir = function(texto, color) p:decir(texto, color) end,
-        })
-    end },
-    { id = "misiones", icono = "mision", filas = function(p, r)
-        local datos = LN.Canal.pedir("misiones", { ids = p:idsElegidos() })
-        return datos and UI.FilasMisiones.crear(datos, r, p:idsElegidos(), p.valores, {
-            ordenar = function(o, estado, ids) p:ordenar(o, estado, ids) end, irA = function(pagina) p:irA(pagina) end,
-            actualizar = function() p:actualizar() end, elegir = function(ids) p:elegirA(ids) end,
-        }) or { { dibujar = UI.Filas.nota, nombre = LN.T("Motivo_noDisponible") } }
-    end },
-    { id = "ayuda", icono = "ayuda", sola = true, filas = function(p)
-        return UI.FilasGuia.crear(p.temas, function(tema)
-            p.temas[tema] = not p.temas[tema]
+    { id = "ayuda", icono = "ayuda", lenta = true, subs = UI.FilasGuia.SUBS, filas = function(p, _, sub)
+        return UI.FilasGuia.crear(sub, p.temas[sub], function(tema)
+            p.temas[sub] = tema
             p:actualizar()
         end, function(pagina) p:irA(pagina) end)
     end },
-    { id = "ajustes", icono = "ajustes", sola = true, filas = function(p) return UI.FilasAjustes.crear(function() p:actualizar() end) end },
+    { id = "ajustes", icono = "ajustes", lenta = true, subs = UI.FilasAjustes.SUBS, filas = function(p, _, sub) return UI.FilasAjustes.crear(sub, function() p:actualizar() end) end },
 }
+local POR_ID = {}
+for _, p in ipairs(PAGINAS) do POR_ID[p.id] = p end
 Panel.PAGINAS = PAGINAS
 
 function Panel:new()
@@ -111,9 +114,8 @@ function Panel:new()
     o.keepOnScreen = false -- El juego no la dejaría pasar de los bordes; el límite lo ponen setX y setY.
     o.pagina = PAGINAS[1]
     o.elegidos = nil
-    o.abiertas = { mover = true, buscar = true }
-    o.temas = { panel = true }
-    o.cerradas = { horario = true, turnos = true, avisos = true }
+    o.subs = {} -- [página] = la subpestaña en la que se dejó
+    o.abiertas, o.cerradas, o.temas = {}, {}, {}
     o.integrantes, o.ordenes = {}, {}
     o.proxima = 0
     return o
@@ -151,18 +153,24 @@ function Panel:createChildren()
         b:setImage(Tema.texturaIcono(icono))
         b:setTooltip(LN.T("Panel_" .. icono))
     end
-    self.botones = {}
+    self.botones, self.pestanas = {}, {}
     for _, p in ipairs(PAGINAS) do
         if not p.de then
             local b = self:crearBoton(p.icono, "Pagina_" .. p.id, function() self:irA(p.id) end)
             b.pagina = p
             self.botones[#self.botones + 1] = b
         end
+        for _, s in ipairs(p.subs or {}) do
+            local b = self:crearBoton(s.icono, "Sub_" .. p.id .. "_" .. s.id, function() self:irA(p.id .. "/" .. s.id) end)
+            b.sub, b.pagina, b.ligero = s, p, true
+            self.pestanas[#self.pestanas + 1] = b
+        end
     end
     self.botonAvanzado = self:crearBoton("avanzado", "Panel_Avanzado", function() self:modoAvanzado() end)
     self.botonTodos = self:crearBoton("todos", "Panel_Todos", function() self:elegirTodos() end)
     self.lista = UI.Lista.crear(self, Tema.filaPersona)
     self.listaOrdenes = UI.Lista.crear(self, Tema.filaOrden)
+    self.columna = UI.Lista.crear(self, Tema.filaOrden) -- La segunda, cuando no hay lista de gente.
     self.tabla = UI.Lista.crear(self, Tema.filaEquipo)
     self.buscador = ISTextEntryBox:new("", 0, 0, 10, Tema.FH + Tema.margen * 2)
     self.buscador:initialise()
@@ -174,8 +182,8 @@ function Panel:createChildren()
         self.ayuda, self.globo = dato and dato.ayuda or nil, dato and dato.globo or nil
         self.ayudaHasta = getTimestampMs() + 250
     end
-    for _, l in ipairs({ self.lista, self.listaOrdenes, self.tabla, self.botonTodos, self.botonAvanzado }) do l.alPasar = alPasar end
-    for _, b in ipairs(self.botones) do b.alPasar = alPasar end
+    for _, l in ipairs({ self.lista, self.listaOrdenes, self.columna, self.tabla, self.botonTodos, self.botonAvanzado }) do l.alPasar = alPasar end
+    for _, t in ipairs({ self.botones, self.pestanas }) do for _, b in ipairs(t) do b.alPasar = alPasar end end
     self:irA(self.pagina.id)
 end
 
@@ -208,39 +216,90 @@ function Panel:acomodar()
     self.botonTodos:setX(self.botonAvanzado.x - m - self.botonTodos.width)
     self.botonTodos:setY(th + m)
     self.cuerpoY = th + m * 2 + Tema.filaOrden
+    self:acomodarPestanas()
     self.pieY = self.height - self:resizeWidgetHeight() - Tema.FH * 2 - m * 2
     local alto = self.pieY - self.cuerpoY - m
-    self.izquierda = math.floor((w - m * 3) * 0.48)
+    local sola = self:aSolas()
+    -- Dos columnas iguales, o la gente y sus órdenes.
+    self.izquierda = math.floor((w - m * 3) * (sola and 0.5 or 0.48))
     self.derechaX = m * 2 + self.izquierda
     self.derecha = w - m - self.derechaX
     UI.Lista.colocar(self.lista, m + 3, self.cuerpoY, self.izquierda - 6, alto)
-    if self.pagina.tabla then
-        local cabecera = Tema.FH + m
-        UI.Lista.colocar(self.tabla, m + 3, self.cuerpoY + cabecera, w - m * 2 - 6, alto - cabecera)
-        return
-    elseif self.pagina.sola then
-        UI.Lista.colocar(self.listaOrdenes, m + 3, self.cuerpoY, w - m * 2 - 6, alto)
-        return
-    end
     local cabecera = Tema.FH + m
-    if self.pagina.buscador then
-        self.buscador:setX(self.derechaX + m)
+    if self.pagina.tabla then return UI.Lista.colocar(self.tabla, m + 3, self.cuerpoY + cabecera, w - m * 2 - 6, alto - cabecera) end
+    local x, ancho = sola and m or self.derechaX, sola and self.izquierda or self.derecha
+    if sola then cabecera = 0 end
+    if self:conBuscador() then
+        self.buscador:setX(x + m)
         self.buscador:setY(self.cuerpoY + cabecera + m)
-        self.buscador:setWidth(self.derecha - m * 2)
-        cabecera = cabecera + self.buscador.height + m
+        self.buscador:setWidth(ancho - m * 2)
+        cabecera = cabecera + self.buscador.height + m * 2
     end
-    UI.Lista.colocar(self.listaOrdenes, self.derechaX + 3, self.cuerpoY + cabecera, self.derecha - 6, alto - cabecera)
+    UI.Lista.colocar(self.listaOrdenes, x + 3, self.cuerpoY + cabecera, ancho - 6, alto - cabecera)
+    if sola then UI.Lista.colocar(self.columna, self.derechaX + 3, self.cuerpoY, self.derecha - 6, alto) end
 end
 
-function Panel:irA(pagina)
-    if self.pagina.id ~= pagina and self:textoBuscado() ~= "" then self.buscador:setText("") end
-    for _, q in ipairs(PAGINAS) do if q.id == pagina then self.pagina = q end end
+--- Subpestañas de la página, o de la página de la que se abrió. Sin sitio, solo la elegida conserva el texto.
+function Panel:acomodarPestanas()
+    local de, activa = self:duenaDePestanas()
+    local m, suyas, ancho = Tema.margen, {}, Tema.margen
+    for _, b in ipairs(self.pestanas) do
+        b:setVisible(b.pagina == de)
+        if b.pagina == de then
+            b.activo = b.sub.id == activa
+            suyas[#suyas + 1] = b
+            ancho = ancho + b.anchoEntero + m
+        end
+    end
+    local x, alto = m, math.max(24, math.floor(Tema.filaOrden * 0.85))
+    for _, b in ipairs(suyas) do
+        b:compactar(ancho > self.width and not b.activo)
+        b:setHeight(alto)
+        b:setX(x)
+        b:setY(self.cuerpoY)
+        x = b:getRight() + m
+    end
+    if #suyas > 0 then self.cuerpoY = self.cuerpoY + alto + m end
+end
+
+function Panel:duenaDePestanas()
+    local p = self.pagina
+    if p.subs then return p, self:sub() end
+    return p.conSub and POR_ID[p.de] or nil, p.conSub
+end
+
+--- La subpestaña elegida de esta página, o nil si no tiene.
+function Panel:sub()
+    local p = self.pagina
+    return p.subs and (self.subs[p.id] or p.subs[1].id) or nil
+end
+
+-- Sin la lista de gente a la izquierda.
+function Panel:aSolas()
+    if self.pagina.sola then return true end
+    for _, s in ipairs(self.pagina.subs or {}) do if s.id == self:sub() then return s.sola == true end end
+    return false
+end
+
+function Panel:conBuscador()
+    local b = self.pagina.busca
+    return b == true or b ~= nil and b[self:sub()] == true
+end
+
+--- destino: "pagina" o "pagina/subpestaña".
+function Panel:irA(destino)
+    local pagina, sub = string.match(destino, "^(%w+)/?(%w*)$")
+    if (self.pagina.id ~= pagina or sub ~= "") and self:textoBuscado() ~= "" then self.buscador:setText("") end
+    self.pagina = POR_ID[pagina] or self.pagina
+    if sub ~= "" then self.subs[pagina] = sub end
     for _, b in ipairs(self.botones) do b.activo = b.pagina.id == (self.pagina.de or pagina) end
+    local sola = self:aSolas()
     self.tabla:setVisible(self.pagina.tabla == true)
     self.listaOrdenes:setVisible(not self.pagina.tabla)
-    self.lista:setVisible(not self.pagina.sola)
-    self.botonTodos:setVisible(not self.pagina.sola)
-    self.buscador:setVisible(self.pagina.buscador == true)
+    self.columna:setVisible(sola and not self.pagina.tabla)
+    self.lista:setVisible(not sola)
+    self.botonTodos:setVisible(not sola)
+    self.buscador:setVisible(self:conBuscador())
     self:soltarTeclado()
     self.ayuda, self.globo = nil, nil
     self:acomodar()
@@ -289,7 +348,10 @@ end
 function Panel:actualizar(desdeArriba)
     local texto = self:textoBuscado()
     if texto ~= self.textoVisto then self.textoVisto, desdeArriba = texto, true end
-    if desdeArriba then self.listaOrdenes:setYScroll(0) end
+    if desdeArriba then
+        self.listaOrdenes:setYScroll(0)
+        self.columna:setYScroll(0)
+    end
     self.valores = LN.Canal.pedir("ajustes") or {}
     self.proxima = getTimestampMs() + math.floor(1000 / (self.valores.Refresco or 2))
     if self.pagina.tabla then
@@ -298,9 +360,14 @@ function Panel:actualizar(desdeArriba)
         self.integrantes = r and r.integrantes or {}
         self.tabla:setDataSource(UI.Filas.agrupar(r and self.pagina.filas(self, r) or { { dibujar = UI.Filas.nota, nombre = LN.T("Panel_SinDatos") } }), true)
         return
-    elseif self.pagina.sola then
-        self.listaOrdenes:setDataSource(UI.Filas.agrupar(self.pagina.filas(self)), true)
-        self.proxima = self.proxima + 5000
+    elseif self:aSolas() then
+        local una, otra = self.pagina.filas(self, {}, self:sub())
+        if not otra then
+            if self.pagina.detalle then una, otra = self:conDetalle(una) else una, otra = self:enColumnas(una) end
+        end
+        self.listaOrdenes:setDataSource(UI.Filas.agrupar(una), true)
+        self.columna:setDataSource(UI.Filas.agrupar(otra), true)
+        if self.pagina.lenta then self.proxima = self.proxima + 5000 end
         return
     end
     -- La primera vez se elige a todos: la cabecera de la derecha dice a quién va la orden.
@@ -311,12 +378,53 @@ function Panel:actualizar(desdeArriba)
     end
     local ids = {}
     for id in pairs(self.elegidos) do ids[#ids + 1] = id end
-    -- En la página de órdenes solo hace falta evaluar las secciones abiertas.
-    local r = LN.Canal.pedir("panel", { ids = ids, secciones = self.pagina.id == "ordenes" and self.abiertas or nil })
+    -- En la página de órdenes solo hace falta evaluar la sección que se ve.
+    local r = LN.Canal.pedir("panel", { ids = ids, secciones = self.pagina.id == "ordenes" and { [self:sub()] = true } or nil })
     self.sinDatos = r == nil
     self.integrantes = r and r.integrantes or {}
     self.lista:setDataSource(UI.FilasComunidad.personas(self.integrantes, self.elegidos, function(id, sumar) self:elegir(id, sumar) end), true)
-    self.listaOrdenes:setDataSource(UI.Filas.agrupar(r and self.pagina.filas(self, r) or {}), true)
+    self.listaOrdenes:setDataSource(UI.Filas.agrupar(r and self.pagina.filas(self, r, self:sub()) or {}), true)
+end
+
+--- Reparte una lista larga como un periódico: lo que no cabe en la primera columna sigue en la segunda. Se corta en la
+-- última cabecera que quepa si así entra todo; si no, donde se llene, y la segunda repite la cabecera del grupo cortado.
+function Panel:enColumnas(filas)
+    local l = self.listaOrdenes
+    local caben = math.max(1, math.floor(l.height / (l.itemHeight + l.padding)))
+    if #filas <= caben then return filas, {} end
+    if #filas > caben * 2 then caben = math.ceil(#filas / 2) end -- Ni en dos: que se desplacen lo mismo.
+    local corte, grupo, suelta = nil, nil, nil
+    for i = 1, math.min(#filas, caben + 1) do
+        local d = filas[i]
+        if d.dibujar == UI.Filas.titulo then
+            corte = i > 1 and i or nil
+            grupo = i <= caben and d or grupo
+        elseif not d.hondo then suelta = i end
+    end
+    -- Una cabecera demasiado arriba dejaría media columna vacía y a la otra le faltaría sitio.
+    local entero = corte and #filas - corte < caben and corte > caben * 0.6
+    if not entero then corte = suelta and suelta > caben * 0.6 and suelta or caben + 1 end
+    local una, otra = {}, {}
+    if not entero and grupo and filas[corte].dibujar ~= UI.Filas.titulo then otra[1] = { dibujar = UI.Filas.titulo, icono = grupo.icono, nombre = grupo.nombre } end
+    for i, d in ipairs(filas) do table.insert(i < corte and una or otra, d) end
+    return una, otra
+end
+
+--- La lista a la izquierda y lo de la fila abierta a la derecha.
+function Panel:conDetalle(filas)
+    local una, otra, padre = {}, {}, nil
+    for _, d in ipairs(filas) do
+        if d.hondo then
+            if padre then otra[#otra + 1] = { dibujar = UI.Filas.titulo, icono = padre.icono, nombre = padre.nombre } end
+            d.hondo, padre = nil, nil
+            otra[#otra + 1] = d
+        else
+            padre = d
+            una[#una + 1] = d
+        end
+    end
+    if #otra == 0 then otra[1] = { dibujar = UI.Filas.nota, nombre = LN.T("Panel_Detalle") } end
+    return una, otra
 end
 
 function Panel:decir(texto, color)
@@ -335,7 +443,7 @@ function Panel:ordenar(orden, estado, ids)
     elseif r.enviados < r.pedidos then self:decir(LN.T("Resultado_Parcial", nombre, tostring(r.enviados), tostring(r.pedidos)) .. (porque and " " .. porque or ""), C.regular)
     elseif orden == "mision" then self:decir(LN.T("Mision_Marca"), C.bien)
     else self:decir(LN.T("Resultado_Si", nombre, tostring(r.enviados)) .. (r.nota and " " .. LN.T("RolNota_" .. r.nota) or ""), (r.nota == nil or r.nota == "aTrabajar" or r.nota == "enVehiculo") and C.bien or C.regular) end
-    if r.motivo == "listaVacia" then self:irA("busqueda") end -- Lo que falta se elige ahí.
+    if r.motivo == "listaVacia" then self:irA("busqueda/anadir") end -- Lo que falta se elige ahí.
     self:actualizar()
 end
 
@@ -406,16 +514,18 @@ function Panel:prerender()
     self:setStencilRect(0, 0, w, h)
     if self.isCollapsed then return end
     local alto = self.pieY - self.cuerpoY - m
-    if not self.pagina.sola then
+    if not self.pagina.tabla then
         Tema.panel(self, Tema.TEX.contenido, m, self.cuerpoY, self.izquierda, alto, C.hundido, alfa)
         Tema.panel(self, Tema.TEX.contenido, self.derechaX, self.cuerpoY, self.derecha, alto, C.hundido, alfa)
+    end
+    if not self:aSolas() then
         Tema.texto(self, self:cabeceraOrdenes(), self.derechaX + m * 2, self.cuerpoY + m, self.derecha - m * 3, C.acento)
         if #self.integrantes == 0 then
             Tema.texto(self, LN.T(self.sinDatos and "Panel_SinDatos" or "Panel_Vacio"), m * 3, self.cuerpoY + m * 2, self.izquierda - m * 4, C.tenue)
         end
-    else
+    elseif self.pagina.tabla then
         Tema.panel(self, Tema.TEX.contenido, m, self.cuerpoY, w - m * 2, alto, C.hundido, alfa)
-        if self.pagina.tabla then UI.FilasEquipo.cabecera(self, m + 3, self.cuerpoY + math.floor(m / 2), self.tabla.width - Tema.barra) end
+        UI.FilasEquipo.cabecera(self, m + 3, self.cuerpoY + math.floor(m / 2), self.tabla.width - Tema.barra)
     end
     self:dibujarPie()
 end
