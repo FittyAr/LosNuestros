@@ -2,6 +2,13 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.36.0 (2026-12-30)
+
+### Añadido
+- **Órdenes en toda la base.** Dentro de sus límites reciben tus órdenes sin acercarte y sin radio, también las de Last Ones Standing y Enhanced. Fuera sigue haciendo falta la voz o la radio. Solo hay que estar al lado para dar algo en mano o registrar juntos un edificio.
+- **La emisora de la base repite la señal.** Con una radio de aficionado o militar encendida, los walkies del mismo canal llegan a cualquier distancia. Donde hay corriente no gasta ni necesita pila, y se enciende desde la página de la radio.
+- **Lo que ayuda, a un clic.** En «Ánimo», la fila «Qué ayuda» lleva su botón: das el día libre ahí mismo, también si estás lejos y esa persona trabaja en la base.
+
 ## 1.35.0 (2026-12-30)
 
 ### Añadido

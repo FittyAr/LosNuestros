@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.35.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.36.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -102,6 +102,9 @@ luces.
 - **Medicina:** cada herido dice qué necesita, y solo si no lo hay en la base. Un clic lo añade a la lista de búsqueda.
 - **Guardias:** los puestos son los mismos que los de «Puestos» en Enhanced. Si asignas a alguien, se respeta; los que
   no tienen a nadie los cubre cada noche una persona descansada, que se releva al cansarse.
+- **Órdenes sin distancia:** dentro de los límites de la base te oyen todos, estén donde estén. Fuera, por voz o por radio.
+- **Emisora:** una radio de aficionado o militar encendida en la base da contacto con quien esté en ella y repite la señal de los walkies de su
+  mismo canal, sin límite de distancia. Donde hay corriente funciona sin pila.
 - **Horario:** qué hace cada persona a cada hora, en la misma tabla que Enhanced. En sus horas de sueño, ocio o
   ejercicio no se le encarga nada, y quien tiene horas de guardia es la primera opción para los puestos.
 - **Zonas a oscuras:** señala los puestos de guardia donde falta una lámpara.

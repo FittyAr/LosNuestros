@@ -350,6 +350,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.33.0 | Vista libre para gestionar toda la base |
 | 1.34.0 | Tu personaje se cuida y hace tareas por su cuenta en la base |
 | 1.35.0 | Pisos en la vista libre y arreglo del error de calma |
+| 1.36.0 | Órdenes en toda la base, emisora que repite y ánimo a un clic |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

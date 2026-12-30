@@ -32,8 +32,8 @@ function Filas.radio(t, r, h)
             LN.T("Radio_canal_ayuda"), (otro or m.grupo == nil) and "canal" or nil)
     end
     if e.base then
-        local cual = not e.hay and "no" or e.lista and "lista" or e.corriente and "apagada" or "sinLuz"
-        pon("frecuencia", e.lista and C.bien or e.hay and C.regular or C.tenue, LN.T("Radio_Emisora"), LN.T("Radio_Emisora_" .. cual), LN.T("Radio_Emisora_ayuda"))
+        local cual = not e.hay and "no" or e.nexo and "nexo" or e.lista and "lista" or e.corriente and "apagada" or "sinLuz"
+        pon("frecuencia", e.lista and C.bien or e.hay and C.regular or C.tenue, LN.T("Radio_Emisora"), LN.T("Radio_Emisora_" .. cual), LN.T("Radio_Emisora_ayuda"), cual == "apagada" and "emisora" or nil)
     end
     for _, p in ipairs(r.gente) do
         pon(p.estado == "sinPila" and "pila" or "radio", MAL[p.estado] and C.mal or C.regular, p.nombre, LN.T("Radio_Estado_" .. p.estado, tostring(p.pila or "")), LN.T("Radio_Estado_" .. p.estado .. "_ayuda"), p.arreglo, p.id)

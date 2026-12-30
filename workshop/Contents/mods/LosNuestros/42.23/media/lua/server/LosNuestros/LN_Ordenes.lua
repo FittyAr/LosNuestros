@@ -217,6 +217,8 @@ local SIN_CONTACTO = { rol = true, foco = true, liberar = true, turno = true, fi
 -- Vías que sacan a alguien de donde está.
 local MUEVE = { orden = true, base = true, asignar = true, salida = true, mapa = true, descanso = true }
 
+local AL_LADO = 15 -- Casillas para lo que se hace en persona: dar algo o registrar juntos un edificio.
+
 local function porCantidad(o, n, total)
     if n == 0 then return "sinSeleccion" end
     if o.cuantos == "uno" and n ~= 1 then return "soloUno" end
@@ -232,7 +234,7 @@ local function porPersona(o, p, exigir)
         if p.puesto == "viaje" or p.puesto == "espia" then return "deEncargo" end
         if LN.Config.valor("RespetarPuestos") then return "enPuesto" end
     end
-    if o.cerca and p.via ~= "voz" then return "lejos" end
+    if o.cerca and (not p.presente or p.via ~= "voz" or (p.distancia or AL_LADO) > AL_LADO) then return "alLado" end
     if o.via == "regresar" and not p.salida then return "noEstaFuera" end
     if not p.via then
         if exigir or o.via == "grito" then return p.motivo or "lejos" end

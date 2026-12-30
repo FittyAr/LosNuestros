@@ -9,6 +9,8 @@ local function los() return LastOnesStanding end
 local VOZ = 15          -- Casillas a las que se puede tocar la radio de alguien, las mismas que alcanza la voz.
 local PILA = "Base.Battery"
 local POCA = 0.1
+local NEXO = 5000         -- Alcance desde el que una emisora hace de repetidor para los walkies.
+local BORDE = 5           -- Casillas fuera de los límites de la base que aún cuentan como dentro.
 
 local function cuerpo(id)
     local npc = los().Bodies.byId[id]
@@ -54,6 +56,27 @@ local function conCorriente(dd)
     return dd:canBePoweredHere()
 end
 
+-- Las emisoras del juego van con pila aunque estén sobre una mesa. Donde hay corriente se conectan a ella; sin
+-- corriente, o al retirarlas, vuelven a su pila.
+local function enchufar(o, sq, dd)
+    if not LN.Config.valor("EmisoraEnchufada") then return end
+    local luz, md = sq:haveElectricity() or sq:hasGridPower() and sq:getRoom() ~= nil, o:getModData()
+    if luz and dd:getIsBatteryPowered() then
+        dd:setIsBatteryPowered(false)
+        md.lnEnchufada = true
+    elseif not luz and md.lnEnchufada then
+        dd:setIsBatteryPowered(true)
+        md.lnEnchufada = nil
+    end
+end
+
+--- Antes de que se retire del mundo.
+function Puente.desenchufar(o)
+    if not instanceof(o, "IsoWaveSignal") or not o:hasModData() or not o:getModData().lnEnchufada then return end
+    o:getDeviceData():setIsBatteryPowered(true)
+    o:getModData().lnEnchufada = nil
+end
+
 --- Busca una emisora de dos vías en la base cargada: la que funciona o, si no, la primera.
 -- Devuelve { x, y, z, alcance, canal, lista, corriente } o false si no hay.
 function Puente.buscarEmisora()
@@ -64,6 +87,7 @@ function Puente.buscarEmisora()
             local o = cosas:get(i)
             local dd = instanceof(o, "IsoWaveSignal") and o:getDeviceData()
             if dd and dd:getIsTwoWay() and not (hallada and hallada.lista) then
+                enchufar(o, sq, dd)
                 local corriente = conCorriente(dd)
                 local lista = corriente and dd:getIsTurnedOn()
                 if lista or not hallada then
@@ -94,6 +118,30 @@ local function conEmisora(id)
     return canal and { channel = canal, range = alcance } or nil
 end
 
+-- La emisora de la base, si sirve de repetidor: { alcance, ... } o nil.
+local function nexo()
+    local e = LN.Config.valor("EmisoraNexo") and emisora and emisora()
+    return e and e.lista and e.alcance >= NEXO and e or nil
+end
+
+--- Si los dos están dentro de la base: ahí no hace falta radio ni acercarse.
+function Puente.juntosEnBase(id, jugador)
+    if not LN.Config.valor("OrdenesEnBase") or not los().Auto.hasBase() then return false end
+    local rec = los().Records.get(id)
+    if not rec or rec.role ~= "companion" or rec.lost then return false end
+    local x, y = sitioDe(id)
+    return x ~= nil and los().Auto.isNearBase(jugador:getX(), jugador:getY(), BORDE) == true and los().Auto.isNearBase(x, y, BORDE) == true
+end
+
+-- Los dos llevan radio en el mismo canal y la emisora repite la señal: la distancia no cuenta.
+local function porNexo(jugador, id)
+    local rec = nexo() and los().Records.get(id)
+    if not rec or rec.role ~= "companion" or rec.lost then return false end
+    local mia = los().Radio.playerRadio(jugador)
+    local suya = mia and los().Radio.companionRadio(id)
+    return suya ~= nil and suya ~= false and suya.channel == mia:getChannel()
+end
+
 --- fn(): los datos de la emisora de la base.
 function Puente.vigilarRadio(fn)
     emisora = fn
@@ -104,6 +152,21 @@ function Puente.vigilarRadio(fn)
     Rd.companionRadio = function(id)
         local ok, r = LN.cada("Emisora", conEmisora, id)
         return ok and r or suya(id)
+    end
+    local alcanza, oye = Rd.inContact, los().Auto.canContact
+    Rd.inContact = function(jugador, id)
+        local si, porque = alcanza(jugador, id)
+        if si or not jugador then return si, porque end
+        local ok, vale = LN.cada("Contacto", function() return Puente.juntosEnBase(id, jugador) or porNexo(jugador, id) end)
+        if ok and vale then return true, nil end
+        return si, porque
+    end
+    los().Auto.canContact = function(jugador, id)
+        local si, como, porque = oye(jugador, id)
+        if si and como == "voice" or type(jugador) == "nil" or not cuerpo(id) then return si, como, porque end
+        local ok, juntos = LN.cada("Contacto", Puente.juntosEnBase, id, jugador)
+        if ok and juntos then return true, "voice", nil end
+        return si, como, porque
     end
 end
 
@@ -133,7 +196,7 @@ function Puente.estadoRadio(id, jugador, mia)
     if not r.encendida then return "apagada", r end
     if mia.canal and r.canal ~= mia.canal then return "otroCanal", r end
     local x, y = sitioDe(id)
-    if mia.canal and x and IsoUtils.DistanceTo(jugador:getX(), jugador:getY(), x, y) > math.min(mia.alcance, r.alcance) then return "fuera", r end
+    if mia.canal and x and IsoUtils.DistanceTo(jugador:getX(), jugador:getY(), x, y) > math.min(mia.alcance, r.alcance) and not nexo() then return "fuera", r end
     if r.pila and r.pila <= POCA then return "poca", r end
     return "bien", r
 end
@@ -177,6 +240,23 @@ function Puente.radioSinPila(id)
     if not Puente.tiene("radios") or not cuerpo(id) then return false end
     local r = radioDe(id)
     return r ~= nil and r.pila ~= nil and r.pila <= POCA
+end
+
+--- Enciende la emisora de la base. Devuelve si pudo.
+function Puente.encenderEmisora()
+    local e = emisora and emisora()
+    local sq = e and getCell():getGridSquare(e.x, e.y, e.z)
+    if not sq then return false end
+    local cosas = sq:getObjects()
+    for i = 0, cosas:size() - 1 do
+        local o = cosas:get(i)
+        local dd = instanceof(o, "IsoWaveSignal") and o:getDeviceData()
+        if dd and dd:getIsTwoWay() and conCorriente(dd) then
+            dd:setIsTurnedOn(true)
+            return dd:getIsTurnedOn() == true
+        end
+    end
+    return false
 end
 
 --- El grupo pasa a tu canal: los que te oyen, ya; el resto, cuando se acerque.

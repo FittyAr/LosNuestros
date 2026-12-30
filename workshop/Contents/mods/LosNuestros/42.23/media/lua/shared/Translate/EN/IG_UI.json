@@ -1154,7 +1154,7 @@
     "IGUI_LosNuestros_Radio_Emisora_lista": "Funciona: contestan sin walkie",
     "IGUI_LosNuestros_Radio_Emisora_apagada": "Está apagada",
     "IGUI_LosNuestros_Radio_Emisora_sinLuz": "Sin corriente",
-    "IGUI_LosNuestros_Radio_Emisora_ayuda": "Con una radio de aficionado encendida y con corriente en la base, puedes hablar con quien esté en ella aunque no lleve walkie.",
+    "IGUI_LosNuestros_Radio_Emisora_ayuda": "Con una radio de aficionado o militar encendida en la base, hablas con quien esté en ella aunque no lleve walkie. Además repite la señal: los walkies en su mismo canal llegan a cualquier distancia. Donde hay corriente no necesita pila.",
     "IGUI_LosNuestros_Radio_Estado_sin": "Sin radio",
     "IGUI_LosNuestros_Radio_Estado_sin_ayuda": "Lejos no te oirá. Acércate y dale una, o que esté en la base con la emisora encendida.",
     "IGUI_LosNuestros_Radio_Estado_sinPila": "Sin pila",
@@ -1934,5 +1934,12 @@
     "IGUI_LosNuestros_Toma_Llega": "Se puede conectar a: %1",
     "IGUI_LosNuestros_Toma_Ninguna": "Debajo no hay nada que conectar",
     "IGUI_LosNuestros_Toma_Algo": "algo con agua",
-    "IGUI_LosNuestros_Camara_Solo": "Ves: %1"
+    "IGUI_LosNuestros_Camara_Solo": "Ves: %1",
+    "IGUI_LosNuestros_Motivo_alLado": "Hay que estar a su lado",
+    "IGUI_LosNuestros_Radio_Emisora_nexo": "Funciona: los walkies llegan a cualquier distancia",
+    "IGUI_LosNuestros_Radio_emisora": "Encender",
+    "IGUI_LosNuestros_Radio_emisora_si": "Emisora encendida",
+    "IGUI_LosNuestros_Radio_emisora_no": "No se pudo: acércate a la base y comprueba la corriente",
+    "IGUI_LosNuestros_Animo_Dar": "Dárselo",
+    "IGUI_LosNuestros_Animo_Ver": "Ver"
 }

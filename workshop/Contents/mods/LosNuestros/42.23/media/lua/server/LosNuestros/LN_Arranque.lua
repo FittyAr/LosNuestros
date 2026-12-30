@@ -313,7 +313,9 @@ local function ponerEnMarcha()
     Events.OnTick.Add(function() LN.cada("Repaso del almacen", LN.Almacen.avanzar) end)
     if LN.Puente.tiene("accesos") then Events.EveryTenMinutes.Add(function() LN.cada("Accesos", LN.Accesos.repasar) end) end
     if LN.Puente.tiene("pedidos") then Events.EveryTenMinutes.Add(function() LN.cada("Pedidos", LN.Pedidos.repasar, getSpecificPlayer(0)) end) end
-    if LN.Puente.tiene("radios") then Events.EveryTenMinutes.Add(function() LN.cada("Radio", LN.Radio.repasar, getSpecificPlayer(0)) end) end
+    if LN.Puente.tiene("radios") then Events.EveryTenMinutes.Add(function() LN.cada("Radio", LN.Radio.repasar, getSpecificPlayer(0)) end)
+        Events.OnObjectAboutToBeRemoved.Add(function(o) LN.cada("Desenchufar", LN.Puente.desenchufar, o) end)
+    end
     if LN.Puente.hayCarros() then Events.EveryTenMinutes.Add(function() LN.cada("Carros", LN.Carros.repasar) end) end
     if LN.Puente.tiene("refugio") then Events.OnTick.Add(function() LN.cada("Refugio", LN.Refugio.vigilar) end) end
     if LN.Puente.tiene("microondas") then

@@ -59,7 +59,8 @@ local HACER = {}
 
 function HACER.hablar(id) return LN.Puente.preguntar(id) end
 function HACER.prometer(id) return LN.Puente.prometer(id) end
-function HACER.libre(id, jugador) return LN.Puente.presente(id) and Animo.librar(id, nil, jugador) end
+-- Quien trabaja en la base puede librar aunque estés lejos y no se le vea.
+function HACER.libre(id, jugador) return (LN.Puente.presente(id) or LN.Puente.trabajaEnBase(id)) and Animo.librar(id, nil, jugador) end
 
 function HACER.amigo(id, jugador)
     local a = LN.Puente.animo(id)
@@ -149,7 +150,7 @@ function Animo.ver(jugador)
             t.gente[#t.gente + 1] = {
                 id = id, nombre = LN.Puente.nombre(id), valor = a.valor, nivel = Animo.nivel(a.valor), causa = a.valor < BIEN and (a.causa or "low") or nil, porQuien = a.porQuien,
                 remedio = a.valor < BIEN and (REMEDIO[a.causa] or "libre") or nil, pide = a.pide, promesa = a.promesa, quedan = a.valor < FUERA and not a.familia and a.quedan or nil,
-                amigo = a.amigo and LN.Puente.nombre(a.amigo) or nil, vinculo = a.vinculo, puedePrometer = a.puedePrometer, presente = LN.Puente.presente(id),
+                amigo = a.amigo and LN.Puente.nombre(a.amigo) or nil, vinculo = a.vinculo, puedePrometer = a.puedePrometer, presente = LN.Puente.presente(id), enBase = LN.Puente.trabajaEnBase(id) or nil,
                 libre = l and math.max(1, math.ceil(l.hasta - hora())) or nil,
             }
         end

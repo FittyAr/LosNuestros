@@ -9,15 +9,28 @@ LN.UI.FilasAnimo = Filas
 
 local ASPECTO = { bien = { "animobien", C.bien }, regular = { "animoregular", C.regular }, mal = { "animomal", C.mal }, critico = { "animomal", C.mal } }
 
+local function hacer(p, accion, h)
+    local ok = LN.Canal.pedir("animar", { id = p.id, accion = accion }) == true
+    h.decir(LN.T(ok and "Animo_Hecho" or "Animo_NoAhora", p.nombre), ok and C.bien or C.mal)
+    h.actualizar()
+end
+
+-- Lo que ayuda, a un clic: { texto del botón, qué hace }. Lo que no está aquí no se arregla con un botón.
+local PAGINA = { comida = "base/reservas", agua = "base/estado", camas = "base/estado", curar = "base/estado" }
+local function arreglo(p, h)
+    local r = p.remedio
+    if (r == "libre" or r == "amigo" and not p.amigo) and not p.libre then return LN.T("Animo_Dar"), function() hacer(p, "libre", h) end end
+    if r == "amigo" and not p.libre then return LN.T("Animo_Dar"), function() hacer(p, "amigo", h) end end
+    if PAGINA[r] and h.irA then return LN.T("Animo_Ver"), function() h.irA(PAGINA[r]) end end
+    return nil
+end
+
 local function boton(t, p, accion, icono, h)
+    local puede = p.presente or accion == "libre" and p.enBase
     t[#t + 1] = {
         dibujar = Comun.accion, hondo = true, icono = icono, nombre = LN.T("Animo_" .. accion, p.amigo or ""), ayuda = LN.T("Animo_" .. accion .. "_ayuda"),
-        apagada = not p.presente, detalle = not p.presente and LN.T("Motivo_lejos") or nil,
-        pulsar = function()
-            local ok = LN.Canal.pedir("animar", { id = p.id, accion = accion }) == true
-            h.decir(LN.T(ok and "Animo_Hecho" or "Animo_NoAhora", p.nombre), ok and C.bien or C.mal)
-            h.actualizar()
-        end,
+        apagada = not puede, detalle = not puede and LN.T("Motivo_lejos") or nil,
+        pulsar = function() hacer(p, accion, h) end,
     }
 end
 
@@ -30,7 +43,8 @@ end
 local function abierta(t, p, h)
     if p.causa then
         t[#t + 1] = { dibujar = Comun.detalle, hondo = true, parte = 0.3, icono = "aviso", color = C.regular, nombre = LN.T("Animo_Porque"), detalle = LN.TO("Animo_Causa_" .. p.causa, p.porQuien or "") or LN.T("Animo_Causa_low") }
-        t[#t + 1] = { dibujar = Comun.detalle, hondo = true, parte = 0.3, icono = "ayuda", color = C.texto, nombre = LN.T("Animo_Ayuda"), detalle = LN.T("Animo_Remedio_" .. p.remedio), ayuda = LN.T("Animo_Remedio_" .. p.remedio) }
+        local que, fn = arreglo(p, h)
+        t[#t + 1] = { boton = que, pulsar = fn, dibujar = Comun.detalle, hondo = true, parte = 0.3, icono = "ayuda", color = C.texto, nombre = LN.T("Animo_Ayuda"), detalle = LN.T("Animo_Remedio_" .. p.remedio), ayuda = LN.T("Animo_Remedio_" .. p.remedio) }
     end
     if p.amigo then
         t[#t + 1] = { dibujar = Comun.detalle, hondo = true, parte = 0.3, icono = "comunidad", color = C.tenue, nombre = LN.T("Animo_MejorAmigo"), detalle = LN.T("Animo_Vinculo", p.amigo, LN.TO("Vinculo_" .. tostring(p.vinculo)) or LN.T("Vinculo_friend")) }

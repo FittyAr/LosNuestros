@@ -50,8 +50,8 @@ LN.CONTRATO = {
         "Mind.step", "Trade.shortOf", "SelfCare.kit", "Storage.resupplySource", "sayRaw", "Auto.hasBase", "Auto.isNearBase",
     },
     radios = {
-        "Radio.companionRadio", "Radio.carriedRadio", "Radio.playerRadio", "Radio.groupChannel", "Radio.setGroupChannel", "Records.kitFind", "Records.get",
-        "Storage.inBase", "Storage.base", "eachSquare",
+        "Radio.companionRadio", "Radio.carriedRadio", "Radio.playerRadio", "Radio.groupChannel", "Radio.setGroupChannel", "Radio.inContact", "Records.kitFind", "Records.get",
+        "Auto.canContact", "Auto.hasBase", "Auto.isNearBase", "Storage.inBase", "Storage.base", "eachSquare",
     },
     congelar = { "Storage.coldPlaces", "Storage.containers", "Cook.fetchSkip", "Cook.thawBatch", "Auto.getPriority", "Brain.calm", "Sleep.wants" },
     guardias = { "Sleep.wants", "Sleep.wake", "Auto.Jobs.release", "Auto.isNearBase", "Orders.of", "isDark" },

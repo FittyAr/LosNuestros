@@ -182,7 +182,7 @@ prueba("requisitos de cada orden", function()
     L.base = false igual(dar("cocinar", { 1 }).motivo, "sinBase") igual(dar("volver", { 1 }).motivo, "sinBase")
     L.base, L.almacen = true, false igual(dar("agua", { 1 }).motivo, "sinAlmacen") igual(dar("fabricar", { 1 }).motivo, "sinAlmacen")
     igual(dar("registrar", { 1 }).motivo, "sinEdificio") L.edificio = {} igual(dar("registrar", { 1 }).ok, true)
-    igual(dar("registrar", { 4 }).motivo, "lejos")
+    igual(dar("registrar", { 4 }).motivo, "alLado")
     igual(dar("zona", { 1, 2 }).motivo, "soloUno") igual(dar("zona", { 1 }).ok, true) L.mapa = false igual(dar("zona", { 1 }).motivo, "sinMapa")
     igual(dar("darradio", { 1 }).motivo, "sinRadioQueDar") L.sobra = {} igual(dar("darradio", { 1 }).ok, true)
     igual(dar("formar", { 1 }).motivo, "soloTodos") igual(dar("retirada", { 1, 2 }).motivo, "unoOTodos")
@@ -1743,10 +1743,24 @@ prueba("radio: la emisora de la base y la mesa de Knox", function()
     local v = e() igual(v.hay, true) igual(v.lista, false) igual(v.corriente, true) igual(L.Radio.companionRadio(1), nil)
     aparato.d.apagado = false igual(e().lista, true) local r = L.Radio.companionRadio(1) igual(r.channel, 90000, "en tu canal") igual(r.range, 7500) igual(L.Radio.companionRadio(3), nil, "fuera de la base no")
     L.canal = 80000 igual(L.Radio.companionRadio(1).channel, 80000, "o en el del grupo") L.canal = nil L.fichas[1].role = "survivor" igual(L.Radio.companionRadio(1), nil, "los ajenos no") L.fichas[1].role = "companion"
+    -- Repite la señal: con walkies en el mismo canal, la distancia no cuenta.
+    local lejos = J.walkie({ canal = 90000, pila = 1, alcance = 100 }) local n = J.cuerpo and nil local suya = L.Radio.companionRadio L.fichas[3].x = 9000 L.Radio.companionRadio = function(id) if id == 3 then return { channel = lejos:getDeviceData():getChannel(), range = 100 } end return suya(id) end
+    igual((L.Radio.inContact(J.jugador, 3)), true, "por la emisora") igual(LN.Canal.pedir("vistazo").radio.emisora.nexo, true) lejos.d.canal = 1 igual((L.Radio.inContact(J.jugador, 3)), false, "otro canal") lejos.d.canal = 90000
+    LN.Config.fijar("EmisoraNexo", false) igual((L.Radio.inContact(J.jugador, 3)), false) LN.Config.fijar("EmisoraNexo", true) L.Radio.companionRadio = suya
+    -- Con corriente no usa pila; al irse la luz o retirarla, vuelve a ella.
+    aparato.d.enchufe, aparato.d.pila, J.luz = false, nil, true igual(e().lista, true, "sin pila, con corriente") igual(aparato.d.enchufe, true) J.luz = nil aparato.d.pila = 0 igual(e().lista, false) igual(aparato.d.enchufe, false, "vuelve a la pila")
+    J.luz = true e() J.emitir("OnObjectAboutToBeRemoved", aparato) igual(aparato.d.enchufe, false, "al retirarla también") LN.Config.fijar("EmisoraEnchufada", false) e() igual(aparato.d.enchufe, false) LN.Config.fijar("EmisoraEnchufada", true) J.luz, aparato.d.enchufe = nil, true
+    aparato.d.apagado = true e() igual(LN.Canal.pedir("radio", { que = "emisora" }).ok, true) igual(e().lista, true, "se enciende con su botón")
     aparato.d.luz = false igual(e().lista, false) igual(L.Radio.companionRadio(1), nil) L.objetos = nil igual(e().hay, false)
     igual(LN.Canal.pedir("vistazo").radio.mando, nil) knox() J.mensajes = 3 local m = LN.Canal.pedir("vistazo").radio.mando igual(m.mensajes, 3) igual(m.puede, true) igual(L.Radio.companionRadio(4).range, 7500, "junto a la mesa")
     J.llamadas = {} igual(LN.Canal.pedir("radio", { que = "mando" }).ok, true) igual(llamadas("mando")[1][3], true) J.conRadio(nil) igual(LN.Canal.pedir("radio", { que = "mando" }).ok, false) FactionWar, J.mensajes = nil, nil
     fueraBase()
+end)
+
+prueba("ordenes: en toda la base sin acercarse ni radio", function()
+    base() LN.Radio.empezar() J.conRadio(nil) L.radios = {} J.jugador.getX = function() return 1 end local function va(x) L.fichas[2].x = x L.Bodies.byId[2].getX = function() return x end end va(18) igual(LN.Puente.contacto(2, J.jugador), "voz") igual(dar("esperar", { 2 }).ok, true)
+    igual(dar("intercambiar", { 2 }).motivo, "alLado", "para dar algo hay que ir") va(60) igual((LN.Puente.contacto(2, J.jugador)), nil, "fuera, no") va(18)
+    LN.Config.fijar("OrdenesEnBase", false) igual((LN.Puente.contacto(2, J.jugador)), nil) LN.Config.fijar("OrdenesEnBase", true) L.fichas[2].lost = true igual((LN.Puente.contacto(2, J.jugador)), nil) L.fichas[2].lost = nil fueraBase()
 end)
 
 prueba("avisos: sin repetir y con historial", function()
@@ -2071,7 +2085,7 @@ prueba("pestana: arrastrar, bordes, conducta y ajustes", function()
     igual(LN.Conducta.de(1), "libre", "clic en el icono de la conducta") assert(string.find(b.aviso, "Atacar", 1, true), b.aviso) J.pintar(b)
     J.emitir("OnKeyPressed", 67) igual(LN.Conducta.de(1), "pasiva", "tecla")
     b:RestoreLayout("", d) igual(b.lado, "arriba")
-    L.fichas[1].x = 300 J.emitir("OnKeyPressed", 67) igual(LN.Conducta.de(1), "pasiva", "no te oye") J.pintar(b)
+    L.fichas[1].x = 300 L.Bodies.byId[1].getX = function() return 300 end J.emitir("OnKeyPressed", 67) igual(LN.Conducta.de(1), "pasiva", "no te oye") J.pintar(b)
     LN.Config.fijar("Pestana", false) avanzar(600) igual(b.visible, false) J.emitir("OnKeyPressed", 67)
     J.mx, J.my = 0, 0
 end)

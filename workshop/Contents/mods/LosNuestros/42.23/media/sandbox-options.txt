@@ -847,3 +847,21 @@ option LosNuestros.TomasDebajo
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_TomasDebajo,
 }
+
+option LosNuestros.OrdenesEnBase
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_OrdenesEnBase,
+}
+
+option LosNuestros.EmisoraNexo
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_EmisoraNexo,
+}
+
+option LosNuestros.EmisoraEnchufada
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_EmisoraEnchufada,
+}

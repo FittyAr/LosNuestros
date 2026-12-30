@@ -320,5 +320,11 @@
     "Sandbox_LosNuestros_AutonomiaLeer": "Leer",
     "Sandbox_LosNuestros_AutonomiaLeer_tooltip": "Libros de su nivel y recetas nuevas; con aburrimiento o tristeza, también novelas.",
     "Sandbox_LosNuestros_TomasDebajo": "Grifos del piso de abajo",
-    "Sandbox_LosNuestros_TomasDebajo_tooltip": "Desde un piso alto marca dónde un recolector llega a lavabos, duchas y lavadoras de debajo."
+    "Sandbox_LosNuestros_TomasDebajo_tooltip": "Desde un piso alto marca dónde un recolector llega a lavabos, duchas y lavadoras de debajo.",
+    "Sandbox_LosNuestros_OrdenesEnBase": "Órdenes en toda la base",
+    "Sandbox_LosNuestros_OrdenesEnBase_tooltip": "Dentro de los límites de la base reciben tus órdenes sin acercarte y sin radio. Fuera sigue haciendo falta la voz o la radio.",
+    "Sandbox_LosNuestros_EmisoraNexo": "La emisora repite la señal",
+    "Sandbox_LosNuestros_EmisoraNexo_tooltip": "Con una emisora de largo alcance encendida en la base, los walkies en el mismo canal se oyen a cualquier distancia.",
+    "Sandbox_LosNuestros_EmisoraEnchufada": "Emisora con corriente",
+    "Sandbox_LosNuestros_EmisoraEnchufada_tooltip": "Si hay electricidad donde está la emisora de la base, no gasta ni necesita pila. Sin electricidad vuelve a usarla."
 }

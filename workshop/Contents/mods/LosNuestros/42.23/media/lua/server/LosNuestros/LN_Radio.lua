@@ -29,7 +29,7 @@ function Radio.ver(jugador)
     if not LN.Puente.tiene("radios") then return nil end
     local mia, e = LN.Puente.miRadio(jugador), emisora()
     local t = { mia = mia, gente = {}, oyen = 0, total = 0, mando = LN.Puente.mandoKnox(jugador, mia) }
-    t.emisora = { hay = e ~= nil, lista = e and e.lista or false, corriente = e and e.corriente or false, base = LN.Puente.hayBase() }
+    t.emisora = { hay = e ~= nil, lista = e and e.lista or false, nexo = LN.Config.valor("EmisoraNexo") and e ~= nil and e.lista and e.alcance >= 5000 or false, corriente = e and e.corriente or false, base = LN.Puente.hayBase() }
     for _, id in ipairs(LN.Puente.miembros()) do
         local estado, r = LN.Puente.estadoRadio(id, jugador, mia)
         t.total = t.total + 1
@@ -48,6 +48,11 @@ local HACER = {
     pila = function(id, jugador) return LN.Puente.pilaDeRadio(id, jugador) end,
     encender = function(id) return LN.Puente.encenderRadio(id) end,
     canal = function(_, jugador) return LN.Puente.ponerCanal(jugador) end,
+    emisora = function(_, jugador)
+        local si = LN.Puente.encenderEmisora()
+        if si then Radio.repasar(jugador) end
+        return si
+    end,
     mando = function(_, jugador) return LN.Puente.abrirMando(jugador) end,
 }
 

@@ -237,3 +237,11 @@ Solo en una partida creada con su comienzo.
 4. En el piso de arriba, elige una obra y ponla: debe quedar en ese piso. Prueba también con el menú de construcción del juego.
 5. Sobre un lavabo o una ducha se ve una zona azul con una gota. Al poner ahí un recolector, el cartel dice a qué se conecta.
 6. Vuelve a tu personaje: tiene que estar donde lo dejaste.
+
+## Órdenes en la base y emisora (1.36.0)
+
+1. Sin radio y desde la otra punta de la base, da una orden a alguien: la cumple. Sal de la base y repítelo: pide voz o radio.
+2. Con la emisora militar en un sitio con corriente, espera diez minutos del juego: su ventana ya no pide pila y se puede encender.
+3. Corta el generador: vuelve a pedir pila. Retírala con corriente y colócala en otro sitio sin ella: también la pide.
+4. Con la emisora encendida y walkies en el mismo canal, envía a alguien a más de 2000 casillas: contesta.
+5. En «Gente», «Ánimo», abre a alguien que necesite un día libre y pulsa «Dárselo».
