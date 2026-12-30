@@ -637,3 +637,21 @@ option LosNuestros.Diario
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_Diario,
 }
+
+option LosNuestros.MudanzaMuebles
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_MudanzaMuebles,
+}
+
+option LosNuestros.MudanzaGente
+{
+    type = integer, min = 1, max = 4, default = 2,
+    page = LosNuestros, translation = LosNuestros_MudanzaGente,
+}
+
+option LosNuestros.MudanzaCarga
+{
+    type = integer, min = 1, max = 10, default = 3,
+    page = LosNuestros, translation = LosNuestros_MudanzaCarga,
+}

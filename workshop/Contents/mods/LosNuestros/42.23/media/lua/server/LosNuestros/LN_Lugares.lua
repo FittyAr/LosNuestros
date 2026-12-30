@@ -104,6 +104,16 @@ function Lugares.quitar(d)
     return aplicar()
 end
 
+--- Quita los sitios que cumplan fn(punto).
+function Lugares.olvidar(fn)
+    local d = datos()
+    for _, cual in ipairs({ "quema", "guardia", "aparcar", "servir" }) do
+        for i = #d[cual], 1, -1 do if fn(d[cual][i]) then table.remove(d[cual], i) end end
+    end
+    if d.refugio and fn(d.refugio) then d.refugio = nil end
+    if LN.Puente.tiene("quema") then aplicar() end
+end
+
 local function distancia(jugador, p) return math.floor(IsoUtils.DistanceTo(jugador:getX(), jugador:getY(), p.x + 0.5, p.y + 0.5) + 0.5) end
 
 --- Lo que hay en una casilla, para el menú del suelo: { quema, guardia, aparcar y servir = número, refugio, despensas, mesa }.

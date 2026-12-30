@@ -63,5 +63,7 @@
 
     "conjunto": "tshirt_v",
 
-    "diario": "book_open_page_variant", "caidos": "grave_stone"
+    "diario": "book_open_page_variant", "caidos": "grave_stone",
+
+    "mudanza": "truck_delivery"
 }

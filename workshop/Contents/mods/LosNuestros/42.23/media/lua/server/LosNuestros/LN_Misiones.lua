@@ -9,7 +9,7 @@ require "LosNuestros/LN_Viajes"
 require "LosNuestros/LN_Regresos"
 require "LosNuestros/LN_Equipo"
 
-local Misiones = {}
+local Misiones = { revisores = {} } -- revisores[origen](salida): salidas de otros que también van a una zona en coche.
 LN.Misiones = Misiones
 
 local PRUDENTE, NORMAL = 1, 2 -- Opciones de PeligroMision. La tercera, aguantar, no añade nada.
@@ -96,7 +96,7 @@ end
 --- Que vuelva alguien. En una misión, quien recibe el aviso se lo dice al resto.
 function Misiones.volver(id)
     local s = LN.Salidas.deQuien(id)
-    if s and s.origen == "mision" then
+    if s and s.zona then
         s.volver = true
         return true
     end
@@ -110,7 +110,7 @@ end
 
 --- Se llama en cada revisión de una salida, antes de mirar si está completa.
 local function alRevisar(s, jugador)
-    if s.origen ~= "mision" then return end
+    if not s.zona then return end
     if s.viaje then LN.cada("Coche de la mision", LN.Viajes.paso, s) end
     for _, p in pairs(s.gente) do
         local como, quien = LN.Puente.salidaDe(p.id), LN.Puente.integrante(p.id, jugador)
@@ -120,6 +120,7 @@ local function alRevisar(s, jugador)
         end
     end
     if s.peligro == PRUDENTE and s.perdidos then s.volver = true end
+    if Misiones.revisores[s.origen] then Misiones.revisores[s.origen](s) end
 end
 
 function Misiones.empezar()

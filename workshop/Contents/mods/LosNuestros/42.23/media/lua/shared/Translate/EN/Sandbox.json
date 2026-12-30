@@ -238,5 +238,11 @@
     "Sandbox_LosNuestros_EquipoMision": "Equiparse antes de salir",
     "Sandbox_LosNuestros_EquipoMision_tooltip": "Quien esté en la base se pone el conjunto de la ocasión y toma lo que elegiste antes de una misión, una salida o una guardia.",
     "Sandbox_LosNuestros_Diario": "Llevar el diario",
-    "Sandbox_LosNuestros_Diario_tooltip": "Apunta llegadas, misiones, obras y bajas, y guarda el recuerdo de quienes cayeron."
+    "Sandbox_LosNuestros_Diario_tooltip": "Apunta llegadas, misiones, obras y bajas, y guarda el recuerdo de quienes cayeron.",
+    "Sandbox_LosNuestros_MudanzaMuebles": "Traer los muebles",
+    "Sandbox_LosNuestros_MudanzaMuebles_tooltip": "Camas, estantes, cajas, aparatos y lo demás que se pueda levantar. Sin esto solo traen el contenido.",
+    "Sandbox_LosNuestros_MudanzaGente": "Personas por viaje",
+    "Sandbox_LosNuestros_MudanzaGente_tooltip": "Cuántas van en cada vehículo de la mudanza, contando quien conduce.",
+    "Sandbox_LosNuestros_MudanzaCarga": "Carga por viaje",
+    "Sandbox_LosNuestros_MudanzaCarga_tooltip": "Cuántos maleteros llenos caben en un viaje, contando asientos y techo. Con más, la mudanza termina antes."
 }

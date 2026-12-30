@@ -1,6 +1,7 @@
 -- Lo que hace falta de LOS para fabricar, y las pruebas de las funciones de comunidad.
 return function(J)
 local M = {}
+local Mudanza = J.mudanza
 
 --- Un libro de habilidad para J.objeto.
 function M.libro(tipo, materia, desde)
@@ -19,6 +20,7 @@ end
 
 --- Recetas: L.recetas = { [nombre] = { da = "Base.Bandage", n = 2, puede = { [id] = veces }, sabe = { [id] = true } } }.
 function M.mods(L)
+    Mudanza.mods(L)
     L.recetas, ResourceType = {}, { Item = "item" }
     local function lista()
         local t = {}
@@ -100,6 +102,7 @@ end
 
 function M.pruebas(P)
     local prueba, igual, L, dar, llamadas = P.prueba, P.igual, P.L, P.dar, P.llamadas
+    Mudanza.pruebas(P)
 
     prueba("existencias: fabrican lo que falta y buscan lo que no pueden", function()
         P.base() local caja = J.mueble("crate", 41, 60, 99) caja.marca = { types = { medical = true } } J.deposito(L(), { caja }) local l = L()
@@ -298,6 +301,16 @@ function M.escena(p, vista, L, cerrar)
             { tipo = "obra", texto = LN.T("Obra_Hecha", "Ana Perez", "Compostador"), fecha = "09/08" }, { tipo = "mision", texto = LN.T("Diario_mision", "Beto Perez, Caro Perez", "18"), fecha = "07/08" }, { tipo = "caida", texto = LN.T("Diario_caida", "Nora Paz", LN.T("Causa_infeccion")), fecha = "02/08" },
             { tipo = "peligro", texto = LN.T("Diario_peligro", LN.T("Refugio_Motivo_horda")), fecha = "01/08" }, { tipo = "llegada", texto = LN.T("Diario_llegada", "Caro Perez"), fecha = "28/07" } } } end
         p.cerradas.animo, p.cerradas.formacion, p.cerradas.vecinos, p.cerradas.equipo, p.abiertas.diario_Caidos = true, true, true, true, true p:irA("comunidad")
+    elseif vista == "mudanza" then
+        LN.Mudanza.ver = function() return { fase = "activa", viajes = 3, enCamino = 1, entregas = 2, faltan = 0, quedan = 1, motivo = "sinCoche", muebles = 38, objetos = 1240, peso = 610, punto = { x = 1, y = 1, z = 0 } } end
+        p:irA("base")
+        -- La captura no se desplaza: se deja solo esta sección.
+        p.pagina.filas = function(q)
+            local t = { { dibujar = LN.UI.Filas.seccion, icono = "mudanza", nombre = LN.T("Mudanza_Titulo"), abierta = true, pulsar = function() end } }
+            LN.UI.FilasMudanza.seccion(t, LN.Mudanza.ver(), q)
+            return t
+        end
+        p:actualizar()
     elseif vista == "obras" then
         for tipo, nombre in pairs({ ["Base.Plank"] = "Tablón", ["Base.Tarp"] = "Lona", ["Base.Nails"] = "Clavos" }) do J.objetos[tipo] = { "tools", "Material", nombre } end
         LN.Obras.ver = function() return { muro = { activo = true, hecho = 12, total = 60, gente = 1 }, lista = {

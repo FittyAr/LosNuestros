@@ -146,7 +146,7 @@ local function cerrar(s)
     table.insert(d.informes, 1, informe)
     while #d.informes > INFORMES do table.remove(d.informes) end
     LN.info("Salida %d (%s) terminada: %d cosas, %d de vuelta, %d bajas", s.n, s.origen, s.total, #informe.nombres, #informe.perdidos)
-    if #informe.nombres + #informe.perdidos > 0 and LN.Config.valor("AvisarSalidas") then
+    if s.origen ~= "mudanza" and #informe.nombres + #informe.perdidos > 0 and LN.Config.valor("AvisarSalidas") then
         LN.Puente.anunciar(LN.T(informe.completa and "Salida_Completa" or "Salida_Terminada", tostring(s.total)))
     end
     for nombre, fn in pairs(Salidas.alCerrar) do LN.intentar("Al cerrar: " .. nombre, fn, s, informe) end

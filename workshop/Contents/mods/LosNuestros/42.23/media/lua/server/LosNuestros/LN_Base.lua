@@ -134,6 +134,22 @@ function Base.elegir(jugador)
     return mejor
 end
 
+--- Quienes podrían hacer un viaje largo ahora, con los más enteros primero. Siempre queda en la base el mínimo de Ajustes.
+function Base.libres(jugador)
+    local C, t, enBase = LN.Config.valor, {}, 0
+    for _, id in ipairs(LN.Puente.miembros()) do
+        if LN.Puente.trabajaEnBase(id) then
+            enBase = enBase + 1
+            local p = LN.Puente.integrante(id, jugador)
+            if listo(p, C) then t[#t + 1] = p end
+        end
+    end
+    table.sort(t, function(a, b) return a.salud - a.cansancio > b.salud - b.cansancio end)
+    local ids = {}
+    for i, p in ipairs(t) do if i <= enBase - C("MinimoEnBase") then ids[i] = p.id end end
+    return ids
+end
+
 --- Una vez al día, si hay comida a punto de estropearse.
 local function avisarCaducidad(jugador)
     local d = LN.Estado.datos().despensa
@@ -171,7 +187,7 @@ end
 
 --- Al terminar cualquier salida: descanso para quien vuelve y lo traído se suma a la cuenta.
 local function alCerrar(s)
-    for _, id in ipairs(s.ids or {}) do datos().descanso[tostring(id)] = hora() + LN.Config.valor("DescansoSalida") end
+    for _, id in ipairs(s.origen ~= "mudanza" and s.ids or {}) do datos().descanso[tostring(id)] = hora() + LN.Config.valor("DescansoSalida") end
     local hay = datos().existencias
     if not hay then return end
     for _, p in ipairs(s.lista) do
@@ -218,6 +234,7 @@ function Base.ver(jugador)
     t.orden = LN.Almacen and LN.Almacen.ver()
     t.existencias = LN.Existencias.ver(jugador)
     t.obras = LN.Obras.ver(jugador)
+    t.mudanza = LN.Mudanza and LN.Mudanza.ver() or nil
     local _, motivo = Base.elegir(jugador)
     t.motivo = motivo or "saldran"
     return t

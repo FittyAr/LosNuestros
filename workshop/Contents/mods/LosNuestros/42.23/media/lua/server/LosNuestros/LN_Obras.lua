@@ -59,6 +59,12 @@ function Obras.quitar(n)
     return true
 end
 
+--- Deja las obras que cumplan fn(obra).
+function Obras.olvidar(fn)
+    local t = datos().lista
+    for i = #t, 1, -1 do if fn(t[i]) then Obras.quitar(t[i].n) end end
+end
+
 function Obras.girar(n)
     local o = buscar(n)
     if not o then return false end

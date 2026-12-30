@@ -8,7 +8,7 @@ local Filas = {}
 LN.UI.FilasDiario = Filas
 
 local ULTIMAS = 8
-local ICONO = { llegada = "integrantes", marcha = "integrantes", caida = "caidos", perdido = "falta", vuelta = "integrantes", mision = "mision", obra = "obras", vecino = "vecinos", peligro = "aviso" }
+local ICONO = { llegada = "integrantes", marcha = "integrantes", caida = "caidos", perdido = "falta", vuelta = "integrantes", mision = "mision", obra = "obras", vecino = "vecinos", peligro = "aviso", mudanza = "mudanza" }
 local COLOR = { llegada = C.bien, vuelta = C.bien, marcha = C.regular, perdido = C.regular, caida = C.mal, peligro = C.regular }
 
 local function hazanas(p)

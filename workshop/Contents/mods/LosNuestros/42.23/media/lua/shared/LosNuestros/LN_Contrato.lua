@@ -138,6 +138,7 @@ LN.CONTRATO = {
     diplomacia = { "RadioDesk.groups", "RadioDesk.send", "RadioDesk.answer", "Yours.open", "Yours.canDemand", "Board.taken", "Standing.byKey", "Standing.nameOf", "Standing.homeOf", "Radio.playerRadio", "Records.data" },
     equipo = { "Auto.GearBarricade.getOutfits", "Auto.GearBarricade.saveCurrentOutfit", "Auto.GearBarricade.deleteOutfit", "Auto.GearBarricade.applyOutfit", "Auto.isNearBase", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Scavenge.weightRoom", "Storage.containers" },
     diario = { "Auto.DossierData.get", "Auto.DossierData.sortedWeapons", "Records.get", "Records.data" },
+    mudanza = { "Storage.base", "Storage.setBase", "Storage.markOf", "Storage.mainOf", "Storage.clear", "Storage.clearMark", "Storage.setPrivate", "Storage.mark", "Storage.set", "Storage.placeFor", "Storage.typeOf", "Storage.trunkPart", "Items.save", "Items.make", "Items.copyPlain", "Movers.piece", "eachTile", "vehicles", "Expedition.send" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 

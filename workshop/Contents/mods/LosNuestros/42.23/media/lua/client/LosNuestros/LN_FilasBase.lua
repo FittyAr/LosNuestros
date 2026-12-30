@@ -10,6 +10,7 @@ require "LosNuestros/LN_MenuSuelo"
 require "LosNuestros/LN_FilasRadio"
 require "LosNuestros/LN_FilasExistencias"
 require "LosNuestros/LN_FilasObras"
+require "LosNuestros/LN_FilasMudanza"
 
 local C = LN.Tema.COLOR
 local Comun, Busqueda, Comunidad = LN.UI.Filas, LN.UI.FilasBusqueda, LN.UI.FilasComunidad
@@ -232,6 +233,10 @@ end
 
 function SECCION.existencias(t, datos, _, h) LN.UI.FilasExistencias.seccion(t, datos.existencias, h) end
 function SECCION.obras(t, datos, _, h) LN.UI.FilasObras.seccion(t, datos.obras, h) end
+function SECCION.mudanza(t, datos, _, h)
+    LN.UI.FilasMudanza.seccion(t, datos.mudanza, h)
+    Busqueda.salidas(t, datos.salidas, "mudanza")
+end
 function SECCION.radio(t, datos, _, h) if datos.radio then LN.UI.FilasRadio.radio(t, datos.radio, h) end end
 function SECCION.avisos(t, datos) LN.UI.FilasRadio.avisos(t, datos.avisos) end
 
@@ -241,6 +246,7 @@ local ORDEN = {
     { id = "lugares", icono = "zona", texto = "Lugar_Titulo", base = true }, { id = "coches", icono = "maletero", texto = "CocheBase_Titulo", base = true },
     { id = "reservas", icono = "reserva", texto = "Reserva_Titulo" }, { id = "existencias", icono = "existencias", texto = "Existencia_Titulo", base = true },
     { id = "obras", icono = "obras", texto = "Obra_Titulo", base = true },
+    { id = "mudanza", icono = "mudanza", texto = "Mudanza_Titulo", base = true },
     { id = "turnos", icono = "asignar", texto = "Seccion_asignacion" },
     { id = "avisos", icono = "aviso", texto = "Avisos_Titulo" },
 }

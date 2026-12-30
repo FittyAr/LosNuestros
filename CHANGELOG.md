@@ -2,6 +2,20 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.23.0 (2026-12-29)
+
+Cambiar de base sin dejar nada atrás. Probado con simulaciones; falta comprobarlo dentro del juego: la primera vez, haz antes una copia de la partida.
+
+- **Mudanza**, en la página Base. Primero la preparas: cuentan los muebles, lo que hay en cada uno y lo que está en el suelo. Después eliges la base
+  nueva, en el mapa o entrando en el edificio, y la anterior deja de serlo.
+- **Van y vienen solos** con los vehículos marcados para el grupo, dentro del horario de salidas y mientras estés en la base nueva. Eliges
+  cuántas personas van en cada uno, cuánto cargan por viaje y si traen los muebles o solo el contenido.
+- **Descargan** alrededor del punto que digas. Cada mueble llega con lo que tenía dentro y con sus marcas de almacén. Lo demás va a su sitio, si lo hay.
+- **Sabes cómo va**: qué falta por traer, viajes hechos y en camino, y por qué no sale nadie. Se puede pausar o dar por terminada.
+- **No se trae**: puertas, ventanas, adornos de pared, sanitarios, animales, cuerpos ni mapas con anotaciones. Los vehículos que queden allí hay que traerlos aparte.
+- Si alguien mueve cosas en la base anterior justo antes de irte, alguna podría repetirse o faltar: la cuenta se renueva cada media hora de juego.
+- Los colectores de lluvia y otros recipientes de obra llegan vacíos.
+
 ## 1.22.0 (2026-12-29)
 
 La comunidad tiene memoria. Probado con simulaciones; falta comprobarlo dentro del juego.

@@ -114,6 +114,9 @@ Config.LISTA = {
     { id = "AvisosDiplomacia", tipo = "boolean", defecto = true, icono = "vecinos", grupo = "Diplomacia" },
     { id = "EquipoMision", tipo = "boolean", defecto = true, icono = "conjunto", grupo = "Equipo" },
     { id = "Diario", tipo = "boolean", defecto = true, icono = "diario", grupo = "Diario" },
+    { id = "MudanzaMuebles", tipo = "boolean", defecto = true, icono = "mudanza", grupo = "Mudanza" },
+    { id = "MudanzaGente", tipo = "integer", min = 1, max = 4, paso = 1, defecto = 2, icono = "integrantes", grupo = "Mudanza" },
+    { id = "MudanzaCarga", tipo = "integer", min = 1, max = 10, paso = 1, defecto = 3, icono = "maletero", grupo = "Mudanza" },
     { id = "Medidor", tipo = "boolean", defecto = false, icono = "velocidad", grupo = "Depuracion" },
     { id = "RegistroDetallado", tipo = "boolean", defecto = false, icono = "informe", grupo = "Depuracion" },
 }
