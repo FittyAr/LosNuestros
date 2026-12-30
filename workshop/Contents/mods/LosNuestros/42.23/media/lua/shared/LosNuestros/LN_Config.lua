@@ -115,6 +115,7 @@ Config.LISTA = {
     { id = "AvisosSobre", tipo = "enum", opciones = 3, defecto = 2, icono = "integrantes", grupo = "Avisos" },
     { id = "AvisosBotones", tipo = "boolean", defecto = true, icono = "senal", grupo = "Avisos" },
     { id = "AvisarDependencias", tipo = "boolean", defecto = true, icono = "aviso", grupo = "Interfaz" },
+    { id = "Asistente", tipo = "boolean", defecto = true, icono = "base", grupo = "Interfaz" },
     { id = "BuscarLibros", tipo = "boolean", defecto = true, icono = "buscar", grupo = "Formacion" },
     { id = "Clases", tipo = "boolean", defecto = true, icono = "formacion", grupo = "Formacion" },
     { id = "ClasesAvance", tipo = "integer", min = 2, max = 50, paso = 2, defecto = 10, icono = "formacion", grupo = "Formacion" },

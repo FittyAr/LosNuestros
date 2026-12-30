@@ -56,7 +56,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
-                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteMuro, LN_PuenteAccesos, LN_PuenteMedidor, LN_PuenteFabricar, LN_PuenteFormacion, LN_PuenteAnimo, LN_PuenteObras, LN_PuenteDiplomacia, LN_PuenteTareas, LN_PuenteEquipo, LN_PuenteDiario, LN_PuenteMudanza, LN_PuenteRelevo,
+                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteMuro, LN_PuenteAccesos, LN_PuenteMedidor, LN_PuenteFabricar, LN_PuenteFormacion, LN_PuenteAnimo, LN_PuenteObras, LN_PuenteDiplomacia, LN_PuenteTareas, LN_PuenteEquipo, LN_PuenteDiario, LN_PuenteMudanza, LN_PuenteRelevo, LN_PuenteFundar,
                        LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteLuz, LN_PuenteGuardia, LN_PuenteHorario, LN_PuenteAvanzado, LN_PuenteCarros, LN_PuenteInventario, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
@@ -75,6 +75,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        LN_FilasMudanza
                        LN_FilasHorario
                        LN_VentanaRelevo
+                       LN_FilasAsistente (página «Montar la base»: los pasos, como datos)
                        LN_FilasGuia (página Ayuda: temas y primeros pasos, como datos)
                        LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)   LN_MenuSuelo (clic derecho)   LN_Marcador (sitios sobre el escenario)   LN_VentanaAvisos (lo último, flotante)   LN_Atender (el botón de cada aviso)   LN_Plano (el plano de la base)
                        LN_VentanaTrato   LN_Pestana (riesgo, en un borde)   LN_Marcas (iconos sobre ellos)
@@ -134,6 +135,8 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Relevo.** El personaje lo crea el juego (`setLuaPlayerDesc`, `setLuaPos*` y `setPlayerMouse`, como en `CoopCharacterCreation:accept`). La persona solo se
   quita de LOS cuando el nuevo ya existe, así que un fallo antes no la pierde. `numerarPersonaje` va en OnCreatePlayer: si LOS ve un
   personaje sin `LOS_CharId`, llama a `leaveBehind` y a `cleanSlate`, que disuelven el grupo y borran la confianza de todos.
+- **Asistente.** «Base» lo abre mientras no haya base (`Panel:sinBase`); si está hecho cada paso lo dice `Asistente.ver`, no una marca guardada. La casa, las zonas y el
+  almacén los guarda LOS (`Storage.setBase`, `addArea`, `set`). `Puente.fundar` es para la primera base y para ampliarla; cambiar de casa es siempre `Mudanza`.
 - **Trabajo.** Solo se trabaja con la orden `chores`; el rol y «Trabajo automático» no la dan por sí solos.
   La alarma de Enhanced guarda la orden anterior en `losAutoPreRally` y la repone al acabar: quien dé una
   orden nueva llama antes a `Puente.dejarAlarma`. `LucesBase` escribe en `Auto.cfg()` de la partida.
@@ -326,6 +329,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.28.1 | Guardias en su puesto y armas cambiadas a su sitio |
 | 1.29.0 | Avisos que llevan al sitio, abren la página o dan la orden |
 | 1.30.0 | Plano de la base: ver y mover sitios, obras y muro |
+| 1.31.0 | Asistente para montar la base en cinco pasos |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

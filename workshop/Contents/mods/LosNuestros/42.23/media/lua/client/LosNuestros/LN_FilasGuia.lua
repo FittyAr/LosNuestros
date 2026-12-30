@@ -11,7 +11,7 @@ LN.UI.FilasGuia = Filas
 
 -- Primeros pasos, en orden. pagina: a dónde lleva el clic.
 local PASOS = {
-    { id = "gente" }, { id = "radio" }, { id = "base" }, { id = "almacen" }, { id = "asignados", pagina = "base/gente" },
+    { id = "gente" }, { id = "radio" }, { id = "base", pagina = "asistente" }, { id = "almacen", pagina = "asistente" }, { id = "asignados", pagina = "base/gente" },
 }
 
 -- sub: en qué subpestaña sale. frases: cuántas tiene. tecla: la que se nombra en la primera frase.

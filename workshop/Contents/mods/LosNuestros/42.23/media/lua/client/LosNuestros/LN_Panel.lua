@@ -15,6 +15,7 @@ require "LosNuestros/LN_FilasAjustes"
 require "LosNuestros/LN_FilasGuia"
 require "LosNuestros/LN_FilasInventario"
 require "LosNuestros/LN_Plano"
+require "LosNuestros/LN_FilasAsistente"
 
 local Tema, UI = LN.Tema, LN.UI
 local C = Tema.COLOR
@@ -84,6 +85,15 @@ local PAGINAS = {
         local h = acciones(p)
         h.volver = function() p:irA("base/obras") end
         return UI.FilasObras.elegir(LN.Canal.pedir("obras") or {}, h)
+    end },
+    { id = "asistente", icono = "base", de = "base", conSub = "estado", sola = true, filas = function(p)
+        local datos, h = LN.Canal.pedir("asistente"), acciones(p)
+        h.elegir = function(id)
+            p.paso = id
+            p:actualizar()
+        end
+        if not datos then return { { dibujar = UI.Filas.nota, nombre = LN.T("Motivo_noDisponible") } }, {} end
+        return UI.FilasAsistente.crear(datos, p.paso, h)
     end },
     { id = "comunidad", icono = "comunidad", lenta = true, detalle = true, subs = UI.PaginaComunidad.SECCIONES, filas = function(p, _, sub) return UI.PaginaComunidad.crear(sub, acciones(p)) end },
     { id = "llevar", icono = "comunidad", de = "comunidad", conSub = "equipo", sola = true, busca = true, lenta = true, filas = function(p)
@@ -161,7 +171,7 @@ function Panel:createChildren()
     self.botones, self.pestanas = {}, {}
     for _, p in ipairs(PAGINAS) do
         if not p.de then
-            local b = self:crearBoton(p.icono, "Pagina_" .. p.id, function() self:irA(p.id) end)
+            local b = self:crearBoton(p.icono, "Pagina_" .. p.id, function() self:irA(p.id == "base" and self:sinBase() and "asistente" or p.id) end)
             b.pagina = p
             self.botones[#self.botones + 1] = b
         end
@@ -297,6 +307,14 @@ end
 function Panel:conBuscador()
     local b = self.pagina.busca
     return b == true or b ~= nil and b[self:sub()] == true
+end
+
+--- Sin base todavía, «Base» abre el asistente.
+function Panel:sinBase()
+    if not (self.valores and self.valores.Asistente) then return false end
+    local d = LN.Canal.pedir("asistente")
+    self.paso = nil
+    return d ~= nil and not d.base
 end
 
 --- destino: "pagina" o "pagina/subpestaña".

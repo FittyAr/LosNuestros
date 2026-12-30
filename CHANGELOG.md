@@ -2,6 +2,21 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.31.0 (2026-12-30)
+
+### Añadido
+- Asistente para montar la base en cinco pasos: la casa, el almacén, las camas, la defensa y la gente. Dice qué está hecho y qué
+  falta, y se abre por el primer paso pendiente. Mientras no haya base aparece al pulsar «Base»; también se llega desde «Ayuda».
+- La base se elige con un clic en el edificio, sobre el escenario, y se le pueden sumar zonas como el patio. Antes solo se podía
+  con el menú de Last Ones Standing.
+- El almacén del grupo se elige con un clic en el mueble. Avisa si no vale: una cocina, una nevera, un cubo de basura o algo de fuera de la base.
+- Un botón pone a todo el grupo a trabajar en la base y arranca el reparto automático; otro reparte las camas.
+- Si ya hay alguien en el grupo y no hay base, un aviso lo recuerda una sola vez.
+- Ajuste «Asistente de la base», en «Interfaz», encendido.
+
+### Cambiado
+- «Primeros pasos», en «Ayuda», lleva al asistente en vez de mandar al menú de otro mod.
+
 ## 1.30.0 (2026-12-30)
 
 ### Añadido

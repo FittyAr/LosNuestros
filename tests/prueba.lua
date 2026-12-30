@@ -58,6 +58,7 @@ dofile(aqui .. "/radio.lua")(J)
 J.horario = dofile(aqui .. "/horario.lua")(J)
 J.marcador = dofile(aqui .. "/marcador.lua")(J)
 J.plano = dofile(aqui .. "/plano.lua")(J)
+J.asistente = dofile(aqui .. "/asistente.lua")(J)
 J.avisos = dofile(aqui .. "/avisos.lua")(J)
 J.mudanza, J.relevo = dofile(aqui .. "/mudanza.lua")(J), dofile(aqui .. "/relevo.lua")(J)
 J.comunidad = dofile(aqui .. "/comunidad.lua")(J)
@@ -2211,6 +2212,7 @@ if arg[5] then
         p:irA("base/" .. (arg[7] == "comida" and "estado" or arg[7] or "estado"))
         if arg[7] == "plano" then J.plano.escena(p, L) end
     end
+    if arg[6] == "asistente" then J.asistente.escena(p, L, arg[7]) end
     if arg[6] == "ayuda" then p:irA("ayuda") end
     if arg[6] == "misiones" then
         LN.Busqueda.poner("c:medicina", 10) LN.Busqueda.poner("t:Base.Nails", 50)

@@ -227,7 +227,12 @@ function Filas.crear(datos, sub, h)
     for _, s in ipairs(Filas.SUBS) do
         for i, secciones in ipairs(s.id == sub and s or {}) do
             local t = {}
-            if i == 1 and (not datos.base or not datos.almacen) then t[1] = { dibujar = Comun.nota, nombre = LN.T(datos.base and "Base_SinAlmacen" or "Base_SinBase") } end
+            if i == 1 and (not datos.base or not datos.almacen) then
+                t[1] = {
+                    dibujar = Comun.detalle, parte = 1, icono = "base", color = C.regular, nombre = LN.T(datos.base and "Base_SinAlmacen" or "Base_SinBase"), boton = LN.T("Asistente_Boton"),
+                    ayuda = LN.T("Asistente_Boton_ayuda"), pulsar = function() h.irA("asistente") end,
+                }
+            end
             for _, id in ipairs(secciones) do
                 if datos.base or SIN_BASE[id] then
                     if TITULO[id] then t[#t + 1] = { dibujar = Comun.titulo, icono = TITULO[id][1], nombre = LN.T(TITULO[id][2]) } end

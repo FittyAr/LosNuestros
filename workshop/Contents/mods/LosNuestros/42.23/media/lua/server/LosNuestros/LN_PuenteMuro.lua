@@ -29,7 +29,8 @@ function Puente.llevarMuro(que)
     return true
 end
 
-local function medidas(d)
+--- Por qué ese rectángulo no vale, o nil.
+function Puente.malaZona(d)
     local ancho, alto, tope = math.abs(d.x2 - d.x) + 1, math.abs(d.y2 - d.y) + 1, LastOnesStanding.Storage.BASE_MAX or LADO
     return (ancho < 2 or alto < 2) and "zonaChica" or (ancho > tope or alto > tope) and "zonaGrande" or nil
 end
@@ -37,7 +38,7 @@ end
 --- Traza el rectángulo entre dos esquinas; con sumar, lo une al que había. Con solo, dice si se puede.
 function Puente.trazarMuro(d, solo)
     if not Puente.tiene("muro") then return { ok = false, motivo = "noDisponible" } end
-    local mal = medidas(d)
+    local mal = Puente.malaZona(d)
     if mal then return { ok = false, motivo = mal } end
     if not solo and not muro().setLine(d.x, d.y, d.x2, d.y2, d.sumar == true) then return { ok = false, motivo = "muchasZonas" } end
     return { ok = true }
@@ -48,7 +49,7 @@ function Puente.cambiarMuro(d, solo)
     local w = Puente.tiene("muro") and muro().get()
     local zonas = w and LN.copiar(w.own or Puente.zonasBase())
     if not zonas or not zonas[d.n] then return { ok = false, motivo = "noDisponible" } end
-    local mal = medidas(d)
+    local mal = Puente.malaZona(d)
     if mal then return { ok = false, motivo = mal } end
     if solo then return { ok = true } end
     local puertas = LN.copiar(w.gates or {})

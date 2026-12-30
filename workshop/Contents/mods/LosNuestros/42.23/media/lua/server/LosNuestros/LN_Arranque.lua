@@ -17,6 +17,7 @@ require "LosNuestros/LN_Mudanza"
 require "LosNuestros/LN_Diario"
 require "LosNuestros/LN_Diplomacia"
 require "LosNuestros/LN_Planta"
+require "LosNuestros/LN_Asistente"
 
 local revision = nil
 
@@ -203,12 +204,22 @@ C.atender("trazarmuro", function(d) return listaBase() and LN.Puente.trazarMuro(
 C.atender("puertamuro", function(d) return listaBase() and LN.Puente.puertaMuro(d, d.probar == true) or nil end)
 C.atender("cambiarmuro", function(d) return listaBase() and LN.Puente.cambiarMuro(d, d.probar == true) or nil end)
 C.atender("girarlugar", function(d) return listo() and LN.Lugares.girar(d.n) end)
+C.atender("fundar", function(d) return listo() and LN.Puente.fundar(d, d.probar == true) or nil end)
+C.atender("ponalmacen", function(d) return listo() and LN.Puente.ponerAlmacen(d, d.probar == true) or nil end)
+C.atender("asistente", function() return listo() and LN.Asistente.ver() or nil end, true)
+C.atender("darcamas", function()
+    if not listo() then return nil end
+    local ok, texto = LN.Asistente.camas()
+    return { ok = ok, texto = texto }
+end)
+C.atender("trabajar", function(_, jugador) return listo() and jugador and LN.Asistente.trabajar(jugador) or nil end)
 C.atender("plano", function(_, jugador) return listaBase() and jugador and LN.Planta.ver(jugador) or nil end, true)
 C.atender("planta", function(d) return listaBase() and LN.Planta.leer(d.z, d.nueva == true) or nil end, true)
 -- Lo que ya hay de un tipo, para enseñarlo mientras se marca otro: { puntos = { { x, y, z, dir } }, zonas = { { x1, y1, x2, y2 } } }.
 C.atender("marcas", function(d)
     if not listo() then return nil end
     if d.cual == "muro" or d.cual == "puerta" then return LN.Puente.trazoMuro() end
+    if d.cual == "almacen" then return { puntos = LN.Puente.almacenes(), zonas = LN.Puente.zonasBase() or {} } end
     if d.cual == "base" then return { puntos = {}, zonas = LN.Puente.zonasBase() or {} } end
     return { puntos = d.cual == "obra" and LN.Obras.sitios() or LN.Lugares.sitios(d.cual), zonas = {} }
 end)
@@ -280,6 +291,7 @@ local function ponerEnMarcha()
     if enMarcha then return end
     enMarcha = true
     Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)
+    Events.EveryTenMinutes.Add(function() LN.cada("Asistente", LN.Asistente.repasar) end)
     if listaBase() then Events.EveryTenMinutes.Add(function() LN.cada("Reservas", LN.Base.repasar, getSpecificPlayer(0)) end) end
     Events.EveryTenMinutes.Add(function() LN.cada("Agotados", LN.Vigilancia.avisarAgotados, getSpecificPlayer(0)) end)
     Events.OnTick.Add(function() LN.cada("Treguas", LN.Tregua.paso, getSpecificPlayer(0), getTimestampMs()) end)

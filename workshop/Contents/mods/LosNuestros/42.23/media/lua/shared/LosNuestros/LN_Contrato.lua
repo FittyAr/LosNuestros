@@ -141,6 +141,7 @@ LN.CONTRATO = {
     relevo = { "Records.get", "Records.data", "Bodies.capture", "Bodies.despawn", "Bodies.delete", "Bodies.applyFace", "Background.apply", "Items.make", "Items.fillContainer", "Health.restore" },
     horario = { "Auto.Schedule.effectiveSchedule", "Auto.Schedule.hasCustomSchedule", "Auto.Schedule.getHourBlock", "Auto.Schedule.setSchedule", "Auto.Schedule.applyPreset" },
     puestos = { "Auto.guardPosts", "Auto.addGuardPost", "Auto.removeGuardPost", "Auto.setGuardPostMode", "Auto.setGuardPostDir", "Auto.assignGuardPost", "Auto.nearestGuardDir", "Auto.baseAnchor" },
+    fundar = { "Storage.base", "Storage.setBase", "Storage.addArea", "Storage.inBase", "Storage.list", "Storage.set", "Storage.mainOf", "Storage.cooksIn" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 

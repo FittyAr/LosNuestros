@@ -563,6 +563,7 @@ function J.mods()
     J.radios(L)
     J.horario.mods(L)
     J.marcador.mods(L)
+    J.asistente.mods(L)
     J.llamadas = {}
     return L
 end

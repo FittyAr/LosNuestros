@@ -274,5 +274,7 @@
     "Sandbox_LosNuestros_ErroresEnAvisos": "Errores del mod en los avisos",
     "Sandbox_LosNuestros_ErroresEnAvisos_tooltip": "Muestra en la ventana los errores que de otro modo solo quedan en el registro.",
     "Sandbox_LosNuestros_AvisosBotones": "Botones en los avisos",
-    "Sandbox_LosNuestros_AvisosBotones_tooltip": "Al pasar por un aviso que se pueda atender sale su botón: lleva al sitio, abre la página o da la orden."
+    "Sandbox_LosNuestros_AvisosBotones_tooltip": "Al pasar por un aviso que se pueda atender sale su botón: lleva al sitio, abre la página o da la orden.",
+    "Sandbox_LosNuestros_Asistente": "Asistente de la base",
+    "Sandbox_LosNuestros_Asistente_tooltip": "Sin base, el botón «Base» abre los cinco pasos para montarla y un aviso lo recuerda una vez."
 }

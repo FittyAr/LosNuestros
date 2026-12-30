@@ -26,6 +26,7 @@ local TIPO = {
     muro = { icono = "tapiar", pedido = "trazarmuro", zona = true }, ampliar = { icono = "tapiar", pedido = "trazarmuro", con = { sumar = true }, zona = true, ver = "muro", sigue = true },
     puerta = { icono = "puerta", pedido = "puertamuro", sigue = true }, descarga = { icono = "maletero", pedido = "mudanza", con = { que = "descargar" } },
     base = { icono = "base", pedido = "mudanza", con = { que = "aqui" } },
+    casa = { icono = "base", pedido = "fundar", ver = "base" }, zona = { icono = "zona", pedido = "fundar", zona = true, ver = "base" }, almacen = { icono = "almacen", pedido = "ponalmacen" },
 }
 Marcador.TIPO = TIPO
 
