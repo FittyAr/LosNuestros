@@ -77,6 +77,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        LN_VentanaRelevo
                        LN_FilasAsistente (página «Montar la base»: los pasos, como datos)
                        LN_Fantasmas (obras, muro y sitios sobre el escenario)
+                       LN_Camara (vista libre de la base)
                        LN_FilasGuia (página Ayuda: temas y primeros pasos, como datos)
                        LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)   LN_MenuSuelo (clic derecho)   LN_Marcador (sitios sobre el escenario)   LN_VentanaAvisos (lo último, flotante)   LN_Atender (el botón de cada aviso)   LN_Plano (el plano de la base)
                        LN_VentanaTrato   LN_Pestana (riesgo, en un borde)   LN_Marcas (iconos sobre ellos)
@@ -141,6 +142,9 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Fantasmas.** `LN_Trazas` reúne lo encargado y `LN_Fantasmas` lo dibuja en `OnPreUIDraw`, sobre el mundo y bajo las ventanas. Dentro del mundo
   (`RenderGhostTileColor`) el juego apaga la profundidad y la gente que se dibuja después se vería a través de las paredes. `drawTextureScaledUniform` cuenta
   el recorte de cada baldosa; su esquina está a 32 y 96 puntos de la casilla, por `Core.getTileScale()`.
+- **Vista libre.** El juego centra la cámara en cada fotograma (`IsoCamera.update`, entre `OnTickEvenPaused` y `OnTick`). `LN_Camara` pone `setOffX/Y` en `OnTick` y,
+  en pausa, en `OnTickEvenPaused` con `clearCameraCharacter`; no lo uses sin pausa: el juego dejaría de cargar el mapa. `setBlockMovement` cede las teclas a la
+  vista y hay que quitarlo siempre, también si algo falla. Techos, planta y oscuridad siguen dependiendo de dónde está el personaje.
 - **Trabajo.** Solo se trabaja con la orden `chores`; el rol y «Trabajo automático» no la dan por sí solos.
   La alarma de Enhanced guarda la orden anterior en `losAutoPreRally` y la repone al acabar: quien dé una
   orden nueva llama antes a `Puente.dejarAlarma`. `LucesBase` escribe en `Auto.cfg()` de la partida.
@@ -335,6 +339,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.30.0 | Plano de la base: ver y mover sitios, obras y muro |
 | 1.31.0 | Asistente para montar la base en cinco pasos |
 | 1.32.0 | Siluetas de lo que está por construir e iconos en los sitios |
+| 1.33.0 | Vista libre para gestionar toda la base |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

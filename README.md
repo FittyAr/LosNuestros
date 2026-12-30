@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.32.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.33.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -114,6 +114,9 @@ luces.
   se ponen con un clic en el suelo. Se ve si ahí se puede, lo que ya hay y hacia dónde mira; R o arrastrar lo giran y Esc termina.
 - **Lo encargado, a la vista:** la silueta de cada obra y de cada tramo del muro se ve en su sitio hasta que se construye: azul si espera,
   verde si va en marcha y roja si algo estorba. Los puestos, aparcamientos, mesas, puntos de quema y el refugio llevan su icono.
+- **Vista libre:** la tecla Inicio separa la vista de tu personaje para recorrer la base entera, en marcha o en pausa. Se mueve con WASD, las flechas o
+  arrastrando con el botón central, y se abre sola al poner algo en el escenario, también con las herramientas de Last Ones Standing y Enhanced.
+  Vuelve a tu personaje con Esc o si te persiguen o te hieren. Se ve la planta en la que estás y lo que el juego tiene cargado.
 - **Hordas y helicóptero:** los de la base se ponen a cubierto. Puedes elegir que vayan contigo o que
   defiendan, a partir de cuántos zombis y dónde se refugian.
 

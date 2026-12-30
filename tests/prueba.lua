@@ -60,6 +60,7 @@ J.marcador = dofile(aqui .. "/marcador.lua")(J)
 J.plano = dofile(aqui .. "/plano.lua")(J)
 J.asistente = dofile(aqui .. "/asistente.lua")(J)
 J.fantasma = dofile(aqui .. "/fantasmas.lua")(J)
+J.vista = dofile(aqui .. "/camara.lua")(J)
 J.avisos = dofile(aqui .. "/avisos.lua")(J)
 J.mudanza, J.relevo = dofile(aqui .. "/mudanza.lua")(J), dofile(aqui .. "/relevo.lua")(J)
 J.comunidad = dofile(aqui .. "/comunidad.lua")(J)
@@ -2157,6 +2158,7 @@ if arg[5] then
         LN.Marcas.dibujar()
         f:close() os.exit(0)
     end
+    if arg[6] == "camara" then J.vista.escena() f:close() os.exit(0) end
     if arg[6] == "fantasmas" then J.fantasma.escena(L) f:close() os.exit(0) end
     if arg[6] == "ajustes" then
         if arg[7] == "medidor" then

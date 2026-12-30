@@ -78,4 +78,12 @@ function Puente.planta(z, c, nueva)
     return { suelos = o.suelos, paredes = o.paredes, visto = o.visto }
 end
 
+--- Si hay abierta una herramienta de LOS o de Enhanced para señalar algo en el escenario.
+function Puente.marcando()
+    local L = LastOnesStanding
+    local A = L and L.Auto or {}
+    for _, t in ipairs({ L and L.BaseTool or {}, A.GuardPostsTab or {}, A.ZonesTab or {} }) do if t.marker then return true end end
+    return false
+end
+
 return Puente

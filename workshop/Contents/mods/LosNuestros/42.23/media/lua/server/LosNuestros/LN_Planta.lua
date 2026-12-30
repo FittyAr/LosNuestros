@@ -9,6 +9,7 @@ local Planta = {}
 LN.Planta = Planta
 
 local MARGEN, LADO = 4, 120 -- Casillas alrededor de la base y lo más que se lee del escenario de lado a lado.
+local VISTA, LEJOS = 12, 25 -- Casillas de más que enseña la vista libre y a cuántas de ellas se puede usar.
 local TIPOS = { "guardia", "aparcar", "servir", "quema", "refugio" }
 
 local function abarcar(c, x1, y1, x2, y2)
@@ -53,6 +54,19 @@ function Planta.ver(jugador)
     t.tu = { x = jugador:getX(), y = jugador:getY(), z = math.floor(jugador:getZ()) }
     t.caja = caja
     return t
+end
+
+--- Hasta dónde llega la vista libre: la base entera, el muro y los sitios de alrededor. lejos: el jugador no está allí.
+function Planta.limites(jugador)
+    local c = {}
+    local function suma(z, m) abarcar(c, z.x1 - m, z.y1 - m, z.x2 + m, z.y2 + m) end
+    for _, z in ipairs(LN.Puente.zonasBase() or {}) do suma(z, VISTA) end
+    if not c.x1 then return nil end
+    local x, y = jugador:getX(), jugador:getY()
+    c.lejos = x < c.x1 - LEJOS or x > c.x2 + LEJOS or y < c.y1 - LEJOS or y > c.y2 + LEJOS
+    for _, z in ipairs(LN.Puente.trazoMuro().zonas) do suma(z, MARGEN) end
+    for _, cual in ipairs(TIPOS) do for _, p in ipairs(LN.Lugares.sitios(cual)) do suma({ x1 = p.x, y1 = p.y, x2 = p.x, y2 = p.y }, MARGEN) end end
+    return c
 end
 
 --- Una planta leída del escenario, o nil mientras no esté entera. Ver Puente.planta.

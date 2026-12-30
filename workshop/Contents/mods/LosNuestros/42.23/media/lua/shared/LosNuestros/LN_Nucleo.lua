@@ -4,7 +4,7 @@
 
 LN = LN or {}
 LN.ID = "LosNuestros"
-LN.VERSION = "1.32.0"
+LN.VERSION = "1.33.0"
 
 local ARCHIVO = "LosNuestros.log"
 -- El almacén pertenece al mod que lo pide: hay que pedirlo al cargar este archivo.

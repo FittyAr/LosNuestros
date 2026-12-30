@@ -49,7 +49,7 @@ function Fantasmas.piezas(que, lado)
     return t
 end
 
-local function en3D()
+function Fantasmas.en3D()
     return Viewpoint ~= nil and Viewpoint.Loot ~= nil and type(Viewpoint.Loot.viewOn) == "function" and Viewpoint.Loot.viewOn() == true
 end
 
@@ -137,7 +137,7 @@ local function icono(ui, s, lado, ancho, alto)
 end
 
 function Fantasmas.dibujar()
-    if not Fantasmas.activos or en3D() then return end
+    if not Fantasmas.activos or Fantasmas.en3D() then return end
     local ahora = getTimestampMs()
     if ahora >= proxima then
         proxima, revisar = ahora + REFRESCO_MS, 0

@@ -1880,5 +1880,15 @@
     "IGUI_LosNuestros_Fantasma_fallo": "%1: parada, algo estorba",
     "IGUI_LosNuestros_Grupo_Escenario": "Sobre el escenario",
     "IGUI_LosNuestros_Sub_ajustes_escenario": "Escenario",
-    "IGUI_LosNuestros_Guia_base_9": "La silueta de una obra se ve en su sitio hasta que esté hecha: azul espera, verde en marcha, roja si algo estorba."
+    "IGUI_LosNuestros_Guia_base_9": "La silueta de una obra se ve en su sitio hasta que esté hecha: azul espera, verde en marcha, roja si algo estorba.",
+    "IGUI_LosNuestros_Camara_Como": "Vista libre: %1 %2 %3 %4, flechas o botón central",
+    "IGUI_LosNuestros_Camara_salir": "Volver a tu personaje (Esc)",
+    "IGUI_LosNuestros_Camara_centrar": "Mirar a tu personaje",
+    "IGUI_LosNuestros_Camara_Peligro": "¡Cuidado! Vuelves a tu personaje",
+    "IGUI_LosNuestros_Camara_Vehiculo": "Baja del vehículo para usar la vista libre",
+    "IGUI_LosNuestros_Camara_3D": "La vista libre no funciona con Viewpoint en 3D",
+    "IGUI_LosNuestros_Plano_camara": "Ver esto en el escenario",
+    "IGUI_LosNuestros_Tecla_Vista": "Vista libre de la base",
+    "IGUI_LosNuestros_Tecla_Vista_ayuda": "Separa la vista de tu personaje para recorrer y gestionar la base. Otra vez, o Esc, vuelve.",
+    "IGUI_LosNuestros_Guia_base_10": "Con %1 la vista se separa de tu personaje para recorrer la base entera. También se abre sola al poner algo en el escenario."
 }

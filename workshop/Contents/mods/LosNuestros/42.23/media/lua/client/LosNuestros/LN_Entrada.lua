@@ -12,6 +12,7 @@ require "LosNuestros/LN_Marcas"
 require "LosNuestros/LN_Fantasmas"
 require "LosNuestros/LN_Aviso"
 require "LosNuestros/LN_Marcador"
+require "LosNuestros/LN_Camara"
 require "LosNuestros/LN_MenuSuelo"
 require "LosNuestros/LN_MenuCoche"
 
@@ -24,6 +25,8 @@ local teclaTrato = opciones:addKeyBind("encuentro", LN.T("Tecla_Encuentro"), Key
 
 local teclaConducta = opciones:addKeyBind("conducta", LN.T("Tecla_Conducta"), Keyboard.KEY_F9, LN.T("Tecla_Conducta_ayuda"))
 
+local teclaVista = opciones:addKeyBind("vista", LN.T("Tecla_Vista"), Keyboard.KEY_HOME, LN.T("Tecla_Vista_ayuda"))
+
 -- Para que la guía nombre las teclas que de verdad están puestas.
 local BLOQ_MAYUS = 58 -- El juego la llama CAPITAL.
 local function nombreDe(t)
@@ -32,7 +35,7 @@ local function nombreDe(t)
         return k == BLOQ_MAYUS and LN.T("Tecla_BloqMayus") or getKeyName(k)
     end
 end
-LN.UI.teclas = { panel = nombreDe(tecla), encuentro = nombreDe(teclaTrato), conducta = nombreDe(teclaConducta) }
+LN.UI.teclas = { panel = nombreDe(tecla), encuentro = nombreDe(teclaTrato), conducta = nombreDe(teclaConducta), vista = nombreDe(teclaVista) }
 
 local function alPulsarTecla(k)
     if k == 0 then return end
@@ -40,7 +43,8 @@ local function alPulsarTecla(k)
     if not j or j:isDead() then return end
     if k == tecla:getValue() then LN.intentar("Abrir el panel", LN.Panel.alternar)
     elseif k == teclaTrato:getValue() then LN.intentar("Abrir encuentros", LN.VentanaTrato.alternar)
-    elseif k == teclaConducta:getValue() then LN.intentar("Cambiar conducta", LN.Pestana.rotarConducta) end
+    elseif k == teclaConducta:getValue() then LN.intentar("Cambiar conducta", LN.Pestana.rotarConducta)
+    elseif k == teclaVista:getValue() then LN.intentar("Vista libre", LN.Camara.alternar) end
 end
 
 -- Botón de NeatUI que se puede arrastrar.
@@ -115,6 +119,7 @@ local function vigilar()
     LN.cada("Ventana de avisos", LN.VentanaAvisos.vigilar, ajustes)
     LN.Marcas.vigilar(ajustes)
     LN.Fantasmas.vigilar(ajustes)
+    LN.Camara.vigilar(ajustes)
     local v = LN.VentanaTrato.instancia
     if v and ajustes then v.opacidad = ajustes.OpacidadRapidas / 100 end
 end
@@ -130,6 +135,8 @@ Events.OnGameStart.Add(function()
         if not vigilando and LN.Canal.pedir("listo") == true then
             vigilando = true
             Events.OnTick.Add(function() LN.cada("Interfaz en pantalla", vigilar) end)
+            Events.OnTick.Add(LN.Camara.enMarcha)
+            Events.OnTickEvenPaused.Add(LN.Camara.siempre)
             -- Antes que las ventanas: los iconos quedan sobre el mundo y debajo de ellas.
             Events.OnPreUIDraw.Add(function() LN.cada("Obras y sitios en el escenario", LN.Fantasmas.dibujar) end)
             Events.OnPreUIDraw.Add(function() LN.cada("Iconos de estado", LN.Marcas.dibujar) end)

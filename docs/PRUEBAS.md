@@ -207,3 +207,13 @@ Solo en una partida creada con su comienzo.
 4. Pon un puesto de guardia, un aparcamiento y un punto de quema: cada uno lleva su icono, y el nombre sale con el ratón encima.
 5. Aleja y acerca la vista: siluetas e iconos no se mueven de su casilla.
 6. En «Ajustes», «Escenario», prueba «Solo al gestionar la base» y apaga las siluetas.
+
+## Vista libre (1.33.0)
+
+1. En la base pulsa Inicio: sale una barra arriba y WASD mueve la vista, no al personaje. Con la tecla de correr va más deprisa.
+2. Repite con el juego en pausa: debe moverse igual, sin parpadeos ni volver al personaje.
+3. Lleva la vista al otro lado de la base y pon un puesto, una obra y un aparcamiento: deben quedar en la casilla señalada.
+4. Con «Añadir otra zona» de Last Ones Standing, la vista libre se abre sola y se cierra al terminar.
+5. Esc vuelve al personaje sin abrir el menú. Con algo en la mano, el primer Esc lo suelta.
+6. Con la vista lejos, deja que se acerque un zombi: debe volver sola y dejarte mover al momento.
+7. En «Plano», el botón de la cámara lleva la vista a lo elegido.

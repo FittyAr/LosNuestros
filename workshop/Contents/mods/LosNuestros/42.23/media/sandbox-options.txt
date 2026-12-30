@@ -745,3 +745,27 @@ option LosNuestros.SitiosEscenario
     type = enum, numValues = 3, default = 1,
     page = LosNuestros, translation = LosNuestros_SitiosEscenario,
 }
+
+option LosNuestros.CamaraAlMarcar
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_CamaraAlMarcar,
+}
+
+option LosNuestros.CamaraPeligro
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_CamaraPeligro,
+}
+
+option LosNuestros.CamaraVelocidad
+{
+    type = integer, min = 40, max = 300, default = 100,
+    page = LosNuestros, translation = LosNuestros_CamaraVelocidad,
+}
+
+option LosNuestros.CamaraBordes
+{
+    type = boolean, default = false,
+    page = LosNuestros, translation = LosNuestros_CamaraBordes,
+}

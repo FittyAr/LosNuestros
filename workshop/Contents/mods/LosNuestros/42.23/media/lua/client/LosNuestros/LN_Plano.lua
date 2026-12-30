@@ -4,6 +4,7 @@
 require "ISUI/ISUIElement"
 require "LosNuestros/LN_Filas"
 require "LosNuestros/LN_Marcador"
+require "LosNuestros/LN_Camara"
 
 local Tema, Comun = LN.Tema, LN.UI.Filas
 local C = Tema.COLOR
@@ -188,6 +189,14 @@ local ACCION = {
     bajar = function(self) self:irPlanta(self.z - 1) end,
     subir = function(self) self:irPlanta(self.z + 1) end,
     ajustar = function(self) self:ajustar() end,
+    -- Lo elegido o, si no hay nada, el centro de lo que enseña el plano.
+    camara = function(self, s)
+        local x, y = self:casilla(self.width / 2, (self:arriba() + self:abajo()) / 2)
+        local ok, texto = LN.Camara.abrir({ x = s and s.x or x, y = s and s.y or y })
+        if not ok then return self:decir(false, texto) end
+        self.panel:soltarTeclado()
+        self.panel:setVisible(false)
+    end,
 }
 
 -- Ratón ---------------------------------------------------------------------------------------------------------------
@@ -377,7 +386,7 @@ function Plano:dibujar()
     end
     local x = self:barra(self:abajo(), lista)
     Tema.texto(self, texto, m, self:abajo() + (altoBarra() - Tema.FH) / 2, x - m * 2, color)
-    x = self:barra(0, { { "ajustar", "despejar" }, { "subir", "mas" }, { "bajar", "menos" } })
+    x = self:barra(0, { { "ajustar", "despejar" }, { "subir", "mas" }, { "bajar", "menos" }, { "camara", "camara" } })
     Tema.textoDerecha(self, LN.T("Plano_Planta", tostring(self.z)), x - m, (altoBarra() - Tema.FH) / 2, x - m * 2, C.texto)
 end
 

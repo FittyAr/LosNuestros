@@ -71,5 +71,7 @@
 
     "puerta": "gate",
 
-    "plano": "floor_plan"
+    "plano": "floor_plan",
+
+    "camara": "camera_control", "centrar": "crosshairs_gps"
 }

@@ -2,6 +2,21 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.33.0 (2026-12-30)
+
+### Añadido
+- Vista libre: la tecla Inicio separa la vista de tu personaje para recorrer y gestionar toda la base, en marcha o en pausa. Se mueve con
+  las teclas de andar, las flechas o arrastrando con el botón central. La rueda sigue acercando y alejando.
+- Se abre sola al poner un puesto, una obra, el muro o una zona, también con las herramientas de Last Ones Standing y Enhanced: ya no
+  hace falta llevar al personaje hasta donde se vea el sitio.
+- Vuelve al personaje con Esc, con su botón o sola si te persiguen o te hieren.
+- En «Plano», un botón lleva la vista al sitio elegido.
+- Ajustes en «Escenario»: abrirla al marcar, volver si hay peligro, velocidad y mover con los bordes de la pantalla (apagado).
+
+### Límites
+- Se ve la planta en la que está tu personaje y lo que el juego tiene cargado a su alrededor. Desde fuera de una casa se ve su tejado.
+- No funciona con Viewpoint en 3D.
+
 ## 1.32.0 (2026-12-30)
 
 ### Añadido

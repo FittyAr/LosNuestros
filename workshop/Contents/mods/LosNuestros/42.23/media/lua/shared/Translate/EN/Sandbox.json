@@ -283,5 +283,13 @@
     "Sandbox_LosNuestros_SitiosEscenario_tooltip": "Un icono sobre cada puesto de guardia, aparcamiento, mesa, punto de quema y refugio. Con el ratón encima se lee cuál es.",
     "Sandbox_LosNuestros_SitiosEscenario_option1": "Siempre",
     "Sandbox_LosNuestros_SitiosEscenario_option2": "Solo al gestionar la base",
-    "Sandbox_LosNuestros_SitiosEscenario_option3": "Nunca"
+    "Sandbox_LosNuestros_SitiosEscenario_option3": "Nunca",
+    "Sandbox_LosNuestros_CamaraAlMarcar": "Vista libre al marcar",
+    "Sandbox_LosNuestros_CamaraAlMarcar_tooltip": "Al poner un puesto, una obra o una zona, la vista se separa del personaje. Vale también para las herramientas de Last Ones Standing y Enhanced.",
+    "Sandbox_LosNuestros_CamaraPeligro": "Volver si hay peligro",
+    "Sandbox_LosNuestros_CamaraPeligro_tooltip": "La vista libre se cierra si te persiguen o te hieren.",
+    "Sandbox_LosNuestros_CamaraVelocidad": "Velocidad de la vista",
+    "Sandbox_LosNuestros_CamaraVelocidad_tooltip": "Lo rápido que se mueve la vista libre. Con la tecla de correr va más deprisa.",
+    "Sandbox_LosNuestros_CamaraBordes": "Mover con los bordes",
+    "Sandbox_LosNuestros_CamaraBordes_tooltip": "Llevar el ratón al borde de la pantalla mueve la vista libre. Con más de un monitor puede moverse sola."
 }

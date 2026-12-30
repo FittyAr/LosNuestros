@@ -203,7 +203,8 @@ J.jugador = {
     getStats = function() return { getNumChasingZombies = function() return J.persiguen or 0 end, getNumVeryCloseZombies = function() return J.encima or 0 end } end,
     getPrimaryHandItem = function() return J.arma end, Say = function(_, s) J.llamadas[#J.llamadas + 1] = { "digo", s } end,
     playEmote = function(_, g) J.llamadas[#J.llamadas + 1] = { "gesto", g } end,
-    getX = function() return 0 end, getY = function() return 0 end, isDead = function() return J.muerto == true end, isAsleep = function() return false end }
+    getX = function() return 0 end, getY = function() return 0 end, isDead = function() return J.muerto == true end, isAsleep = function() return false end,
+    getBodyDamage = function() return { getOverallBodyHealth = function() return J.vida or 100 end } end }
 function getSpecificPlayer() return J.jugador end
 
 -- LOS y Enhanced -----------------------------------------------------------------
@@ -565,6 +566,7 @@ function J.mods()
     J.marcador.mods(L)
     J.asistente.mods(L)
     J.fantasma.mods(L)
+    J.vista.mods(L)
     J.llamadas = {}
     return L
 end
