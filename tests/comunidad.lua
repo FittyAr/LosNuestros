@@ -49,6 +49,20 @@ function M.mods(L)
         bump = function(r, n, que) J.llamadas[#J.llamadas + 1] = { "anima", r.id, n, que } r.morale = (r.morale or 65) + n end,
     }
     L.Bonds = { closest = function(r) return r.mejor end, kindOf = function() return "close" end, add = function(r, otro, n) J.llamadas[#J.llamadas + 1] = { "vinculo", r.id, otro, n } end }
+    -- Grupos vecinos: L.grupos = { [clave] = dueño }, L.oye: si llega la radio.
+    L.grupos, L.asuntos, L.tablon, L.oye = {}, {}, {}, true
+    local function apunta(...) J.llamadas[#J.llamadas + 1] = { ... } return true end
+    L.Standing.byKey, L.Standing.homeOf = function(k) return L.grupos[k] end, function(o) return o.casa end
+    L.Yours.open, L.Yours.canDemand = function() return L.asuntos end, function(o) return o.pagara == true end
+    L.Board = { taken = function() return L.tablon end }
+    L.RadioDesk = {
+        groups = function()
+            local t = { { special = "call", key = "c1" } }
+            for k, o in pairs(L.grupos) do t[#t + 1] = { key = k, owner = o, name = o.id, level = o.nivel, standing = o.valor or 0, channel = o.canal, reach = L.oye, request = o.pide, people = 4 } end
+            return t
+        end,
+        send = function(_, k, que) return apunta("dice", k, que) end, answer = function(_, k, id, r, frase) return apunta("contesta", k, id, r, frase) end,
+    }
     -- Obras: J.obras apunta lo que se levanta; L.falloObra, que no se pudo. L.niveles: lo que pide cada una.
     ZombRandFloat = function(a) return a end
     ItemTag.HAMMER, J.obras, L.niveles = "martillo", {}, {}
@@ -146,6 +160,22 @@ function M.pruebas(P)
         igual(LN.Canal.pedir("animar", { id = 3, accion = "libre" }), false, "lejos") igual(LN.Canal.pedir("animar", { id = 99, accion = "hablar" }), false) P.fueraBase()
     end)
 
+    prueba("diplomacia: vecinos, asuntos, encargos y avisos", function()
+        P.base() local l = L() local radio = l.Radio.playerRadio J.hora = 500 l.Records.data().yours = { matters = { { id = 7, other = "fCuervos", answerBy = 520.5 } } } LN.Estado.datos().diplomacia = { niveles = {}, asuntos = {} }
+        igual(#LN.Canal.pedir("vecinos"), 0)
+        l.grupos = { fHalcones = { id = "Halcones", nivel = "friendly", valor = 30, canal = 95000, homeKnown = true, casa = { x = 0, y = -300 }, pide = { kind = "medical", need = 4, got = 1 } }, fCuervos = { id = "Cuervos", nivel = "hostile", valor = -60, canal = 91000, pagara = true } }
+        l.asuntos = { { id = 7, key = "fHalcones", kind = "side", answers = { { key = "with", label = "x" }, { key = "out", label = "x" } } } } l.tablon = { { id = "j1", key = "fHalcones", kind = "clear", state = "taken", bx = 50, by = 60 }, { id = "j2", key = "fHalcones", kind = "letter", state = "done", to = "fCuervos" } }
+        local function ver(k) local d = LN.Canal.pedir("vecinos") assert(LN.Canal.esSimple(d)) for _, g in ipairs(d) do if g.clave == k then return g end end end
+        local h, c = ver("fHalcones"), ver("fCuervos") igual(h.rumbo, "n") igual(h.faltan, 3) igual(h.asuntos[1].otro, "Cuervos") igual(h.asuntos[1].horas, 20) igual(#h.encargos, 1) igual(h.encargos[1].x, 50) igual(c.x, nil) igual(h.sinVoz, "miRadio")
+        igual(#c.decir, 1, "en guerra solo cabe la tregua") igual(c.decir[1].id, "truce") igual(LN.Canal.pedir("decirles", { clave = "fCuervos", que = "truce" }).motivo, "miRadio") igual(LN.Canal.pedir("contestar", { clave = "fHalcones", id = 7, respuesta = "with", frase = "si" }).motivo, "miRadio")
+        l.Radio.playerRadio = function() return {} end l.oye = false igual(ver("fCuervos").sinVoz, "fueraAlcance") l.oye = true local d = {} for _, x in ipairs(ver("fHalcones").decir) do d[x.id] = x.motivo or "si" end igual(d.need, "si") igual(d.trade, "si") igual(d.help, "soloAliados") igual(d.where, nil) igual(d.truce, nil)
+        J.llamadas = {} igual(LN.Canal.pedir("decirles", { clave = "fHalcones", que = "help" }).ok, false) igual(LN.Canal.pedir("decirles", { clave = "fHalcones", que = "need" }).ok, true) igual(LN.Canal.pedir("contestar", { clave = "fHalcones", id = 7, respuesta = "with", frase = "si" }).ok, true) igual(#llamadas("dice"), 1) igual(llamadas("contesta")[1][4], "with") igual(LN.Canal.pedir("contestar", { clave = "fHalcones", id = 8, respuesta = "with" }).motivo, "cambio")
+        LN.Busqueda.vaciar() igual(LN.Canal.pedir("buscarvecino", { clave = "fHalcones" }), true) igual(LN.Busqueda.lista()[1].clave, "c:medicina") igual(LN.Busqueda.lista()[1].cantidad, 3) LN.Canal.pedir("buscarvecino", { clave = "fHalcones" }) igual(#LN.Busqueda.lista(), 1) LN.Busqueda.vaciar()
+        -- Un aviso por asunto y otro si cambian de opinión.
+        J.llamadas = {} LN.Diplomacia.repasar(J.jugador) LN.Diplomacia.repasar(J.jugador) igual(#llamadas("halo"), 1) l.asuntos, l.grupos.fHalcones.nivel = {}, "allied" LN.Diplomacia.repasar(J.jugador) igual(#llamadas("halo"), 2)
+        LN.Config.fijar("AvisosDiplomacia", false) l.grupos.fHalcones.nivel = "wary" LN.Diplomacia.repasar(J.jugador) igual(#llamadas("halo"), 2) LN.Config.fijar("AvisosDiplomacia", true) l.Radio.playerRadio, l.grupos = radio, {} P.fueraBase()
+    end)
+
     prueba("obras: llevan los materiales y construyen", function()
         P.base() local l = L() l.Auto.isNearBase, J.hora, J.obras = function() return true end, 300, {}
         local caja = J.mueble("crate", 3, 0, 99) J.deposito(l, { caja }) l.Storage.mark(caja, 0, "tools", true) l.niveles, l.falloObra = { RainCollector_Tarp = 3 }, nil
@@ -209,6 +239,13 @@ function M.escena(p, vista, L, cerrar)
         } } end
         p.cerradas.formacion, p.abiertas.animo = vista == "comunidad", "a2" if vista == "formacion" then p.cerradas.animo = true end
         p:irA("comunidad")
+    elseif vista == "vecinos" then
+        LN.Diplomacia.ver = function() return {
+            { clave = "a", nombre = "Los Halcones", nivel = "friendly", relacion = 38, gente = 6, x = 1, y = 2, z = 0, distancia = 420, rumbo = "ne", pide = "medical", faltan = 3, sePuedeBuscar = true, encargos = { { tipo = "clear", x = 1, y = 1 }, { tipo = "bring", que = "food", van = 2, n = 5, hecho = true } },
+                asuntos = { { id = 1, tipo = "side", otro = "Los Cuervos", horas = 20, respuestas = { { id = "with" }, { id = "out" } } } }, decir = { { id = "need" }, { id = "trade" }, { id = "help", motivo = "soloAliados" }, { id = "tribute" } } },
+            { clave = "b", nombre = "Los Cuervos", nivel = "hostile", relacion = -60, gente = 9, encargos = {}, asuntos = {}, decir = {} }, { clave = "c", nombre = "Familia Ruiz", nivel = "neutral", relacion = 5, gente = 3, encargos = {}, asuntos = {}, decir = {} },
+        } end
+        p.cerradas.animo, p.cerradas.formacion, p.abiertas.vecinos = true, true, "a" p:irA("comunidad")
     elseif vista == "obras" then
         for tipo, nombre in pairs({ ["Base.Plank"] = "Tablón", ["Base.Tarp"] = "Lona", ["Base.Nails"] = "Clavos" }) do J.objetos[tipo] = { "tools", "Material", nombre } end
         LN.Obras.ver = function() return { muro = { activo = true, hecho = 12, total = 60, gente = 1 }, lista = {

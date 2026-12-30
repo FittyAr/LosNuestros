@@ -232,5 +232,7 @@
     "Sandbox_LosNuestros_Obras": "Trabajar en las obras pendientes",
     "Sandbox_LosNuestros_Obras_tooltip": "Quien trabaja en la base y sabe hacerlo lleva los materiales y construye lo que hayas pedido en la página Base.",
     "Sandbox_LosNuestros_BuscarMateriales": "Buscar los materiales que falten",
-    "Sandbox_LosNuestros_BuscarMateriales_tooltip": "Las salidas automáticas de la base traen lo que no haya en el almacén para las obras pedidas."
+    "Sandbox_LosNuestros_BuscarMateriales_tooltip": "Las salidas automáticas de la base traen lo que no haya en el almacén para las obras pedidas.",
+    "Sandbox_LosNuestros_AvisosDiplomacia": "Avisar de los grupos vecinos",
+    "Sandbox_LosNuestros_AvisosDiplomacia_tooltip": "Un aviso cuando un grupo espera tu respuesta o cambia de opinión sobre ti."
 }

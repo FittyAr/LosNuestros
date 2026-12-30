@@ -111,6 +111,7 @@ Config.LISTA = {
     { id = "DiasLibres", tipo = "boolean", defecto = true, icono = "relajarse", grupo = "Animo" },
     { id = "Obras", tipo = "boolean", defecto = true, icono = "obras", grupo = "Obras" },
     { id = "BuscarMateriales", tipo = "boolean", defecto = true, icono = "buscar", grupo = "Obras" },
+    { id = "AvisosDiplomacia", tipo = "boolean", defecto = true, icono = "vecinos", grupo = "Diplomacia" },
     { id = "Medidor", tipo = "boolean", defecto = false, icono = "velocidad", grupo = "Depuracion" },
     { id = "RegistroDetallado", tipo = "boolean", defecto = false, icono = "informe", grupo = "Depuracion" },
 }

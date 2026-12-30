@@ -2,6 +2,18 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.20.0 (2026-12-29)
+
+Los grupos que conoces, en un solo sitio, y lo que esperan de ti. Probado con simulaciones; falta comprobarlo dentro del juego.
+
+- **Grupos vecinos**, en la página Comunidad: relación, dónde viven, qué necesitan, qué encargos suyos aceptaste y si te pagan tributo.
+- **Contestar desde el panel**: tributos, peticiones de apoyo en una guerra y compensaciones por una muerte, con las horas que quedan y lo que
+  trae cada respuesta.
+- **Hablarles por radio**: pedir una tregua, preguntar qué necesitan o dónde viven, llamar a alguien para comerciar, pedir ayuda a los aliados o
+  exigir tributo. Si no se puede, dice por qué.
+- **«Buscar»** apunta lo que piden en tu lista de búsqueda.
+- **Avisos** cuando esperan respuesta o cambian de opinión sobre ti. Se desactivan en «Ajustes», «Diplomacia».
+
 ## 1.19.0 (2026-12-29)
 
 Pide qué construir en la base y lo levantan ellos. Probado con simulaciones; falta comprobarlo dentro del juego.

@@ -619,3 +619,9 @@ option LosNuestros.BuscarMateriales
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_BuscarMateriales,
 }
+
+option LosNuestros.AvisosDiplomacia
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AvisosDiplomacia,
+}

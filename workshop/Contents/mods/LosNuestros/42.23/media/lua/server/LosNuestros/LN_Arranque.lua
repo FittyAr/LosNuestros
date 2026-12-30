@@ -12,6 +12,7 @@ require "LosNuestros/LN_Carros"
 require "LosNuestros/LN_Almacen"
 require "LosNuestros/LN_PuenteInventario"
 require "LosNuestros/LN_Radio"
+require "LosNuestros/LN_Diplomacia"
 
 local revision = nil
 
@@ -201,6 +202,10 @@ C.atender("girarobra", function(d) return listaBase() and LN.Obras.girar(d.n) en
 C.atender("insistirobra", function(d) return listaBase() and LN.Obras.insistir(d.n) end)
 C.atender("obras", function() return listaBase() and LN.Obras.catalogo() or {} end, true)
 C.atender("muro", function(d) return listo() and LN.Puente.pararMuro(d.parar) end)
+C.atender("vecinos", function(_, jugador) return listo() and LN.Diplomacia.ver(jugador) or nil end, true)
+C.atender("decirles", function(d, jugador) return listo() and LN.Puente.tiene("diplomacia") and jugador and LN.Puente.decirles(jugador, d.clave, d.que) or nil end)
+C.atender("contestar", function(d, jugador) return listo() and LN.Puente.tiene("diplomacia") and jugador and LN.Puente.contestarles(jugador, d.clave, d.id, d.respuesta, d.frase) or nil end)
+C.atender("buscarvecino", function(d, jugador) return listo() and LN.Puente.tiene("diplomacia") and jugador and LN.Diplomacia.buscar(d.clave, jugador) end)
 local enMarcha = false
 local function ponerEnMarcha()
     LN.Puente.ruedas(function() return LN.Config.valor("OcultarRuedas") end)
@@ -263,6 +268,7 @@ local function ponerEnMarcha()
     if listaBase() then Events.EveryTenMinutes.Add(function() LN.cada("Existencias", LN.Existencias.repasar, getSpecificPlayer(0)) end) end
     if listaBase() then Events.EveryTenMinutes.Add(function() LN.cada("Clases", LN.Formacion.repasar, getSpecificPlayer(0)) end) end
     Events.EveryTenMinutes.Add(function() LN.cada("Animo", LN.Animo.repasar, getSpecificPlayer(0)) end)
+    Events.EveryTenMinutes.Add(function() LN.cada("Diplomacia", LN.Diplomacia.repasar, getSpecificPlayer(0)) end)
     Events.OnTick.Add(function() LN.cada("Senal", LN.Puente.vigilarSenal, getSpecificPlayer(0)) end)
     if LN.Puente.tiene("salidas") then Events.OnTick.Add(function() LN.cada("Salidas", LN.Salidas.paso, getTimestampMs()) end) end
 end

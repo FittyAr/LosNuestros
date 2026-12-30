@@ -135,6 +135,7 @@ LN.CONTRATO = {
     animo = { "Morale.of", "Morale.ask", "Morale.canPromise", "Morale.promise", "Morale.bump", "Bonds.closest", "Bonds.kindOf", "Bonds.add", "Leisure.giveBreak", "Leisure.endBreak", "Records.get" },
     obras = { "Camps.buildThing", "Craft.able", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Scavenge.weightRoom", "Storage.containers", "Orders.of", "Auto.isNearBase", "isNight" },
     muro = { "Walls.get", "Walls.report", "Walls.setPaused", "StoragePlan.open" },
+    diplomacia = { "RadioDesk.groups", "RadioDesk.send", "RadioDesk.answer", "Yours.open", "Yours.canDemand", "Board.taken", "Standing.byKey", "Standing.nameOf", "Standing.homeOf", "Radio.playerRadio", "Records.data" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 
