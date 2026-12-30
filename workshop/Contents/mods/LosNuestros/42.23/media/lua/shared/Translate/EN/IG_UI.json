@@ -1256,7 +1256,7 @@
     "IGUI_LosNuestros_Formacion_sinLibro": "falta el libro",
     "IGUI_LosNuestros_Formacion_sinLibro_ayuda": "Le sirve «%1»: lo traerán las salidas de la base, si están activadas, o puedes dejarlo tú en el almacén.",
     "IGUI_LosNuestros_Formacion_practica": "practica",
-    "IGUI_LosNuestros_Formacion_practica_ayuda": "No necesita libro para el nivel siguiente: ahora se aprende haciendo.",
+    "IGUI_LosNuestros_Formacion_practica_ayuda": "No necesita libro para el nivel siguiente: se aprende trabajando, en las clases y, con material de sobra en el almacén, ensayando en los ratos libres.",
     "IGUI_LosNuestros_Formacion_Practica": "Para que practique, dale «%1» en la página Equipo.",
     "IGUI_LosNuestros_Formacion_noLee": "no sabe leer",
     "IGUI_LosNuestros_Formacion_noLee_ayuda": "No puede estudiar con libros. Aprende practicando y en las clases.",
@@ -1617,7 +1617,7 @@
     "IGUI_LosNuestros_Diario_relevo": "%1 toma el relevo de %2",
     "IGUI_LosNuestros_Guia_comunidad": "La comunidad",
     "IGUI_LosNuestros_Guia_comunidad_1": "«Ánimo» dice por qué está mal cada uno y qué lo arregla. Quien llega al límite se marcha.",
-    "IGUI_LosNuestros_Guia_comunidad_2": "«Formación» muestra qué sabe hacer el grupo y quién aprende qué: libros y clases en la base.",
+    "IGUI_LosNuestros_Guia_comunidad_2": "«Formación» muestra qué sabe hacer el grupo y quién aprende qué: con libros, clases y ensayos en los ratos libres.",
     "IGUI_LosNuestros_Guia_comunidad_3": "«Equipo por ocasión» fija qué lleva cada uno para saquear, combatir o salir de noche. Se preparan solos antes de irse.",
     "IGUI_LosNuestros_Guia_comunidad_4": "«Grupos vecinos» reúne a los que conoces, cómo es la relación y lo que esperan de ti.",
     "IGUI_LosNuestros_Guia_comunidad_5": "En «Base», «Reservas» ya trae unos mínimos: salen a buscar lo que falta y fabrican lo que saben hacer. «Obras» construye lo que elijas.",
@@ -2002,5 +2002,7 @@
     "IGUI_LosNuestros_Obra_corralovejas": "Corral de ovejas",
     "IGUI_LosNuestros_Obra_corralvacas": "Corral de vacas",
     "IGUI_LosNuestros_Guia_base_12": "En «Añadir una obra» hay ambientes, casas y corrales enteros. Los levantan entre varias personas, por fases, y también valen sobre una terraza.",
-    "IGUI_LosNuestros_Plano_Tamano": "%1 × %2"
+    "IGUI_LosNuestros_Plano_Tamano": "%1 × %2",
+    "IGUI_LosNuestros_Meta_PorObra": "%1 va a aprender %2 hasta el nivel %3. Lo pide la obra: %4",
+    "IGUI_LosNuestros_Sub_ajustes_comunidad": "Comunidad"
 }

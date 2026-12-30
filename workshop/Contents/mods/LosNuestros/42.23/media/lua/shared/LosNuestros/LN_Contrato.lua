@@ -146,6 +146,7 @@ LN.CONTRATO = {
     autonomia = { "Water.isCleanSource", "Water.whyNotFillable", "Needs.foodProblem", "Needs.trivial", "Needs.vermin", "Needs.eatenBefore", "Needs.waterProblem", "Beds.isBed", "Beds.of", "Beds.sleepers", "Beds.isSickBed", "Storage.base", "Storage.containers", "Storage.coldPlaces", "Storage.placeFor", "Storage.typeOf", "Auto.isTrashItem", "Auto.hasBase", "Auto.isNearBase" },
     conservas = { "Needs.foodProblem", "Needs.trivial", "Needs.vermin", "Needs.allOn", "Needs.openerFor", "Needs.isHungry", "Needs.carries", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Auto.isNearBase" },
     lluvia = { "eachSquare", "Storage.base", "Storage.containers", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Scavenge.weightRoom", "Orders.of", "Auto.hasBase", "Auto.isNearBase", "isNight" },
+    practica = { "Skills.addXp", "Skills.level", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Storage.containers", "Orders.of", "Auto.isNearBase", "isNight" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 

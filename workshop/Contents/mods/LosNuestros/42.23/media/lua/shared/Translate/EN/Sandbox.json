@@ -225,7 +225,7 @@
     "Sandbox_LosNuestros_BuscarLibros_tooltip": "Las salidas automáticas de la base traen el libro que necesite quien está aprendiendo, si no lo hay en la base.",
     "Sandbox_LosNuestros_Clases": "Clases entre compañeros",
     "Sandbox_LosNuestros_Clases_tooltip": "Quien sabe más enseña una vez al día a quien quiere aprender, si los dos están en la base y en calma.",
-    "Sandbox_LosNuestros_ClasesAvance": "Lo que se avanza en cada clase",
+    "Sandbox_LosNuestros_ClasesAvance": "Avance por clase, %",
     "Sandbox_LosNuestros_ClasesAvance_tooltip": "Parte del nivel siguiente que se gana en una clase, en tanto por ciento.",
     "Sandbox_LosNuestros_DiasLibres": "Días libres para quien está mal",
     "Sandbox_LosNuestros_DiasLibres_tooltip": "A quien baja mucho de ánimo y trabaja en la base le dan solos un día libre, de uno en uno y como mucho cada tres días.",
@@ -334,5 +334,11 @@
     "Sandbox_LosNuestros_SacarRecipientes": "Sacan recipientes a la lluvia",
     "Sandbox_LosNuestros_SacarRecipientes_tooltip": "Con el agua cortada y sin recolectores, ponen fuera hasta seis recipientes vacíos del almacén.",
     "Sandbox_LosNuestros_PersonasPlano": "Personas por plano",
-    "Sandbox_LosNuestros_PersonasPlano_tooltip": "Cuántas personas pueden trabajar a la vez en el mismo plano. Las demás siguen con sus tareas."
+    "Sandbox_LosNuestros_PersonasPlano_tooltip": "Cuántas personas pueden trabajar a la vez en el mismo plano. Las demás siguen con sus tareas.",
+    "Sandbox_LosNuestros_Practica": "Practicar en los ratos libres",
+    "Sandbox_LosNuestros_Practica_tooltip": "Quien quiere aprender algo ensaya dos veces al día con material que sobre: tablas, trapos, chatarra o piezas de electrónica. Gasta una unidad y nunca lo que esperan las obras ni las últimas diez.",
+    "Sandbox_LosNuestros_PracticaAvance": "Avance por ensayo, %",
+    "Sandbox_LosNuestros_PracticaAvance_tooltip": "Parte del nivel siguiente que se gana en cada ensayo, en tanto por ciento. Un libro ya leído lo multiplica.",
+    "Sandbox_LosNuestros_MetasPorObras": "Aprender lo que pidan las obras",
+    "Sandbox_LosNuestros_MetasPorObras_tooltip": "Si nadie sabe hacer una obra encargada, la persona que más cerca está de saberlo se pone a aprenderlo."
 }

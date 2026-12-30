@@ -34,13 +34,13 @@ local function recetaDe(nombre)
     return recetas[nombre] or nil
 end
 
---- { habilidad, nivel } que pide el juego, o nil si no existe en esta versión.
+--- { habilidad, id, nivel } que pide el juego, o nil si no existe en esta versión.
 function Puente.requisito(nombre)
     local r = recetaDe(nombre)
     if not r then return nil end
     if r:getRequiredSkillCount() == 0 then return { nivel = 0 } end
     local q = r:getRequiredSkill(0)
-    return { habilidad = q:getPerk():getName(), nivel = q:getLevel() }
+    return { habilidad = q:getPerk():getName(), id = los().Skills.nameOf(q:getPerk()), nivel = q:getLevel() }
 end
 
 function Puente.sabeConstruir(id, nombre)

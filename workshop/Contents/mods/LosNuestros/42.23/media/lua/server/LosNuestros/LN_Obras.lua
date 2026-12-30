@@ -298,6 +298,23 @@ local function estadoDe(o, hay, que, piden)
     return falta and "sinMaterial" or "espera"
 end
 
+--- Lo que piden las obras encargadas y nadie sabe: { { id, habilidad, nivel } }.
+function Obras.sinSaber()
+    local t = {}
+    if not LN.Config.valor("Obras") or not LN.Puente.tiene("obras") then return t end
+    for _, o in ipairs(datos().lista) do
+        local q = requisito(por[o.id])
+        if q and q.id and not sabeAlguien(q.que or o.que) then t[#t + 1] = { id = o.id, habilidad = q.id, nivel = q.nivel } end
+    end
+    return t
+end
+
+--- Si las obras esperan ese material.
+function Obras.gastan(tipo)
+    for _, o in ipairs(datos().lista) do for _, m in ipairs(o.materiales) do if m[1] == tipo then return true end end end
+    return false
+end
+
 --- Lo pendiente, para la página de la base.
 function Obras.ver(jugador)
     if not LN.Puente.tiene("obras") then return nil end

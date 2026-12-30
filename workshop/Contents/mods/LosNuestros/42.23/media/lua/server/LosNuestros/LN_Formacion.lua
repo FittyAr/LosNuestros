@@ -1,10 +1,13 @@
 -- Formación: qué sabe la comunidad, qué le falta y quién aprende qué. La meta la guarda LOS; aquí se busca el libro que
--- falta, se reúne a maestro y alumno una vez al día y se explica en qué punto está cada uno.
---   datos = { clases = { ["id"] = hora de la última } }
+-- falta, se reúne a maestro y alumno una vez al día, se practica en los ratos libres y se explica en qué punto está cada
+-- uno. Si una obra pide algo que nadie sabe, alguien se pone a aprenderlo.
+--   datos = { clases = { ["id"] = hora de la última }, ensayos = igual }
 
 require "LosNuestros/LN_Estado"
 require "LosNuestros/LN_Salidas"
 require "LosNuestros/LN_PuenteFormacion"
+require "LosNuestros/LN_PuentePractica"
+require "LosNuestros/LN_Obras"
 
 local Formacion = {}
 LN.Formacion = Formacion
@@ -14,8 +17,19 @@ local VENTAJA = 2      -- Niveles que debe llevar quien enseña.
 local CADA = 24        -- Horas entre clases de un mismo alumno.
 local JUNTOS = 30      -- Casillas.
 local BUENO, FLOJO = 5, 3
+local ENSAYO, SOBRA = 12, 10 -- Horas entre ensayos de una persona y lo que tiene que quedar en el almacén.
+-- Con qué se ensaya. Lo que no está aquí se aprende trabajando.
+local GASTA = {
+    Woodwork = "Base.Plank", Tailoring = "Base.RippedSheets", Doctor = "Base.RippedSheets", Electricity = "Base.ElectronicsScrap",
+    MetalWelding = "Base.ScrapMetal", Mechanics = "Base.ScrapMetal",
+}
 
 local function clases() return LN.Estado.datos().formacion.clases end
+local function ensayos()
+    local d = LN.Estado.datos().formacion
+    d.ensayos = d.ensayos or {}
+    return d.ensayos
+end
 
 local function conocida(habilidad)
     for _, h in ipairs(LN.Puente.habilidades()) do if h.id == habilidad then return h end end
@@ -77,8 +91,53 @@ function Formacion.faltan()
     return t
 end
 
+--- Qué puede ensayar ahora esa persona: { habilidad, gasta } o nil. No toca lo que esperan las obras ni lo último que queda.
+function Formacion.practica(id)
+    if not LN.Config.valor("Practica") or getGameTime():getWorldAgeHours() - (ensayos()[tostring(id)] or -ENSAYO) < ENSAYO then return nil end
+    for _, h in ipairs(LN.Puente.habilidades()) do
+        local meta, tipo = LN.Puente.metasDe(id)[h.id], GASTA[h.id]
+        if meta and tipo and LN.Puente.nivelDe(id, h.id) < meta and not LN.Obras.gastan(tipo) then
+            local hay = enBase({ tipo }, getSpecificPlayer(0))["t:" .. tipo]
+            if hay and hay.n > SOBRA then return { habilidad = h.id, gasta = tipo } end
+        end
+    end
+    return nil
+end
+
+function Formacion.practicado(id, que)
+    ensayos()[tostring(id)] = getGameTime():getWorldAgeHours()
+    LN.Puente.ensayo(id, que.habilidad, LN.Config.valor("PracticaAvance") / 100)
+end
+
+-- Quien más sabe, si no es menor ni está aprendiendo ya otra cosa.
+local function aprendiz(habilidad)
+    local mejor, nivel = nil, -1
+    for _, id in ipairs(LN.Puente.miembros()) do
+        local ocupado = false
+        for otra, meta in pairs(LN.Puente.metasDe(id)) do ocupado = ocupado or otra ~= habilidad and LN.Puente.nivelDe(id, otra) < meta end
+        local n = LN.Puente.nivelDe(id, habilidad)
+        if not ocupado and n > nivel and not LN.Puente.esMenorPara(id, "chores") then mejor, nivel = id, n end
+    end
+    return mejor
+end
+
+-- Si una obra espera a que alguien aprenda y nadie lo intenta, se lo propone a sí misma la persona que más cerca está.
+local function porObras()
+    if not LN.Config.valor("MetasPorObras") then return end
+    for _, q in ipairs(LN.Obras.sinSaber()) do
+        local alguien = not conocida(q.habilidad)
+        for _, id in ipairs(LN.Puente.miembros()) do alguien = alguien or (LN.Puente.metasDe(id)[q.habilidad] or 0) >= q.nivel end
+        local id = not alguien and aprendiz(q.habilidad)
+        if id and Formacion.fijar(id, q.habilidad, q.nivel) then
+            LN.Puente.anunciar("gente", LN.T("Meta_PorObra", LN.Puente.nombre(id), conocida(q.habilidad).nombre, tostring(q.nivel), LN.T("Obra_" .. q.id)), nil, { va = "pagina", pagina = "comunidad/formacion" })
+            return
+        end
+    end
+end
+
 --- Cada diez minutos: como mucho una clase, entre dos que estén en la base y en calma.
 function Formacion.repasar(jugador)
+    if LN.Puente.tiene("formacion") then porObras() end
     if not LN.Config.valor("Clases") or not jugador or not LN.Puente.tiene("formacion") or not LN.Puente.enBase(jugador, JUNTOS * 2) then return end
     local ahora, dada = getGameTime():getWorldAgeHours(), false
     cadaMeta(function(id, habilidad)
@@ -110,6 +169,8 @@ local function punto(id, habilidad, nivel, jugador)
     if como == "encima" or enBase({ libro.tipo }, jugador)["t:" .. libro.tipo] then return "leera", libro.tipo end
     return buscandolo(libro.tipo) and "buscando" or "sinLibro", libro.tipo
 end
+
+function Formacion.empezar() LN.Puente.vigilarPractica(Formacion.practica, Formacion.practicado) end
 
 --- abierta: la única habilidad de la que se da el detalle por persona.
 function Formacion.ver(abierta, jugador)

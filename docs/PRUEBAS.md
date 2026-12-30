@@ -270,3 +270,9 @@ Solo en una partida creada con su comienzo.
 5. Pon la torre (Carpintería 6). La escalera sube a la terraza y no queda suelo encima de los peldaños.
 6. Pon un corral. Al terminar, la zona aparece en el menú de animales del juego.
 7. Deja un coche o un árbol en medio: el cartel dice que estorba.
+
+## Aprender practicando (1.40.0)
+
+1. En «Comunidad», «Formación», pon a alguien una meta de Carpintería. Deja más de diez tablas en el almacén y ninguna obra pendiente que las pida.
+2. En sus horas libres toma una tabla y ensaya un rato; la tabla se gasta y la habilidad sube un poco. No repite hasta doce horas después.
+3. Encarga un plano que nadie sepa hacer, como la torre: avisa de quién va a aprender Carpintería y hasta qué nivel.

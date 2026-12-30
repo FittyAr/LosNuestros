@@ -889,3 +889,21 @@ option LosNuestros.PersonasPlano
     type = integer, min = 1, max = 6, default = 3,
     page = LosNuestros, translation = LosNuestros_PersonasPlano,
 }
+
+option LosNuestros.Practica
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_Practica,
+}
+
+option LosNuestros.PracticaAvance
+{
+    type = integer, min = 1, max = 30, default = 4,
+    page = LosNuestros, translation = LosNuestros_PracticaAvance,
+}
+
+option LosNuestros.MetasPorObras
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_MetasPorObras,
+}

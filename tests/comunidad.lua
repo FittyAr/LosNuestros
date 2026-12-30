@@ -295,6 +295,7 @@ function M.pruebas(P)
         local original = LN.Puente.comensales LN.Puente.comensales = function() return { 1, 2 }, false end J.llamadas = {} LN.Animo.repasar(J.jugador) LN.Puente.comensales = original
         igual(#llamadas("anima"), 2) igual(#llamadas("vinculo"), 2) igual(LN.Puente.comensales(), nil) igual(LN.Canal.pedir("animo").cena, "hacePoco") LN.Puente.servidos = antes P.fueraBase()
     end)
+    J.aprender.pruebas(P)
 end
 
 --- Escenas para tools/captura.py. Devuelve si la vista era suya.

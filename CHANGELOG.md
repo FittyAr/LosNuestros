@@ -2,6 +2,16 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.40.0 (2026-12-30)
+
+### Añadido
+- **Practican.** Quien quiere aprender carpintería, costura, primeros auxilios, electricidad, metalurgia o mecánica ensaya en sus ratos libres, dos veces al día, con material que sobre. No toca lo que esperan las obras ni lo último que queda.
+- **Aprenden lo que hace falta.** Si nadie sabe hacer una obra encargada, la persona que más cerca está se pone la meta sola y se avisa.
+- Tres ajustes en «Formación»: practicar, cuánto se avanza y aprender lo que pidan las obras.
+
+### Cambiado
+- Los ajustes de formación, ánimo, diario y relevo pasan a la subpestaña «Comunidad».
+
 ## 1.39.0 (2026-12-30)
 
 ### Añadido

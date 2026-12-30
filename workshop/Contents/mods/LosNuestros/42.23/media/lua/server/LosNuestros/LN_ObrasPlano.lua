@@ -31,7 +31,7 @@ function Plano.requisito(id)
     for _, que in ipairs(Planos.tipos(id)) do
         local q = LN.Puente.requisito(que)
         if not q then return nil end
-        if not r or q.nivel > r.nivel then r = { que = que, habilidad = q.habilidad, nivel = q.nivel } end
+        if not r or q.nivel > r.nivel then r = { que = que, habilidad = q.habilidad, id = q.id, nivel = q.nivel } end
     end
     return r
 end
