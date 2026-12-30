@@ -5,8 +5,11 @@ require "TimedActions/ISBaseTimedAction"
 require "LosNuestros/LN_PuenteFabricar"
 require "LosNuestros/LN_PuenteDespensa"
 require "LosNuestros/LN_PuentePedidos"
+require "LosNuestros/LN_PuenteTareas"
 
 local Puente = LN.Puente
+local Tareas = Puente.Tareas
+local hacia, buscar, tomar = Tareas.hacia, Tareas.buscar, Tareas.tomar
 local function los() return LastOnesStanding end
 
 local PESO = 0.53                          -- Como las tareas de la base.
@@ -131,21 +134,6 @@ function Puente.obraDe(id)
     return br and br.lnObra and br.lnObra.obra.n or nil
 end
 
-local function hacia(npc, job, fase, sq, alLado)
-    local de = los().Scavenge.standingSquare(npc, sq, alLado)
-    if not de then return false end
-    job.fase, job.sq, job.stand, job.at, job.tries, job.camino = fase, sq, de, getTimestampMs(), 0, nil
-    return true
-end
-
-local function buscar(npc, fn)
-    for _, e in ipairs(los().Storage.containers()) do
-        local it = e.c:getFirstEvalRecurse(fn)
-        if it and los().Scavenge.standingSquare(npc, e.sq) then return { it = it, c = it:getContainer() or e.c, sq = e.sq } end
-    end
-    return nil
-end
-
 local function llevados(job, tipo)
     local n = 0
     for _, it in ipairs(job.items) do if it:getFullType() == tipo then n = n + 1 end end
@@ -210,14 +198,6 @@ local function acabar(c, espera)
     return false
 end
 
-local function tomar(npc, c, it)
-    local inv = npc:getInventory()
-    if not c:contains(it) or not inv:hasRoomFor(npc, it) then return false end
-    c:Remove(it)
-    inv:AddItem(it)
-    return true
-end
-
 local LLEGA = {}
 
 function LLEGA.traer(c, job)
@@ -270,10 +250,10 @@ function LLEGA.construir(c, job)
 end
 
 local function trabajar(c)
-    local job, L = c.br.lnObra, los()
+    local job = c.br.lnObra
     if c.cur then return c.cur.tag == "lnObra" end
     if not job then return false end
-    local r = L.Objectives.walkTo(c.npc, c.br, c.role, c.now, L.Brain.ctx, job, "lnObra", "to build")
+    local r = Tareas.andar(c, job, "lnObra", "to build")
     if r == "busy" then return true end
     if r == "failed" then return acabar(c, ESPERA_FALLO) end
     return LLEGA[job.fase](c, job)
@@ -282,21 +262,8 @@ end
 --- cual(id) da la obra en la que puede trabajar alguien; fin(obra, id, hecha, fallo) la cierra.
 function Puente.vigilarObras(cual, fin)
     siguiente, alAcabar = cual, fin
-    local L = los()
-    if not Puente.tiene("obras") or L.Behaviours.lnObra then return end
-    L.Behaviours.lnObra = true
-    L.Behaviours.add({
-        name = "lnObra", layer = "life",
-        wants = function(c)
-            local ok, n = LN.cada("Obras pendientes", quiere, c)
-            return ok and n or nil
-        end,
-        run = function(c)
-            local ok, si = LN.cada("Trabajar en una obra", trabajar, c)
-            return ok and si == true
-        end,
-        unstick = function(c) if c.br.lnObra then acabar(c, ESPERA_FALLO) end end,
-    })
+    if not Puente.tiene("obras") then return end
+    Tareas.registrar({ nombre = "lnObra", quiere = quiere, trabajar = trabajar, soltar = function(c) acabar(c, ESPERA_FALLO) end })
 end
 
 -- El muro de LOS ---------------------------------------------------------------------------------------------------

@@ -72,6 +72,15 @@ local PAGINAS = {
     { id = "comunidad", icono = "comunidad", sola = true, filas = function(p)
         return UI.PaginaComunidad.crear({
             cerradas = p.cerradas, abiertas = p.abiertas, actualizar = function() p:actualizar() end, decir = function(texto, color) p:decir(texto, color) end,
+            elegirObjeto = function(ocasion)
+                p.ocasion = ocasion
+                p:irA("llevar")
+            end,
+        })
+    end },
+    { id = "llevar", icono = "comunidad", de = "comunidad", sola = true, buscador = true, filas = function(p)
+        return UI.FilasConjuntos.elegir(p:textoBuscado(), {
+            ocasion = p.ocasion, volver = function() p:irA("comunidad") end, actualizar = function() p:actualizar() end, decir = function(texto, color) p:decir(texto, color) end,
         })
     end },
     { id = "misiones", icono = "mision", filas = function(p, r)

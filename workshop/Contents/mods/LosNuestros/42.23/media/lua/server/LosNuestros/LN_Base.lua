@@ -11,6 +11,7 @@ require "LosNuestros/LN_Luz"
 require "LosNuestros/LN_Existencias"
 require "LosNuestros/LN_Formacion"
 require "LosNuestros/LN_Obras"
+require "LosNuestros/LN_Equipo"
 
 local Base = {}
 LN.Base = Base
@@ -112,6 +113,7 @@ function Base.elegir(jugador)
         if s.origen == "reserva" then for _ in pairs(s.gente) do fuera = fuera + 1 end end
     end
     if fuera >= C("SalidasMaximo") then return nil, "fuera" end
+    if LN.Equipo.preparando() then return nil, "preparando" end
     local enBase, mejor, nota, asignados = 0, nil, nil, 0
     for _, id in ipairs(LN.Puente.miembros()) do
         if Base.asignada(id) then
@@ -142,13 +144,7 @@ local function avisarCaducidad(jugador)
     LN.Puente.anunciar(LN.T("Caduca_Aviso", tostring(c.pronto.total), c.pronto.lugar.nombre))
 end
 
---- Cada diez minutos del juego.
-function Base.repasar(jugador)
-    limpiar()
-    contar(jugador)
-    LN.cada("Caducidad", avisarCaducidad, jugador)
-    local id = Base.elegir(jugador)
-    if not id then return end
+local function sale(id)
     local lista, claves = Base.faltas(), {}
     for _, p in ipairs(lista) do claves[#claves + 1] = p.clave end
     LN.Puente.reabrirLugares(claves)
@@ -162,6 +158,15 @@ function Base.repasar(jugador)
         local c = LN.Categorias.de(claves[1])
         LN.Puente.anunciar(LN.T("Reserva_Sale", LN.Puente.nombre(id), c and LN.T("Categoria_" .. c.id) or LN.Puente.nombreObjeto(LN.Categorias.objetoDe(claves[1]))))
     end
+end
+
+--- Cada diez minutos del juego.
+function Base.repasar(jugador)
+    limpiar()
+    contar(jugador)
+    LN.cada("Caducidad", avisarCaducidad, jugador)
+    local id = Base.elegir(jugador)
+    if id then LN.Equipo.preparar({ id }, LN.Equipo.deSalida(), function(ids) if ids[1] then sale(ids[1]) end end) end
 end
 
 --- Al terminar cualquier salida: descanso para quien vuelve y lo traído se suma a la cuenta.

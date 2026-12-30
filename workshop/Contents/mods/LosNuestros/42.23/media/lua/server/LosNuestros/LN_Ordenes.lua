@@ -13,6 +13,7 @@ require "LosNuestros/LN_PuenteKnox"
 require "LosNuestros/LN_Refugio"
 require "LosNuestros/LN_Carros"
 require "LosNuestros/LN_Animo"
+require "LosNuestros/LN_Equipo"
 
 local Ordenes = {}
 LN.Ordenes = Ordenes
@@ -83,6 +84,7 @@ local function soltar(id)
     LN.Guardia.dejar(id)
     LN.Regresos.dejar(id)
     LN.Animo.soltar(id)
+    LN.Equipo.soltar(id)
 end
 
 -- Se marca la zona y, al confirmar, sale quien aún pueda recibir la orden.
@@ -94,7 +96,11 @@ function VIAS.mapa(o, ids, jugador)
         for _, id in ipairs(ids) do if sigue[id] then personas[#personas + 1] = LN.Puente.integrante(id, jugador) end end
         local e = Ordenes.evaluar(o, personas, #personas, exigir)
         for _, id in ipairs(e.pueden) do soltar(id) end
-        relevando(personas, function() return LN.Misiones.salir(e.pueden, zona, hora) end)
+        -- Quien esté en la base se equipa antes; mientras tanto puede recibir otra orden y quedarse.
+        local n = LN.Equipo.preparar(e.pueden, LN.Equipo.deMision(), function(listos)
+            relevando(personas, function() return LN.Misiones.salir(listos, zona, hora) end)
+        end)
+        if n > 0 then LN.Puente.anunciar(LN.T("Equipo_Preparan", tostring(n))) end
     end)
     return abierto and #ids or 0
 end

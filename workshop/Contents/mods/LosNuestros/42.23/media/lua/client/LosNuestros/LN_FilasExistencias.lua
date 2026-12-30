@@ -42,23 +42,23 @@ function Filas.seccion(t, lista, h)
     }
 end
 
---- Página para elegir. h: { volver, actualizar, decir }.
+--- Página para elegir. h: { volver, actualizar, decir } y, para otra lista, { poner(tipo, n), sugerencias, deEntrada, icono, vuelta }.
 function Filas.elegir(lista, texto, h)
     local t, en = {}, {}
     for _, p in ipairs(lista or {}) do en[p.tipo] = true end
-    t[1] = { dibujar = Comun.accion, icono = "base", nombre = LN.T("Existencia_Volver"), ayuda = LN.T("Existencia_Volver_ayuda"), pulsar = h.volver }
+    t[1] = { dibujar = Comun.accion, icono = h.icono or "base", nombre = h.vuelta or LN.T("Existencia_Volver"), ayuda = LN.T("Existencia_Volver_ayuda"), pulsar = h.volver }
     local tipos = {}
     if string.find(texto, "%S") then for _, e in ipairs(Buscador.buscar(texto)) do tipos[#tipos + 1] = e.tipo end
     else
         t[2] = { dibujar = Comun.titulo, icono = "existencias", nombre = LN.T("Existencia_Sugerencias") }
-        for _, tipo in ipairs(SUGERENCIAS) do if Buscador.objeto(tipo) ~= tipo then tipos[#tipos + 1] = tipo end end
+        for _, tipo in ipairs(h.sugerencias or SUGERENCIAS) do if Buscador.objeto(tipo) ~= tipo then tipos[#tipos + 1] = tipo end end
     end
     for _, tipo in ipairs(tipos) do
         local nombre, textura = Buscador.objeto(tipo)
         t[#t + 1] = {
             dibujar = Comun.casilla, icono = "objeto", textura = textura, nombre = nombre, valor = en[tipo] == true, ayuda = LN.T("Existencia_Elegir", nombre),
             pulsar = function()
-                if not pedir(tipo, not en[tipo] and DE_ENTRADA or nil) then h.decir(LN.T("Existencia_Tope"), C.mal) end
+                if not (h.poner or pedir)(tipo, not en[tipo] and (h.deEntrada or DE_ENTRADA) or nil) then h.decir(LN.T("Existencia_Tope"), C.mal) end
                 h.actualizar()
             end,
         }

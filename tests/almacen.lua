@@ -22,7 +22,7 @@ function J.cosa(tipo, clase, peso, extra)
     it.getFullType = function() return tipo end
     it.isFavorite, it.isBroken, it.getCondition = function() return it.favorito == true end, function() return it.estado == 0 end, function() return it.estado or 10 end
     local md = {}
-    it.getModData = function() return md end
+    it.getModData, it.hasModData = function() return md end, function() return true end
     it.getUnequippedWeight, it.getFluidContainer, it.getContainer, it.UseAndSync = function() return it.peso end, function() end, function() return it.caja end, function() it.usos = (it.usos or 0) + 1 end
     it.hasTag = function(_, t) return it.etiqueta == t end
     for k, v in pairs(extra or {}) do it[k] = v end
@@ -93,7 +93,8 @@ function J.almacenes(L)
         for _, e in ipairs(St.looseBoxes()) do if not salta(e.c) then return e.c end end
     end
     A.Trunk.step = function(it, npc) local c = sitioPara(it, npc) if c then c:AddItem(it) end return c ~= nil end
-    A.GearBarricade = { _intervalAdded = true }
+    A.GearBarricade = A.GearBarricade or {}
+    A.GearBarricade._intervalAdded = true
     --- Lo que hace Enhanced en OnGameStart: registra lo suyo si cree que falta.
     function J.empezarEnhanced()
         if A.GearBarricade._intervalAdded then return end

@@ -87,6 +87,17 @@ function Filas.crear(datos, r, elegidos, valores, p)
     if coche.nombre then
         t[5] = { dibujar = Comun.detalle, icono = "gasolina", nombre = LN.T("Mision_Deposito"), detalle = LN.T("Mision_PorCiento", tostring(math.floor(coche.gasolina * 100 + 0.5))) }
     end
+    if datos.equipo then
+        t[#t + 1] = {
+            dibujar = Comun.numero, icono = "conjunto", nombre = LN.T("Mision_Equipo"), textoValor = LN.T("EquipoMision_" .. datos.equipo), ayuda = LN.T("Mision_Equipo_ayuda"),
+            pulsar = function(fila, x, ancho)
+                local sentido = Comun.parteNumero(fila, x, ancho)
+                if not sentido then return end
+                LN.Canal.pedir("equipomision", { sentido = sentido })
+                p.actualizar()
+            end,
+        }
+    end
     local region = datos.region
     if region then
         t[#t + 1] = {

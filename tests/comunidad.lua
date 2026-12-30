@@ -63,6 +63,12 @@ function M.mods(L)
         end,
         send = function(_, k, que) return apunta("dice", k, que) end, answer = function(_, k, id, r, frase) return apunta("contesta", k, id, r, frase) end,
     }
+    -- Conjuntos de Enhanced: L.tarda deja a medias el cambio y guarda en L.acaba cómo terminarlo.
+    local G = {} L.Auto.GearBarricade = G
+    G.getOutfits = function(id) local r = L.fichas[id] r.conjuntos = r.conjuntos or {} return r.conjuntos end
+    G.saveCurrentOutfit = function(id, i, nombre) if not L.Bodies.byId[id] then return false end G.getOutfits(id)[i] = { name = nombre, items = { ["Base.Casco"] = true, ["Base.Chaleco"] = true }, primary = "Base.Hammer" } return true, 2 end
+    G.deleteOutfit = function(id, i) G.getOutfits(id)[i] = nil return true end
+    G.applyOutfit = function(id, i, quien) apunta("viste", id, i) L.acaba = function() quien:setHaloNote("x") end if not L.tarda then L.acaba() end return true end
     -- Obras: J.obras apunta lo que se levanta; L.falloObra, que no se pudo. L.niveles: lo que pide cada una.
     ZombRandFloat = function(a) return a end
     ItemTag.HAMMER, J.obras, L.niveles = "martillo", {}, {}
@@ -176,6 +182,27 @@ function M.pruebas(P)
         LN.Config.fijar("AvisosDiplomacia", false) l.grupos.fHalcones.nivel = "wary" LN.Diplomacia.repasar(J.jugador) igual(#llamadas("halo"), 2) LN.Config.fijar("AvisosDiplomacia", true) l.Radio.playerRadio, l.grupos = radio, {} P.fueraBase()
     end)
 
+    prueba("equipo: se preparan, salen y lo devuelven", function()
+        P.base() local l = L() l.Auto.isNearBase = function() return true end LN.Estado.datos().equipo = { ropa = {}, llevar = {}, puesto = {} } LN.Equipo.empezar()
+        local caja = J.mueble("crate", 3, 0, 99) J.deposito(l, { caja }) l.Storage.mark(caja, 0, "tools", true) l.caben = nil J.objetos["Base.Rope"] = { "tools", "Material", "Cuerda" }
+        for _, id in ipairs({ 1, 2 }) do local inv = l.Bodies.byId[id]:getInventory() for i = #inv.t, 1, -1 do inv:Remove(inv.t[i]) end l.Brain.state[id] = {} end
+        local function hace(id) local npc, br, k, n = l.Bodies.byId[id], l.Brain.state[id], l.propias.equipo, 0 local x = { id = id, npc = npc, br = br, rec = l.fichas[id], role = "companion", now = J.reloj } while k.wants(x) and n < 40 do k.run(x) J.reloj, x.now, n = J.reloj + 100, J.reloj + 100, n + 1 end end
+        local function pasa() J.reloj = J.reloj + 1500 LN.Equipo.vigilar() end
+        local van local function fin(ids) van = ids end
+        igual(LN.Equipo.preparar({ 1, 2 }, "saqueo", fin), 0) igual(#van, 2, "sin nada preparado salen al momento") igual(LN.Equipo.preparar({ 1 }, nil, fin), 0)
+        igual(LN.Canal.pedir("guardarequipo", { id = 1, ocasion = "saqueo" }).ok, true) igual(LN.Canal.pedir("guardarequipo", { id = 1, ocasion = "nada" }).ok, false) igual(LN.Canal.pedir("guardarequipo", { id = 1, ocasion = "base" }).ok, true)
+        igual(LN.Canal.pedir("llevarequipo", { ocasion = "saqueo", tipo = "Base.Rope", n = 2 }), true) igual(LN.Canal.pedir("llevarequipo", { ocasion = "saqueo", tipo = "Base.Nada", n = 2 }), false) igual(LN.Canal.pedir("llevarequipo", { ocasion = "base", tipo = "Base.Rope", n = 2 }), false)
+        for _ = 1, 3 do caja.c:AddItem(J.cosa("Base.Rope", "tools", 1)) end J.reloj = J.reloj + 11000 LN.Puente.recontar() local d = LN.Canal.pedir("equipos") assert(LN.Canal.esSimple(d)) igual(d[1].gente[1].prendas, 2) igual(d[1].gente[1].arma, "Martillo") igual(d[1].gente[2].prendas, nil) igual(d[1].llevar[1].hay, 3)
+        -- Primero toman lo que falta y luego se cambian; hasta entonces no salen.
+        van, l.tarda, J.llamadas = nil, true, {} igual(LN.Equipo.preparar({ 1, 2 }, "saqueo", fin), 2) igual(van, nil) assert(LN.Equipo.preparando(1)) pasa() igual(van, nil) hace(1) hace(2)
+        local inv = l.Bodies.byId[1]:getInventory() igual(#inv.t, 2) igual(inv.t[1]:getModData().LOS_Given, true) igual(#l.Bodies.byId[2]:getInventory().t, 1, "no quedaban más") pasa() igual(van, nil) igual(#llamadas("viste"), 1) l.acaba() pasa() igual(#van, 2) igual(LN.Equipo.preparando(), false) l.tarda = nil
+        LN.Equipo.recoger(1) igual(inv.t[1]:getModData().LOS_Given, nil) igual(inv.t[1]:getModData().LOS_Haul, true) igual(#llamadas("viste"), 2, "se pone lo de la base") J.llamadas = {} LN.Equipo.recoger(1) igual(#llamadas("viste"), 0, "una vez")
+        -- Otra orden lo saca del grupo; y no se espera sin fin.
+        for i = #inv.t, 1, -1 do inv:Remove(inv.t[i]) end van, l.tarda = nil, true LN.Equipo.preparar({ 1, 2 }, "saqueo", fin) LN.Equipo.soltar(1) igual(LN.Equipo.preparando(1), false) J.reloj = J.reloj + 91000 LN.Equipo.vigilar() igual(#van, 1) igual(van[1], 2) l.tarda = nil
+        igual(LN.Equipo.deMision(), "saqueo") LN.Canal.pedir("equipomision", { sentido = -1 }) igual(LN.Equipo.deMision(), nil) LN.Canal.pedir("equipomision", { sentido = 1 }) igual(LN.Canal.pedir("misiones", { ids = {} }).equipo, "auto") LN.Config.fijar("EquipoMision", false) igual(LN.Equipo.preparar({ 1 }, "saqueo", fin), 0) LN.Config.fijar("EquipoMision", true)
+        igual(LN.Canal.pedir("olvidarequipo", { id = 1, ocasion = "saqueo" }), true) igual(LN.Canal.pedir("olvidarequipo", { id = 1, ocasion = "saqueo" }), false) igual(LN.Canal.pedir("ponerequipo", { ocasion = "base" }), 1) LN.Estado.datos().equipo = { ropa = {}, llevar = {}, puesto = {} } P.fueraBase()
+    end)
+
     prueba("obras: llevan los materiales y construyen", function()
         P.base() local l = L() l.Auto.isNearBase, J.hora, J.obras = function() return true end, 300, {}
         local caja = J.mueble("crate", 3, 0, 99) J.deposito(l, { caja }) l.Storage.mark(caja, 0, "tools", true) l.niveles, l.falloObra = { RainCollector_Tarp = 3 }, nil
@@ -246,6 +273,11 @@ function M.escena(p, vista, L, cerrar)
             { clave = "b", nombre = "Los Cuervos", nivel = "hostile", relacion = -60, gente = 9, encargos = {}, asuntos = {}, decir = {} }, { clave = "c", nombre = "Familia Ruiz", nivel = "neutral", relacion = 5, gente = 3, encargos = {}, asuntos = {}, decir = {} },
         } end
         p.cerradas.animo, p.cerradas.formacion, p.abiertas.vecinos = true, true, "a" p:irA("comunidad")
+    elseif vista == "conjuntos" then
+        for tipo, nombre in pairs({ ["Base.HandTorch"] = "Linterna", ["Base.Rope"] = "Cuerda" }) do J.objetos[tipo] = { "tools", "Material", nombre } end
+        local gente = { { id = 1, nombre = "Ana Perez", prendas = 9, arma = "Hacha", puesto = true }, { id = 2, nombre = "Beto Perez", prendas = 7 }, { id = 3, nombre = "Caro Perez" } }
+        LN.Equipo.ver = function() return { { id = "saqueo", llevar = { { tipo = "Base.HandTorch", n = 1, hay = 4 }, { tipo = "Base.Bandage", n = 3, hay = 2 } }, gente = gente }, { id = "combate", llevar = {}, gente = {} }, { id = "noche", llevar = { {} }, gente = {} }, { id = "base", llevar = {}, gente = gente } } end
+        p.cerradas.animo, p.cerradas.formacion, p.cerradas.vecinos, p.abiertas.equipo = true, true, true, "saqueo" p:irA("comunidad")
     elseif vista == "obras" then
         for tipo, nombre in pairs({ ["Base.Plank"] = "Tablón", ["Base.Tarp"] = "Lona", ["Base.Nails"] = "Clavos" }) do J.objetos[tipo] = { "tools", "Material", nombre } end
         LN.Obras.ver = function() return { muro = { activo = true, hecho = 12, total = 60, gente = 1 }, lista = {

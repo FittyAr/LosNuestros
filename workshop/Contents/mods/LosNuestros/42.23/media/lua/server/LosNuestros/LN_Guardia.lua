@@ -6,6 +6,7 @@ require "LosNuestros/LN_Config"
 require "LosNuestros/LN_Lugares"
 require "LosNuestros/LN_Refugio"
 require "LosNuestros/LN_Luz"
+require "LosNuestros/LN_Equipo"
 require "LosNuestros/LN_PuenteGuardia"
 
 local Guardia = {}
@@ -32,6 +33,7 @@ end
 local function terminar(id, g)
     LN.Puente.quitarGuardia(id, g.antes)
     datos().gente[tostring(id)] = nil
+    LN.Equipo.recoger(id)
 end
 
 --- Recibe otra orden tuya: esta noche no se le vuelve a poner de guardia.
@@ -76,6 +78,7 @@ function Guardia.paso(jugador)
             end
             if not mejor then return end
             d.gente[tostring(mejor)] = { puesto = clave(p), antes = LN.Puente.ponerGuardia(mejor, p) }
+            LN.Equipo.preparar({ mejor }, "noche", function() end)
             LN.info("Guardia: %s en %s", tostring(mejor), clave(p))
         end
     end

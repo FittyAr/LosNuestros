@@ -37,20 +37,21 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
-                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteAccesos, LN_PuenteMedidor, LN_PuenteFabricar, LN_PuenteFormacion, LN_PuenteAnimo, LN_PuenteObras, LN_PuenteDiplomacia,
+                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteAccesos, LN_PuenteMedidor, LN_PuenteFabricar, LN_PuenteFormacion, LN_PuenteAnimo, LN_PuenteObras, LN_PuenteDiplomacia, LN_PuenteTareas, LN_PuenteEquipo,
                        LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteLuz, LN_PuenteGuardia, LN_PuenteAvanzado, LN_PuenteCarros, LN_PuenteInventario, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
                        LN_Busqueda (lista)   LN_Salidas (quién está fuera y qué lleva)   LN_Base (reservas)
                        LN_Refugio (horda y helicóptero)   LN_Lugares (quema, guardia, aparcamiento, mesas y refugio)   LN_Luz (la noche)   LN_Guardia (turnos)
                        LN_Misiones (zona, peligro y grupos)   LN_Viajes (coche de un viaje)   LN_Vehiculos (de quién es cada uno)   LN_Regresos (volver en coche)   LN_Carros (quién lleva uno)
-                       LN_Almacen (sitio, basura, camas, agua y qué falta en la base)   LN_Pedidos (qué cura le falta a cada herido)   LN_Radio (diagnóstico y emisora)   LN_Avisos (historial)   LN_Accesos (a qué no llegan y por qué)   LN_Existencias (mínimos por objeto)   LN_Formacion (quién aprende qué y clases)   LN_Animo (por qué está mal cada uno y qué lo arregla)   LN_Obras (qué construir y dónde)   LN_Diplomacia (grupos vecinos)
+                       LN_Almacen (sitio, basura, camas, agua y qué falta en la base)   LN_Pedidos (qué cura le falta a cada herido)   LN_Radio (diagnóstico y emisora)   LN_Avisos (historial)   LN_Accesos (a qué no llegan y por qué)   LN_Existencias (mínimos por objeto)   LN_Formacion (quién aprende qué y clases)   LN_Animo (por qué está mal cada uno y qué lo arregla)   LN_Obras (qué construir y dónde)   LN_Diplomacia (grupos vecinos)   LN_Equipo (qué llevan en cada ocasión)
   client/LosNuestros/  LN_Tema   LN_Componentes   LN_Panel (páginas)   LN_Filas (comunes)
                        LN_FilasEquipo (tabla: primera página)   LN_FilasComunidad   LN_FilasBusqueda   LN_FilasBase   LN_FilasExistencias   LN_FilasRadio   LN_FilasMisiones   LN_FilasInventario   LN_FilasAjustes
                        LN_PaginaComunidad (secciones, una por archivo)   LN_FilasFormacion
                        LN_FilasAnimo
                        LN_FilasObras
                        LN_FilasDiplomacia
+                       LN_FilasConjuntos
                        LN_FilasGuia (página Ayuda: temas y primeros pasos, como datos)
                        LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)   LN_MenuSuelo (clic derecho)
                        LN_VentanaTrato   LN_Pestana (riesgo, en un borde)   LN_Marcas (iconos sobre ellos)
@@ -90,6 +91,10 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   suelo; `Camps.buildThing` de LOS crea sus propios materiales y retira los que sobran, así que el coste lo pone nuestra cuenta. El muro es de LOS.
 - **Diplomacia.** Todo pasa por `RadioDesk` de LOS (`groups`, `send`, `answer`), que sintoniza la radio y apunta la conversación. Los asuntos salen de
   `Yours.open`; sus horas y nombres, de `Records.data().yours`, solo para leer. `Board.sheet` paga al mirarla: no la uses para enseñar encargos.
+- **Tareas propias.** `LN_PuenteTareas` reúne lo común: ir, buscar en el almacén, tomar y registrarse en la capa `life`. Una tarea nueva se escribe con eso.
+- **Equipo.** La ropa y las armas son los conjuntos de Enhanced (`GearBarricade`), sin copia: solo se guarda el hueco. `applyOutfit` avisa al terminar con
+  `setHaloNote` del jugador que recibe; `vestir` le pasa uno falso para enterarse. Los objetos llevan `LOS_Given` (LOS no los guarda) y `lnEquipo`; al volver,
+  `recoger` los convierte en carga. `Equipo.preparar(ids, ocasion, fin)` llama siempre a `fin`, también si no hay nada que preparar.
 - **Trabajo.** Solo se trabaja con la orden `chores`; el rol y «Trabajo automático» no la dan por sí solos.
   La alarma de Enhanced guarda la orden anterior en `losAutoPreRally` y la repone al acabar: quien dé una
   orden nueva llama antes a `Puente.dejarAlarma`. `LucesBase` escribe en `Auto.cfg()` de la partida.

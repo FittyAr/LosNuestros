@@ -206,6 +206,13 @@ C.atender("vecinos", function(_, jugador) return listo() and LN.Diplomacia.ver(j
 C.atender("decirles", function(d, jugador) return listo() and LN.Puente.tiene("diplomacia") and jugador and LN.Puente.decirles(jugador, d.clave, d.que) or nil end)
 C.atender("contestar", function(d, jugador) return listo() and LN.Puente.tiene("diplomacia") and jugador and LN.Puente.contestarles(jugador, d.clave, d.id, d.respuesta, d.frase) or nil end)
 C.atender("buscarvecino", function(d, jugador) return listo() and LN.Puente.tiene("diplomacia") and jugador and LN.Diplomacia.buscar(d.clave, jugador) end)
+local function conEquipo() return listo() and LN.Puente.tiene("equipo") end
+C.atender("equipos", function(_, jugador) return listo() and LN.Equipo.ver(jugador) or nil end, true)
+C.atender("guardarequipo", function(d) return conEquipo() and LN.Equipo.guardar(d.id, d.ocasion) or nil end)
+C.atender("olvidarequipo", function(d) return conEquipo() and LN.Equipo.olvidar(d.id, d.ocasion) end)
+C.atender("llevarequipo", function(d) return conEquipo() and LN.Equipo.poner(d.ocasion, d.tipo, d.n) end)
+C.atender("ponerequipo", function(d) return conEquipo() and LN.Equipo.ahora(d.ocasion) or 0 end)
+C.atender("equipomision", function(d) return conEquipo() and LN.Equipo.rotarMision(d.sentido) end)
 local enMarcha = false
 local function ponerEnMarcha()
     LN.Puente.ruedas(function() return LN.Config.valor("OcultarRuedas") end)
@@ -230,6 +237,7 @@ local function ponerEnMarcha()
     LN.intentar("Carros", LN.Carros.empezar)
     LN.intentar("Almacen", LN.Almacen.empezar)
     LN.intentar("Obras", LN.Obras.empezar)
+    LN.intentar("Equipo", LN.Equipo.empezar)
     if enMarcha then return end
     enMarcha = true
     Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)
@@ -269,6 +277,7 @@ local function ponerEnMarcha()
     if listaBase() then Events.EveryTenMinutes.Add(function() LN.cada("Clases", LN.Formacion.repasar, getSpecificPlayer(0)) end) end
     Events.EveryTenMinutes.Add(function() LN.cada("Animo", LN.Animo.repasar, getSpecificPlayer(0)) end)
     Events.EveryTenMinutes.Add(function() LN.cada("Diplomacia", LN.Diplomacia.repasar, getSpecificPlayer(0)) end)
+    Events.OnTick.Add(function() LN.cada("Equipo", LN.Equipo.vigilar) end)
     Events.OnTick.Add(function() LN.cada("Senal", LN.Puente.vigilarSenal, getSpecificPlayer(0)) end)
     if LN.Puente.tiene("salidas") then Events.OnTick.Add(function() LN.cada("Salidas", LN.Salidas.paso, getTimestampMs()) end) end
 end

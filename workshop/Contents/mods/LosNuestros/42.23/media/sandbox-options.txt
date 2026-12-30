@@ -625,3 +625,9 @@ option LosNuestros.AvisosDiplomacia
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_AvisosDiplomacia,
 }
+
+option LosNuestros.EquipoMision
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_EquipoMision,
+}

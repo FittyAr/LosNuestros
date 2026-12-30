@@ -2,6 +2,19 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.21.0 (2026-12-29)
+
+Cada uno sale con lo que toca. Probado con simulaciones; falta comprobarlo dentro del juego.
+
+- **Equipo por ocasión**, en la página Comunidad: para saqueo, combate y noche eliges qué ropa y armas lleva cada persona y qué objetos toman
+  todos, como dos vendas y una linterna. «En la base» es lo que se vuelven a poner al regresar.
+- **Se preparan solos**: antes de una misión, de una salida de la base o de una guardia, quien esté en la base toma lo que le falta del almacén y
+  se cambia. Salen cuando todos terminan, o a los 90 segundos como estén.
+- **Al volver** dejan en el almacén lo que no usaron.
+- **En Misiones** eliges con qué equipo salen; en automático, de noche usan el de la noche.
+- La ropa se guarda en los conjuntos de Enhanced, así que también se ve y se cambia desde su inventario. La mochila no se toca. Se desactiva en
+  «Ajustes», «Equipo de las salidas».
+
 ## 1.20.0 (2026-12-29)
 
 Los grupos que conoces, en un solo sitio, y lo que esperan de ti. Probado con simulaciones; falta comprobarlo dentro del juego.

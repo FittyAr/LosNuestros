@@ -59,5 +59,7 @@
 
     "obras": "hammer_wrench",
 
-    "vecinos": "flag", "tributo": "cash_multiple"
+    "vecinos": "flag", "tributo": "cash_multiple",
+
+    "conjunto": "tshirt_v"
 }
