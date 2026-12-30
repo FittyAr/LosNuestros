@@ -2,6 +2,16 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.41.0 (2026-12-30)
+
+### Corregido
+- **La vista libre no se movía.** El juego centra la cámara en el personaje al empezar cada dibujo, después de nuestro cambio. Ahora se mueve en cualquier piso, en marcha y en pausa.
+- Si algo impide mover la cámara, tu personaje recupera sus teclas y se avisa. Antes se quedaba clavado.
+
+### Añadido
+- **Cámara o personaje.** Un botón de la barra cambia lo que mueven las teclas sin cerrar la vista. Con la cámara quieta, sigue a tu personaje.
+- **Sin caídas.** Al recuperar el control con una tecla de andar pulsada, tu personaje espera a que la sueltes.
+
 ## 1.40.0 (2026-12-30)
 
 ### Añadido

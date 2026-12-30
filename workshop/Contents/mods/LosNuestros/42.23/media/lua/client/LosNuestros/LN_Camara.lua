@@ -1,6 +1,6 @@
 -- Vista libre: la cámara se aleja del personaje para gestionar la base. Con el juego en marcha o en pausa.
--- El juego vuelve a centrarla en cada fotograma; aquí se le pone otro desplazamiento justo antes de dibujar. Todo lo que
--- convierte el ratón en casillas (construir, marcar, las herramientas de LOS y Enhanced) usa ese mismo desplazamiento.
+-- El juego la centra en el personaje al empezar cada dibujo (Core.StartFrame), después de cualquier aviso a los mods: no vale
+-- con moverla a ella. Mientras se dibuja, y solo entonces, el personaje «está» en el punto que se mira.
 
 require "ISUI/ISUIElement"
 require "LosNuestros/LN_Tema"
@@ -18,20 +18,53 @@ local ALREDEDOR = 40                -- Casillas a cada lado cuando aún no hay b
 local BORDE, ARRIBA = 2, 8
 local REPASO_MS, DANO = 400, 1
 
+local CENTRO_Y = -56                -- Lo que el juego baja la vista respecto a los pies (IsoCamera.playerOffsetY).
+local NO_SIGUE, LEJOS = 30, 400     -- Dibujos seguidos sin que la cámara obedezca y puntos a los que ya se nota.
+
 local PISO_MIN, PISO_MAX = -4, 7
 local APOYO, APOYO_LEJOS = 12, 40   -- Casillas alrededor en las que se busca suelo: al moverse y al cambiar de piso.
 
-local vista, Barra, marcaba, opciones = nil, nil, false, {}
+-- libre: la cámara es la que se mueve. Con false, la barra sigue abierta pero las teclas llevan al personaje.
+local vista, Barra, marcaba, opciones, libre = nil, nil, false, {}, true
 
 local function motivo(clave) return LN.UI.FilasComunidad.motivo(clave) end
 local function yo() return getSpecificPlayer(0) end
 local function salud(j) return j:getBodyDamage():getOverallBodyHealth() end
 
 function Camara.activa() return vista ~= nil end
+--- Si las teclas son de la cámara y no del personaje.
+function Camara.libre() return vista ~= nil and libre end
 
--- Los pisos -------------------------------------------------------------------------------------------------------
--- El juego decide qué plantas, techos y paredes se ven por la posición del personaje al empezar a dibujar. Para ver otro
--- piso, el personaje está allí solo mientras se dibuja, sin que se le vea, y vuelve antes de que nada más lo mire.
+-- Las teclas del personaje ----------------------------------------------------------------------------------------
+-- Al devolvérselas con una de andar pulsada daría un paso, y en un techo eso es una caída: se espera a que se suelte.
+
+local esperando = false
+local function andando()
+    return isKeyDown(KeybindId.LEFT) or isKeyDown(KeybindId.RIGHT) or isKeyDown(KeybindId.FORWARD) or isKeyDown(KeybindId.BACKWARD)
+end
+
+-- Otros mods devuelven las teclas al personaje en cada instante (CheatMenu Reborn): el último en hablar es este.
+local function quieto(j)
+    if j ~= yo() then return end
+    if Camara.libre() or esperando and andando() then return j:setBlockMovement(true) end
+    esperando = false
+    Events.OnPlayerUpdate.Remove(quieto)
+    j:setBlockMovement(false)
+end
+
+local function teclasDe(camara)
+    local j = yo()
+    esperando = false
+    Events.OnPlayerUpdate.Remove(quieto)
+    if not j then return end
+    esperando = not camara and andando() and not (j:isDead() or j:isAsleep() or j:getVehicle())
+    j:setBlockMovement(camara or esperando)
+    if camara or esperando then Events.OnPlayerUpdate.Add(quieto) end
+end
+
+-- La posición prestada --------------------------------------------------------------------------------------------
+-- El juego decide dónde centrar y qué plantas, techos y paredes se ven por la posición del personaje al empezar a dibujar.
+-- Está allí solo mientras se dibuja, sin que se le vea, y vuelve antes de que nada más lo mire: ni camina ni puede caerse.
 
 local prestado = nil
 
@@ -47,12 +80,12 @@ function Camara.devolver()
     j:setAlpha(0, p.alfa) j:setTargetAlpha(0, p.meta)
 end
 
-local function prestar(j, sq)
+local function prestar(j, sq, x, y, z)
     prestado = {
         j = j, x = j:getX(), y = j:getY(), z = j:getZ(), nx = j:getNextX(), ny = j:getNextY(), lz = j:getLastZ(),
         sq = j:getCurrentSquare(), alfa = j:getAlpha(0), meta = j:getTargetAlpha(0),
     }
-    j:setX(sq:getX() + 0.5) j:setY(sq:getY() + 0.5) j:setZ(sq:getZ())
+    j:setX(x) j:setY(y) j:setZ(z)
     j:setCurrent(sq)
     j:setAlphaAndTarget(0, 0)
 end
@@ -68,7 +101,7 @@ end
 --- Dónde está el personaje si ahora no se le ve, o nil.
 function Camara.escondido()
     local j = yo()
-    return vista and vista.apoyo and j and { x = j:getX(), y = j:getY(), z = suPlanta(j) } or nil
+    return vista and vista.lejos and j and { x = j:getX(), y = j:getY(), z = suPlanta(j) } or nil
 end
 
 local function conSuelo(x, y, z)
@@ -89,22 +122,16 @@ local function apoyo(x, y, z, radio)
     return sq
 end
 
--- Desde qué casilla hay que mirar, o nil si basta con la del personaje. Solo se busca al cambiar de casilla.
+-- La casilla que manda en lo que se ve: la que se mira o la más cercana con suelo. Solo se busca al cambiar de casilla.
 local function mirador(j)
     local v, z = vista, Camara.planta()
     local x, y = math.floor(v.x), math.floor(v.y)
-    if v.mx0 == x and v.my0 == y and v.mz0 == z then return v.apoyo end
-    v.mx0, v.my0, v.mz0 = x, y, z
-    if z ~= suPlanta(j) then
+    if v.mx0 ~= x or v.my0 ~= y or v.mz0 ~= z then
+        v.mx0, v.my0, v.mz0 = x, y, z
         local sq = apoyo(x, y, z, APOYO)
         if sq then v.apoyo = sq elseif v.apoyo and v.apoyo:getZ() ~= z then v.apoyo = nil end
-        return v.apoyo
     end
-    -- En su misma planta solo hace falta para ver dentro de otro edificio.
-    local sq, suya = getCell():getGridSquare(x, y, z), j:getCurrentSquare()
-    local b = sq and sq:getBuilding()
-    v.apoyo = b and b ~= (suya and suya:getBuilding()) and sq or nil
-    return v.apoyo
+    return v.apoyo or j:getCurrentSquare()
 end
 
 --- Sube (1) o baja (-1) un piso. Falso si ahí no hay nada en la base.
@@ -115,7 +142,7 @@ function Camara.cambiarPiso(cuanto)
     if z < PISO_MIN or z > PISO_MAX then return false end
     if z == suPlanta(j) then vista.z = nil
     else
-        local sq = apoyo(vista.x, vista.y, z, APOYO_LEJOS)
+        local sq = apoyo(vista.x, vista.y, z, libre and APOYO_LEJOS or APOYO)
         if not sq then return false end
         vista.z = z
         if math.abs(sq:getX() - vista.x) > APOYO or math.abs(sq:getY() - vista.y) > APOYO then Camara.ir(sq:getX(), sq:getY()) end
@@ -172,6 +199,7 @@ local function mover(dx, dy)
     local x, y = math.max(c.x1, math.min(c.x2 + 1, vista.x + dx)), math.max(c.y1, math.min(c.y2 + 1, vista.y + dy))
     if cargada(x, vista.y) then vista.x = x end
     if cargada(vista.x, y) then vista.y = y end
+    vista.suelta = true
 end
 
 local function teclas()
@@ -197,22 +225,29 @@ local function arrastre()
     return dx, dy
 end
 
+-- Sin zoom el juego no la centra al dibujar, así que también se le dice a ella.
 local function colocar(z)
-    IsoCamera.setOffX(math.floor(IsoUtils.XToScreen(vista.x, vista.y, z, 0) - IsoCamera.getOffscreenWidth(0) / 2))
-    IsoCamera.setOffY(math.floor(IsoUtils.YToScreen(vista.x, vista.y, z, 0) - IsoCamera.getOffscreenHeight(0) / 2))
+    vista.ox = math.floor(IsoUtils.XToScreen(vista.x, vista.y, z, 0) - IsoCamera.getOffscreenWidth(0) / 2)
+    vista.oy = math.floor(IsoUtils.YToScreen(vista.x, vista.y, z, 0) - IsoCamera.getOffscreenHeight(0) / 2) + CENTRO_Y
+    IsoCamera.setOffX(vista.ox)
+    IsoCamera.setOffY(vista.oy)
 end
 
 -- Por qué hay que volver al personaje, o nil.
 local function volver(j)
-    if j:isDead() or j:isAsleep() or j:getVehicle() then return "" end
-    if not opciones.CamaraPeligro then return nil end
+    if j:getVehicle() then return LN.T("Camara_Vehiculo") end
+    if j:isDead() or j:isAsleep() then return "" end
+    if not opciones.CamaraPeligro or not libre then
+        vista.salud = salud(j)
+        return nil
+    end
     local ahora = salud(j)
     if j:getStats():getNumChasingZombies() > 0 or ahora < vista.salud - DANO then return LN.T("Camara_Peligro") end
     vista.salud = ahora
     return nil
 end
 
-local function fotograma(pausa)
+local function fotograma()
     local j, ahora = yo(), getTimestampMs()
     if not j then return Camara.cerrar() end
     if ahora >= vista.repaso then
@@ -222,29 +257,49 @@ local function fotograma(pausa)
     end
     local pasado = math.min(100, ahora - vista.hora) / 1000
     vista.hora = ahora
-    local x, y = teclas()
-    if x ~= 0 or y ~= 0 then
-        local paso = VELOCIDAD * (opciones.CamaraVelocidad or 100) / 100 * getCore():getZoom(0) * pasado * (isKeyDown(KeybindId.RUN) and CORRER or 1)
-        mover(enCasillas(x * paso, y * paso))
+    if libre then
+        local x, y = teclas()
+        if x ~= 0 or y ~= 0 then
+            local paso = VELOCIDAD * (opciones.CamaraVelocidad or 100) / 100 * getCore():getZoom(0) * pasado * (isKeyDown(KeybindId.RUN) and CORRER or 1)
+            mover(enCasillas(x * paso, y * paso))
+        end
+        local ax, ay = arrastre()
+        if ax ~= 0 or ay ~= 0 then mover(enCasillas(ax, ay)) end
     end
-    local ax, ay = arrastre()
-    if ax ~= 0 or ay ~= 0 then mover(enCasillas(ax, ay)) end
-    colocar(vista.z or j:getZ())
+    -- Hasta que se aparta, sigue al personaje.
+    if not vista.suelta then vista.x, vista.y = j:getX(), j:getY() end
+    if vista.z == suPlanta(j) then vista.z = nil end
+    vista.lejos = vista.suelta or vista.z ~= nil
+    if not vista.lejos then return end
+    local z = vista.z or j:getZ()
+    colocar(z)
     local sq = mirador(j)
-    if sq then prestar(j, sq) end
-    -- En pausa el juego la centra después de esto; sin personaje al que seguir la deja donde está y lo repone al dibujar.
-    if pausa then IsoCamera.clearCameraCharacter() end
+    if sq then prestar(j, sq, vista.x, vista.y, z) end
+end
+
+-- Si algo impide mover la cámara, el personaje no puede quedarse clavado: recupera sus teclas y se dice.
+local function comprobar(j)
+    if not vista.suelta or not vista.ox then return end
+    local z, dx, dy = j:getZ(), IsoCamera.getOffX() - vista.ox, IsoCamera.getOffY() - vista.oy
+    local ax = IsoCamera.getOffX() - (IsoUtils.XToScreen(j:getX(), j:getY(), z, 0) - IsoCamera.getOffscreenWidth(0) / 2)
+    local ay = IsoCamera.getOffY() - (IsoUtils.YToScreen(j:getX(), j:getY(), z, 0) - IsoCamera.getOffscreenHeight(0) / 2) - CENTRO_Y
+    local falta, sobra = dx * dx + dy * dy, ax * ax + ay * ay
+    vista.fallos = falta > LEJOS * LEJOS and sobra < falta and (vista.fallos or 0) + 1 or 0
+    if vista.fallos < NO_SIGUE then return end
+    LN.unaVez("Vista libre", "La camara no obedece: pedido %d %d, queda %d %d", vista.ox, vista.oy, IsoCamera.getOffX(), IsoCamera.getOffY())
+    Camara.soltar(false)
+    HaloTextHelper.addBadText(j, LN.T("Camara_NoSigue"))
 end
 
 -- La barra --------------------------------------------------------------------------------------------------------
 
 -- Una fila para la vista y otra para lo que hace tu personaje. Los botones, desde la derecha: { qué, icono }.
 local function filas(b)
-    local vista = { icono = "camara", texto = b.texto, botones = { { "salir", "quitar" }, { "centrar", "centrar" } } }
+    local vista = { icono = "camara", texto = libre and b.texto or LN.T("Camara_Contigo"), botones = { { "salir", "quitar" }, { "centrar", "centrar" }, { "libre", "vistalibre", libre } } }
     local e = LN.Piloto and LN.Piloto.estado
     local z = Camara.planta()
     local piso = { icono = "piso", texto = LN.T("Camara_Solo", Camara.nombrePiso(z)), vivo = true, botones = { { "bajar", "bajar" }, { "subir", "subir" } } }
-    if Camara.escondido() then piso.texto = LN.T("Camara_Piso", Camara.nombrePiso(z), Camara.nombrePiso(suPlanta(getSpecificPlayer(0)))) end
+    if z ~= suPlanta(getSpecificPlayer(0)) then piso.texto = LN.T("Camara_Piso", Camara.nombrePiso(z), Camara.nombrePiso(suPlanta(getSpecificPlayer(0)))) end
     if not e then return { vista, piso } end
     local yo = { icono = "piloto", texto = LN.T("Auto_Titulo", e.texto or ""), vivo = e.que ~= nil, botones = { { "piloto", "automatico", e.encendida } } }
     if e.que then yo.botones[2] = { "saltar", "saltar" } end
@@ -272,7 +327,7 @@ local function claseBarra()
         for n, f in ipairs(filas(self)) do
             local y, aqui = (n - 1) * self.alto, nil
             for i, o in ipairs(f.botones) do
-                if o[1] == sobre then aqui = LN.T(AYUDA[sobre] or b[3] and "Auto_piloto_no" or "Auto_piloto") end
+                if o[1] == sobre then aqui = LN.T(AYUDA[sobre] or (sobre == "libre" and "Camara_libre" or "Auto_piloto") .. (b[3] and "_no" or "")) end
                 Tema.dibujarIcono(self, o[2], self.width - i * (lado + m), y + m, lado, (o[1] == sobre or o[3]) and C.acento or C.tenue)
             end
             Tema.dibujarIcono(self, f.icono, m, y + m, lado, (n == 1 or f.vivo) and C.acento or C.tenue)
@@ -283,7 +338,8 @@ local function claseBarra()
     function Barra:onMouseUp(x, y)
         local que = self:botonEn(x, y)
         if PISO[que] then self:piso(PISO[que])
-        elseif que == "salir" then Camara.cerrar() elseif que == "centrar" then Camara.ir(yo():getX(), yo():getY())
+        elseif que == "salir" then Camara.cerrar() elseif que == "centrar" then Camara.centrar()
+        elseif que == "libre" then Camara.soltar(not libre)
         elseif que == "piloto" then LN.Piloto.alternar() elseif que == "saltar" then LN.Piloto.saltar() end
         return true
     end
@@ -301,7 +357,7 @@ end
 
 local function crearBarra()
     local texto = LN.T("Camara_Como", getKeyName(getCore():getKey(KeybindId.FORWARD)), getKeyName(getCore():getKey(KeybindId.LEFT)), getKeyName(getCore():getKey(KeybindId.BACKWARD)), getKeyName(getCore():getKey(KeybindId.RIGHT)))
-    local ancho = getTextManager():MeasureStringX(UIFont.Small, texto) + Tema.margen * 5 + (Tema.icono + Tema.margen) * 3
+    local ancho = getTextManager():MeasureStringX(UIFont.Small, texto) + Tema.margen * 5 + (Tema.icono + Tema.margen) * 4
     local b = ISUIElement.new(claseBarra(), (getCore():getScreenWidth() - ancho) / 2, ARRIBA, ancho, Tema.margen * 2 + Tema.icono)
     b.texto, b.alto = texto, Tema.margen * 2 + Tema.icono
     b:initialise()
@@ -317,7 +373,21 @@ function Camara.ir(x, y)
     if not vista then return end
     local c = vista.caja
     x, y = math.max(c.x1, math.min(c.x2 + 1, x)), math.max(c.y1, math.min(c.y2 + 1, y))
-    if cargada(x, y) then vista.x, vista.y = x, y end
+    if cargada(x, y) then vista.x, vista.y, vista.suelta = x, y, true end
+end
+
+--- Vuelve a mirar al personaje y lo sigue hasta que se aparte la vista.
+function Camara.centrar()
+    if vista then vista.suelta, vista.z = false, nil end
+end
+
+--- Deja mover la cámara (true) o al personaje (false), sin cerrar la barra.
+function Camara.soltar(si)
+    libre = si
+    if not vista then return end
+    vista.fallos = 0
+    if not si then vista.suelta = false end
+    teclasDe(si)
 end
 
 --- que: { x, y } adónde mirar y marcando, si es para poner algo: entonces vale también sin base o lejos de ella.
@@ -338,10 +408,13 @@ function Camara.abrir(que)
         caja.x1, caja.y1, caja.x2, caja.y2 = math.min(caja.x1, math.floor(x)), math.min(caja.y1, math.floor(y)), math.max(caja.x2, math.floor(x)), math.max(caja.y2, math.floor(y))
         vista = { x = x, y = y, caja = caja, hora = getTimestampMs(), repaso = 0, salud = salud(j), marcando = que.marcando == true }
         vista.barra = crearBarra()
-        j:setBlockMovement(true)
+        teclasDe(libre)
         Camara.enganchar(true)
     end
-    if que.x then Camara.ir(que.x, que.y) end
+    if que.x then
+        if not libre then Camara.soltar(true) end
+        Camara.ir(que.x, que.y)
+    end
     return true
 end
 
@@ -352,7 +425,7 @@ function Camara.cerrar(porque)
     Camara.enganchar(false)
     local v, j = vista, yo()
     vista = nil
-    if j then j:setBlockMovement(false) end
+    teclasDe(false)
     v.barra:setVisible(false)
     v.barra:removeFromUIManager()
     if j and porque and porque ~= "" then HaloTextHelper.addBadText(j, porque) end
@@ -360,6 +433,7 @@ end
 
 function Camara.alternar()
     if vista then return Camara.cerrar() end
+    libre = true
     local ok, texto = Camara.abrir()
     if not ok and yo() then HaloTextHelper.addBadText(yo(), texto) end
 end
@@ -376,18 +450,15 @@ function Camara.vigilar(ajustes)
 end
 
 -- Un fallo aquí no puede dejar al personaje sin moverse.
-local function seguro(pausa)
-    if vista and not LN.cada("Vista libre", fotograma, pausa) then Camara.cerrar() end
+local function seguro()
+    if vista and not LN.cada("Vista libre", fotograma) then Camara.cerrar() end
 end
 
-function Camara.enMarcha() seguro(false) end
+function Camara.enMarcha() seguro() end
 function Camara.siempre()
     Camara.devolver()
-    if vista and isGamePaused() then seguro(true) end
+    if vista and isGamePaused() then seguro() end
 end
-
--- Otros mods devuelven las teclas al personaje en cada instante (CheatMenu Reborn): el último en hablar es este.
-local function quieto(j) if vista and j == yo() then j:setBlockMovement(true) end end
 
 -- Nadie más debe ver al personaje fuera de su sitio: lo nuestro va siempre detrás de todos.
 local function alFinal(evento, fn)
@@ -398,13 +469,13 @@ end
 local function dibujado()
     Camara.devolver()
     if not vista then return end
+    if not LN.cada("Vista libre", comprobar, yo()) then return Camara.cerrar() end
     alFinal(Events.OnTick, Camara.enMarcha)
     alFinal(Events.OnTickEvenPaused, Camara.siempre)
 end
 
 --- Los eventos que solo hacen falta con la vista abierta.
 function Camara.enganchar(si)
-    Events.OnPlayerUpdate.Remove(quieto)
     Events.OnPostRender.Remove(dibujado)
     if quitada then
         Events.OnDoTileBuilding_Keyboard.Remove(enCasilla)
@@ -412,7 +483,6 @@ function Camara.enganchar(si)
         quitada = nil
     end
     if not si then return end
-    Events.OnPlayerUpdate.Add(quieto)
     Events.OnPostRender.Add(dibujado)
     if DoTileBuilding then
         quitada, ux, uy = DoTileBuilding, nil, nil

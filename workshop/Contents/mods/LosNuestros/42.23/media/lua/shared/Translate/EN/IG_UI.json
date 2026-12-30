@@ -2004,5 +2004,9 @@
     "IGUI_LosNuestros_Guia_base_12": "En «Añadir una obra» hay ambientes, casas y corrales enteros. Los levantan entre varias personas, por fases, y también valen sobre una terraza.",
     "IGUI_LosNuestros_Plano_Tamano": "%1 × %2",
     "IGUI_LosNuestros_Meta_PorObra": "%1 va a aprender %2 hasta el nivel %3. Lo pide la obra: %4",
-    "IGUI_LosNuestros_Sub_ajustes_comunidad": "Comunidad"
+    "IGUI_LosNuestros_Sub_ajustes_comunidad": "Comunidad",
+    "IGUI_LosNuestros_Camara_Contigo": "Llevas a tu personaje y la cámara lo sigue",
+    "IGUI_LosNuestros_Camara_libre": "Mover la cámara",
+    "IGUI_LosNuestros_Camara_libre_no": "Mover a tu personaje",
+    "IGUI_LosNuestros_Camara_NoSigue": "La cámara no se puede mover ahora. Llevas a tu personaje"
 }

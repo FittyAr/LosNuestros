@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.40.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.41.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -123,7 +123,8 @@ luces.
   verde si va en marcha y roja si algo estorba. Los puestos, aparcamientos, mesas, puntos de quema y el refugio llevan su icono.
 - **Vista libre:** la tecla Inicio separa la vista de tu personaje para recorrer la base entera, en marcha o en pausa. Se mueve con WASD, las flechas o
   arrastrando con el botón central, y se abre sola al poner algo en el escenario, también con las herramientas de Last Ones Standing y Enhanced.
-  Vuelve a tu personaje con Esc o si te persiguen o te hieren. Con Re Pág y Av Pág, o
+  Un botón de su barra cambia entre mover la cámara y mover a tu personaje sin cerrarla.
+  Vuelve a tu personaje con Esc o si te persiguen o te hieren, y no da ningún paso hasta que sueltas las teclas, para no caer de un techo. Con Re Pág y Av Pág, o
   las flechas de su barra, cambias de piso: ves muebles y paredes como si estuvieras allí, y tu personaje queda señalado con su icono.
   Desde un piso alto se marca dónde un recolector llega a los lavabos, duchas y lavadoras de debajo. Llega lo que el juego tiene cargado.
 - **Tu personaje, por su cuenta:** dentro de la base se cura, bebe, come, descansa y duerme. También llena botellas y el generador, cambia pilas, recoge lo

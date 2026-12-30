@@ -148,10 +148,11 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Fantasmas.** `LN_Trazas` reúne lo encargado y `LN_Fantasmas` lo dibuja en `OnPreUIDraw`, sobre el mundo y bajo las ventanas. Dentro del mundo
   (`RenderGhostTileColor`) el juego apaga la profundidad y la gente que se dibuja después se vería a través de las paredes. `drawTextureScaledUniform` cuenta
   el recorte de cada baldosa; su esquina está a 32 y 96 puntos de la casilla, por `Core.getTileScale()`.
-- **Vista libre.** El juego centra la cámara en cada fotograma (`IsoCamera.update`, entre `OnTickEvenPaused` y `OnTick`). `LN_Camara` pone `setOffX/Y` en `OnTick` y,
-  en pausa, en `OnTickEvenPaused` con `clearCameraCharacter`; no lo uses sin pausa: el juego dejaría de cargar el mapa. `setBlockMovement` cede las teclas a la
-  vista y hay que quitarlo siempre, también si algo falla. Techos y planta los decide el juego con la posición del personaje al empezar
-  a dibujar (`FrameState.set`): para otro piso se le cambia entre `OnTick` y `OnPostRender`, invisible, y vuelve antes de que nadie lo mire. Por eso
+- **Vista libre.** Al empezar cada dibujo, `Core.StartFrame` → `MultiTextureFBO2.update` → `setCameraToCentre` centra la cámara en el personaje, después de cualquier evento de Lua:
+  `setOffX/Y` solo no sirve. La cámara, los techos y la planta (`FrameState.set`) salen de la posición del personaje, así que `LN_Camara` se la cambia
+  entre `OnTick` (en pausa, `OnTickEvenPaused`) y `OnPostRender`, invisible, y la devuelve antes de que nadie la mire. `J.dibujar` lo imita en las pruebas.
+  `setBlockMovement` cede las teclas a la vista y hay que quitarlo siempre, también si algo falla, con `teclasDe`: con una tecla de andar pulsada
+  espera a que se suelte, para que nadie caiga de un techo. Por eso
   `enMarcha` se vuelve a poner el último de `OnTick` en cada fotograma. No lo dejes prestado más tiempo: las ventanas creerían que está allí.
   `OnPlayerUpdate` repite `setBlockMovement`, porque CheatMenu Reborn lo quita en cada instante.
 - **Autonomía.** Tu personaje solo actúa con la cola de `ISTimedActionQueue` vacía: lo que ponga el usuario va primero. Lo que
@@ -362,6 +363,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.38.0 | Mesa de radio de Knox Dominion en las obras |
 | 1.39.0 | Planos: ambientes, casas, torres con escalera y corrales |
 | 1.40.0 | Practican en los ratos libres y aprenden lo que piden las obras |
+| 1.41.0 | la vista libre se mueve de verdad y tiene botón para llevar al personaje |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

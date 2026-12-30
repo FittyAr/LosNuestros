@@ -79,5 +79,7 @@
 
     "video": "television_play",
 
-    "piso": "layers_triple", "subir": "arrow_up_bold", "bajar": "arrow_down_bold"
+    "piso": "layers_triple", "subir": "arrow_up_bold", "bajar": "arrow_down_bold",
+
+    "vistalibre": "cursor_move"
 }

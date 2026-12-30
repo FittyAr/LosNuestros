@@ -1,4 +1,4 @@
--- Lo que la autonomía de tu personaje necesita saber de la pantalla: si está la vista libre, cuánto hace que no tocas nada y si
+-- Lo que la autonomía de tu personaje necesita saber de la pantalla: si las teclas son de la vista libre, cuánto hace que no tocas nada y si
 -- lo estás moviendo. Decide LN_Autonomia; aquí solo se le pregunta y se guarda la respuesta para la barra de la vista libre.
 
 require "LosNuestros/LN_Canal"
@@ -31,7 +31,7 @@ function Piloto.vigilar(ajustes)
     local anda = mueve or isKeyDown(KeybindId.FORWARD) or isKeyDown(KeybindId.BACKWARD) or isKeyDown(KeybindId.LEFT) or isKeyDown(KeybindId.RIGHT)
     if anda then ultimo = ahora end
     mueve = false
-    Piloto.estado = LN.Canal.pedir("autonomia", { vista = LN.Camara.activa(), quieto = ahora - ultimo, mueve = anda })
+    Piloto.estado = LN.Canal.pedir("autonomia", { vista = LN.Camara.libre(), quieto = ahora - ultimo, mueve = anda })
 end
 
 function Piloto.alternar() LN.Canal.pedir("autonomia", { que = "alternar" }) end

@@ -238,6 +238,14 @@ Solo en una partida creada con su comienzo.
 5. Sobre un lavabo o una ducha se ve una zona azul con una gota. Al poner ahí un recolector, el cartel dice a qué se conecta.
 6. Vuelve a tu personaje: tiene que estar donde lo dejaste.
 
+## La cámara se mueve de verdad (1.41.0)
+
+1. En la base pulsa Inicio y mantén D: la vista se aleja y no vuelve. Tu personaje deja de verse y un icono señala dónde está. Repite en pausa.
+2. Acerca y aleja con la rueda del ratón con la vista lejos: no debe saltar.
+3. En la barra, el botón de las cuatro flechas: WASD vuelve a mover a tu personaje y la barra sigue abierta. Púlsalo otra vez.
+4. Súbete a un techo, abre la vista y ciérrala con Esc mientras mantienes W: tu personaje no debe dar ningún paso hasta que sueltes la tecla.
+5. Con la vista lejos, espera a que pasen unos minutos del juego: tu personaje sigue en su sitio y nadie lo da por desaparecido.
+
 ## Órdenes en la base y emisora (1.36.0)
 
 1. Sin radio y desde la otra punta de la base, da una orden a alguien: la cumple. Sal de la base y repítelo: pide voz o radio.
