@@ -12,18 +12,18 @@ local C = Tema.COLOR
 local Marcador = {}
 LN.UI.Marcador = Marcador
 
-local REPASO = 500 -- Milisegundos que vale una comprobación en la misma casilla.
+local REPASO, REPASO_PLANO = 500, 3000 -- Milisegundos que vale una comprobación en la misma casilla.
 local ARRIBA = 60  -- Altura del cartel en la pantalla.
 
 local GIROS = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" }
 local HACIA = { N = { 0, -1 }, NE = { 1, -1 }, E = { 1, 0 }, SE = { 1, 1 }, S = { 0, 1 }, SW = { -1, 1 }, W = { -1, 0 }, NW = { -1, -1 } }
 
--- pedido: servicio al que se pide, con los datos fijos de "con". gira: "ocho" direcciones o "dos" caras.
+-- pedido: servicio al que se pide, con los datos fijos de "con". gira: "ocho" direcciones o por "caras", dos o las que diga la obra.
 -- zona: se arrastra de esquina a esquina. sigue: después de poner uno se puede poner otro.
 local TIPO = {
     guardia = { icono = "puesto", pedido = "lugar", gira = "ocho", sigue = true }, aparcar = { icono = "aparcar", pedido = "lugar", sigue = true },
     servir = { icono = "servir", pedido = "lugar", sigue = true }, quema = { icono = "quema", pedido = "lugar", sigue = true },
-    refugio = { icono = "refugio", pedido = "lugar" }, obra = { icono = "obras", pedido = "obra", gira = "dos", sigue = true },
+    refugio = { icono = "refugio", pedido = "lugar" }, obra = { icono = "obras", pedido = "obra", gira = "caras", sigue = true },
     muro = { icono = "tapiar", pedido = "trazarmuro", zona = true }, ampliar = { icono = "tapiar", pedido = "trazarmuro", con = { sumar = true }, zona = true, ver = "muro", sigue = true },
     puerta = { icono = "puerta", pedido = "puertamuro", sigue = true }, descarga = { icono = "maletero", pedido = "mudanza", con = { que = "descargar" } },
     base = { icono = "base", pedido = "mudanza", con = { que = "aqui" } },
@@ -33,11 +33,14 @@ Marcador.TIPO = TIPO
 
 local Cursor, Cartel = nil, nil
 
+-- Hacia dónde mira la obra: 1 oeste, 2 norte, 3 este y 4 sur.
+local function cara(c) return (c.nSprite - 1) % c.giros + 1 end
+
 local function motivo(clave) return LN.UI.FilasComunidad.motivo(clave) end
 
 -- Lo que se pide al servidor para esa casilla.
 local function datos(c, x, y, z, probar)
-    local d = { cual = c.cual, id = c.id, x = x, y = y, z = z, dir = c.dir, probar = probar or nil, lado = c.tipo.gira == "dos" and (c.nSprite % 2 == 0 and 2 or 1) or nil }
+    local d = { cual = c.cual, id = c.id, x = x, y = y, z = z, dir = c.dir, probar = probar or nil, lado = c.tipo.gira == "caras" and cara(c) or nil }
     for k, v in pairs(c.tipo.con or {}) do d[k] = v end
     if c.tipo.zona then d.x2, d.y2 = c.finX or x, c.finY or y end
     return d
@@ -51,7 +54,7 @@ function Marcador.comprobar(c, sq)
     local d = datos(c, sq:getX(), sq:getY(), sq:getZ(), true)
     local clave = table.concat({ d.x, d.y, d.z, tostring(d.x2), tostring(d.y2), tostring(d.dir), tostring(d.lado) }, " ")
     if c.clave ~= clave or getTimestampMs() > c.vale then
-        c.clave, c.vale = clave, getTimestampMs() + REPASO
+        c.clave, c.vale = clave, getTimestampMs() + (c.plano and REPASO_PLANO or REPASO)
         c.puede = LN.Canal.pedir(c.tipo.pedido, d) or { ok = false, motivo = "noDisponible" }
     end
     return c.puede
@@ -77,12 +80,16 @@ local function rumbo(dx, dy)
 end
 
 -- Las baldosas de una obra, listas para dibujarlas bajo el cursor.
-local function piezas(que, lado)
-    local t = {}
-    for i, p in ipairs(LN.Fantasmas.piezas(que, lado)) do
-        local s = IsoSprite.new()
-        s:LoadSingleTexture(p.nombre)
-        t[i] = { x = p.x, y = p.y, z = p.z, sprite = s }
+local function piezas(c, lado)
+    local t, imagen = {}, {}
+    for _, q in ipairs(c.plano and LN.Canal.pedir("vistaplano", { id = c.id, lado = lado }) or { { que = c.que, lado = lado, x = 0, y = 0, z = 0 } }) do
+        for _, p in ipairs(LN.Fantasmas.piezas(q.que, q.lado)) do
+            if not imagen[p.nombre] then
+                imagen[p.nombre] = IsoSprite.new()
+                imagen[p.nombre]:LoadSingleTexture(p.nombre)
+            end
+            t[#t + 1] = { x = q.x + p.x, y = q.y + p.y, z = q.z + p.z, sprite = imagen[p.nombre] }
+        end
     end
     return t
 end
@@ -99,13 +106,13 @@ local function clase()
         local si = self:isValid(sq)
         local c = si and C.bien or C.mal
         self:getFloorCursorSprite():RenderGhostTileColor(x, y, z, c.r, c.g, c.b, 0.8)
-        if not self.que then return end
-        local lado = self.nSprite % 2 == 0 and 2 or 1
-        if self.lado ~= lado then self.lado, self.piezas = lado, piezas(self.que, lado) end
+        if not self.que and not self.plano then return end
+        local lado = cara(self)
+        if self.lado ~= lado then self.lado, self.piezas = lado, piezas(self, lado) end
         for _, p in ipairs(self.piezas) do p.sprite:RenderGhostTileColor(x + p.x, y + p.y, z + p.z, si and 1 or 0.65, si and 1 or 0.2, si and 1 or 0.2, 0.6) end
     end
     function Cursor:girar(sentido)
-        if self.tipo.gira == "dos" then self.nSprite = self.nSprite % 2 + 1
+        if self.tipo.gira == "caras" then self.nSprite = (cara(self) - 1 + sentido) % self.giros + 1
         elseif self.tipo.gira == "ocho" then
             local ahora = 1
             for i, d in ipairs(GIROS) do if d == (self.dir or self.puede and self.puede.dir) then ahora = i end end
@@ -119,7 +126,10 @@ local function clase()
         local dx, dy = x - self.square:getX(), y - self.square:getY()
         if self.tipo.zona then self.finX, self.finY = x, y
         elseif self.tipo.gira == "ocho" then self.dir = rumbo(dx, dy) or self.dir
-        elseif self.tipo.gira == "dos" and dx ~= dy then self.nSprite = math.abs(dx) > math.abs(dy) and 1 or 2 end
+        elseif self.tipo.gira == "caras" and dx ~= dy then
+            local tumbada = math.abs(dx) > math.abs(dy)
+            self.nSprite = (tumbada and 1 or 2) + (self.giros == 4 and (tumbada and dx > 0 or not tumbada and dy > 0) and 2 or 0)
+        end
     end
     function Cursor:onJoypadPressButton(indice, mando, boton)
         if boton == Joypad.RBumper then self:girar(1) elseif boton == Joypad.LBumper then self:girar(-1)
@@ -192,7 +202,7 @@ local function claseCartel()
     return Cartel
 end
 
---- que: { cual, id y que (obras), nombre }. Oculta el panel y lo devuelve al terminar.
+--- que: { cual, id y que (obras), plano, giros, nombre }. Oculta el panel y lo devuelve al terminar.
 function Marcador.empezar(que)
     local jugador = getSpecificPlayer(0)
     local tipo = TIPO[que.cual]
@@ -201,6 +211,7 @@ function Marcador.empezar(que)
     local c = setmetatable({}, clase())
     c:init()
     c.cual, c.id, c.que, c.tipo, c.vale = que.cual, que.id, que.que, tipo, 0
+    c.plano, c.giros = que.plano, que.giros or 2
     c.character, c.player, c.skipBuildAction, c.noNeedHammer = jugador, 0, true, true
     c.titulo = que.nombre or LN.T("Marcar_" .. que.cual)
     c.como = LN.T(tipo.zona and "Marcar_ComoZona" or tipo.gira and "Marcar_ComoGira" or "Marcar_Como", getKeyName(getCore():getKey(KeybindId.ROTATE_BUILDING)))

@@ -332,5 +332,7 @@
     "Sandbox_LosNuestros_AguaLluvia": "Recogen agua de lluvia",
     "Sandbox_LosNuestros_AguaLluvia_tooltip": "Con el agua cortada, recogen la de baldes y ollas puestos fuera, la hierven y la guardan.",
     "Sandbox_LosNuestros_SacarRecipientes": "Sacan recipientes a la lluvia",
-    "Sandbox_LosNuestros_SacarRecipientes_tooltip": "Con el agua cortada y sin recolectores, ponen fuera hasta seis recipientes vacíos del almacén."
+    "Sandbox_LosNuestros_SacarRecipientes_tooltip": "Con el agua cortada y sin recolectores, ponen fuera hasta seis recipientes vacíos del almacén.",
+    "Sandbox_LosNuestros_PersonasPlano": "Personas por plano",
+    "Sandbox_LosNuestros_PersonasPlano_tooltip": "Cuántas personas pueden trabajar a la vez en el mismo plano. Las demás siguen con sus tareas."
 }

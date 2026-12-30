@@ -11,7 +11,7 @@ local Fantasmas = {}
 LN.Fantasmas = Fantasmas
 
 local REFRESCO_MS = 2500
-local LEJOS, TOPE = 45, 120  -- Casillas desde el centro de la vista y piezas a la vez.
+local LEJOS, TOPE = 45, 200  -- Casillas desde el centro de la vista y piezas a la vez.
 local ALFA = 0.5
 local ICONO = { guardia = "puesto", aparcar = "aparcar", servir = "servir", quema = "quema", refugio = "refugio", descarga = "maletero" }
 local TINTE = { espera = { r = 0.65, g = 0.85, b = 1 }, enMarcha = { r = 0.6, g = 1, b = 0.6 }, fallo = { r = 1, g = 0.5, b = 0.4 } }
@@ -31,13 +31,13 @@ end
 --- Vuelve a preguntar enseguida: algo ha cambiado.
 function Fantasmas.refrescar() proxima, revisar = 0, 0 end
 
---- Las baldosas de una obra, como se verán construidas: { { x, y, z, nombre } }. El juego las numera por cara: 1 mira al oeste y 0 al norte.
+--- Las baldosas de una obra, como se verán construidas: { { x, y, z, nombre } }.
 function Fantasmas.piezas(que, lado)
     local clave = que .. lado
     if formas[clave] then return formas[clave] end
     local info, t = SpriteConfigManager.GetObjectInfo(que), {}
     local cara = nil
-    for _, n in ipairs(lado == 2 and { 0, 3, 2, 1 } or { 1, 0, 3, 2 }) do cara = cara or info and info:getFace(n) end
+    for _, n in ipairs(LN.CARAS[lado]) do cara = cara or info and info:getFace(n) end
     if not cara then return t end
     for z = 0, cara:getzLayers() - 1 do
         for x = 0, cara:getWidth() - 1 do
@@ -85,13 +85,15 @@ local function elegir()
     local planta = LN.Camara.planta()
     local px, py = getCore():getScreenWidth() / 2, getCore():getScreenHeight() / 2
     local cx, cy = screenToIsoX(0, px, py, planta), screenToIsoY(0, px, py, planta)
-    for _, p in ipairs(datos.piezas) do
-        if #t < TOPE and math.abs(p.x - cx) <= LEJOS and math.abs(p.y - cy) <= LEJOS and aLaVista(p, planta) then
-            for _, b in ipairs(Fantasmas.piezas(p.que, p.lado)) do
-                local textura = getTexture(b.nombre)
-                if textura then t[#t + 1] = { textura = textura, x = p.x + b.x, y = p.y + b.y, z = p.z + b.z, tinte = TINTE[p.estado] } end
-            end
+    local function pon(p, estado)
+        if #t >= TOPE or math.abs(p.x - cx) > LEJOS or math.abs(p.y - cy) > LEJOS or not aLaVista(p, planta) then return end
+        for _, b in ipairs(Fantasmas.piezas(p.que, p.lado)) do
+            local textura = getTexture(b.nombre)
+            if textura then t[#t + 1] = { textura = textura, x = p.x + b.x, y = p.y + b.y, z = p.z + b.z, tinte = TINTE[estado] } end
         end
+    end
+    for _, p in ipairs(datos.piezas) do
+        if p.piezas then for _, q in ipairs(p.piezas) do pon(q, p.estado) end else pon(p, p.estado) end
     end
     table.sort(t, function(a, b)
         local da, db = a.x + a.y + a.z * 3, b.x + b.y + b.z * 3

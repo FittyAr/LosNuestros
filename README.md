@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.38.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.39.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -140,6 +140,11 @@ menos de 60 casillas; lejos vale la última cuenta más lo que hayan traído.
 mesas… Quien sabe hacerlo lleva los materiales del almacén y lo construye; lo que falte lo traen las salidas de la base. El muro
 se traza en el suelo de esquina a esquina, con sus puertas, y desde ahí se empieza y se detiene. Con Knox Dominion, también su mesa de
 radio de mando, con cualquier radio que haya en el almacén.
+
+**Planos.** El mismo catálogo tiene conjuntos completos: suelo, cobertizo, caseta, torre con escalera; dormitorios, enfermería, comedor, taller y
+almacén amueblados; casas de una y dos plantas, y corrales para aves, cerdos, ovejas y vacas. Se ven enteros antes de ponerlos y se giran con R.
+Los levantan entre varias personas, por fases, juntando el material de cada tanda. Lo que ya existe se aprovecha: sirven para ampliar un edificio,
+incluida una terraza, o para empezar en mitad del campo.
 
 ### Comunidad
 

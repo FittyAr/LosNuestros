@@ -4,7 +4,11 @@
 
 LN = LN or {}
 LN.ID = "LosNuestros"
-LN.VERSION = "1.38.0"
+-- Las caras de lo que se construye, según hacia dónde mire: 1 oeste, 2 norte, 3 este y 4 sur. El juego las numera
+-- 0 norte, 1 oeste, 2 sur y 3 este, y si falta una usa la siguiente.
+LN.CARAS = { { 1, 0, 3, 2 }, { 0, 3, 2, 1 }, { 3, 2, 1, 0 }, { 2, 1, 0, 3 } }
+
+LN.VERSION = "1.39.0"
 
 local ARCHIVO = "LosNuestros.log"
 -- El almacén pertenece al mod que lo pide: hay que pedirlo al cargar este archivo.

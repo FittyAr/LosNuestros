@@ -1,5 +1,6 @@
 -- Adaptador, parte de obras: alguien de la base lleva los materiales del almacén al sitio, en los viajes que hagan
--- falta, y construye. Lo que se levanta y lo que cuesta es del juego (Camps.buildThing). El muro, en LN_PuenteMuro.
+-- falta, y construye. Lo que se levanta y lo que cuesta es del juego (Camps.buildThing). En un plano trabajan varias
+-- personas, cada una con su pieza (LN_PuenteLevantar). El muro, en LN_PuenteMuro.
 
 require "TimedActions/ISBaseTimedAction"
 require "LosNuestros/LN_PuenteFabricar"
@@ -16,6 +17,7 @@ local PESO = 0.53                          -- Como las tareas de la base.
 local ESPERA, ESPERA_FALLO = 30000, 300000 -- Milisegundos entre intentos.
 local MARGEN = 12                          -- Casillas fuera de la base en las que aún se construye.
 local RUIDO = 15
+local INTENTOS = 4                         -- Piezas de un plano que se prueban si no hay por dónde llegar.
 
 local function martillo(it) return it:hasTag(ItemTag.HAMMER) and not it:isBroken() end
 
@@ -47,12 +49,12 @@ function Puente.sabeConstruir(id, nombre)
 end
 
 local ocupa = {}
---- Las casillas que ocupa una obra desde la suya: { { x, y, z } }. El juego numera las caras: 1 mira al oeste y 0 al norte.
+--- Las casillas que ocupa una obra desde la suya: { { x, y, z } }.
 function Puente.ocupa(que, lado)
     local clave = que .. (lado or 1)
     if ocupa[clave] then return ocupa[clave] end
     local info, cara, t = SpriteConfigManager.GetObjectInfo(que), nil, {}
-    for _, n in ipairs(lado == 2 and { 0, 3, 2, 1 } or { 1, 0, 3, 2 }) do cara = cara or info and info:getFace(n) end
+    for _, n in ipairs(LN.CARAS[lado or 1]) do cara = cara or info and info:getFace(n) end
     if not cara then return { { x = 0, y = 0, z = 0 } } end
     for z = 0, cara:getzLayers() - 1 do for x = 0, cara:getWidth() - 1 do for y = 0, cara:getHeight() - 1 do
         local p = cara:getTileInfo(x, y, z)
@@ -62,13 +64,16 @@ function Puente.ocupa(que, lado)
     return t
 end
 
+--- Si está en la base o junto a ella.
+function Puente.enTerreno(x, y) return los().Auto.isNearBase(x, y, MARGEN) == true end
+
 --- Por qué no se puede poner ahí una obra, o nil. q: su fila del catálogo.
 function Puente.falloObra(x, y, z, q, lado)
     if q.knox and Puente.falloMesaKnox(x, y) then return "regionConMesa" end
     for _, c in ipairs(Puente.ocupa(q.que, lado)) do
         local sq = getCell():getGridSquare(x + c.x, y + c.y, z + c.z)
         if not sq then return "lejos" end
-        if not los().Auto.isNearBase(x + c.x, y + c.y, MARGEN) then return "fueraDeBase" end
+        if not Puente.enTerreno(x + c.x, y + c.y) then return "fueraDeBase" end
         if q.fuera and not sq:isOutside() then return "bajoTecho" end
         if q.dentro and not sq:getRoom() then return "sinTecho" end
         if not sq:isFree(false) then return "estorba" end
@@ -78,7 +83,7 @@ end
 
 --- Deja en el suelo lo que ya se había llevado.
 function Puente.devolver(o)
-    local sq = getCell():getGridSquare(o.x, o.y, o.z)
+    local sq = getCell():getGridSquare((o.en or o).x, (o.en or o).y, o.z)
     if not sq then return false end
     for tipo, n in pairs(o.puesto) do for i = 1, n do sq:AddWorldInventoryItem(o.trajo and o.trajo[tipo] and o.trajo[tipo][i] or tipo, 0.3 + ZombRandFloat(0, 0.4), 0.3 + ZombRandFloat(0, 0.4), 0) end end
     return true
@@ -123,7 +128,7 @@ local function accion(npc, job)
             self.ruido = self.character:playSound("Hammering")
         end
         function Construir:update()
-            self.character:faceLocation(self.job.obra.x, self.job.obra.y)
+            self.character:faceLocation(self.job.hace.x, self.job.hace.y)
             if self.proximo and getTimestampMs() < self.proximo then return end
             self.proximo = getTimestampMs() + 2000
             addSound(self.character, self.character:getX(), self.character:getY(), self.character:getZ(), RUIDO, 10)
@@ -138,15 +143,18 @@ local function accion(npc, job)
             ISBaseTimedAction.perform(self)
         end
     end
-    local a, r = ISBaseTimedAction.new(Construir, npc), recetaDe(job.obra.que)
+    local a, r = ISBaseTimedAction.new(Construir, npc), recetaDe(job.hace.que)
     a.maxTime, a.stopOnWalk, a.stopOnRun, a.tag, a.job = math.max(150, r and r:getTime() or 200), true, true, "lnObra", job
-    a.terminar = function(quien, j) j.hecha, j.fallo = levantar(quien, j.obra, j.obra.materiales) end
+    a.terminar = function(quien, j)
+        if j.pieza then j.hecha, j.fallo = Puente.levantar(quien, j.hace, LN.Planos.MATERIALES[j.hace.que])
+        else j.hecha, j.fallo = levantar(quien, j.obra, j.obra.materiales) end
+    end
     return a
 end
 
 -- La tarea ----------------------------------------------------------------------------------------------------
 
-local siguiente, alAcabar = function() return nil end, function() end
+local siguiente, alAcabar, planos = function() return nil end, function() end, nil
 
 --- Quién está con una obra: su número, o nil.
 function Puente.obraDe(id)
@@ -160,31 +168,39 @@ local function sirve(m, tipo)
     return false
 end
 
+--- Quiénes están con una obra, sin contar a uno: { { id, pieza, lleva = { [tipo] = cuántos } } }.
+function Puente.trabajosDe(n, salvo)
+    local t = {}
+    for _, id in ipairs(Puente.miembros()) do
+        local br = id ~= salvo and los().Brain.state[id] or nil
+        local job = br and br.lnObra
+        if job and job.obra.n == n then
+            local e = { id = id, pieza = job.pieza, lleva = {} }
+            for _, it in ipairs(job.items) do e.lleva[it:getFullType()] = (e.lleva[it:getFullType()] or 0) + 1 end
+            t[#t + 1] = e
+        end
+    end
+    return t
+end
+
 local function llevados(job, m)
     local n = 0
     for _, it in ipairs(job.items) do if sirve(m, it:getFullType()) then n = n + 1 end end
     return n
 end
 
---- Lo siguiente: más material, dejarlo en el sitio o, si ya está todo, el martillo y a construir. false si no puede.
-local function preparar(npc, job)
-    local o, queda, sitio = job.obra, los().Scavenge.weightRoom(npc), getCell():getGridSquare(job.obra.x, job.obra.y, job.obra.z)
-    if not sitio then return false end
-    local completa = true
-    for _, m in ipairs(o.materiales) do
-        local tipo, falta = m[1], m[2] - (o.puesto[m[1]] or 0)
-        if tipo ~= "Base.Hammer" and falta > 0 then
-            completa = false
-            falta = falta - llevados(job, m)
-            local b = falta > 0 and queda > 0.5 and buscar(npc, function(it) return sirve(m, it:getFullType()) end)
-            if b and (b.it:getUnequippedWeight() <= queda or #job.items == 0) and hacia(npc, job, "traer", b.sq) then
-                job.trae = { c = b.c, m = m, n = falta }
-                return true
-            end
-        end
-    end
-    if #job.items > 0 then return hacia(npc, job, "sitio", sitio, true) end
-    if not completa then return false end
+-- A por más de un material, si cabe y lo hay.
+local function traer(npc, job, m, falta)
+    local queda = los().Scavenge.weightRoom(npc)
+    falta = falta - llevados(job, m)
+    local b = falta > 0 and queda > 0.5 and buscar(npc, function(it) return sirve(m, it:getFullType()) end)
+    if not b or b.it:getUnequippedWeight() > queda and #job.items > 0 or not hacia(npc, job, "traer", b.sq) then return false end
+    job.trae = { c = b.c, m = m, n = falta }
+    return true
+end
+
+-- El martillo, propio o del almacén, y al sitio.
+local function martillar(npc, job, sitio)
     local mio = npc:getInventory():getFirstEvalRecurse(martillo)
     if mio then
         job.martillo = mio
@@ -196,6 +212,46 @@ local function preparar(npc, job)
     return hacia(npc, job, "traer", b.sq)
 end
 
+-- En un plano: dejar lo que lleva, levantar una pieza o traer para las próximas. Lo de arriba se hace desde abajo.
+local function prepararPlano(npc, job, sitio)
+    local o = job.obra
+    for _ = 1, INTENTOS do
+        job.pieza, job.hace = nil, nil
+        local i, faltan, fin = planos.paso(o, job.id)
+        for _, m in ipairs(faltan or {}) do if traer(npc, job, m, m[2]) then return true end end
+        if #job.items > 0 then return hacia(npc, job, "sitio", sitio, true) end
+        if fin then alAcabar(o, job.id, fin == "hecho", o.motivo) end
+        if not i then return false end
+        job.pieza, job.hace = i, planos.pieza(o, i)
+        local donde = getCell():getGridSquare(job.hace.x, job.hace.y, o.z)
+        if donde and martillar(npc, job, donde) then return true end
+        job.pieza = nil
+        if not donde or not job.martillo then return false end
+        -- A esa no se llega: queda para luego y se prueba con otra.
+        alAcabar(o, job.id, false, "sinPaso", i)
+    end
+    return false
+end
+
+--- Lo siguiente: más material, dejarlo en el sitio o, si ya está todo, el martillo y a construir. false si no puede.
+local function preparar(npc, job)
+    local o = job.obra
+    local sitio = getCell():getGridSquare((o.en or o).x, (o.en or o).y, o.z)
+    if not sitio then return false end
+    if o.plano then return prepararPlano(npc, job, sitio) end
+    local completa = true
+    for _, m in ipairs(o.materiales) do
+        local falta = m[2] - (o.puesto[m[1]] or 0)
+        if m[1] ~= "Base.Hammer" and falta > 0 then
+            completa = false
+            if traer(npc, job, m, falta) then return true end
+        end
+    end
+    if #job.items > 0 then return hacia(npc, job, "sitio", sitio, true) end
+    job.hace = o
+    return completa and martillar(npc, job, sitio)
+end
+
 local function quiere(c)
     local br, L = c.br, los()
     if c.role ~= "companion" or not c.rec then return nil end
@@ -205,7 +261,7 @@ local function quiere(c)
     if L.isNight() or not L.Auto.isNearBase(c.npc:getX(), c.npc:getY(), 0) or L.Scavenge.weightRoom(c.npc) < 1 then return nil end
     local o = siguiente(c.id)
     if not o then return nil end
-    local job = { obra = o, items = {}, prestado = {} }
+    local job = { obra = o, id = c.id, items = {}, prestado = {} }
     if not preparar(c.npc, job) then
         br.lnObraEn = c.now + ESPERA_FALLO
         return nil
@@ -241,8 +297,11 @@ function LLEGA.traer(c, job)
             job.items[#job.items + 1], n = it, n + 1
         end
     end
-    if n == 0 and #job.items == 0 then return acabar(c, ESPERA) end
-    return (n > 0 and preparar(c.npc, job)) or acabar(c, ESPERA_FALLO)
+    if n > 0 then return preparar(c.npc, job) or acabar(c, ESPERA_FALLO) end
+    -- Otra persona se lo llevó antes: se entrega lo que ya se carga.
+    local o = job.obra
+    local sitio = #job.items > 0 and getCell():getGridSquare((o.en or o).x, (o.en or o).y, o.z)
+    return sitio and hacia(c.npc, job, "sitio", sitio, true) or acabar(c, ESPERA)
 end
 
 function LLEGA.sitio(c, job)
@@ -270,7 +329,12 @@ end
 
 function LLEGA.construir(c, job)
     if job.intento then
-        if job.hecha ~= nil then alAcabar(job.obra, c.id, job.hecha, job.fallo) end
+        if job.hecha ~= nil then alAcabar(job.obra, c.id, job.hecha, job.fallo, job.pieza) end
+        -- En un plano se sigue con la pieza siguiente mientras sea de día.
+        if job.pieza and job.hecha ~= nil and not los().isNight() then
+            job.intento, job.hecha, job.fallo = nil, nil, nil
+            return preparar(c.npc, job) or acabar(c, ESPERA)
+        end
         return acabar(c, job.hecha and ESPERA or ESPERA_FALLO)
     end
     if job.obra.quitada then return acabar(c, ESPERA) end
@@ -295,9 +359,10 @@ local function trabajar(c)
     return LLEGA[job.fase](c, job)
 end
 
---- cual(id) da la obra en la que puede trabajar alguien; fin(obra, id, hecha, fallo) la cierra.
-function Puente.vigilarObras(cual, fin)
-    siguiente, alAcabar = cual, fin
+--- cual(id) da la obra en la que puede trabajar alguien; fin(obra, id, hecha, fallo, pieza) la cierra, o una pieza suya;
+-- reparto: paso(obra, id) y pieza(obra, i) de los planos.
+function Puente.vigilarObras(cual, fin, reparto)
+    siguiente, alAcabar, planos = cual, fin, reparto
     if not Puente.tiene("obras") then return end
     Tareas.registrar({ nombre = "lnObra", quiere = quiere, trabajar = trabajar, soltar = function(c) acabar(c, ESPERA_FALLO) end })
 end

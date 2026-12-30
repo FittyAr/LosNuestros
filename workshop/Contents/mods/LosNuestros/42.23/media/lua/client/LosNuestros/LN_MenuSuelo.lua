@@ -59,7 +59,11 @@ function Menu.llenar(jugador, menu, objetos, prueba)
     if #obras == 0 then return end
     local otro = ISContextMenu:getNew(sub)
     sub:addSubMenu(sub:addOption(LN.T("Obra_Construir")), otro)
-    for _, o in ipairs(obras) do otro:addOption(LN.T("Obra_" .. o.id), o, construir) end
+    for _, g in ipairs(LN.UI.FilasObras.grupos(obras)) do
+        local de = ISContextMenu:getNew(otro)
+        otro:addSubMenu(otro:addOption(g.nombre), de)
+        for _, o in ipairs(g.lista) do de:addOption(LN.T("Obra_" .. o.id), o, construir) end
+    end
 end
 
 Events.OnFillWorldObjectContextMenu.Add(function(...) LN.intentar("Menu del suelo", Menu.llenar, ...) end)

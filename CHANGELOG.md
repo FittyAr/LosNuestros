@@ -2,6 +2,20 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.39.0 (2026-12-30)
+
+### Añadido
+- **Planos.** El catálogo de obras tiene conjuntos completos: suelo, cobertizo, caseta y torre con escalera y terraza; dormitorios, enfermería, comedor, taller y almacén con sus muebles; casas de una y dos plantas, y corrales para aves, cerdos, ovejas y vacas.
+- **Se construyen entre varios.** Hasta tres personas a la vez, ajustable de una a seis, cada una con su pieza y por fases. La página de obras muestra el avance.
+- **Sirven para ampliar.** Aprovechan el suelo y las paredes que ya haya, también sobre una terraza. Se ven enteros antes de ponerlos y se giran.
+- **Corrales listos.** Al terminar quedan marcados como zona de animales.
+
+### Cambiado
+- El catálogo de obras y el menú del suelo van por grupos plegables.
+
+### Corregido
+- Quien cargaba material para una obra y no encontraba el siguiente lo abandonaba; ahora lo entrega.
+
 ## 1.38.0 (2026-12-30)
 
 ### Añadido

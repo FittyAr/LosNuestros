@@ -569,6 +569,7 @@ function J.mods()
     J.vista.mods(L)
     J.autonomia.mods(L)
     J.provisiones.mods(L)
+    J.planos.mods(L)
     J.llamadas = {}
     return L
 end

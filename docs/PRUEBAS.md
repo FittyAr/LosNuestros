@@ -260,3 +260,13 @@ Solo en una partida creada con su comienzo.
 1. Con Knox Dominion en marcha y en una región sin dueño, «Base», «Obras», «Añadir una obra»: aparece «Mesa de radio de mando».
 2. Ponla dentro de un edificio de la base. Fuera, o en una región que ya tiene mesa o dueño, el cartel dice por qué no se puede.
 3. Deja 4 tablas, 4 clavos, un martillo y una radio cualquiera en el almacén: la construyen. Acércate a la mesa y reclama la región.
+
+## Planos (1.39.0)
+
+1. «Base», «Obras», «Añadir una obra», «Ambientes completos», «Dormitorio para dos». Se ve entero bajo el cursor; R lo gira. Ponlo en un claro junto a la base.
+2. Con tablas, clavos, bisagras, pomo, colchones y dos martillos en el almacén, trabajan dos o tres personas: suelo, armazones, paredes, techo, puerta y muebles.
+3. En «Obras», el plano muestra el avance, quién está y lo que falta. La silueta va perdiendo lo que ya está hecho.
+4. Sube a una terraza de la base y pon allí un ambiente: usa ese suelo y solo levanta lo que falta.
+5. Pon la torre (Carpintería 6). La escalera sube a la terraza y no queda suelo encima de los peldaños.
+6. Pon un corral. Al terminar, la zona aparece en el menú de animales del juego.
+7. Deja un coche o un árbol en medio: el cartel dice que estorba.

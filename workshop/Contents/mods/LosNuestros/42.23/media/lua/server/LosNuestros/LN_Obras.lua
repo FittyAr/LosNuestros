@@ -1,13 +1,16 @@
 -- Obras de la base: qué se quiere construir, dónde, lo que falta y quién puede hacerlo. El trabajo está en LN_PuenteObras.
 --   datos = { n, lista = { { n, id, que, x, y, z, lado, materiales, puesto = { [tipo] = cuántos }, pausa, fallo } } }
+-- Un plano es una obra de muchas piezas, con plano = true y sin que: lo que tiene de más está en LN_ObrasPlano.
 
 require "LosNuestros/LN_Estado"
 require "LosNuestros/LN_Salidas"
 require "LosNuestros/LN_PuenteObras"
 require "LosNuestros/LN_PuenteMuro"
+require "LosNuestros/LN_ObrasPlano"
 
 local Obras = {}
 LN.Obras = Obras
+local Plano = LN.ObrasPlano
 
 local MAXIMO, PAUSA = 12, 6 -- Obras a la vez y horas sin insistir en una que falló.
 
@@ -35,11 +38,25 @@ Obras.LISTA = {
 }
 local por = {}
 for _, o in ipairs(Obras.LISTA) do por[o.id] = o end
+for _, p in ipairs(LN.Planos.LISTA) do por[p.id] = { id = p.id, grupo = p.grupo, plano = true, zona = p.zona } end
 
 local function datos() return LN.Estado.datos().obras end
 local function hora() return getGameTime():getWorldAgeHours() end
 
-local function disponible(q) return q ~= nil and LN.Puente.requisito(q.que) ~= nil and not (q.knox and not LN.Puente.hayKnox()) end
+local function requisito(q) if q.plano then return Plano.requisito(q.id) end return LN.Puente.requisito(q.que) end
+local function disponible(q) return q ~= nil and requisito(q) ~= nil and not (q.knox and not LN.Puente.hayKnox()) end
+
+-- Marca en t las casillas de una obra: { id, que, x, y, z, lado, plano }.
+local function pisar(o, t)
+    local function pon(x, y, z) t[x .. "," .. y .. "," .. z] = true end
+    if not o.plano then
+        for _, c in ipairs(LN.Puente.ocupa(o.que, o.lado)) do pon(o.x + c.x, o.y + c.y, o.z + c.z) end
+        return t
+    end
+    local r = Plano.zona(o.id, o.x, o.y, o.lado)
+    for z = o.z, o.z + #LN.Planos.de(o.id).plantas - 1 do for x = r.x1, r.x2 do for y = r.y1, r.y2 do pon(x, y, z) end end end
+    return t
+end
 
 local function buscar(n)
     for i, o in ipairs(datos().lista) do if o.n == n then return o, i end end
@@ -55,15 +72,22 @@ function Obras.pedir(d, jugador)
     if not disponible(q) then return { ok = false, motivo = "noDisponible" } end
     local x, y, z = d.x or math.floor(jugador:getX()), d.y or math.floor(jugador:getY()), d.z or math.floor(jugador:getZ())
     if not vieja and #datos().lista >= MAXIMO then return { ok = false, motivo = "muchasObras" } end
-    local lado = (vieja and vieja.lado or d.lado) == 2 and 2 or 1
-    local pisa = {}
-    for _, o in ipairs(datos().lista) do
-        if o ~= vieja then for _, c in ipairs(LN.Puente.ocupa(o.que, o.lado)) do pisa[(o.x + c.x) .. "," .. (o.y + c.y) .. "," .. (o.z + c.z)] = true end end
-    end
-    for _, c in ipairs(LN.Puente.ocupa(q.que, lado)) do if pisa[(x + c.x) .. "," .. (y + c.y) .. "," .. (z + c.z)] then return { ok = false, motivo = "estorba" } end end
-    local fallo = LN.Puente.falloObra(x, y, z, q, lado)
-    if fallo then return { ok = false, motivo = fallo } end
+    -- Un plano se mueve por su centro, que es donde se señala.
+    if vieja and vieja.en then x, y = x - vieja.en.x + vieja.x, y - vieja.en.y + vieja.y end
+    local lado = vieja and vieja.lado or d.lado
+    if q.plano then lado = Plano.lado(q.id, lado) else lado = lado == 2 and 2 or 1 end
+    local nueva = { id = q.id, que = q.que, plano = q.plano, x = x, y = y, z = z, lado = lado }
+    local zona, pisa = q.plano and Plano.zona(q.id, x, y, lado) or nil, {}
+    for _, o in ipairs(datos().lista) do if o ~= vieja then pisar(o, pisa) end end
+    for k in pairs(pisar(nueva, {})) do if pisa[k] then return { ok = false, motivo = "estorba", zona = zona } end end
+    local fallo, hechas, van = nil, nil, nil
+    if q.plano then fallo, hechas, van = Plano.comprobar(nueva) else fallo = LN.Puente.falloObra(x, y, z, q, lado) end
+    if fallo then return { ok = false, motivo = fallo, zona = zona } end
     if d.probar then
+        if q.plano then
+            local ancho, alto = LN.Planos.medidas(q.id, lado)
+            return { ok = true, zona = zona, sirve = true, nota = LN.T("Plano_Nota", tostring(ancho), tostring(alto), tostring(#LN.Planos.piezas(q.id, lado) - van)) }
+        end
         if q.grupo ~= "agua" or z < 1 then return { ok = true } end
         local cuantas, cuales = LN.Puente.alcanza(x, y, z)
         return { ok = true, nota = cuantas > 0 and LN.T("Toma_Llega", cuales) or LN.T("Toma_Ninguna"), sirve = cuantas > 0 }
@@ -72,29 +96,33 @@ function Obras.pedir(d, jugador)
         -- Una copia: quien estuviera con ella ve que la vieja ya no está y vuelve a empezar en el sitio nuevo.
         local o = LN.copiar(vieja)
         o.x, o.y, o.z, o.pausa, o.fallo, vieja.quitada = x, y, z, nil, nil, true
+        if o.plano then Plano.preparar(o, hechas, van) end
         datos().lista[i] = o
         return { ok = true }
     end
     datos().n = (datos().n or 0) + 1
-    table.insert(datos().lista, { n = datos().n, id = q.id, que = q.que, x = x, y = y, z = z, lado = lado, materiales = LN.copiar(q.materiales), puesto = {} })
+    nueva.n, nueva.puesto = datos().n, {}
+    if q.plano then Plano.preparar(nueva, hechas, van) else nueva.materiales = LN.copiar(q.materiales) end
+    table.insert(datos().lista, nueva)
     return { ok = true }
 end
 
 function Obras.sitios()
     local t = {}
-    for i, o in ipairs(datos().lista) do t[i] = { n = o.n, id = o.id, x = o.x, y = o.y, z = o.z } end
+    for i, o in ipairs(datos().lista) do t[i] = { n = o.n, id = o.id, x = (o.en or o).x, y = (o.en or o).y, z = o.z } end
     return t
 end
 
---- Las obras como se verán terminadas, con lo que llevan hecho, para enseñarlas en su sitio.
+--- Las obras como se verán terminadas, con lo que llevan hecho, para enseñarlas en su sitio. Un plano trae sus piezas.
 function Obras.trazas()
     local t = {}
     for i, o in ipairs(datos().lista) do
         local hacen, hay = 0, 0
-        for _, m in ipairs(o.materiales) do
-            if m[1] ~= "Base.Hammer" then hacen, hay = hacen + m[2], hay + math.min(m[2], o.puesto[m[1]] or 0) end
+        if o.plano then hay, hacen = Plano.avance(o)
+        else
+            for _, m in ipairs(o.materiales) do if m[1] ~= "Base.Hammer" then hacen, hay = hacen + m[2], hay + math.min(m[2], o.puesto[m[1]] or 0) end end
         end
-        t[i] = { id = o.id, que = o.que, lado = o.lado or 1, x = o.x, y = o.y, z = o.z, hecho = hacen > 0 and hay / hacen or 0, estado = (o.pausa or 0) > hora() and "fallo" or hay > 0 and "enMarcha" or "espera" }
+        t[i] = { id = o.id, que = o.que, piezas = o.plano and Plano.vista(o) or nil, lado = o.lado or 1, x = (o.en or o).x, y = (o.en or o).y, z = o.z, hecho = hacen > 0 and hay / hacen or 0, estado = (o.pausa or 0) > hora() and "fallo" or hay > 0 and "enMarcha" or "espera" }
     end
     return t
 end
@@ -117,6 +145,21 @@ end
 function Obras.girar(n)
     local o = buscar(n)
     if not o then return false end
+    if o.plano then
+        -- A medio hacer no se gira. Se prueba cada postura hasta dar con una que quepa.
+        if Plano.avance(o) > 0 then return false end
+        local giros = LN.Planos.giros(o.id)
+        for i = 1, giros - 1 do
+            local prueba = { id = o.id, x = o.x, y = o.y, z = o.z, lado = (o.lado - 1 + i) % giros + 1 }
+            local fallo, hechas, van = Plano.comprobar(prueba)
+            if not fallo then
+                o.lado, o.pausa, o.fallo = prueba.lado, nil, nil
+                Plano.preparar(o, hechas, van)
+                return true
+            end
+        end
+        return false
+    end
     o.lado, o.pausa, o.fallo = o.lado == 2 and 1 or 2, nil, nil
     return true
 end
@@ -125,6 +168,7 @@ function Obras.insistir(n)
     local o = buscar(n)
     if not o then return false end
     o.pausa, o.fallo = nil, nil
+    if o.plano then o.pausas = {} end
     return true
 end
 
@@ -161,28 +205,58 @@ local function encargada(n)
     return nil
 end
 
+local function puedeSeguir(o, id, hay)
+    if #LN.Puente.trabajosDe(o.n) >= LN.Config.valor("PersonasPlano") then return false end
+    local i, faltan, fin = Plano.paso(o, id)
+    if fin then Obras.terminar(o, id, fin == "hecho", o.motivo) end
+    for _, m in ipairs(faltan or {}) do if hayDe(m, hay()) > 0 then return true end end
+    return i ~= nil
+end
+
 --- La primera obra de la lista en la que puede avanzar esa persona.
 function Obras.siguiente(id)
     if not LN.Config.valor("Obras") or #datos().lista == 0 or LN.Puente.esMenorPara(id, "chores") then return nil end
-    local hay = nil
-    for _, o in ipairs(datos().lista) do
-        if (o.pausa or 0) <= hora() and LN.Puente.sabeConstruir(id, o.que) and not encargada(o.n) then
-            hay = hay or enAlmacen(datos().lista, getSpecificPlayer(0))
-            if hayAlgo(o, hay) then return o end
+    local visto = nil
+    local function hay()
+        visto = visto or enAlmacen(datos().lista, getSpecificPlayer(0))
+        return visto
+    end
+    -- Una copia: al mirarlo, un plano puede darse por terminado y salir de la lista.
+    local lista = {}
+    for i, o in ipairs(datos().lista) do lista[i] = o end
+    for _, o in ipairs(lista) do
+        if (o.pausa or 0) <= hora() then
+            if o.plano then
+                if puedeSeguir(o, id, hay) then return o end
+            elseif LN.Puente.sabeConstruir(id, o.que) and not encargada(o.n) and hayAlgo(o, hay()) then return o end
         end
     end
     return nil
 end
 
-function Obras.terminar(obra, id, hecha, fallo)
+--- Cierra una obra o, con pieza, una parte de un plano.
+function Obras.terminar(obra, id, hecha, fallo, pieza)
     local o, i = buscar(obra.n)
     if not o then return end
+    if pieza then
+        if hecha then Plano.hecha(o, pieza) else Plano.fallo(o, pieza, fallo or "estorba") end
+        return
+    end
     if hecha then
         table.remove(datos().lista, i)
+        if o.plano then
+            o.quitada = true
+            LN.Puente.devolver(o)
+        end
         local texto = LN.T("Obra_Hecha", LN.Puente.nombre(id), LN.T("Obra_" .. o.id))
         LN.Puente.anunciar("base", texto, nil, LN.Avisos.lugar(o, LN.T("Obra_" .. o.id)))
         LN.Diario.anotar("obra", texto)
         local sigue = LN.TO("Obra_Despues_" .. o.id)
+        if por[o.id].zona then
+            local r = Plano.zona(o.id, o.x, o.y, o.lado)
+            LN.Puente.zonaAnimal(LN.T("Obra_" .. o.id) .. " " .. o.n, r.x1, r.y1, o.z, r.x2 - r.x1 + 1, r.y2 - r.y1 + 1)
+            sigue = LN.T("Plano_Zona")
+        end
         if sigue then LN.Puente.anunciar("base", sigue, nil, LN.Avisos.lugar(o, LN.T("Obra_" .. o.id))) end
     else
         o.pausa, o.fallo = hora() + PAUSA, fallo or "estorba"
@@ -194,7 +268,10 @@ end
 function Obras.faltan()
     local t, suma, cual = {}, {}, {}
     if not LN.Config.valor("BuscarMateriales") or #datos().lista == 0 then return t end
-    for _, o in ipairs(datos().lista) do faltaDe(o, function(tipo, n, m) suma[tipo], cual[tipo] = tipo == "Base.Hammer" and 1 or (suma[tipo] or 0) + n, m end) end
+    for _, o in ipairs(datos().lista) do faltaDe(o, function(tipo, n, m)
+        if o.plano then n = Plano.tanda(n) end
+        suma[tipo], cual[tipo] = tipo == "Base.Hammer" and 1 or (suma[tipo] or 0) + n, m
+    end) end
     local hay = enAlmacen(datos().lista, getSpecificPlayer(0))
     for tipo, n in pairs(suma) do
         local falta = n - hayDe(cual[tipo], hay)
@@ -208,14 +285,16 @@ local function sabeAlguien(que)
     return nil
 end
 
-local function estadoDe(o, hay)
-    local quien = encargada(o.n)
-    if quien then return "enMarcha", LN.Puente.nombre(quien) end
+-- El estado y, en marcha, quiénes. que: lo que hay que saber hacer ahora.
+local function estadoDe(o, hay, que, piden)
+    local van = {}
+    for _, j in ipairs(LN.Puente.trabajosDe(o.n)) do van[#van + 1] = LN.Puente.nombre(j.id) end
+    if #van > 0 then return "enMarcha", table.concat(van, ", ") end
     if o.fallo and (o.pausa or 0) > hora() then return "fallo" end
     if not LN.Config.valor("Obras") then return "apagadas" end
-    if not sabeAlguien(o.que) then return "sinSaber" end
+    if que and not sabeAlguien(que) then return "sinSaber" end
     local falta = false
-    faltaDe(o, function(tipo, n, m) falta = falta or tipo ~= "Base.Hammer" and hayDe(m, hay) < n end)
+    faltaDe(piden, function(tipo, n, m) falta = falta or tipo ~= "Base.Hammer" and hayDe(m, hay) < n end)
     return falta and "sinMaterial" or "espera"
 end
 
@@ -224,9 +303,16 @@ function Obras.ver(jugador)
     if not LN.Puente.tiene("obras") then return nil end
     local t, hay = { lista = {}, muro = LN.Puente.muro() }, enAlmacen(datos().lista, jugador)
     for i, o in ipairs(datos().lista) do
-        local e = { n = o.n, id = o.id, x = o.x, y = o.y, z = o.z, fallo = o.fallo, materiales = {} }
-        e.estado, e.quien = estadoDe(o, hay)
-        local q = LN.Puente.requisito(o.que)
+        local e = { n = o.n, id = o.id, x = (o.en or o).x, y = (o.en or o).y, z = o.z, fallo = o.fallo, materiales = {} }
+        local que, piden = o.que, o
+        if o.plano then
+            local ahora = nil
+            que, ahora = Plano.proximo(o)
+            piden = { materiales = ahora, puesto = o.puesto }
+            e.van, e.son = Plano.avance(o)
+        end
+        e.estado, e.quien = estadoDe(o, hay, que, piden)
+        local q = que and LN.Puente.requisito(que)
         e.habilidad, e.nivel = q and q.habilidad, q and q.nivel
         for _, m in ipairs(o.materiales) do
             if m[1] ~= "Base.Hammer" then
@@ -243,16 +329,25 @@ function Obras.catalogo()
     local t = {}
     if not LN.Puente.tiene("obras") then return t end
     for _, o in ipairs(Obras.LISTA) do
-        local q = disponible(o) and LN.Puente.requisito(o.que)
+        local q = disponible(o) and requisito(o)
         if q then
             local e = { id = o.id, que = o.que, grupo = o.grupo, habilidad = q.habilidad, nivel = q.nivel, sabe = sabeAlguien(o.que), materiales = {} }
             for i, m in ipairs(o.materiales) do e.materiales[i] = { tipo = m[1], nombre = m.nombre, n = m[2] } end
             t[#t + 1] = e
         end
     end
+    for _, p in ipairs(LN.Planos.LISTA) do
+        local q = requisito(por[p.id])
+        if q then
+            local e = { id = p.id, plano = true, giros = LN.Planos.giros(p.id), ancho = p.ancho, alto = p.alto, grupo = p.grupo, habilidad = q.habilidad, nivel = q.nivel, sabe = sabeAlguien(q.que), materiales = {} }
+            p.materiales = p.materiales or LN.Planos.suma(LN.Planos.piezas(p.id, 1))
+            for i, m in ipairs(p.materiales) do e.materiales[i] = { tipo = m[1], n = m[2] } end
+            t[#t + 1] = e
+        end
+    end
     return t
 end
 
-function Obras.empezar() LN.Puente.vigilarObras(Obras.siguiente, Obras.terminar) end
+function Obras.empezar() LN.Puente.vigilarObras(Obras.siguiente, Obras.terminar, Plano) end
 
 return Obras

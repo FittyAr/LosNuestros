@@ -883,3 +883,9 @@ option LosNuestros.SacarRecipientes
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_SacarRecipientes,
 }
+
+option LosNuestros.PersonasPlano
+{
+    type = integer, min = 1, max = 6, default = 3,
+    page = LosNuestros, translation = LosNuestros_PersonasPlano,
+}
