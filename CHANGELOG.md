@@ -2,6 +2,16 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.22.0 (2026-12-29)
+
+La comunidad tiene memoria. Probado con simulaciones; falta comprobarlo dentro del juego.
+
+- **Diario**, en la página Comunidad: quién llega y quién se marcha, misiones, obras terminadas, peligros en la base, cambios con los grupos
+  vecinos y muertes, cada cosa con su fecha.
+- **Quienes siguen**: cuántos días llevan contigo, cuántos zombis han abatido y con qué arma.
+- **Los que cayeron**: cuándo, cómo y dónde, con un botón que señala el sitio. Si alguien no da señales, el diario solo dice que no hay noticias.
+- Empieza a contar al instalar esta versión: lo anterior no se puede recuperar. Se desactiva en «Ajustes», «Diario».
+
 ## 1.21.0 (2026-12-29)
 
 Cada uno sale con lo que toca. Probado con simulaciones; falta comprobarlo dentro del juego.

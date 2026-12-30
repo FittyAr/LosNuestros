@@ -113,6 +113,7 @@ Config.LISTA = {
     { id = "BuscarMateriales", tipo = "boolean", defecto = true, icono = "buscar", grupo = "Obras" },
     { id = "AvisosDiplomacia", tipo = "boolean", defecto = true, icono = "vecinos", grupo = "Diplomacia" },
     { id = "EquipoMision", tipo = "boolean", defecto = true, icono = "conjunto", grupo = "Equipo" },
+    { id = "Diario", tipo = "boolean", defecto = true, icono = "diario", grupo = "Diario" },
     { id = "Medidor", tipo = "boolean", defecto = false, icono = "velocidad", grupo = "Depuracion" },
     { id = "RegistroDetallado", tipo = "boolean", defecto = false, icono = "informe", grupo = "Depuracion" },
 }

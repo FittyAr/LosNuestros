@@ -40,8 +40,10 @@ function Diplomacia.repasar(jugador)
     for _, g in ipairs(LN.Puente.vecinos(jugador)) do
         local antes = datos().niveles[g.clave]
         niveles[g.clave] = g.nivel
-        if avisa and antes and antes ~= g.nivel then
-            LN.Puente.anunciar(LN.T("Vecino_Cambio", g.nombre, LN.T("Nivel_" .. g.nivel)), URGENTE[g.nivel])
+        if antes and antes ~= g.nivel then
+            local texto = LN.T("Vecino_Cambio", g.nombre, LN.T("Nivel_" .. g.nivel))
+            LN.Diario.anotar("vecino", texto)
+            if avisa then LN.Puente.anunciar(texto, URGENTE[g.nivel]) end
         end
         for _, a in ipairs(g.asuntos) do
             local id = tostring(a.id)

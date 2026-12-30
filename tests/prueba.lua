@@ -894,9 +894,9 @@ prueba("pedidos: solo lo que falta y por su nombre", function()
     igual(pide(), "water ammo weapon", "medicina, a secas, no") L.Storage.resupplySource = function(_, q) return q.rounds and {} or nil end igual(pide(), "water weapon", "balas hay en la base")
     igual(L.Trade.shortOf(npc).medical, true, "al comerciar cuenta como siempre") LN.Config.fijar("PedirConcreto", false) igual(pide(), "water medical ammo weapon") LN.Config.fijar("PedirConcreto", true)
     -- Cada herida, con su cura; lo que lleva o hay en la base no se pide.
-    npc.getBodyDamage = function() return { getBodyParts = function() return J.lista({ J.herida({ profunda = true, infectada = true }), J.herida({ rota = true, vendada = true }) }) end } end
+    npc.getBodyDamage = function() return { IsInfected = function() return false end, getBodyParts = function() return J.lista({ J.herida({ profunda = true, infectada = true }), J.herida({ rota = true, vendada = true }) }) end } end
     npc.getMoodles = function() return { getMoodleLevel = function() return 0 end } end
-    for _, id in ipairs({ 2, 4 }) do L.Bodies.byId[id].getBodyDamage, L.Bodies.byId[id].getMoodles = function() return { getBodyParts = function() return J.lista({}) end } end, npc.getMoodles end
+    for _, id in ipairs({ 2, 4 }) do L.Bodies.byId[id].getBodyDamage, L.Bodies.byId[id].getMoodles = function() return { IsInfected = function() return false end, getBodyParts = function() return J.lista({}) end } end, npc.getMoodles end
     local caja = J.bolsa("crate") L.Storage.containers = function() return { { c = caja, sq = J.casilla(3, 0) } } end L.kits[1] = { canSplint = true }
     local function dice() J.llamadas = {} J.reloj = J.reloj + 5000 LN.Pedidos.repasar(J.jugador) return llamadas("dice")[1] and llamadas("dice")[1][3] end
     igual(dice(), "Necesito aguja de sutura, desinfectante, antibióticos y en la base no queda.") igual(dice(), nil, "no lo repite")
@@ -2195,7 +2195,7 @@ if arg[5] then
             for _ = 1, 3 do local it = J.plato("Base.Guiso", { cocido = true }) it:getModData().lnServido = J.hora J.casilla(44, 62):AddWorldInventoryItem(it, 0, 0, 0) end
             local heridas = { J.herida({ profunda = true }), J.herida({ infectada = true }) }
             for id, n in pairs(L.Bodies.byId) do
-                n.getBodyDamage = function() return { getBodyParts = function() return J.lista(id < 3 and heridas or {}) end } end
+                n.getBodyDamage = function() return { IsInfected = function() return false end, getBodyParts = function() return J.lista(id < 3 and heridas or {}) end } end
                 n.getMoodles = function() return { getMoodleLevel = function() return 0 end } end
             end
             J.objetos["Base.SutureNeedle"] = { "medical", "FirstAid", "Aguja" }

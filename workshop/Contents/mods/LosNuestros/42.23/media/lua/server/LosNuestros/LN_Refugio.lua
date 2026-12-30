@@ -56,6 +56,7 @@ local function empezar(motivo, plan)
     d.motivo, d.plan, d.calma, d.gente = motivo, plan, nil, {}
     local n = cubrir()
     LN.info("Peligro en la base (%s, %d zombis): %s, %d personas", motivo, zombis, plan, n)
+    if n > 0 and motivo ~= "orden" then LN.Diario.anotar("peligro", LN.T("Diario_peligro", LN.T("Refugio_Motivo_" .. motivo))) end
     if n > 0 then LN.Puente.anunciar(LN.T("Refugio_Aviso_" .. plan, LN.T("Refugio_Motivo_" .. motivo)), true) end
     return n
 end

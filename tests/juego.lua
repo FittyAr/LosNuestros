@@ -58,7 +58,7 @@ ItemTag = { HAS_METAL = 1, CLEAR_ASHES = 2 }
 Perks = setmetatable({}, { __index = function(_, k) return k end })
 function ZombRand(n) return math.min(n - 1, J.azar or 0) end
 function instanceof(o, que) if o and o.es then return o.es == que end return o ~= nil and o ~= false and que ~= "Food" and que ~= "InventoryContainer" and que ~= "IsoStove" and que ~= "IsoZombie" and que ~= "DrainableComboItem" and (que ~= "HandWeapon" or not o.clase or o.clase == "melee") end
-function getGameTime() return { getWorldAgeHours = function() return J.hora or 100 end, getHour = function() return (J.hora or 100) % 24 end, getTrueMultiplier = function() return 1 end } end
+function getGameTime() return { getWorldAgeHours = function() return J.hora or 100 end, getHour = function() return (J.hora or 100) % 24 end, getDayPlusOne = function() return 9 end, getMonth = function() return 7 end, getTrueMultiplier = function() return 1 end } end
 function getCell() return { getZombieList = function() return J.lista(J.zombis or {}) end, getGridSquare = function(_, x, y) return math.abs(x) <= 70 and J.casilla(x, y) or nil end } end
 function isHelicopterActive() return J.helicoptero == true end
 --- J.tapadas(x, y): si está bajo techo; J.muertos["x,y"]: cuerpos en esa casilla.
@@ -219,7 +219,7 @@ function J.persona(id, nombre, x, datos)
         DistTo = function(_, o) assert(o.isDead or o.DistTo or o.caido ~= nil or o.vivo ~= nil, "DistTo solo admite personajes") return math.abs(o:getX() - x) end, getPerkLevel = function(_, h) return datos.habilidades and datos.habilidades[h] or 0 end,
         getWornItems = function() return J.lista(datos.puesto or {}) end, getMaxWeight = function() return 8 end, isSneaking = function() return false end, isSpeaking = function() return datos.habla == true end, getZ = function() return 0 end,
         getStats = function() return { get = function(_, k) return ({ h = 0.2, s = 0.1, c = datos.cansancio or 0.5 })[k] end } end,
-        getBodyDamage = function() return { getBodyParts = function() return J.lista({ {
+        getBodyDamage = function() return { IsInfected = function() return false end, getBodyParts = function() return J.lista({ {
             bleeding = function() return datos.sangra == true end, bandaged = function() return false end, bitten = function() return datos.mordida == true end,
             isCut = function() return false end, scratched = function() return false end, isDeepWounded = function() return false end,
         } }) end } end,

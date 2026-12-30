@@ -61,5 +61,7 @@
 
     "vecinos": "flag", "tributo": "cash_multiple",
 
-    "conjunto": "tshirt_v"
+    "conjunto": "tshirt_v",
+
+    "diario": "book_open_page_variant", "caidos": "grave_stone"
 }

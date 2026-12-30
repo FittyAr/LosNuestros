@@ -12,6 +12,7 @@ require "LosNuestros/LN_Carros"
 require "LosNuestros/LN_Almacen"
 require "LosNuestros/LN_PuenteInventario"
 require "LosNuestros/LN_Radio"
+require "LosNuestros/LN_Diario"
 require "LosNuestros/LN_Diplomacia"
 
 local revision = nil
@@ -213,6 +214,7 @@ C.atender("olvidarequipo", function(d) return conEquipo() and LN.Equipo.olvidar(
 C.atender("llevarequipo", function(d) return conEquipo() and LN.Equipo.poner(d.ocasion, d.tipo, d.n) end)
 C.atender("ponerequipo", function(d) return conEquipo() and LN.Equipo.ahora(d.ocasion) or 0 end)
 C.atender("equipomision", function(d) return conEquipo() and LN.Equipo.rotarMision(d.sentido) end)
+C.atender("diario", function() return listo() and LN.Diario.ver() or nil end, true)
 local enMarcha = false
 local function ponerEnMarcha()
     LN.Puente.ruedas(function() return LN.Config.valor("OcultarRuedas") end)
@@ -238,6 +240,7 @@ local function ponerEnMarcha()
     LN.intentar("Almacen", LN.Almacen.empezar)
     LN.intentar("Obras", LN.Obras.empezar)
     LN.intentar("Equipo", LN.Equipo.empezar)
+    LN.intentar("Diario", LN.Diario.empezar)
     if enMarcha then return end
     enMarcha = true
     Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)
@@ -278,6 +281,7 @@ local function ponerEnMarcha()
     Events.EveryTenMinutes.Add(function() LN.cada("Animo", LN.Animo.repasar, getSpecificPlayer(0)) end)
     Events.EveryTenMinutes.Add(function() LN.cada("Diplomacia", LN.Diplomacia.repasar, getSpecificPlayer(0)) end)
     Events.OnTick.Add(function() LN.cada("Equipo", LN.Equipo.vigilar) end)
+    Events.EveryTenMinutes.Add(function() LN.cada("Diario", LN.Diario.repasar) end)
     Events.OnTick.Add(function() LN.cada("Senal", LN.Puente.vigilarSenal, getSpecificPlayer(0)) end)
     if LN.Puente.tiene("salidas") then Events.OnTick.Add(function() LN.cada("Salidas", LN.Salidas.paso, getTimestampMs()) end) end
 end

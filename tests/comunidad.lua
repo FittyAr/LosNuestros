@@ -69,6 +69,7 @@ function M.mods(L)
     G.saveCurrentOutfit = function(id, i, nombre) if not L.Bodies.byId[id] then return false end G.getOutfits(id)[i] = { name = nombre, items = { ["Base.Casco"] = true, ["Base.Chaleco"] = true }, primary = "Base.Hammer" } return true, 2 end
     G.deleteOutfit = function(id, i) G.getOutfits(id)[i] = nil return true end
     G.applyOutfit = function(id, i, quien) apunta("viste", id, i) L.acaba = function() quien:setHaloNote("x") end if not L.tarda then L.acaba() end return true end
+    L.Auto.DossierData = { get = function(id) return (L.fichas[id] or {}).ficha end, sortedWeapons = function(id) return { ((L.fichas[id] or {}).ficha or {}).weapon } end }
     -- Obras: J.obras apunta lo que se levanta; L.falloObra, que no se pudo. L.niveles: lo que pide cada una.
     ZombRandFloat = function(a) return a end
     ItemTag.HAMMER, J.obras, L.niveles = "martillo", {}, {}
@@ -203,6 +204,20 @@ function M.pruebas(P)
         igual(LN.Canal.pedir("olvidarequipo", { id = 1, ocasion = "saqueo" }), true) igual(LN.Canal.pedir("olvidarequipo", { id = 1, ocasion = "saqueo" }), false) igual(LN.Canal.pedir("ponerequipo", { ocasion = "base" }), 1) LN.Estado.datos().equipo = { ropa = {}, llevar = {}, puesto = {} } P.fueraBase()
     end)
 
+    prueba("diario: llegadas, bajas y recuerdo", function()
+        P.base() local l = L() J.hora = 100 local d0 = { gente = {}, muertes = {}, notas = {}, caidos = {} } LN.Estado.datos().diario = d0 l.Records.data().fallen = {}
+        local m = l.Orders.playerFaction().members local antes = LN.copiar(m) l.fichas[1].ficha = { killsZ = 12, killsH = 1, weapon = { name = "Hacha", count = 9 } }
+        LN.Diario.repasar() igual(#d0.notas, 0, "los que ya estaban no llegan") local d = LN.Canal.pedir("diario") assert(LN.Canal.esSimple(d)) igual(d.zombis, 12) igual(d.gente[1].arma, "Hacha") igual(#d.gente, #m)
+        l.fichas[90] = { id = 90, forename = "Nora", surname = "Paz" } m[#m + 1] = 90 LN.Diario.repasar() igual(d0.notas[1].tipo, "llegada")
+        l.fichas[90].lost = { cause = "zombies" } LN.Diario.repasar() LN.Diario.repasar() igual(d0.notas[1].tipo, "perdido") igual(#d0.notas, 2) assert(not d0.notas[1].texto:find("zombis"), "no revela la muerte")
+        m[#m] = nil l.fichas[90] = nil J.hora = 175 l.Records.data().fallen["90"] = { cause = "zombies", x = 5, y = 6, z = 0 } LN.Diario.repasar() d = LN.Canal.pedir("diario") igual(d.caidos[1].causa, "zombis") igual(d.caidos[1].dias, 3) igual(d.caidos[1].x, 5) igual(d.notas[1].tipo, "caida")
+        -- Una muerte a la vista, y alguien que se va sin más.
+        d0.muertes["1"] = { causa = "heridas", x = 1, y = 2, z = 0 } d0.gente["1"].mordida = true table.remove(m, 1) table.remove(m, 1) LN.Diario.repasar() d = LN.Canal.pedir("diario") igual(#d.caidos, 2) igual(d.caidos[1].causa, "infeccion") igual(d.caidos[1].personas, 1) igual(d.zombis, 12, "lo suyo se sigue contando") local van = 0 for _, n in ipairs(d.notas) do if n.tipo == "marcha" then van = van + 1 end end igual(van, 1)
+        LN.Salidas.alCerrar.diario({ origen = "mision" }, { nombres = { "Ana" }, perdidos = {}, total = 7 }) igual(d0.notas[1].tipo, "mision") LN.Salidas.alCerrar.diario({ origen = "reserva" }, { nombres = { "Ana" }, perdidos = {}, total = 7 }) local n = #d0.notas
+        LN.Config.fijar("Diario", false) LN.Diario.anotar("obra", "x") igual(#d0.notas, n) igual(LN.Canal.pedir("diario").apagado, true) LN.Config.fijar("Diario", true) for i = 1, 200 do LN.Diario.anotar("obra", "x") end igual(#d0.notas, 150)
+        for i = #m, 1, -1 do m[i] = nil end for i, id in ipairs(antes) do m[i] = id end l.fichas[1].ficha = nil LN.Estado.datos().diario = { gente = {}, muertes = {}, notas = {}, caidos = {} } P.fueraBase()
+    end)
+
     prueba("obras: llevan los materiales y construyen", function()
         P.base() local l = L() l.Auto.isNearBase, J.hora, J.obras = function() return true end, 300, {}
         local caja = J.mueble("crate", 3, 0, 99) J.deposito(l, { caja }) l.Storage.mark(caja, 0, "tools", true) l.niveles, l.falloObra = { RainCollector_Tarp = 3 }, nil
@@ -278,6 +293,11 @@ function M.escena(p, vista, L, cerrar)
         local gente = { { id = 1, nombre = "Ana Perez", prendas = 9, arma = "Hacha", puesto = true }, { id = 2, nombre = "Beto Perez", prendas = 7 }, { id = 3, nombre = "Caro Perez" } }
         LN.Equipo.ver = function() return { { id = "saqueo", llevar = { { tipo = "Base.HandTorch", n = 1, hay = 4 }, { tipo = "Base.Bandage", n = 3, hay = 2 } }, gente = gente }, { id = "combate", llevar = {}, gente = {} }, { id = "noche", llevar = { {} }, gente = {} }, { id = "base", llevar = {}, gente = gente } } end
         p.cerradas.animo, p.cerradas.formacion, p.cerradas.vecinos, p.abiertas.equipo = true, true, true, "saqueo" p:irA("comunidad")
+    elseif vista == "diario" then
+        LN.Diario.ver = function() return { dias = 41, zombis = 387, gente = { {}, {}, {} }, caidos = { { nombre = "Nora Paz", dias = 23, fecha = "02/08", causa = "infeccion", zombis = 41, personas = 0, arma = "Hacha", x = 1, y = 1, z = 0 } }, notas = {
+            { tipo = "obra", texto = LN.T("Obra_Hecha", "Ana Perez", "Compostador"), fecha = "09/08" }, { tipo = "mision", texto = LN.T("Diario_mision", "Beto Perez, Caro Perez", "18"), fecha = "07/08" }, { tipo = "caida", texto = LN.T("Diario_caida", "Nora Paz", LN.T("Causa_infeccion")), fecha = "02/08" },
+            { tipo = "peligro", texto = LN.T("Diario_peligro", LN.T("Refugio_Motivo_horda")), fecha = "01/08" }, { tipo = "llegada", texto = LN.T("Diario_llegada", "Caro Perez"), fecha = "28/07" } } } end
+        p.cerradas.animo, p.cerradas.formacion, p.cerradas.vecinos, p.cerradas.equipo, p.abiertas.diario_Caidos = true, true, true, true, true p:irA("comunidad")
     elseif vista == "obras" then
         for tipo, nombre in pairs({ ["Base.Plank"] = "Tablón", ["Base.Tarp"] = "Lona", ["Base.Nails"] = "Clavos" }) do J.objetos[tipo] = { "tools", "Material", nombre } end
         LN.Obras.ver = function() return { muro = { activo = true, hecho = 12, total = 60, gente = 1 }, lista = {

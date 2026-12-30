@@ -631,3 +631,9 @@ option LosNuestros.EquipoMision
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_EquipoMision,
 }
+
+option LosNuestros.Diario
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_Diario,
+}

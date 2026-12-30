@@ -137,6 +137,7 @@ LN.CONTRATO = {
     muro = { "Walls.get", "Walls.report", "Walls.setPaused", "StoragePlan.open" },
     diplomacia = { "RadioDesk.groups", "RadioDesk.send", "RadioDesk.answer", "Yours.open", "Yours.canDemand", "Board.taken", "Standing.byKey", "Standing.nameOf", "Standing.homeOf", "Radio.playerRadio", "Records.data" },
     equipo = { "Auto.GearBarricade.getOutfits", "Auto.GearBarricade.saveCurrentOutfit", "Auto.GearBarricade.deleteOutfit", "Auto.GearBarricade.applyOutfit", "Auto.isNearBase", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Scavenge.weightRoom", "Storage.containers" },
+    diario = { "Auto.DossierData.get", "Auto.DossierData.sortedWeapons", "Records.get", "Records.data" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 
