@@ -145,9 +145,9 @@ function M.pruebas(P)
     end)
 
     prueba("autonomia: la barra dice qué hace, lo salta y la apaga", function()
-        empieza() pon(8, 8, { agua = 100 }) s.s = 0.5 local a = LN.Canal.pedir("ajustes") antes.limites = L.elMuro L.elMuro = nil LN.Piloto.vigilar(a) igual(LN.Piloto.estado.texto, LN.T("Auto_No_espera")) LN.Camara.vigilar(a) assert(LN.Camara.abrir())
-        for _ = 1, 4 do J.reloj = J.reloj + 500 LN.Piloto.vigilar(a) end igual(LN.Piloto.estado.que, "beber") local b for i = #J.ventanas, 1, -1 do if J.ventanas[i].Type == "LN_BarraCamara" then b = J.ventanas[i] break end end assert(b) J.pintar(b) igual(b.height, b.alto * 2)
-        local ancho = LN.Tema.icono + LN.Tema.margen b:onMouseUp(b.width - ancho * 1.5, b.alto * 1.5) igual(#cola, 0, "saltar") LN.Piloto.vigilar(a) igual(LN.Piloto.estado.que, nil) b:onMouseUp(b.width - ancho * 0.5, b.alto * 1.5) igual(LN.Config.valor("AutonomiaCuando"), 1) b:onMouseUp(b.width - ancho * 0.5, b.alto * 1.5) igual(LN.Config.valor("AutonomiaCuando"), 3)
+        empieza() pon(8, 8, { agua = 100 }) s.s = 0.5 local a = LN.Canal.pedir("ajustes") antes.limites = L.elMuro L.elMuro = nil LN.Piloto.vigilar(nil) LN.Piloto.vigilar(a) igual(LN.Piloto.estado.texto, LN.T("Auto_No_espera")) LN.Camara.vigilar(a) assert(LN.Camara.abrir())
+        for _ = 1, 4 do J.reloj = J.reloj + 500 LN.Piloto.vigilar(a) end igual(LN.Piloto.estado.que, "beber") local b for i = #J.ventanas, 1, -1 do if J.ventanas[i].Type == "LN_BarraCamara" then b = J.ventanas[i] break end end assert(b) J.pintar(b) igual(b.height, b.alto * 3)
+        local ancho = LN.Tema.icono + LN.Tema.margen b:onMouseUp(b.width - ancho * 1.5, b.alto * 2.5) igual(#cola, 0, "saltar") LN.Piloto.vigilar(a) igual(LN.Piloto.estado.que, nil) b:onMouseUp(b.width - ancho * 0.5, b.alto * 2.5) igual(LN.Config.valor("AutonomiaCuando"), 1) b:onMouseUp(b.width - ancho * 0.5, b.alto * 2.5) igual(LN.Config.valor("AutonomiaCuando"), 3)
         LN.Piloto.tocar(getCore():getKey(KeybindId.LEFT)) LN.Camara.cerrar() LN.Piloto.vigilar(nil) igual(LN.Piloto.estado, nil) L.elMuro = antes.limites acaba()
     end)
 end

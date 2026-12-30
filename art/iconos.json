@@ -77,5 +77,7 @@
 
     "piloto": "account_cog", "saltar": "skip_next",
 
-    "video": "television_play"
+    "video": "television_play",
+
+    "piso": "layers_triple", "subir": "arrow_up_bold", "bajar": "arrow_down_bold"
 }

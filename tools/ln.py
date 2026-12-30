@@ -136,8 +136,12 @@ def cmd_contrato():
     faltan = [r for r in rutas if not definida(r, codigo)]
     for r in faltan:
         print(f"[!!] Falta {r}")
+    import aridad
     print(f"{len(rutas) - len(faltan)} de {len(rutas)} funciones encontradas")
-    return bool(faltan)
+    cortas = aridad.cortas(codigo, {f.name: f.read_text(encoding="utf-8") for f in LUA.rglob("*.lua")})
+    for c in cortas:
+        print(f"[!!] {c}")
+    return bool(faltan or cortas)
 
 
 def cmd_novedades(op):

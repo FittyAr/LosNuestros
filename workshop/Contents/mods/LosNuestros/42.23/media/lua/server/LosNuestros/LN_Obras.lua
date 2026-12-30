@@ -49,7 +49,11 @@ function Obras.pedir(d, jugador)
     for _, o in ipairs(datos().lista) do if o ~= vieja and o.x == x and o.y == y and o.z == z then return { ok = false, motivo = "estorba" } end end
     local fallo = LN.Puente.falloObra(x, y, z, q.fuera)
     if fallo then return { ok = false, motivo = fallo } end
-    if d.probar then return { ok = true } end
+    if d.probar then
+        if q.grupo ~= "agua" or z < 1 then return { ok = true } end
+        local cuantas, cuales = LN.Puente.alcanza(x, y, z)
+        return { ok = true, nota = cuantas > 0 and LN.T("Toma_Llega", cuales) or LN.T("Toma_Ninguna"), sirve = cuantas > 0 }
+    end
     if vieja then
         -- Una copia: quien estuviera con ella ve que la vieja ya no está y vuelve a empezar en el sitio nuevo.
         local o = LN.copiar(vieja)

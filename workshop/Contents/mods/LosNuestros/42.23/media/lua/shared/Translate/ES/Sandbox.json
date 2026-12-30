@@ -318,5 +318,7 @@
     "Sandbox_LosNuestros_AutonomiaVideos": "Ver vídeos",
     "Sandbox_LosNuestros_AutonomiaVideos_tooltip": "Pone en un televisor con corriente los vídeos que aún no conoce.",
     "Sandbox_LosNuestros_AutonomiaLeer": "Leer",
-    "Sandbox_LosNuestros_AutonomiaLeer_tooltip": "Libros de su nivel y recetas nuevas; con aburrimiento o tristeza, también novelas."
+    "Sandbox_LosNuestros_AutonomiaLeer_tooltip": "Libros de su nivel y recetas nuevas; con aburrimiento o tristeza, también novelas.",
+    "Sandbox_LosNuestros_TomasDebajo": "Grifos del piso de abajo",
+    "Sandbox_LosNuestros_TomasDebajo_tooltip": "Desde un piso alto marca dónde un recolector llega a lavabos, duchas y lavadoras de debajo."
 }

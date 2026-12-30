@@ -10,7 +10,7 @@ búsqueda por tipo, las misiones, los vehículos y la guía dentro del juego.
 | Comando | Para qué |
 |---|---|
 | `python3 tests/run.py` | Todas las pruebas. Obligatorio antes de cada commit |
-| `python3 tools/ln.py contrato` | Comprueba que los mods instalados conservan las funciones que usamos |
+| `python3 tools/ln.py contrato` | Comprueba que los mods instalados conservan las funciones que usamos y que no les damos argumentos de menos |
 | `python3 tools/ln.py build` | Copia los textos ES a los idiomas sin traducir. Tras tocar `Translate/ES` |
 | `python3 tools/ln.py install` | Copia el mod a `Zomboid/Workshop/LosNuestros` para probarlo. Con el juego cerrado |
 | `python3 tools/sonidos.py` | Regenera los sonidos de las ruedas (Python y ffmpeg) |
@@ -145,7 +145,10 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   el recorte de cada baldosa; su esquina está a 32 y 96 puntos de la casilla, por `Core.getTileScale()`.
 - **Vista libre.** El juego centra la cámara en cada fotograma (`IsoCamera.update`, entre `OnTickEvenPaused` y `OnTick`). `LN_Camara` pone `setOffX/Y` en `OnTick` y,
   en pausa, en `OnTickEvenPaused` con `clearCameraCharacter`; no lo uses sin pausa: el juego dejaría de cargar el mapa. `setBlockMovement` cede las teclas a la
-  vista y hay que quitarlo siempre, también si algo falla. Techos, planta y oscuridad siguen dependiendo de dónde está el personaje.
+  vista y hay que quitarlo siempre, también si algo falla. Techos y planta los decide el juego con la posición del personaje al empezar
+  a dibujar (`FrameState.set`): para otro piso se le cambia entre `OnTick` y `OnPostRender`, invisible, y vuelve antes de que nadie lo mire. Por eso
+  `enMarcha` se vuelve a poner el último de `OnTick` en cada fotograma. No lo dejes prestado más tiempo: las ventanas creerían que está allí.
+  `OnPlayerUpdate` repite `setBlockMovement`, porque CheatMenu Reborn lo quita en cada instante.
 - **Autonomía.** Tu personaje solo actúa con la cola de `ISTimedActionQueue` vacía: lo que ponga el usuario va primero. Lo que
   añade el mod va firmado (`lnYo`) y solo eso se corta. `luautils.walkToContainer` y `walkAdj` vacían la cola: cada viaje es un
   paso aparte (`traer` devuelve `true, true` y se vuelve a llamar). Lo que sale del almacén se apunta en `prestado` y vuelve.
@@ -346,6 +349,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.32.0 | Siluetas de lo que está por construir e iconos en los sitios |
 | 1.33.0 | Vista libre para gestionar toda la base |
 | 1.34.0 | Tu personaje se cuida y hace tareas por su cuenta en la base |
+| 1.35.0 | Pisos en la vista libre y arreglo del error de calma |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

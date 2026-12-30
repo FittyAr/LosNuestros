@@ -18,6 +18,9 @@ local ALREDEDOR = 40                -- Casillas a cada lado cuando aún no hay b
 local BORDE, ARRIBA = 2, 8
 local REPASO_MS, DANO = 400, 1
 
+local PISO_MIN, PISO_MAX = -4, 7
+local APOYO, APOYO_LEJOS = 12, 40   -- Casillas alrededor en las que se busca suelo: al moverse y al cambiar de piso.
+
 local vista, Barra, marcaba, opciones = nil, nil, false, {}
 
 local function motivo(clave) return LN.UI.FilasComunidad.motivo(clave) end
@@ -25,6 +28,135 @@ local function yo() return getSpecificPlayer(0) end
 local function salud(j) return j:getBodyDamage():getOverallBodyHealth() end
 
 function Camara.activa() return vista ~= nil end
+
+-- Los pisos -------------------------------------------------------------------------------------------------------
+-- El juego decide qué plantas, techos y paredes se ven por la posición del personaje al empezar a dibujar. Para ver otro
+-- piso, el personaje está allí solo mientras se dibuja, sin que se le vea, y vuelve antes de que nada más lo mire.
+
+local prestado = nil
+
+--- Devuelve al personaje a su sitio. Se puede llamar siempre.
+function Camara.devolver()
+    local p = prestado
+    if not p then return end
+    prestado = nil
+    local j = p.j
+    j:setX(p.x) j:setY(p.y) j:setZ(p.z)
+    j:setNextX(p.nx) j:setNextY(p.ny) j:setLastZ(p.lz)
+    j:setCurrent(p.sq)
+    j:setAlpha(0, p.alfa) j:setTargetAlpha(0, p.meta)
+end
+
+local function prestar(j, sq)
+    prestado = {
+        j = j, x = j:getX(), y = j:getY(), z = j:getZ(), nx = j:getNextX(), ny = j:getNextY(), lz = j:getLastZ(),
+        sq = j:getCurrentSquare(), alfa = j:getAlpha(0), meta = j:getTargetAlpha(0),
+    }
+    j:setX(sq:getX() + 0.5) j:setY(sq:getY() + 0.5) j:setZ(sq:getZ())
+    j:setCurrent(sq)
+    j:setAlphaAndTarget(0, 0)
+end
+
+local function suPlanta(j) return math.floor(prestado and prestado.z or j:getZ()) end
+
+--- La planta que se está mirando.
+function Camara.planta()
+    local j = yo()
+    return vista and vista.z or j and suPlanta(j) or 0
+end
+
+--- Dónde está el personaje si ahora no se le ve, o nil.
+function Camara.escondido()
+    local j = yo()
+    return vista and vista.apoyo and j and { x = j:getX(), y = j:getY(), z = suPlanta(j) } or nil
+end
+
+local function conSuelo(x, y, z)
+    local sq = getCell():getGridSquare(x, y, z)
+    return sq and sq:getFloor() and sq or nil
+end
+
+-- La casilla con suelo más cercana en esa planta, de dentro afuera.
+local function apoyo(x, y, z, radio)
+    x, y = math.floor(x), math.floor(y)
+    local sq = conSuelo(x, y, z)
+    for r = 1, sq and 0 or radio do
+        for i = -r, r do
+            sq = conSuelo(x + i, y - r, z) or conSuelo(x + i, y + r, z) or conSuelo(x - r, y + i, z) or conSuelo(x + r, y + i, z)
+            if sq then return sq end
+        end
+    end
+    return sq
+end
+
+-- Desde qué casilla hay que mirar, o nil si basta con la del personaje. Solo se busca al cambiar de casilla.
+local function mirador(j)
+    local v, z = vista, Camara.planta()
+    local x, y = math.floor(v.x), math.floor(v.y)
+    if v.mx0 == x and v.my0 == y and v.mz0 == z then return v.apoyo end
+    v.mx0, v.my0, v.mz0 = x, y, z
+    if z ~= suPlanta(j) then
+        local sq = apoyo(x, y, z, APOYO)
+        if sq then v.apoyo = sq elseif v.apoyo and v.apoyo:getZ() ~= z then v.apoyo = nil end
+        return v.apoyo
+    end
+    -- En su misma planta solo hace falta para ver dentro de otro edificio.
+    local sq, suya = getCell():getGridSquare(x, y, z), j:getCurrentSquare()
+    local b = sq and sq:getBuilding()
+    v.apoyo = b and b ~= (suya and suya:getBuilding()) and sq or nil
+    return v.apoyo
+end
+
+--- Sube (1) o baja (-1) un piso. Falso si ahí no hay nada en la base.
+function Camara.cambiarPiso(cuanto)
+    local j = yo()
+    if not vista or not j then return false end
+    local z = Camara.planta() + cuanto
+    if z < PISO_MIN or z > PISO_MAX then return false end
+    if z == suPlanta(j) then vista.z = nil
+    else
+        local sq = apoyo(vista.x, vista.y, z, APOYO_LEJOS)
+        if not sq then return false end
+        vista.z = z
+        if math.abs(sq:getX() - vista.x) > APOYO or math.abs(sq:getY() - vista.y) > APOYO then Camara.ir(sq:getX(), sq:getY()) end
+    end
+    LN.Fantasmas.refrescar()
+    return true
+end
+
+function Camara.nombrePiso(z)
+    if z == 0 then return LN.T("Camara_PlantaBaja") end
+    return LN.T(z > 0 and "Camara_PisoAlto" or "Camara_Sotano", tostring(math.abs(z)))
+end
+
+--- Hace fn(...) como si el personaje estuviera en el piso que se mira: las herramientas de los otros mods marcan en el suyo.
+function Camara.enPiso(fn, ...)
+    local j = yo()
+    if not j or prestado or not vista or not vista.z or vista.z == suPlanta(j) then return fn(...) end
+    local z, lz = j:getZ(), j:getLastZ()
+    j:setZ(vista.z)
+    local ok, a, b, c, d = pcall(fn, ...)
+    j:setZ(z) j:setLastZ(lz)
+    if not ok then error(a) end
+    return a, b, c, d
+end
+
+-- El cursor de construcción del juego pone las cosas en la planta del personaje: aquí se le da la que se mira. La casilla
+-- se calcula al dibujar, cuando la cámara ya está en su sitio, y vale para el clic.
+local quitada, ux, uy = nil, nil, nil
+local function enCasilla(que, dibuja, x, y, z, sq)
+    local j = yo()
+    if vista and vista.z and j and vista.z ~= suPlanta(j) then
+        z = vista.z
+        if dibuja or not ux then
+            local mx, my = getMouseX(), getMouseY()
+            ux, uy = math.floor(screenToIsoX(0, mx, my, z)), math.floor(screenToIsoY(0, mx, my, z))
+        end
+        x, y = ux, uy
+        sq = getCell():getGridSquare(x, y, z)
+    end
+    return quitada(que, dibuja, x, y, z, sq)
+end
 
 -- De puntos de la pantalla sin aumento a casillas.
 local function enCasillas(px, py)
@@ -97,7 +229,9 @@ local function fotograma(pausa)
     end
     local ax, ay = arrastre()
     if ax ~= 0 or ay ~= 0 then mover(enCasillas(ax, ay)) end
-    colocar(j:getZ())
+    colocar(vista.z or j:getZ())
+    local sq = mirador(j)
+    if sq then prestar(j, sq) end
     -- En pausa el juego la centra después de esto; sin personaje al que seguir la deja donde está y lo repone al dibujar.
     if pausa then IsoCamera.clearCameraCharacter() end
 end
@@ -108,13 +242,17 @@ end
 local function filas(b)
     local vista = { icono = "camara", texto = b.texto, botones = { { "salir", "quitar" }, { "centrar", "centrar" } } }
     local e = LN.Piloto and LN.Piloto.estado
-    if not e then return { vista } end
+    local z = Camara.planta()
+    local piso = { icono = "piso", texto = LN.T("Camara_Solo", Camara.nombrePiso(z)), vivo = true, botones = { { "bajar", "bajar" }, { "subir", "subir" } } }
+    if Camara.escondido() then piso.texto = LN.T("Camara_Piso", Camara.nombrePiso(z), Camara.nombrePiso(suPlanta(getSpecificPlayer(0)))) end
+    if not e then return { vista, piso } end
     local yo = { icono = "piloto", texto = LN.T("Auto_Titulo", e.texto or ""), vivo = e.que ~= nil, botones = { { "piloto", "automatico", e.encendida } } }
     if e.que then yo.botones[2] = { "saltar", "saltar" } end
-    return { vista, yo }
+    return { vista, piso, yo }
 end
 
-local AYUDA = { salir = "Camara_salir", centrar = "Camara_centrar", saltar = "Auto_saltar" }
+local PISO = { subir = 1, bajar = -1 }
+local AYUDA = { subir = "Camara_subir", bajar = "Camara_bajar", salir = "Camara_salir", centrar = "Camara_centrar", saltar = "Auto_saltar" }
 
 local function claseBarra()
     if Barra then return Barra end
@@ -144,13 +282,20 @@ local function claseBarra()
     function Barra:onMouseDown() return true end
     function Barra:onMouseUp(x, y)
         local que = self:botonEn(x, y)
-        if que == "salir" then Camara.cerrar() elseif que == "centrar" then Camara.ir(yo():getX(), yo():getY())
+        if PISO[que] then self:piso(PISO[que])
+        elseif que == "salir" then Camara.cerrar() elseif que == "centrar" then Camara.ir(yo():getX(), yo():getY())
         elseif que == "piloto" then LN.Piloto.alternar() elseif que == "saltar" then LN.Piloto.saltar() end
         return true
     end
     -- Con algo en la mano, Esc es para soltarlo.
-    function Barra:isKeyConsumed(k) return k == Keyboard.KEY_ESCAPE and not getCell():getDrag(0) end
-    function Barra:onKeyRelease(k) if self:isKeyConsumed(k) then Camara.cerrar() end end
+    function Barra:isKeyConsumed(k) return k == Keyboard.KEY_PRIOR or k == Keyboard.KEY_NEXT or k == Keyboard.KEY_ESCAPE and not getCell():getDrag(0) end
+    function Barra:onKeyRelease(k)
+        if k == Keyboard.KEY_PRIOR then self:piso(1) elseif k == Keyboard.KEY_NEXT then self:piso(-1) elseif self:isKeyConsumed(k) then Camara.cerrar() end
+    end
+    function Barra:piso(cuanto)
+        local j = yo()
+        if not Camara.cambiarPiso(cuanto) and j then HaloTextHelper.addBadText(j, LN.T("Camara_SinPiso")) end
+    end
     return Barra
 end
 
@@ -194,6 +339,7 @@ function Camara.abrir(que)
         vista = { x = x, y = y, caja = caja, hora = getTimestampMs(), repaso = 0, salud = salud(j), marcando = que.marcando == true }
         vista.barra = crearBarra()
         j:setBlockMovement(true)
+        Camara.enganchar(true)
     end
     if que.x then Camara.ir(que.x, que.y) end
     return true
@@ -202,6 +348,8 @@ end
 --- Vuelve al personaje. porque: texto que se le dice al jugador.
 function Camara.cerrar(porque)
     if not vista then return end
+    Camara.devolver()
+    Camara.enganchar(false)
     local v, j = vista, yo()
     vista = nil
     if j then j:setBlockMovement(false) end
@@ -233,6 +381,44 @@ local function seguro(pausa)
 end
 
 function Camara.enMarcha() seguro(false) end
-function Camara.siempre() if vista and isGamePaused() then seguro(true) end end
+function Camara.siempre()
+    Camara.devolver()
+    if vista and isGamePaused() then seguro(true) end
+end
+
+-- Otros mods devuelven las teclas al personaje en cada instante (CheatMenu Reborn): el último en hablar es este.
+local function quieto(j) if vista and j == yo() then j:setBlockMovement(true) end end
+
+-- Nadie más debe ver al personaje fuera de su sitio: lo nuestro va siempre detrás de todos.
+local function alFinal(evento, fn)
+    evento.Remove(fn)
+    evento.Add(fn)
+end
+
+local function dibujado()
+    Camara.devolver()
+    if not vista then return end
+    alFinal(Events.OnTick, Camara.enMarcha)
+    alFinal(Events.OnTickEvenPaused, Camara.siempre)
+end
+
+--- Los eventos que solo hacen falta con la vista abierta.
+function Camara.enganchar(si)
+    Events.OnPlayerUpdate.Remove(quieto)
+    Events.OnPostRender.Remove(dibujado)
+    if quitada then
+        Events.OnDoTileBuilding_Keyboard.Remove(enCasilla)
+        Events.OnDoTileBuilding_Keyboard.Add(quitada)
+        quitada = nil
+    end
+    if not si then return end
+    Events.OnPlayerUpdate.Add(quieto)
+    Events.OnPostRender.Add(dibujado)
+    if DoTileBuilding then
+        quitada, ux, uy = DoTileBuilding, nil, nil
+        Events.OnDoTileBuilding_Keyboard.Remove(quitada)
+        Events.OnDoTileBuilding_Keyboard.Add(enCasilla)
+    end
+end
 
 return Camara

@@ -160,6 +160,7 @@ function Marcador.resaltar(c)
         return r.motivo and LN.T("Existencia_Nombre", medida, motivo(r.motivo)) or medida, color
     end
     if r.motivo then return motivo(r.motivo), r.ok and C.regular or C.mal end
+    if r.nota then return r.nota, r.sirve and C.bien or C.regular end
     return r.ok and LN.T("Marcar_Bien") or nil, color
 end
 

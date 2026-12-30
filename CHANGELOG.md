@@ -2,6 +2,20 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.35.0 (2026-12-30)
+
+### Añadido
+- **Cambia de piso en la vista libre** con Re Pág y Av Pág o con las flechas de su barra. Se ven muebles y paredes de otro piso, y un icono señala dónde está tu personaje. Lo que pongas queda en el piso que miras.
+- También se ve dentro de otros edificios de la base sin acercarte.
+- **Grifos del piso de abajo.** Desde un piso alto se marca dónde un recolector llega a lavabos, duchas y lavadoras. Al poner una obra de agua, el cartel dice a qué se puede conectar. Se apaga en «Ajustes», «Escenario».
+
+### Corregido
+- Un error que se repetía en cada repaso del grupo. Impedía fabricar lo que faltaba, dar clases y conceder días libres.
+- Con CheatMenu Reborn activado, tu personaje caminaba a la vez que la vista libre.
+
+### Interno
+- `ln.py contrato` avisa si a una función de otro mod se le dan argumentos de menos.
+
 ## 1.34.0 (2026-12-30)
 
 ### Añadido

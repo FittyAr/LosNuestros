@@ -228,3 +228,12 @@ Solo en una partida creada con su comienzo.
 6. De noche y con sueño, avisa diez segundos antes de acostarse. «Que deje esto» en la barra lo impide.
 7. Con la linterna gastada y una pila en el almacén, la cambia. Con un vídeo sin ver y un televisor con corriente, lo pone y al acabar lo guarda.
 8. Deja que se acerque un zombi: lo suelta todo al momento. En «Ajustes», «Escenario», cada tarea se apaga por separado.
+
+## Pisos en la vista libre (1.35.0)
+
+1. Abre la vista libre y pulsa W, A, S y D: se mueve la vista y tu personaje se queda quieto, también con CheatMenu Reborn activado.
+2. Pulsa Re Pág: se ve el piso de arriba, con sus muebles, y un icono señala dónde está tu personaje. Av Pág vuelve a bajar.
+3. Pausa la partida y repite el cambio de piso.
+4. En el piso de arriba, elige una obra y ponla: debe quedar en ese piso. Prueba también con el menú de construcción del juego.
+5. Sobre un lavabo o una ducha se ve una zona azul con una gota. Al poner ahí un recolector, el cartel dice a qué se conecta.
+6. Vuelve a tu personaje: tiene que estar donde lo dejaste.

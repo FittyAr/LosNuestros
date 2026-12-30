@@ -4,7 +4,7 @@ local M = {}
 
 function M.mods()
     J.teclas, J.camara = {}, { x = 0, y = 0, con = true }
-    for i, k in ipairs({ "KEY_LEFT", "KEY_RIGHT", "KEY_UP", "KEY_DOWN", "KEY_HOME" }) do Keyboard[k] = 200 + i end
+    for i, k in ipairs({ "KEY_LEFT", "KEY_RIGHT", "KEY_UP", "KEY_DOWN", "KEY_HOME", "KEY_PRIOR", "KEY_NEXT" }) do Keyboard[k] = 200 + i end
     for _, k in ipairs({ "FORWARD", "BACKWARD", "LEFT", "RIGHT", "RUN" }) do KeybindId[k] = k end
     isKeyDown = function(k) assert(k, "tecla nula") return J.teclas[k] == true end
     isMouseButtonDown = function(n) return J.central == true and n == 2 end
@@ -54,6 +54,37 @@ function M.pruebas(P)
         LN.Camara.abrir() L.Auto.ZonesTab = { marker = {} } LN.Camara.vigilar(a) L.Auto.ZonesTab = nil LN.Camara.vigilar(a) igual(LN.Camara.activa(), true, "abierta a mano, sigue") LN.Camara.cerrar()
         LN.Config.fijar("CamaraAlMarcar", false) LN.UI.Marcador.empezar({ cual = "quema" }) LN.Camara.vigilar(ajustes()) igual(LN.Camara.activa(), false) LN.UI.Marcador.terminar() LN.Config.fijar("CamaraAlMarcar", true) LN.Camara.vigilar(ajustes())
         acaba() J.jugador.getX, J.jugador.getY = gx, gy
+    end)
+
+    prueba("vista libre: otro piso solo mientras se dibuja", function()
+        local gx, gy, de, j = J.jugador.getX, J.jugador.getY, getCell, J.jugador empieza()
+        local p = { x = 10.4, y = 10.6, z = 0, nx = 10.4, ny = 10.6, lz = 0.2, alfa = 1, meta = 1 } local antes = {}
+        local function pon(n, f) antes[n] = j[n] or false j[n] = f end
+        for n, k in pairs({ X = "x", Y = "y", Z = "z", NextX = "nx", NextY = "ny", LastZ = "lz" }) do pon("get" .. n, function() return p[k] end) pon("set" .. n, function(_, v) p[k] = v if k == "z" then p.lz = v elseif k == "x" then p.nx = v elseif k == "y" then p.ny = v end end) end
+        pon("getAlpha", function(_, i) igual(i, 0) return p.alfa end) pon("getTargetAlpha", function() return p.meta end) pon("setAlpha", function(_, _, v) p.alfa = v end) pon("setTargetAlpha", function(_, _, v) p.meta = v end) pon("setAlphaAndTarget", function(_, _, v) p.alfa, p.meta = v, v end)
+        local casas, filas = {}, {} local function casilla(x, y, z)
+            if z < 0 or z > 1 or z == 1 and (x < 14 or x > 18 or y < 8 or y > 12) then return nil end
+            local k = x .. " " .. y .. " " .. z casas[k] = casas[k] or { getX = function() return x end, getY = function() return y end, getZ = function() return z end, getFloor = function() return {} end, getBuilding = function() return x >= 20 and "casa" or nil end, isOutside = function() return true end } return casas[k]
+        end
+        p.sq = casilla(10, 10, 0) pon("getCurrentSquare", function() return p.sq end) pon("setCurrent", function(_, v) p.sq = v end) getCell = function() local c = de() return setmetatable({ getGridSquare = function(_, x, y, z) return casilla(x, y, z) end }, { __index = c }) end
+        local function vale() igual(p.x, 10.4) igual(p.y, 10.6) igual(p.z, 0) igual(p.lz, 0.2) igual(p.nx, 10.4) igual(p.alfa, 1) igual(p.sq, casilla(10, 10, 0)) end
+        assert(LN.Camara.abrir()) pasa(50) vale() igual(LN.Camara.planta(), 0) igual(LN.Camara.cambiarPiso(-1), false) igual(LN.Camara.cambiarPiso(1), true) igual(LN.Camara.planta(), 1) igual(LN.Camara.cambiarPiso(1), false, "no hay más arriba")
+        J.reloj = J.reloj + 50 J.emitir("OnTick") igual(p.z, 1, "al dibujar está arriba") igual(p.x, 14.5) igual(p.alfa, 0, "y no se ve") J.emitir("OnPostRender") vale() igual(LN.Camara.escondido().z, 0)
+        J.eventos.OnTick[#J.eventos.OnTick + 1] = function() end J.emitir("OnPostRender") igual(J.eventos.OnTick[#J.eventos.OnTick], LN.Camara.enMarcha, "siempre el último") J.reloj = J.reloj + 50 J.emitir("OnTick") J.emitir("OnTickEvenPaused") vale() table.remove(J.eventos.OnTick, #J.eventos.OnTick - 1)
+        igual(LN.Camara.enPiso(function(a) return a, j:getZ() end, 7), 7) local _, z = LN.Camara.enPiso(function() return 1, j:getZ() end) igual(z, 1, "las herramientas marcan arriba") vale() igual((pcall(LN.Camara.enPiso, function() error("aviso de prueba") end)), false) vale()
+        j:setBlockMovement(false) J.emitir("OnPlayerUpdate", j) igual(J.quieto, true, "otro mod no le devuelve las teclas")
+        local dio de2 = DoTileBuilding LN.Camara.cerrar() DoTileBuilding = function(_, _, x, y, zz) dio = { x, y, zz } end Events.OnDoTileBuilding_Keyboard.Add(DoTileBuilding) LN.Camara.abrir() LN.Camara.cambiarPiso(1) J.emitir("OnDoTileBuilding_Keyboard", {}, true, 1, 1, 0) igual(dio[3], 1, "se construye en el piso que se mira") igual(#J.eventos.OnDoTileBuilding_Keyboard, 1)
+        LN.Camara.cambiarPiso(-1) J.emitir("OnDoTileBuilding_Keyboard", {}, true, 1, 2, 0) igual(dio[2], 2) igual(dio[3], 0) LN.Camara.ir(22, 10) J.reloj = J.reloj + 50 J.emitir("OnTick") igual(p.x, 22.5, "para ver dentro de otro edificio") LN.Camara.cerrar() vale() igual(J.eventos.OnDoTileBuilding_Keyboard[1], DoTileBuilding) igual(#J.eventos.OnPostRender, 0)
+        J.eventos.OnDoTileBuilding_Keyboard[1] = nil DoTileBuilding = de2 getCell = de for n, f in pairs(antes) do j[n] = f or nil end acaba() J.jugador.getX, J.jugador.getY = gx, gy
+    end)
+
+    prueba("vista libre: enseña los grifos de debajo", function()
+        local gx, gy = J.jugador.getX, J.jugador.getY empieza() local de, mueble = L.eachSquare, ISWorldObjectContextMenu
+        local function o(piped, puesto, nombre) return { getProperties = function() return { has = function(_, f) return piped and f == IsoFlagType.waterPiped end } end, hasModData = function() return false end, getUsesExternalWaterSource = function() return puesto end, nombre = nombre } end
+        ISWorldObjectContextMenu = setmetatable({ getMoveableDisplayName = function(x) return x.nombre end }, { __index = mueble }) IsoFlagType.waterPiped = IsoFlagType.waterPiped or "waterPiped"
+        L.eachSquare = function(_, fn) for _, q in ipairs({ { 5, 5, o(true, false, "lavabo") }, { 9, 9, o(true, true, "ducha") }, { 5, 6, o(false, false, "mesa") } }) do fn({ getX = function() return q[1] end, getY = function() return q[2] end, getZ = function() return 0 end, getObjects = function() return { size = function() return 1 end, get = function() return q[3] end } end }) end end
+        J.reloj = J.reloj + 60000 local t = LN.Canal.pedir("tomas") igual(#t, 2) igual(t[1].nombre, "lavabo") igual(t[2].conectada, true) igual(LN.Puente.alcanza(6, 6, 1), 1, "también desde al lado") igual(LN.Puente.alcanza(7, 6, 1), 0) igual(LN.Puente.alcanza(5, 5, 0), 0)
+        L.eachSquare, ISWorldObjectContextMenu = de, mueble J.reloj = J.reloj + 60000 acaba() J.jugador.getX, J.jugador.getY = gx, gy
     end)
 
     prueba("vista libre: su barra y la tecla Esc", function()

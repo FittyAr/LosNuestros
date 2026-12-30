@@ -1920,5 +1920,19 @@
     "IGUI_LosNuestros_Auto_No_vista": "espera",
     "IGUI_LosNuestros_Auto_No_mirando": "mira qué hace falta",
     "IGUI_LosNuestros_Auto_No_nada": "nada pendiente",
-    "IGUI_LosNuestros_Guia_base_11": "Si no lo mueves, tu personaje come, duerme y hace tareas en la base por su cuenta."
+    "IGUI_LosNuestros_Guia_base_11": "Si no lo mueves, tu personaje come, duerme y hace tareas en la base por su cuenta.",
+    "IGUI_LosNuestros_Camara_PlantaBaja": "planta baja",
+    "IGUI_LosNuestros_Camara_PisoAlto": "piso %1",
+    "IGUI_LosNuestros_Camara_Sotano": "sótano %1",
+    "IGUI_LosNuestros_Camara_Piso": "Ves: %1. Tu personaje: %2",
+    "IGUI_LosNuestros_Camara_subir": "Subir un piso (Re Pág)",
+    "IGUI_LosNuestros_Camara_bajar": "Bajar un piso (Av Pág)",
+    "IGUI_LosNuestros_Camara_SinPiso": "Ahí no hay otro piso",
+    "IGUI_LosNuestros_Camara_Tu": "Tu personaje (%1)",
+    "IGUI_LosNuestros_Toma_Debajo": "Debajo: %1. Un recolector aquí o al lado se puede conectar",
+    "IGUI_LosNuestros_Toma_Conectada": "Debajo: %1, ya con recolector",
+    "IGUI_LosNuestros_Toma_Llega": "Se puede conectar a: %1",
+    "IGUI_LosNuestros_Toma_Ninguna": "Debajo no hay nada que conectar",
+    "IGUI_LosNuestros_Toma_Algo": "algo con agua",
+    "IGUI_LosNuestros_Camara_Solo": "Ves: %1"
 }

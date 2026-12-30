@@ -841,3 +841,9 @@ option LosNuestros.AutonomiaLeer
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_AutonomiaLeer,
 }
+
+option LosNuestros.TomasDebajo
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_TomasDebajo,
+}

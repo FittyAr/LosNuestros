@@ -79,11 +79,64 @@ function Puente.planta(z, c, nueva)
 end
 
 --- Si hay abierta una herramienta de LOS o de Enhanced para señalar algo en el escenario.
+-- Marcan en la planta del personaje. Con la vista libre en otro piso, tienen que creer que está en ese.
+local MARCAN = { "pick", "prerender", "render", "onMouseDownOutside", "onMouseMove", "onMouseMoveOutside", "onMouseUp", "onMouseUpOutside" }
+local function enSuPiso(m)
+    if m.lnPiso or not (LN.Camara and LN.Camara.enPiso) then return end
+    m.lnPiso = true
+    for _, n in ipairs(MARCAN) do
+        local f = m[n]
+        if type(f) == "function" then m[n] = function(...) return LN.Camara.enPiso(f, ...) end end
+    end
+end
+
 function Puente.marcando()
     local L = LastOnesStanding
     local A = L and L.Auto or {}
-    for _, t in ipairs({ L and L.BaseTool or {}, A.GuardPostsTab or {}, A.ZonesTab or {} }) do if t.marker then return true end end
+    for _, t in ipairs({ L and L.BaseTool or {}, A.GuardPostsTab or {}, A.ZonesTab or {} }) do
+        if t.marker then
+            enSuPiso(t.marker)
+            return true
+        end
+    end
     return false
+end
+
+--- El nombre de un mueble, como lo dice el juego.
+function Puente.nombreMueble(o)
+    local f = ISWorldObjectContextMenu and ISWorldObjectContextMenu.getMoveableDisplayName
+    return f and f(o) or LN.T("Toma_Algo")
+end
+
+-- Lavabos, duchas, lavadoras y demás que un recolector puede alimentar desde el piso de arriba.
+local TOMAS_MS = 20000
+local tomas, tomasEn = {}, 0
+
+--- { { x, y, z, nombre, conectada } }: lo que se puede conectar dentro de la base.
+function Puente.tomas()
+    if getTimestampMs() < tomasEn then return tomas end
+    tomas, tomasEn = {}, getTimestampMs() + TOMAS_MS
+    local L = LastOnesStanding
+    local b = L.Storage.base()
+    L.eachSquare(b and b.parts or {}, function(sq)
+        local objs = sq:getObjects()
+        for i = 0, objs:size() - 1 do
+            local o = objs:get(i)
+            local p = o:getProperties()
+            if p and (p:has(IsoFlagType.waterPiped) or o:hasModData() and o:getModData().canBeWaterPiped == true) then
+                tomas[#tomas + 1] = { x = sq:getX(), y = sq:getY(), z = sq:getZ(), nombre = Puente.nombreMueble(o), conectada = o:getUsesExternalWaterSource() == true }
+            end
+        end
+        return false
+    end)
+    return tomas
+end
+
+--- Cuántas tomas alcanza un recolector puesto ahí: la de debajo y las ocho de alrededor. También sus nombres.
+function Puente.alcanza(x, y, z)
+    local n = {}
+    for _, t in ipairs(Puente.tomas()) do if t.z == z - 1 and math.abs(t.x - x) <= 1 and math.abs(t.y - y) <= 1 then n[#n + 1] = t.nombre end end
+    return #n, table.concat(n, ", ")
 end
 
 return Puente

@@ -274,6 +274,7 @@ C.atender("autonomia", function(d, jugador)
     if d.que == "alternar" then return LN.Autonomia.alternar(jugador) end
     return LN.Autonomia.paso(jugador, d)
 end)
+C.atender("tomas", function() return listaBase() and LN.Puente.tomas() or {} end)
 local enMarcha = false
 local function ponerEnMarcha()
     LN.Puente.ruedas(function() return LN.Config.valor("OcultarRuedas") end)

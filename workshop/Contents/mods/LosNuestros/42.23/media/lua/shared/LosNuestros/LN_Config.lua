@@ -107,6 +107,7 @@ Config.LISTA = {
     { id = "CamaraPeligro", tipo = "boolean", defecto = true, icono = "peligro", grupo = "Escenario" },
     { id = "CamaraVelocidad", tipo = "integer", min = 40, max = 300, paso = 20, defecto = 100, icono = "hora", grupo = "Escenario" },
     { id = "CamaraBordes", tipo = "boolean", defecto = false, icono = "zona", grupo = "Escenario" },
+    { id = "TomasDebajo", tipo = "boolean", defecto = true, icono = "agua", grupo = "Escenario" },
     { id = "OcultarRuedas", tipo = "boolean", defecto = false, icono = "rueda", grupo = "Interfaz" },
     { id = "BotonPantalla", tipo = "boolean", defecto = true, icono = "integrantes", grupo = "Interfaz" },
     { id = "Opacidad", tipo = "integer", min = 40, max = 100, paso = 5, defecto = 90, icono = "opacidad", grupo = "Interfaz" },

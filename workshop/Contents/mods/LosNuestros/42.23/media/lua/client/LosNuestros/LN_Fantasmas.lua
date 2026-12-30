@@ -18,11 +18,13 @@ local TINTE = { espera = { r = 0.65, g = 0.85, b = 1 }, enMarcha = { r = 0.6, g 
 local SIEMPRE, GESTIONANDO = 1, 2
 
 local lienzo, datos, lista, proxima, revisar, formas = nil, nil, {}, 0, 0, {}
+local tomas, tomasEn, TOMAS_MS = {}, 0, 5000
 Fantasmas.activos, Fantasmas.modo = false, SIEMPRE
 
 --- La llama LN_Entrada cada medio segundo.
 function Fantasmas.vigilar(ajustes)
     Fantasmas.modo = ajustes and ajustes.SitiosEscenario or SIEMPRE
+    Fantasmas.tomas = ajustes ~= nil and ajustes.TomasDebajo == true
     Fantasmas.activos = ajustes ~= nil and (ajustes.FantasmasObras == true or Fantasmas.modo <= GESTIONANDO)
 end
 
@@ -80,7 +82,7 @@ local function elegir()
     local jugador, t = getSpecificPlayer(0), {}
     lista = t
     if not jugador or not datos then return end
-    local planta = math.floor(jugador:getZ())
+    local planta = LN.Camara.planta()
     local px, py = getCore():getScreenWidth() / 2, getCore():getScreenHeight() / 2
     local cx, cy = screenToIsoX(0, px, py, planta), screenToIsoY(0, px, py, planta)
     for _, p in ipairs(datos.piezas) do
@@ -136,9 +138,36 @@ local function icono(ui, s, lado, ancho, alto)
     end
 end
 
+-- Desde arriba no se sabe qué hay debajo: las casillas en las que un recolector llega a cada grifo, y su nombre.
+local function desagues(ui, lado, ancho, alto, ahora)
+    if not Fantasmas.tomas or not (LN.Camara.activa() or getCell():getDrag(0)) then return end
+    local planta = LN.Camara.planta()
+    if planta < 1 then return end
+    if ahora >= tomasEn then tomas, tomasEn = LN.Canal.pedir("tomas") or {}, ahora + TOMAS_MS end
+    for _, t in ipairs(tomas) do
+        if t.z == planta - 1 then
+            local c = t.conectada and C.bien or C.radio
+            if not t.conectada then addAreaHighlightForPlayer(0, t.x - 1, t.y - 1, t.x + 2, t.y + 2, planta, c.r, c.g, c.b, 0.18) end
+            addAreaHighlightForPlayer(0, t.x, t.y, t.x + 1, t.y + 1, planta, c.r, c.g, c.b, 0.45)
+            icono(ui, { icono = "agua", tinte = c, x = t.x, y = t.y, z = planta, nombre = LN.T(t.conectada and "Toma_Conectada" or "Toma_Debajo", t.nombre) }, lado, ancho, alto)
+        end
+    end
+end
+
+-- Lo que hace falta aunque no se quieran siluetas: los grifos de debajo y dónde está tu personaje si no se le ve.
+local function ayudas(ahora)
+    local yo = LN.Camara.escondido()
+    local ui, ancho, alto = preparar(), getCore():getScreenWidth(), getCore():getScreenHeight()
+    local lado = math.max(12, math.floor(Tema.icono * 0.9))
+    desagues(ui, lado, ancho, alto, ahora)
+    if yo then icono(ui, { icono = "piloto", tinte = C.acento, x = yo.x - 0.5, y = yo.y - 0.5, z = yo.z, nombre = LN.T("Camara_Tu", LN.Camara.nombrePiso(yo.z)) }, lado, ancho, alto) end
+end
+
 function Fantasmas.dibujar()
-    if not Fantasmas.activos or Fantasmas.en3D() then return end
+    if Fantasmas.en3D() then return end
     local ahora = getTimestampMs()
+    ayudas(ahora)
+    if not Fantasmas.activos then return end
     if ahora >= proxima then
         proxima, revisar = ahora + REFRESCO_MS, 0
         datos = LN.Canal.pedir("trazas")
