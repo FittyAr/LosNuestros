@@ -42,6 +42,12 @@ function Salidas.deQuien(id)
     return nil
 end
 
+--- Deja de contar con alguien sin darlo por perdido.
+function Salidas.olvidar(id)
+    local s = Salidas.deQuien(id)
+    if s then s.gente[tostring(id)] = nil end
+end
+
 --- Prepara una salida sin gente. Solo se guarda cuando alguien sale.
 -- lista: { { clave, cantidad } }. extra: campos propios de quien la crea.
 function Salidas.nueva(origen, lista, extra)
@@ -53,13 +59,9 @@ function Salidas.nueva(origen, lista, extra)
     return s
 end
 
-local function sacar(id)
-    local s = Salidas.deQuien(id)
-    if s then s.gente[tostring(id)] = nil end
-end
 
 local function meter(s, id, antes)
-    sacar(id)
+    Salidas.olvidar(id)
     s.gente[tostring(id)] = { id = id, nombre = LN.Puente.nombre(id), antes = antes, registrados = 0 }
     LN.Puente.alVolver(id, antes)
     if not s.viaje then LN.Carros.alSalir(id) end

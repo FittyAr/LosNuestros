@@ -47,6 +47,18 @@ local function seFue(k, p)
     Diario.anotar("caida", LN.T("Diario_caida", p.nombre, LN.T("Causa_" .. causa)))
 end
 
+--- Alguien pasa a ser el jugador: no se marchó. antes: cómo acabó el personaje anterior.
+function Diario.relevar(id, nombre, antes)
+    local d, p = datos(), datos().gente[tostring(id)]
+    d.gente[tostring(id)] = nil
+    if p then d.zombis = (d.zombis or 0) + (p.zombis or 0) end
+    if not activo() then return end
+    antes.fecha, antes.personas = fecha(), 0
+    table.insert(d.caidos, 1, antes)
+    while #d.caidos > CAIDOS do table.remove(d.caidos) end
+    Diario.anotar("relevo", LN.T("Diario_relevo", nombre, antes.nombre))
+end
+
 --- Compara el grupo con el de la última vez.
 function Diario.repasar()
     if not activo() or not LN.Puente.tiene("diario") then return end

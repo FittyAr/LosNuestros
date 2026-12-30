@@ -65,5 +65,7 @@
 
     "diario": "book_open_page_variant", "caidos": "grave_stone",
 
-    "mudanza": "truck_delivery"
+    "mudanza": "truck_delivery",
+
+    "relevo": "account_convert"
 }

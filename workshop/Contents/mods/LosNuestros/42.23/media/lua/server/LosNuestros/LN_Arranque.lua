@@ -12,6 +12,7 @@ require "LosNuestros/LN_Carros"
 require "LosNuestros/LN_Almacen"
 require "LosNuestros/LN_PuenteInventario"
 require "LosNuestros/LN_Radio"
+require "LosNuestros/LN_Relevo"
 require "LosNuestros/LN_Mudanza"
 require "LosNuestros/LN_Diario"
 require "LosNuestros/LN_Diplomacia"
@@ -222,6 +223,8 @@ C.atender("mudanza", function(d, jugador)
     local r = LN.Mudanza[MUDANZA[d.que]](jugador)
     return type(r) == "table" and r or { ok = r == true }
 end)
+C.atender("relevo", function(_, jugador) return listo() and LN.Relevo.ver(jugador) or nil end, true)
+C.atender("relevar", function(d, jugador) return listo() and LN.Relevo.elegir(d.id, jugador) or { ok = false, motivo = "noDisponible" } end)
 local enMarcha = false
 local function ponerEnMarcha()
     LN.Puente.ruedas(function() return LN.Config.valor("OcultarRuedas") end)
@@ -249,6 +252,7 @@ local function ponerEnMarcha()
     LN.intentar("Equipo", LN.Equipo.empezar)
     LN.intentar("Diario", LN.Diario.empezar)
     LN.intentar("Mudanza", LN.Mudanza.empezar)
+    LN.intentar("Relevo", LN.Relevo.empezar)
     if enMarcha then return end
     enMarcha = true
     Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)
@@ -292,6 +296,8 @@ local function ponerEnMarcha()
     Events.EveryTenMinutes.Add(function() LN.cada("Diario", LN.Diario.repasar) end)
     Events.EveryTenMinutes.Add(function() LN.cada("Mudanza", LN.Mudanza.repasar, getSpecificPlayer(0)) end)
     Events.OnTick.Add(function() LN.cada("Cuenta y descarga de la mudanza", LN.Mudanza.avanzar) end)
+    Events.OnCreatePlayer.Add(function(n, jugador) if n == 0 then LN.intentar("Relevo", LN.Relevo.alNacer, jugador) end end)
+    Events.OnTick.Add(function() LN.cada("Pasar el relevo", LN.Relevo.avanzar) end)
     Events.OnTick.Add(function() LN.cada("Senal", LN.Puente.vigilarSenal, getSpecificPlayer(0)) end)
     if LN.Puente.tiene("salidas") then Events.OnTick.Add(function() LN.cada("Salidas", LN.Salidas.paso, getTimestampMs()) end) end
 end

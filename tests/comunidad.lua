@@ -1,7 +1,7 @@
 -- Lo que hace falta de LOS para fabricar, y las pruebas de las funciones de comunidad.
 return function(J)
 local M = {}
-local Mudanza = J.mudanza
+local Mudanza, Relevo = J.mudanza, J.relevo
 
 --- Un libro de habilidad para J.objeto.
 function M.libro(tipo, materia, desde)
@@ -21,6 +21,7 @@ end
 --- Recetas: L.recetas = { [nombre] = { da = "Base.Bandage", n = 2, puede = { [id] = veces }, sabe = { [id] = true } } }.
 function M.mods(L)
     Mudanza.mods(L)
+    Relevo.mods(L)
     L.recetas, ResourceType = {}, { Item = "item" }
     local function lista()
         local t = {}
@@ -103,6 +104,7 @@ end
 function M.pruebas(P)
     local prueba, igual, L, dar, llamadas = P.prueba, P.igual, P.L, P.dar, P.llamadas
     Mudanza.pruebas(P)
+    Relevo.pruebas(P)
 
     prueba("existencias: fabrican lo que falta y buscan lo que no pueden", function()
         P.base() local caja = J.mueble("crate", 41, 60, 99) caja.marca = { types = { medical = true } } J.deposito(L(), { caja }) local l = L()

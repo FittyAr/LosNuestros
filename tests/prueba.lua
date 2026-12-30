@@ -55,7 +55,7 @@ end
 dofile(aqui .. "/almacen.lua")(J)
 dofile(aqui .. "/mesa.lua")(J)
 dofile(aqui .. "/radio.lua")(J)
-J.mudanza = dofile(aqui .. "/mudanza.lua")(J)
+J.mudanza, J.relevo = dofile(aqui .. "/mudanza.lua")(J), dofile(aqui .. "/relevo.lua")(J)
 J.comunidad = dofile(aqui .. "/comunidad.lua")(J)
 local L = J.mods()
 dofile(aqui .. "/carros.lua")(J)
@@ -2240,6 +2240,7 @@ if arg[5] then
         q:actualizar()
     end)
     if arg[6] == "rol" then p:irA("ordenes") p.abiertas = { rol = true } p:actualizar() end
+    if arg[6] == "relevo" then p = J.relevo.escena() end
     if arg[6] == "hostil" or arg[6] == "tregua" or arg[6] == "calma" or arg[6] == "radio" or arg[6] == "mios" then
         encuentro()
         L.oyen = { { owner = { id = "Los del puente", known = true }, key = "fz", dist = 90 } }

@@ -2,6 +2,17 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.24.0 (2026-12-29)
+
+La muerte no acaba la partida. Probado con simulaciones; falta comprobarlo dentro del juego: la primera vez, con una copia de la partida.
+
+- **Relevo**: al morir, encima de los botones del juego sale «Seguir como uno de los tuyos». Eliges a alguien del grupo y continúas donde esté esa
+  persona, con su aspecto, su ropa, lo que lleva, sus habilidades y sus heridas.
+- **Conservas** el grupo, la base, la confianza de todos y la relación con los vecinos. Tu cuerpo queda donde caíste, con tus cosas.
+- **El diario** recuerda a quien fuiste y apunta quién tomó el relevo.
+- Si prefieres crear un personaje nuevo, los botones de siempre siguen ahí. Se desactiva en «Ajustes», «Relevo». Con mando no aparece.
+- **Ayuda** tiene temas nuevos: la comunidad, mudarse de base y qué hacer si mueres.
+
 ## 1.23.0 (2026-12-29)
 
 Cambiar de base sin dejar nada atrás. Probado con simulaciones; falta comprobarlo dentro del juego: la primera vez, haz antes una copia de la partida.

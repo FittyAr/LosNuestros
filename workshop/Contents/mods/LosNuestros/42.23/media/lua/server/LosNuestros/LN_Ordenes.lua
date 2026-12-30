@@ -380,6 +380,13 @@ function Ordenes.equipo(celdas, jugador)
     return { integrantes = t }
 end
 
+--- Todos los tuyos, como los enseña el panel.
+function Ordenes.integrantes(jugador)
+    local t = {}
+    for _, id in ipairs(LN.Puente.miembros()) do t[#t + 1] = leer(id, jugador) end
+    return t
+end
+
 --- Lo que muestra el panel: integrantes y estado de cada orden para la selección.
 function Ordenes.panel(ids, jugador, secciones)
     local elegido, integrantes, seleccion = {}, {}, {}

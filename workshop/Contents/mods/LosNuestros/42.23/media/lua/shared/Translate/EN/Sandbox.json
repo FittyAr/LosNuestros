@@ -244,5 +244,7 @@
     "Sandbox_LosNuestros_MudanzaGente": "Personas por viaje",
     "Sandbox_LosNuestros_MudanzaGente_tooltip": "Cuántas van en cada vehículo de la mudanza, contando quien conduce.",
     "Sandbox_LosNuestros_MudanzaCarga": "Carga por viaje",
-    "Sandbox_LosNuestros_MudanzaCarga_tooltip": "Cuántos maleteros llenos caben en un viaje, contando asientos y techo. Con más, la mudanza termina antes."
+    "Sandbox_LosNuestros_MudanzaCarga_tooltip": "Cuántos maleteros llenos caben en un viaje, contando asientos y techo. Con más, la mudanza termina antes.",
+    "Sandbox_LosNuestros_Relevo": "Seguir como uno de los tuyos al morir",
+    "Sandbox_LosNuestros_Relevo_tooltip": "Al morir puedes elegir a alguien de tu grupo y continuar la partida con esa persona. Conservas el grupo y la base."
 }

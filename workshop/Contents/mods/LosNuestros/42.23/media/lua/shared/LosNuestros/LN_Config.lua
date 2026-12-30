@@ -117,6 +117,7 @@ Config.LISTA = {
     { id = "MudanzaMuebles", tipo = "boolean", defecto = true, icono = "mudanza", grupo = "Mudanza" },
     { id = "MudanzaGente", tipo = "integer", min = 1, max = 4, paso = 1, defecto = 2, icono = "integrantes", grupo = "Mudanza" },
     { id = "MudanzaCarga", tipo = "integer", min = 1, max = 10, paso = 1, defecto = 3, icono = "maletero", grupo = "Mudanza" },
+    { id = "Relevo", tipo = "boolean", defecto = true, icono = "relevo", grupo = "Relevo" },
     { id = "Medidor", tipo = "boolean", defecto = false, icono = "velocidad", grupo = "Depuracion" },
     { id = "RegistroDetallado", tipo = "boolean", defecto = false, icono = "informe", grupo = "Depuracion" },
 }

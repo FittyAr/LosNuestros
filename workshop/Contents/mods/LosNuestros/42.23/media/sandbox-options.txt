@@ -655,3 +655,9 @@ option LosNuestros.MudanzaCarga
     type = integer, min = 1, max = 10, default = 3,
     page = LosNuestros, translation = LosNuestros_MudanzaCarga,
 }
+
+option LosNuestros.Relevo
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_Relevo,
+}
