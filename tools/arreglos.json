@@ -14,5 +14,7 @@
   {"donde": "noAtascarse", "mod": "LastOnesStanding1993", "senal": "br\\.holdFire and ranged and not human and td <= CAUGHT",
    "porque": "con orden de no disparar y sin nada para golpear, LOS mira al zombi caído sin fin"},
   {"donde": "Puente.adelantar", "mod": "LastOnesStanding1993", "senal": "TILES_S = 14",
-   "porque": "LOS mueve a todos los vehículos lejanos a la misma velocidad, muy baja"}
+   "porque": "LOS mueve a todos los vehículos lejanos a la misma velocidad, muy baja"},
+  {"donde": "Puente.vigilarConservas", "mod": "LastOnesStanding1993", "senal": "function N\\.openerFor\\(all, it\\)", "porque": "LOS solo saca una lata del almacén si quien tiene hambre ya lleva con qué abrirla"},
+  {"donde": "Puente.vigilarLluvia", "mod": "LastOnesStanding1993", "senal": "function W\\.isCleanSource\\(o\\)\\s+if instanceof\\(o, \"IsoWorldInventoryObject\"\\)", "porque": "LOS no usa el agua de los recipientes puestos en el suelo"}
 ]

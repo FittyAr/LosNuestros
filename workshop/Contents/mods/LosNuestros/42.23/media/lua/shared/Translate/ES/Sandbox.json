@@ -326,5 +326,11 @@
     "Sandbox_LosNuestros_EmisoraNexo": "La emisora repite la señal",
     "Sandbox_LosNuestros_EmisoraNexo_tooltip": "Con una emisora de largo alcance encendida en la base, los walkies en el mismo canal se oyen a cualquier distancia.",
     "Sandbox_LosNuestros_EmisoraEnchufada": "Emisora con corriente",
-    "Sandbox_LosNuestros_EmisoraEnchufada_tooltip": "Si hay electricidad donde está la emisora de la base, no gasta ni necesita pila. Sin electricidad vuelve a usarla."
+    "Sandbox_LosNuestros_EmisoraEnchufada_tooltip": "Si hay electricidad donde está la emisora de la base, no gasta ni necesita pila. Sin electricidad vuelve a usarla.",
+    "Sandbox_LosNuestros_Conservas": "Comen conservas",
+    "Sandbox_LosNuestros_Conservas_tooltip": "Con hambre, sacan del almacén latas, tarros o dulces y buscan con qué abrirlos.",
+    "Sandbox_LosNuestros_AguaLluvia": "Recogen agua de lluvia",
+    "Sandbox_LosNuestros_AguaLluvia_tooltip": "Con el agua cortada, recogen la de baldes y ollas puestos fuera, la hierven y la guardan.",
+    "Sandbox_LosNuestros_SacarRecipientes": "Sacan recipientes a la lluvia",
+    "Sandbox_LosNuestros_SacarRecipientes_tooltip": "Con el agua cortada y sin recolectores, ponen fuera hasta seis recipientes vacíos del almacén."
 }

@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.36.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.37.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -99,6 +99,10 @@ luces.
   Lo que sobra vuelve a la nevera.
 - **Despensa:** con clic derecho en una nevera o un armario eliges dónde guardan la comida hecha. La página avisa de
   lo que está por estropearse, y lo crudo que sobra lo llevan al congelador. Lo podrido va al compostador.
+- **Conservas:** con hambre sacan latas, tarros y dulces del almacén, y buscan con qué abrirlos aunque el abrelatas lo
+  lleve otra persona. Si no hay ninguno, aparece en «Qué falta en la base».
+- **Lluvia:** con el agua cortada recogen la de los baldes y ollas que haya al aire libre, la hierven en una cocina o un
+  fuego, la guardan en botellas y, si no hay recolectores, sacan a la lluvia los recipientes vacíos del almacén.
 - **Medicina:** cada herido dice qué necesita, y solo si no lo hay en la base. Un clic lo añade a la lista de búsqueda.
 - **Guardias:** los puestos son los mismos que los de «Puestos» en Enhanced. Si asignas a alguien, se respeta; los que
   no tienen a nadie los cubre cada noche una persona descansada, que se releva al cansarse.

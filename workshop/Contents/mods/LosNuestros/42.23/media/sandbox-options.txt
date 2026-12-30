@@ -865,3 +865,21 @@ option LosNuestros.EmisoraEnchufada
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_EmisoraEnchufada,
 }
+
+option LosNuestros.Conservas
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_Conservas,
+}
+
+option LosNuestros.AguaLluvia
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AguaLluvia,
+}
+
+option LosNuestros.SacarRecipientes
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_SacarRecipientes,
+}

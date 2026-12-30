@@ -30,7 +30,7 @@ local PENDIENTE = { alarma = true, contigo = true, otra = true }
 local SECCION = {}
 
 -- Lo que falta: icono de cada línea. Las que tienen solución la aplican con un clic; el resto dice qué hacer.
-local FALTA = { agua = "agua", camas = "sincama", camaslibres = "cama", sitio = "almacen", cubo = "basura", cubolleno = "basura", fuera = "ordenar", cura = "catmedicina", curapedida = "catmedicina", compost = "podrida" }
+local FALTA = { agua = "agua", camas = "sincama", camaslibres = "cama", sitio = "almacen", cubo = "basura", cubolleno = "basura", fuera = "ordenar", cura = "catmedicina", curapedida = "catmedicina", compost = "podrida", hervir = "agua", lluvia = "agua", abrelatas = "catcomida" }
 
 function SECCION.falta(t, datos, h)
     local o = datos.orden

@@ -11,6 +11,8 @@ require "LosNuestros/LN_PuenteRoles"
 require "LosNuestros/LN_PuenteMesa"
 require "LosNuestros/LN_Pedidos"
 require "LosNuestros/LN_PuenteTrapos"
+require "LosNuestros/LN_PuenteConservas"
+require "LosNuestros/LN_PuenteLluvia"
 require "LosNuestros/LN_Accesos"
 require "LosNuestros/LN_PuenteQuema"
 require "LosNuestros/LN_Lugares"
@@ -211,6 +213,10 @@ function Almacen.faltas()
     local function pon(id, nivel, dato, puede) t[#t + 1] = { id = id, nivel = nivel, dato = dato and tostring(dato) or nil, puede = puede == true } end
     local agua = Almacen.agua()
     if agua and agua.estado == "pronto" then pon("agua", "mal", agua.dias) end
+    local lluvia = agua and agua.estado == "cortada" and LN.Puente.aguaDeLluvia()
+    if lluvia and lluvia.litros > 0 and not lluvia.hierve then pon("hervir", "regular", lluvia.litros) end
+    if lluvia and not lluvia.colector and lluvia.recipientes == 0 then pon("lluvia", "regular") end
+    if LN.Puente.faltaAbrelatas() then pon("abrelatas", "mal", nil, true) end
     for _, c in ipairs(LN.Pedidos.ver()) do
         t[#t + 1] = { id = c.enLista and "curapedida" or "cura", cual = c.id, nivel = "mal", dato = LN.T("Cura_" .. c.id), quienes = c.quienes, puede = not c.enLista }
     end
@@ -231,6 +237,10 @@ end
 function Almacen.resolver(id, jugador, cual)
     if id == "cura" then
         local si = LN.Pedidos.buscar(cual)
+        return si, LN.T(si and "Falta_cura_hecho" or "Falta_cura_no")
+    end
+    if id == "abrelatas" then
+        local si = LN.Busqueda.poner("t:Base.TinOpener", 1)
         return si, LN.T(si and "Falta_cura_hecho" or "Falta_cura_no")
     end
     if id == "fuera" then return Almacen.reordenar(jugador) end
@@ -266,6 +276,8 @@ function Almacen.empezar()
     LN.Puente.guardarCargas()
     LN.Puente.vigilarBotellas()
     LN.Puente.vigilarTrapos()
+    LN.Puente.vigilarConservas()
+    LN.Puente.vigilarLluvia()
     LN.Puente.vigilarBasura(LN.Lugares.quema)
     LN.Accesos.empezar()
 end

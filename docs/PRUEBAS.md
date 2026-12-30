@@ -245,3 +245,12 @@ Solo en una partida creada con su comienzo.
 3. Corta el generador: vuelve a pedir pila. Retírala con corriente y colócala en otro sitio sin ella: también la pide.
 4. Con la emisora encendida y walkies en el mismo canal, envía a alguien a más de 2000 casillas: contesta.
 5. En «Gente», «Ánimo», abre a alguien que necesite un día libre y pulsa «Dárselo».
+
+## Conservas y agua de lluvia (1.37.0)
+
+1. Deja en el almacén solo latas y un abrelatas. Quien tenga hambre va por las dos cosas, la abre y se la come.
+2. Repítelo con el abrelatas en la mochila de otra persona de la base: se lo pide y lo usa.
+3. Quita el abrelatas y los cuchillos: en «Base», «Qué falta» aparece «Hay latas y nada para abrirlas». «Buscar» lo añade a la lista.
+4. Con el agua cortada, pon baldes fuera y espera a que llueva. De día, alguien lleva botellas vacías, las llena, las hierve y las guarda.
+5. Sin cocina ni fuego, el agua se guarda sin hervir y lo avisa la misma lista.
+6. Sin recolectores y con baldes vacíos en el almacén, los sacan fuera, hasta seis. Quien ordena la base no los vuelve a guardar.

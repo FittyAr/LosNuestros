@@ -65,6 +65,15 @@ local function mejor()
     return vista
 end
 
+--- La casilla de una cocina que puede calentar agua ahora, o nil.
+function Puente.fuego()
+    if not Puente.tiene("trabajo") or not los().Auto.hasBase() then return nil end
+    local v = mejor()
+    if not v or not v.tipo or v.tipo == "singas" or v.tipo == "microondas" then return nil end
+    if v.tipo == "lena" and not (v.obj:isLit() or v.obj:hasFuel()) then return nil end
+    return v.casilla
+end
+
 --- Estado ("lista", "sinFuego", "sinGas", "sinCruda" o "microApagado") y tipo de cocina; nil si no se sabe.
 function Puente.cocina()
     local L = los()

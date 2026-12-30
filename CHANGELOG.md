@@ -2,6 +2,16 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.37.0 (2026-12-30)
+
+### Añadido
+- **Comen lo que hay en conserva.** Con hambre sacan del almacén latas, tarros, miel y salsas, y buscan un abrelatas o un cuchillo, aunque lo lleve otra persona de la base. Antes solo podía abrirlas quien ya llevaba con qué.
+- **Agua de lluvia.** Con el agua cortada recogen la de los baldes y ollas puestos fuera, la hierven y la guardan. Sin recolectores, sacan ellos mismos los recipientes vacíos del almacén.
+- **Más avisos en «Qué falta en la base».** Latas sin nada para abrirlas, agua de lluvia sin hervir y ningún recipiente recogiendo la lluvia.
+
+### Cambiado
+- Los ajustes de comida y los de obras y mudanza tienen su propia subpestaña, para que ninguna página obligue a desplazarse.
+
 ## 1.36.0 (2026-12-30)
 
 ### Añadido

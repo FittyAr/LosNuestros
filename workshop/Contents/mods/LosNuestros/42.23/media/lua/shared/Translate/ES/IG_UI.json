@@ -1941,5 +1941,16 @@
     "IGUI_LosNuestros_Radio_emisora_si": "Emisora encendida",
     "IGUI_LosNuestros_Radio_emisora_no": "No se pudo: acércate a la base y comprueba la corriente",
     "IGUI_LosNuestros_Animo_Dar": "Dárselo",
-    "IGUI_LosNuestros_Animo_Ver": "Ver"
+    "IGUI_LosNuestros_Animo_Ver": "Ver",
+    "IGUI_LosNuestros_Falta_hervir": "Agua de lluvia sin hervir: %1 litros",
+    "IGUI_LosNuestros_Falta_hervir_ayuda": "La lluvia está contaminada. Hace falta una cocina con corriente o gas, o un fuego con leña, dentro de la base.",
+    "IGUI_LosNuestros_Falta_lluvia": "Nada recoge la lluvia",
+    "IGUI_LosNuestros_Falta_lluvia_ayuda": "El agua está cortada. Pide un recolector en «Obras», o deja baldes y ollas vacíos en el almacén: los sacarán fuera.",
+    "IGUI_LosNuestros_Falta_abrelatas": "Hay latas y nada para abrirlas",
+    "IGUI_LosNuestros_Falta_abrelatas_boton": "Buscar",
+    "IGUI_LosNuestros_Falta_abrelatas_ayuda": "Alguien pasa hambre con latas en el almacén. Hace falta un abrelatas o un cuchillo afilado. «Buscar» lo añade a la lista de búsqueda.",
+    "IGUI_LosNuestros_Estado_lnConserva": "Busca algo de comer",
+    "IGUI_LosNuestros_Estado_lnLluvia": "Recoge agua de lluvia",
+    "IGUI_LosNuestros_Sub_ajustes_comida": "Comida",
+    "IGUI_LosNuestros_Sub_ajustes_obras": "Obras y mudanza"
 }
