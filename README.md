@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.24.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.25.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -96,8 +96,10 @@ luces.
 - **Despensa:** con clic derecho en una nevera o un armario eliges dónde guardan la comida hecha. La página avisa de
   lo que está por estropearse, y lo crudo que sobra lo llevan al congelador. Lo podrido va al compostador.
 - **Medicina:** cada herido dice qué necesita, y solo si no lo hay en la base. Un clic lo añade a la lista de búsqueda.
-- **Guardias:** pon hasta seis puestos donde estés o con clic derecho en el suelo. Cada noche los cubre alguien
-  descansado, con relevo. «Zonas a oscuras» señala dónde falta una lámpara.
+- **Guardias:** los puestos son los mismos que los de «Puestos» en Enhanced. Si asignas a alguien, se respeta; los que
+  no tienen a nadie los cubre cada noche una persona descansada, que se releva al cansarse.
+- **Horario:** qué hace cada persona a cada hora, en la misma tabla que Enhanced. En sus horas de sueño, ocio o
+  ejercicio no se le encarga nada, y quien tiene horas de guardia es la primera opción para los puestos.
 - **Cuerpos:** pon hasta cinco puntos de quema donde estés o con clic derecho en el suelo. Hacen falta
   gasolina y mechero.
 - **Hordas y helicóptero:** los de la base se ponen a cubierto. Puedes elegir que vayan contigo o que

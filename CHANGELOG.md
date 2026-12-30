@@ -2,6 +2,25 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.25.0 (2026-12-30)
+
+### Añadido
+- Sección «Horario» en «Base»: 24 casillas por persona, sobre la misma tabla que la pestaña nueva de Enhanced.
+  Salidas, clases, guardias y camas respetan lo que toca a cada hora.
+- Quien no puede más de sueño y está en la base se va a dormir. Ajuste «Que descansen solos».
+- `tools/ln.py novedades`: qué cambió en los mods base desde la última revisión y qué arreglos nuestros sobran.
+
+### Cambiado
+- Los puestos de guardia son los de Enhanced: los que tenías pasan a su lista y hay una sola.
+- Los avisos de agotamiento salen juntos en una frase, y no se avisa de quien trabaja en la base.
+
+### Corregido
+- Las linternas vuelven a alumbrar: Enhanced solo enciende las que van en la mano o colgadas, y ahora se cuelgan.
+- Enhanced ya no guarda cosas en los vehículos aparcados en la base que no marcaste para ello.
+
+### Retirado
+- Dos arreglos de Enhanced que ya no hacen falta: la rueda de hablar y la costura.
+
 ## 1.24.0 (2026-12-29)
 
 La muerte no acaba la partida. Probado con simulaciones; falta comprobarlo dentro del juego: la primera vez, con una copia de la partida.

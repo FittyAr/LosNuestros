@@ -105,6 +105,7 @@ function M.pruebas(P)
     local prueba, igual, L, dar, llamadas = P.prueba, P.igual, P.L, P.dar, P.llamadas
     Mudanza.pruebas(P)
     Relevo.pruebas(P)
+    J.horario.pruebas(P)
 
     prueba("existencias: fabrican lo que falta y buscan lo que no pueden", function()
         P.base() local caja = J.mueble("crate", 41, 60, 99) caja.marca = { types = { medical = true } } J.deposito(L(), { caja }) local l = L()

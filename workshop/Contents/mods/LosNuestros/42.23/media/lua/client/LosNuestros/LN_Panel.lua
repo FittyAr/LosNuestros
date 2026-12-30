@@ -113,7 +113,7 @@ function Panel:new()
     o.elegidos = nil
     o.abiertas = { mover = true, buscar = true }
     o.temas = { panel = true }
-    o.cerradas = { turnos = true, avisos = true }
+    o.cerradas = { horario = true, turnos = true, avisos = true }
     o.integrantes, o.ordenes = {}, {}
     o.proxima = 0
     return o

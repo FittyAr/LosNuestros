@@ -3,13 +3,14 @@
 
 require "LosNuestros/LN_Estado"
 require "LosNuestros/LN_PuenteLugares"
+require "LosNuestros/LN_PuenteGuardia"
 
 local Lugares = {}
 LN.Lugares = Lugares
 
 local MAXIMO = 5
 local JUNTOS = 6 -- Dos puntos más cerca que esto serían la misma pila.
-local PUESTOS, PEGADOS, FUERA = 6, 3, 20 -- Puestos de guardia: cuántos, separación y lejanía de la base.
+local PEGADOS, FUERA = 2, 20 -- Puestos de guardia: separación y lejanía de la base.
 
 local PLAZAS, ANCHO, CERCA_BASE = 5, 3, 60 -- Aparcamientos: cuántos, separación y lejanía de la base.
 
@@ -18,7 +19,7 @@ local MESAS = 3 -- Lugares para servir la comida.
 local function datos() return LN.Estado.datos().lugares end
 
 function Lugares.quema() return datos().quema end
-function Lugares.guardia() return datos().guardia end
+function Lugares.guardia() return LN.Puente.puestos() end
 function Lugares.aparcar() return datos().aparcar end
 function Lugares.servir() return datos().servir end
 
@@ -26,16 +27,16 @@ local function aplicar() return LN.Puente.fijarQuema(datos().quema[1]) end
 
 local function aqui(jugador, d)
     local x, y, z = tonumber(d.x) or jugador:getX(), tonumber(d.y) or jugador:getY(), tonumber(d.z) or jugador:getZ()
-    return { x = math.floor(x), y = math.floor(y), z = math.floor(z) }
+    return { x = math.floor(x), y = math.floor(y), z = math.floor(z), dir = d.dir }
 end
 
 local function ponerGuardia(p)
-    local t = datos().guardia
-    if not LN.Puente.tiene("guardias") then return { ok = false, motivo = "noDisponible" } end
-    if #t >= PUESTOS then return { ok = false, motivo = "muchosPuestos" } end
-    for _, q in ipairs(t) do if IsoUtils.DistanceTo(p.x, p.y, q.x, q.y) < PEGADOS then return { ok = false, motivo = "puestoCerca" } end end
+    local t = Lugares.guardia()
+    if not LN.Puente.tiene("guardias") or not LN.Puente.tiene("puestos") then return { ok = false, motivo = "noDisponible" } end
+    if #t >= LN.Puente.topePuestos() then return { ok = false, motivo = "muchosPuestos" } end
+    for _, q in ipairs(t) do if IsoUtils.DistanceTo(p.x, p.y, q.x, q.y) < PEGADOS and p.z == q.z then return { ok = false, motivo = "puestoCerca" } end end
     if not LN.Puente.cercaDeBase(p, FUERA) then return { ok = false, motivo = "fueraBase" } end
-    t[#t + 1] = p
+    if not LN.Puente.ponerPuesto(p, LN.T("Lugar_Uno_guardia", tostring(#t + 1))) then return { ok = false, motivo = "noDisponible" } end
     return { ok = true, motivo = LN.Puente.iluminado(p) == false and "puestoOscuro" or nil }
 end
 
@@ -98,7 +99,11 @@ function Lugares.quitar(d)
         datos().refugio = nil
         return true
     end
-    if d.cual == "guardia" or d.cual == "aparcar" or d.cual == "servir" then return table.remove(datos()[d.cual], d.n) ~= nil end
+    if d.cual == "guardia" then
+        local p = Lugares.guardia()[d.n]
+        return p ~= nil and LN.Puente.quitarPuesto(p.id)
+    end
+    if d.cual == "aparcar" or d.cual == "servir" then return table.remove(datos()[d.cual], d.n) ~= nil end
     if d.cual ~= "quema" or not datos().quema[d.n] then return false end
     table.remove(datos().quema, d.n)
     return aplicar()
@@ -107,7 +112,8 @@ end
 --- Quita los sitios que cumplan fn(punto).
 function Lugares.olvidar(fn)
     local d = datos()
-    for _, cual in ipairs({ "quema", "guardia", "aparcar", "servir" }) do
+    for _, p in ipairs(Lugares.guardia()) do if fn(p) then LN.Puente.quitarPuesto(p.id) end end
+    for _, cual in ipairs({ "quema", "aparcar", "servir" }) do
         for i = #d[cual], 1, -1 do if fn(d[cual][i]) then table.remove(d[cual], i) end end
     end
     if d.refugio and fn(d.refugio) then d.refugio = nil end
@@ -120,7 +126,7 @@ local function distancia(jugador, p) return math.floor(IsoUtils.DistanceTo(jugad
 function Lugares.en(d)
     local t, r = {}, datos().refugio
     for i, p in ipairs(datos().quema) do if IsoUtils.DistanceTo(d.x, d.y, p.x, p.y) < JUNTOS then t.quema = i end end
-    for i, p in ipairs(datos().guardia) do if IsoUtils.DistanceTo(d.x, d.y, p.x, p.y) < PEGADOS then t.guardia = i end end
+    for i, p in ipairs(Lugares.guardia()) do if IsoUtils.DistanceTo(d.x, d.y, p.x, p.y) < PEGADOS then t.guardia = i end end
     for i, p in ipairs(datos().aparcar) do if IsoUtils.DistanceTo(d.x, d.y, p.x, p.y) < ANCHO then t.aparcar = i end end
     for i, p in ipairs(datos().servir) do if d.x == p.x and d.y == p.y and d.z == p.z then t.servir = i end end
     t.mesa = LN.Puente.tiene("mesa") and LN.Puente.cercaDeBase(d, 0) and LN.Puente.hayMesa(d) == true
@@ -132,7 +138,7 @@ end
 --- Para la interfaz.
 function Lugares.ver(jugador)
     local t, d = { quema = {}, guardia = {}, aparcar = {}, servir = {}, zonas = LN.Puente.zonasOscuras(jugador) }, datos()
-    for i, p in ipairs(d.guardia) do t.guardia[i] = { distancia = distancia(jugador, p), x = p.x, y = p.y, z = p.z, quien = LN.Guardia.en(p), luz = LN.Puente.iluminado(p) } end
+    for i, p in ipairs(Lugares.guardia()) do t.guardia[i] = { nombre = p.nombre, dir = p.dir, fijo = p.quien ~= nil, distancia = distancia(jugador, p), x = p.x, y = p.y, z = p.z, quien = p.quien and LN.Puente.nombre(p.quien) or LN.Guardia.en(p), luz = LN.Puente.iluminado(p) } end
     for i, p in ipairs(d.aparcar) do t.aparcar[i] = { distancia = distancia(jugador, p), x = p.x, y = p.y, z = p.z or 0 } end
     for i, p in ipairs(d.servir) do t.servir[i] = { distancia = distancia(jugador, p), x = p.x, y = p.y, z = p.z, platos = LN.Puente.platosEn(p), quitada = LN.Puente.hayMesa(p) == false } end
     if d.refugio then t.refugio = { distancia = distancia(jugador, d.refugio), x = d.refugio.x, y = d.refugio.y, z = d.refugio.z } end
@@ -143,6 +149,9 @@ function Lugares.ver(jugador)
 end
 
 function Lugares.empezar()
+    -- Hasta la 1.24 los puestos se guardaban aparte de los de Enhanced.
+    for _, p in ipairs(LN.Puente.tiene("puestos") and datos().guardia or {}) do LN.Puente.ponerPuesto(p, LN.T("Lugar_Uno_guardia", tostring(#Lugares.guardia() + 1))) end
+    if LN.Puente.tiene("puestos") then datos().guardia = nil end
     -- Se respeta el punto que ya hubieras puesto con el menú de LOS.
     local suyo = #datos().quema == 0 and LN.Puente.puntoQuema()
     if suyo then datos().quema[1] = suyo end

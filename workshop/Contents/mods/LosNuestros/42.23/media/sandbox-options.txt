@@ -661,3 +661,9 @@ option LosNuestros.Relevo
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_Relevo,
 }
+
+option LosNuestros.DormirSolos
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_DormirSolos,
+}

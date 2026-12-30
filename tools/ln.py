@@ -3,6 +3,8 @@
 
   build      copia los textos en español a los idiomas aún sin traducir
   contrato   comprueba que los mods base instalados conservan lo que usamos
+  novedades  dice qué cambió en los mods base desde la última revisión y qué arreglos nuestros sobran
+             (--notas: también lo que publicaron; --detalle: cada función; --visto: da la revisión por hecha)
   install    copia el mod a la carpeta Zomboid/Workshop para probarlo
 
 Solo usa la biblioteca estándar.
@@ -138,6 +140,12 @@ def cmd_contrato():
     return bool(faltan)
 
 
+def cmd_novedades(op):
+    import novedades
+    mods = {i: (d["nombre"], d["taller"], carpeta_mod(d["taller"], i)) for i, d in dependencias().items() if d["taller"]}
+    novedades.revisar({i: m for i, m in mods.items() if m[2]}, rutas_contrato(), op.notas, op.detalle, op.visto)
+
+
 def juego_abierto():
     """El juego lee la lista de archivos al arrancar: cambiarlos entonces mezcla dos versiones."""
     for p in Path("/proc").glob("[0-9]*/cmdline"):
@@ -170,5 +178,8 @@ def cmd_install():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("orden", choices=["build", "contrato", "install"])
-    sys.exit(globals()["cmd_" + ap.parse_args().orden]() or 0)
+    ap.add_argument("orden", choices=["build", "contrato", "novedades", "install"])
+    for o in ("notas", "detalle", "visto"):
+        ap.add_argument("--" + o, action="store_true")
+    op = ap.parse_args()
+    sys.exit((cmd_novedades(op) if op.orden == "novedades" else globals()["cmd_" + op.orden]()) or 0)

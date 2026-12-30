@@ -36,7 +36,6 @@ Estado.MIGRACIONES = {
         d.intocables = d.intocables or {}        -- vehículos de la base que no se vacían
     end,
     [8] = function(d)
-        d.lugares.guardia = d.lugares.guardia or {}        -- puestos de guardia
         d.guardia = d.guardia or { gente = {}, libre = {} } -- ver LN_Guardia
         d.despensa = d.despensa or {}                       -- aviso: hora del último
     end,

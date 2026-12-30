@@ -59,6 +59,9 @@ local PARADO = {
     { "All task", "sinTareas" },
     { "Sleeping", "duerme" },
     { "Defending", "defiende" },
+    { "Recreation (sch", "ocio" },
+    { "Exercise (sch", "ejercicio" },
+    { "Guard duty (sch", "guardia" },
 }
 
 --- "trabaja", el motivo por el que no lo hace u "otra" si cumple otra orden.
@@ -163,43 +166,25 @@ local function paraVaciar(suyos)
 end
 
 --- Enhanced solo vacía los vehículos marcados uno a uno. Mientras busca cuál descargar se le da la
--- lista completa; el resto del tiempo LOS ve la suya.
+-- lista completa; el resto del tiempo LOS ve la suya. Para guardar solo cuentan los que marcaste tú.
 function Puente.vaciarCoches()
     if not Puente.tiene("cochebase") then return end
     if LN.Config.valor("VaciarCoches") then los().Auto.cfg().autoTrunkTransfer = true end
     local T, St = los().Auto.Trunk, los().Storage
     if T.lnEnvuelto then return end
     T.lnEnvuelto = true
-    local function conTodos(fn)
-        return function(...)
+    local function conTodos(fn, siempre)
+        return function(quien, modo, ...)
+            if modo ~= "unload" and not siempre then return fn(quien, modo, ...) end
             local lista = St.cars
             St.cars = function() return paraVaciar(lista()) end
-            local r = { pcall(fn, ...) }
+            local r = { pcall(fn, quien, modo, ...) }
             St.cars = lista
             if not r[1] then error(r[2], 0) end
             return r[2], r[3]
         end
     end
-    T.checkAuto, T.findDesignatedCar = conTodos(T.checkAuto), conTodos(T.findDesignatedCar)
-end
-
---- El menú de hablar con alguien falla en Enhanced cuando hay un vehículo marcado: pide un submenú a
--- la rueda de LOS, que no es un menú de verdad. Ahí se le oculta el vehículo.
-function Puente.arreglarRueda()
-    local L = los()
-    if not Puente.tiene("rueda") or L.Talk.lnEnvuelto then return end
-    L.Talk.lnEnvuelto = true
-    local original = L.Talk.addOptions
-    L.Talk.addOptions = function(menu, ...)
-        if menu.getX then return original(menu, ...) end
-        local T = L.Auto.Trunk
-        local hay = T.hasVehicle
-        T.hasVehicle = function() return false end
-        local r = { pcall(original, menu, ...) }
-        T.hasVehicle = hay
-        if not r[1] then error(r[2], 0) end
-        return r[2]
-    end
+    T.checkAuto, T.findDesignatedCar = conTodos(T.checkAuto, true), conTodos(T.findDesignatedCar)
 end
 
 --- Enhanced marca lo que alguien no entrega con `true`, y la ventana de comercio de LOS espera el motivo
@@ -215,26 +200,6 @@ function Puente.arreglarComercio()
             if type(motivo) ~= "string" then suyo[objeto] = "theirs" end
         end
         return suyo
-    end
-end
-
---- Enhanced 1.13.0 usa dos funciones suyas antes de definirlas, al coser y al mirar si un sastre puede arreglar
--- algo; ahí las busca entre las globales y falla. Se ponen solo si no existen: donde Enhanced tiene la suya, usa esa.
-function Puente.completarEnhanced()
-    -- Quién lleva algo roto lo vuelve a mirar LOS, que no hace nada si no hay nadie.
-    if hasHoleNearBase == nil then hasHoleNearBase = function() return true end end
-    if baseHasItem == nil then
-        baseHasItem = function(vale)
-            local L = los()
-            for _, e in ipairs(L.Storage.containers() or {}) do
-                if e.c and e.c:getFirstEvalRecurse(vale) then return true end
-            end
-            for _, id in ipairs(Puente.miembros()) do
-                local npc = L.Bodies.byId[id]
-                if npc and not npc:isDead() and npc:getInventory():getFirstEvalRecurse(vale) then return true end
-            end
-            return false
-        end
     end
 end
 

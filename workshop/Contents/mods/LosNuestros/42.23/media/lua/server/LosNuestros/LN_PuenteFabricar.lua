@@ -65,10 +65,11 @@ function Puente.fabricando(id)
 end
 
 --- Si está despierto, en calma y sin una necesidad urgente.
+local HORARIO = { s = true, e = true, g = true } -- Horas que no se interrumpen con clases ni encargos.
 function Puente.enForma(id, jugador)
     local L = los()
     local p, br = L.Bodies.byId[id] and Puente.integrante(id, jugador), L.Brain.state[id]
-    return p ~= nil and p ~= false and not p.perdido and not p.duerme and p.hambre < 0.6 and p.sed < 0.6 and p.cansancio < 0.7 and (br == nil or L.Brain.calm(br))
+    return p ~= nil and p ~= false and not p.perdido and not p.duerme and p.hambre < 0.6 and p.sed < 0.6 and p.cansancio < 0.7 and (br == nil or L.Brain.calm(br)) and not HORARIO[Puente.bloque(id) or "a"]
 end
 
 --- Si está en condiciones de ponerse con un encargo de la base.

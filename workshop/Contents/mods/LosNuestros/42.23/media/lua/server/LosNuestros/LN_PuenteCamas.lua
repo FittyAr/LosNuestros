@@ -1,16 +1,13 @@
 -- Adaptador, parte de las camas y del agua corriente.
 
 require "LosNuestros/LN_Config"
-require "LosNuestros/LN_Puente"
+require "LosNuestros/LN_PuenteHorario"
 
 local Puente = LN.Puente
 local function los() return LastOnesStanding end
 
 -- Turno de sueño: quien vigila de noche duerme de día.
-local function duermeDeDia(id)
-    local rec = los().Records.get(id)
-    return rec ~= nil and rec.shift == "night"
-end
+local function duermeDeDia(id) return Puente.turno(id) == "night" end
 
 -- Cuántos de los que duermen en esa cama lo hacen a la vez que id.
 local function aLaVez(ids, id)

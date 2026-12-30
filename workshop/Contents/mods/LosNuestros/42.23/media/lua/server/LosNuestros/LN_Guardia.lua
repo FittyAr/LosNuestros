@@ -8,6 +8,7 @@ require "LosNuestros/LN_Refugio"
 require "LosNuestros/LN_Luz"
 require "LosNuestros/LN_Equipo"
 require "LosNuestros/LN_PuenteGuardia"
+require "LosNuestros/LN_PuenteHorario"
 
 local Guardia = {}
 LN.Guardia = Guardia
@@ -15,6 +16,7 @@ LN.Guardia = Guardia
 local CADA_MS = 2000
 local RELEVO, FRESCO, DESPERTAR = 0.7, 0.5, 0.35 -- Cansancio: deja el puesto, puede entrar, se le puede despertar.
 local NECESIDAD, SALUD = 0.6, 0.6
+local OTRA_COSA = { w = true, r = true, e = true, s = true } -- En su horario toca algo que no es guardia.
 local NADIE, SOLO_NOCHE = 1, 2 -- Valores del ajuste Guardias.
 
 local function datos() return LN.Estado.datos().guardia end
@@ -23,11 +25,12 @@ local function clave(p) return p.x .. "," .. p.y .. "," .. p.z end
 --- Cuanto menos, mejor. nil: no puede.
 local function nota(id, jugador, modo)
     if datos().libre[tostring(id)] or LN.Refugio.esta(id) or not LN.Puente.puedeGuardar(id) then return nil end
-    local p, turno = LN.Puente.integrante(id, jugador), LN.Puente.turno(id)
+    local p, turno, toca = LN.Puente.integrante(id, jugador), LN.Puente.turno(id), LN.Puente.bloque(id)
+    if toca and toca ~= "g" and toca ~= "a" then return nil end
     if not p or not p.cansancio or p.mordida or (p.salud or 1) < SALUD or p.hambre >= NECESIDAD or p.sed >= NECESIDAD then return nil end
-    if turno == "day" or (modo == SOLO_NOCHE and turno ~= "night") then return nil end
+    if (turno == "day" and toca ~= "g") or (modo == SOLO_NOCHE and turno ~= "night") then return nil end
     if p.cansancio >= FRESCO or (p.duerme and p.cansancio >= DESPERTAR) then return nil end
-    return p.cansancio + (p.duerme and 0.5 or 0) - (turno == "night" and 1 or 0) - (LN.Puente.linterna(id) == "lista" and 0.2 or 0)
+    return p.cansancio + (p.duerme and 0.5 or 0) - (turno == "night" and 1 or 0) - (toca == "g" and 2 or 0) - (LN.Puente.linterna(id) == "lista" and 0.2 or 0)
 end
 
 local function terminar(id, g)
@@ -48,7 +51,9 @@ function Guardia.paso(jugador)
     if not jugador or jugador:isDead() then return end
     local d, modo, puestos = datos(), LN.Config.valor("Guardias"), {}
     local toca = modo ~= NADIE and LN.Puente.esNoche()
-    for _, p in ipairs(LN.Lugares.guardia()) do puestos[clave(p)] = p end
+    -- El puesto con alguien asignado por ti en Enhanced lo lleva Enhanced.
+    local libres, asignados = {}, {}
+    for _, p in ipairs(LN.Lugares.guardia()) do if p.quien then asignados[p.quien] = true else libres[#libres + 1], puestos[clave(p)] = p, p end end
     local cubierto, estan = {}, {}
     for _, id in ipairs(LN.Puente.miembros()) do
         estan[tostring(id)] = true
@@ -57,7 +62,7 @@ function Guardia.paso(jugador)
         if g and not LN.Refugio.esta(id) and not LN.Puente.enAlarma(id) then
             if not LN.Puente.deGuardia(id) then
                 d.gente[tostring(id)], d.libre[tostring(id)] = nil, true
-            elseif not toca or not puestos[g.puesto] or LN.Puente.cansancio(id) >= RELEVO then terminar(id, g) end
+            elseif not toca or not puestos[g.puesto] or LN.Puente.cansancio(id) >= RELEVO or OTRA_COSA[LN.Puente.bloque(id) or "a"] then terminar(id, g) end
         end
         g = d.gente[tostring(id)]
         if g then cubierto[g.puesto] = true end
@@ -69,11 +74,11 @@ function Guardia.paso(jugador)
         d.libre = {}
         return
     end
-    for _, p in ipairs(LN.Lugares.guardia()) do
+    for _, p in ipairs(libres) do
         if not cubierto[clave(p)] then
             local mejor, menos = nil, nil
             for _, id in ipairs(LN.Puente.miembros()) do
-                local n = not d.gente[tostring(id)] and nota(id, jugador, modo)
+                local n = not d.gente[tostring(id)] and not asignados[id] and nota(id, jugador, modo)
                 if n and (not menos or n < menos) then mejor, menos = id, n end
             end
             if not mejor then return end

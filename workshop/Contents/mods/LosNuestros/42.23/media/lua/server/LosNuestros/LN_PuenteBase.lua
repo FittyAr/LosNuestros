@@ -14,11 +14,6 @@ function Puente.trabajaEnBase(id)
     return rec ~= nil and TRABAJO[los().Orders.of(rec).kind] == true
 end
 
---- "any", "day" o "night".
-function Puente.turno(id)
-    return Puente.tiene("turnos") and los().Auto.Squad.getShift(los().Records.get(id)) or "any"
-end
-
 function Puente.fijarTurno(id, turno) return los().Auto.Squad.setShift(id, turno) == true end
 
 function Puente.hayBase() return los().Auto.hasBase() == true, los().Storage.anyStore() == true end

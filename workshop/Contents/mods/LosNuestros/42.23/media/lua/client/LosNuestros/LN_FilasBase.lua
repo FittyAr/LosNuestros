@@ -11,6 +11,7 @@ require "LosNuestros/LN_FilasRadio"
 require "LosNuestros/LN_FilasExistencias"
 require "LosNuestros/LN_FilasObras"
 require "LosNuestros/LN_FilasMudanza"
+require "LosNuestros/LN_FilasHorario"
 
 local C = LN.Tema.COLOR
 local Comun, Busqueda, Comunidad = LN.UI.Filas, LN.UI.FilasBusqueda, LN.UI.FilasComunidad
@@ -37,6 +38,7 @@ end
 local ESTADO = {
     trabaja = { "oficio", C.bien }, alDia = { "relajarse", C.bien }, defiende = { "conductadefender", C.bien }, guardia = { "puesto", C.bien }, duerme = { "duerme", C.radio },
     necesidades = { "hambre", C.regular }, sinMaterial = { "aviso", C.regular }, sinAlmacen = { "aviso", C.mal }, sinTareas = { "aviso", C.mal },
+    ocio = { "relajarse", C.radio }, ejercicio = { "salud", C.bien },
     alarma = { "alerta", C.mal }, contigo = { "seguir", C.radio }, otra = { "mover", C.tenue },
 }
 local PENDIENTE = { alarma = true, contigo = true, otra = true }
@@ -181,7 +183,7 @@ function SECCION.lugares(t, datos, _, h)
         if abierta then
             for i, x in ipairs(puestos) do
                 local detalle, falla = q.detalle(x)
-                sitio(t, q.icono, LN.T("Lugar_Uno_" .. q.id, tostring(i)), detalle, falla, { cual = q.id, n = not q.uno and i or nil }, h, x)
+                sitio(t, q.icono, x.nombre or LN.T("Lugar_Uno_" .. q.id, tostring(i)), detalle, falla, { cual = q.id, n = not q.uno and i or nil }, h, x)
             end
             if q.id == "quema" and l.para and not (l.para.gasolina and l.para.mechero) then
                 t[#t + 1] = { dibujar = Comun.nota, hondo = true, nombre = LN.T(l.para.gasolina and "Lugar_SinMechero" or l.para.mechero and "Lugar_SinGasolina" or "Lugar_SinNada") }
@@ -231,6 +233,7 @@ function SECCION.reservas(t, datos, _, h)
     for _, x in ipairs(datos.reservas) do t[#t + 1] = reserva(x, datos.contado, h.actualizar) end
 end
 
+function SECCION.horario(t, _, _, h) LN.UI.FilasHorario.seccion(t, h) end
 function SECCION.existencias(t, datos, _, h) LN.UI.FilasExistencias.seccion(t, datos.existencias, h) end
 function SECCION.obras(t, datos, _, h) LN.UI.FilasObras.seccion(t, datos.obras, h) end
 function SECCION.mudanza(t, datos, _, h)
@@ -247,7 +250,7 @@ local ORDEN = {
     { id = "reservas", icono = "reserva", texto = "Reserva_Titulo" }, { id = "existencias", icono = "existencias", texto = "Existencia_Titulo", base = true },
     { id = "obras", icono = "obras", texto = "Obra_Titulo", base = true },
     { id = "mudanza", icono = "mudanza", texto = "Mudanza_Titulo", base = true },
-    { id = "turnos", icono = "asignar", texto = "Seccion_asignacion" },
+    { id = "horario", icono = "turnolibre", texto = "Horario_Titulo" }, { id = "turnos", icono = "asignar", texto = "Seccion_asignacion" },
     { id = "avisos", icono = "aviso", texto = "Avisos_Titulo" },
 }
 

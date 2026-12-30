@@ -59,18 +59,25 @@ end
 local AGOTADO, REPUESTO = 0.8, 0.6
 local avisados = {}
 
---- Avisa una vez de cada integrante cercano que ya no puede más. Vuelve a avisar si se recupera y recae.
+--- Quien no puede más y está en la base se acuesta; de los demás se avisa una vez, juntos en una sola frase.
 function Vigilancia.avisarAgotados(jugador)
-    if not jugador or not LN.Config.valor("AvisarAgotado") then return end
+    local acostar, avisar = LN.Config.valor("DormirSolos"), LN.Config.valor("AvisarAgotado")
+    if not jugador or not (acostar or avisar) then return end
+    local nombres, peligro = {}, LN.Puente.hayAlarma()
     for _, id in ipairs(LN.Puente.miembros()) do
         local p = LN.Puente.integrante(id, jugador)
         local c = p and p.presente and p.cansancio
         if c and c < REPUESTO then avisados[id] = nil
-        elseif c and c >= AGOTADO and not p.duerme and not avisados[id] then
-            avisados[id] = true
-            LN.Puente.anunciar(LN.T("Agotado_Aviso", LN.Puente.nombre(id)), true)
+        elseif c and c >= AGOTADO and not p.duerme and not LN.Puente.trabajaEnBase(id) and not LN.Puente.deGuardia(id) then
+            -- A quien trabaja en la base ya lo acuesta LOS.
+            local ya = acostar and not peligro and not LN.Refugio.esta(id) and LN.Puente.estaEnBase(id) and LN.Puente.descansar(id, jugador, nil, true)
+            if not ya and avisar and not avisados[id] then
+                avisados[id] = true
+                nombres[#nombres + 1] = LN.Puente.nombre(id)
+            end
         end
     end
+    if #nombres > 0 then LN.Puente.anunciar(LN.T(#nombres == 1 and "Agotado_Aviso" or "Agotados_Aviso", table.concat(nombres, ", ")), true) end
 end
 
 function Vigilancia.posiciones(jugador) return LN.Puente.posiciones(jugador, ALCANCE) end

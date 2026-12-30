@@ -57,6 +57,36 @@ function Puente.cambiarPila(id)
     return true
 end
 
+-- Enhanced solo enciende la que va en la mano o colgada, y la que va suelta la devuelve al almacén por inútil.
+local SITIOS = { { "Walkie Belt Right", "SmallBeltRight" }, { "Walkie Belt Left", "SmallBeltLeft" }, { "Webbing Left Walkie", "WebbingLeft" }, { "Webbing Right Walkie", "WebbingRight" } }
+
+--- Cuelga del cinturón la linterna que lleva, y descuelga la que ya no tiene encima.
+function Puente.colgarLinterna(id)
+    local npc = cuerpo(id)
+    if not npc or not Puente.tiene("linternas") then return false end
+    local inv, libre = npc:getInventory(), nil
+    for _, s in ipairs(SITIOS) do
+        local it = npc:getAttachedItem(s[1])
+        if it and linterna(it) and it:getContainer() ~= inv then
+            npc:removeAttachedItem(it)
+            it = nil
+        end
+        if it and sirve(it) then return true end
+        if not it and not libre then libre = s end
+    end
+    local it = inv:getFirstEvalRecurse(sirve)
+    if not it or not libre or npc:isEquipped(it) or it:getAttachedToModel() ~= nil then return it ~= nil end
+    if it:getContainer() ~= inv then
+        it:getContainer():Remove(it)
+        inv:AddItem(it)
+    end
+    npc:setAttachedItem(libre[1], it)
+    it:setAttachedSlot(-1)
+    it:setAttachedSlotType(libre[2])
+    it:setAttachedToModel(libre[1])
+    return true
+end
+
 --- Diez minutos de luz. El juego solo gasta la que se lleva en la mano, y ellos no la llevan.
 function Puente.gastarPila(id)
     local npc = cuerpo(id)

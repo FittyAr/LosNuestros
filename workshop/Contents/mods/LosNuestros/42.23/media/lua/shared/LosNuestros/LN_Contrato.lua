@@ -76,7 +76,6 @@ LN.CONTRATO = {
         "eachSquare", "groupWants", "Bodies.equip", "Auto.Jobs.step", "Auto.hasBase",
     },
     avanzado = { "StoragePlan.open", "Auto.hasBase" },
-    rueda = { "Talk.addOptions", "Auto.Trunk.hasVehicle" },
     alarma = { "Auto.Alert.isRallied", "Auto.Alert.allClear" },
     luces = { "Auto.cfg" },
     cochebase = { "Storage.cars", "Auto.Trunk.checkAuto", "Auto.Trunk.findDesignatedCar", "Storage.setCar", "Storage.clearCar", "Storage.isCar", "Storage.trunkPart", "vehicles", "Auto.isNearBase", "Auto.cfg" },
@@ -140,6 +139,8 @@ LN.CONTRATO = {
     diario = { "Auto.DossierData.get", "Auto.DossierData.sortedWeapons", "Records.get", "Records.data" },
     mudanza = { "Storage.base", "Storage.setBase", "Storage.markOf", "Storage.mainOf", "Storage.clear", "Storage.clearMark", "Storage.setPrivate", "Storage.mark", "Storage.set", "Storage.placeFor", "Storage.typeOf", "Storage.trunkPart", "Items.save", "Items.make", "Items.copyPlain", "Movers.piece", "eachTile", "vehicles", "Expedition.send" },
     relevo = { "Records.get", "Records.data", "Bodies.capture", "Bodies.despawn", "Bodies.delete", "Bodies.applyFace", "Background.apply", "Items.make", "Items.fillContainer", "Health.restore" },
+    horario = { "Auto.Schedule.effectiveSchedule", "Auto.Schedule.hasCustomSchedule", "Auto.Schedule.getHourBlock", "Auto.Schedule.setSchedule", "Auto.Schedule.applyPreset" },
+    puestos = { "Auto.guardPosts", "Auto.addGuardPost", "Auto.removeGuardPost", "Auto.nearestGuardDir", "Auto.baseAnchor" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 

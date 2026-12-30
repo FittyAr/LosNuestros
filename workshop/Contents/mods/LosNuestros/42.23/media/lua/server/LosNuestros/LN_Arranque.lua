@@ -225,6 +225,20 @@ C.atender("mudanza", function(d, jugador)
 end)
 C.atender("relevo", function(_, jugador) return listo() and LN.Relevo.ver(jugador) or nil end, true)
 C.atender("relevar", function(d, jugador) return listo() and LN.Relevo.elegir(d.id, jugador) or { ok = false, motivo = "noDisponible" } end)
+-- Sin id, todos. d: { id, cadena } o { id, preajuste }; sin ninguno solo consulta.
+C.atender("horario", function(d)
+    if not listo() or not LN.Puente.tiene("horario") then return nil end
+    local t = { hora = getGameTime():getHour(), gente = {} }
+    for _, id in ipairs(LN.Puente.miembros()) do
+        if d.id == nil or d.id == id then
+            if d.cadena then LN.Puente.fijarHorario(id, d.cadena) elseif d.preajuste then LN.Puente.preajustarHorario(id, d.preajuste) end
+        end
+        local cadena, propio = LN.Puente.horario(id)
+        t.gente[#t.gente + 1] = { id = id, nombre = LN.Puente.nombre(id), cadena = cadena, propio = propio }
+    end
+    return t
+end)
+
 local enMarcha = false
 local function ponerEnMarcha()
     LN.Puente.ruedas(function() return LN.Config.valor("OcultarRuedas") end)
@@ -235,9 +249,7 @@ local function ponerEnMarcha()
     LN.intentar("Salidas", LN.Salidas.empezar)
     LN.intentar("Base", LN.Base.empezar)
     LN.intentar("Lugares", LN.Lugares.empezar)
-    LN.intentar("Rueda de hablar", LN.Puente.arreglarRueda)
     LN.intentar("Ventana de comercio", LN.Puente.arreglarComercio)
-    LN.intentar("Costura", LN.Puente.completarEnhanced)
     LN.intentar("Comida hecha", LN.Puente.arreglarServir)
     LN.intentar("Mesa", LN.Puente.vigilarMesa, LN.Lugares.servir)
     LN.intentar("Pedidos", LN.Pedidos.empezar)

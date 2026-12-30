@@ -55,6 +55,7 @@ end
 dofile(aqui .. "/almacen.lua")(J)
 dofile(aqui .. "/mesa.lua")(J)
 dofile(aqui .. "/radio.lua")(J)
+J.horario = dofile(aqui .. "/horario.lua")(J)
 J.mudanza, J.relevo = dofile(aqui .. "/mudanza.lua")(J), dofile(aqui .. "/relevo.lua")(J)
 J.comunidad = dofile(aqui .. "/comunidad.lua")(J)
 local L = J.mods()
@@ -521,11 +522,11 @@ prueba("conducta: nadie se queda mirando a un zombi caido", function()
 end)
 
 prueba("agotados: aviso y descanso de verdad", function()
-    grupo() local c = 0.85 for id = 1, 2 do L.Bodies.byId[id].getStats = function() return { get = function(_, k) return id == 1 and k == CharacterStat.FATIGUE and c or 0.1 end } end end
+    grupo() LN.Config.fijar("DormirSolos", false) local c = 0.85 for id = 1, 2 do L.Bodies.byId[id].getStats = function() return { get = function(_, k) return id == 1 and k == CharacterStat.FATIGUE and c or 0.1 end } end end
     local function avisa() J.llamadas = {} LN.Vigilancia.avisarAgotados(J.jugador) return #llamadas("halo") end
     igual(avisa(), 1) igual(avisa(), 0, "una vez") c = 0.7 avisa() c = 0.9 igual(avisa(), 0, "no se habia repuesto") c = 0.1 avisa() c = 0.9 igual(avisa(), 1)
     LN.Config.fijar("AvisarAgotado", false) c = 0.1 avisa() c = 0.9 igual(avisa(), 0)
-    J.llamadas, J.sueno = {}, 0.9 dar("descansar", { 1 }) igual(#llamadas("acuesta"), 1) igual(#llamadas("break"), 0) J.sueno = nil dar("descansar", { 1 }) igual(#llamadas("break"), 1, "sin sueno, un rato libre")
+    J.llamadas, J.sueno = {}, 0.9 dar("descansar", { 1 }) igual(#llamadas("acuesta"), 1) igual(#llamadas("break"), 0) J.sueno = nil dar("descansar", { 1 }) igual(#llamadas("break"), 1, "sin sueno, un rato libre") LN.Config.fijar("DormirSolos", true)
 end)
 
 prueba("conducta: pasiva, libre y a quien no se aplica", function()
@@ -767,11 +768,10 @@ prueba("base: cocina y vehiculos", function()
     igual(cocina(), "lista") hecha = true igual(cocina(), "sinCruda")
     J.coche(7, 10).maletero = { 1, 2 } J.coche(8, 60)
     local c = LN.Canal.pedir("base").coches igual(#c, 1, "solo los de la base") igual(c[1].objetos, 2) igual(c[1].marcado, true, "todo lo aparcado en la base") igual(c[1].cerrado, false)
-    local T = L.Auto.Trunk igual(L.ajustes.autoTrunkTransfer, true) igual(T.findDesignatedCar(), 1) igual(#L.Storage.cars(), 0, "LOS sigue viendo su lista")
-    igual(LN.Canal.pedir("cochebase", { id = 7, si = false }), true) igual(LN.Canal.pedir("base").coches[1].marcado, false) igual(T.findDesignatedCar(), 0) igual(LN.Canal.pedir("cochebase", { id = 99, si = true }), false)
-    LN.Canal.pedir("cochebase", { id = 7, si = true }) igual(T.findDesignatedCar(), 1)
-    LN.Canal.pedir("ajuste", { id = "VaciarCoches", valor = false }) igual(T.findDesignatedCar(), 0) LN.Canal.pedir("cochebase", { id = 7, si = true }) igual(L.marcados[7], true) igual(T.findDesignatedCar(), 1)
-    LN.Puente.arreglarRueda() igual(L.Talk.addOptions({}), true, "la rueda no recibe el submenu del vehiculo") igual(L.Talk.addOptions({ getX = function() return 5 end }), 5) igual(T.hasVehicle(), true)
+    local T = L.Auto.Trunk igual(L.ajustes.autoTrunkTransfer, true) igual(T.findDesignatedCar(nil, "store"), 0, "para guardar, solo los marcados") igual(T.findDesignatedCar(nil, "unload"), 1) igual(#L.Storage.cars(), 0, "LOS sigue viendo su lista")
+    igual(LN.Canal.pedir("cochebase", { id = 7, si = false }), true) igual(LN.Canal.pedir("base").coches[1].marcado, false) igual(T.findDesignatedCar(nil, "unload"), 0) igual(LN.Canal.pedir("cochebase", { id = 99, si = true }), false)
+    LN.Canal.pedir("cochebase", { id = 7, si = true }) igual(T.findDesignatedCar(nil, "unload"), 1)
+    LN.Canal.pedir("ajuste", { id = "VaciarCoches", valor = false }) igual(T.findDesignatedCar(nil, "unload"), 0) LN.Canal.pedir("cochebase", { id = 7, si = true }) igual(L.marcados[7], true) igual(T.findDesignatedCar(nil, "unload"), 1)
     fueraBase()
 end)
 
@@ -781,21 +781,6 @@ prueba("comercio: lo reservado siempre lleva un motivo", function()
     LN.Puente.arreglarComercio() LN.Puente.arreglarComercio()
     local r = L.Trade.kept({}) igual(r[arma], "theirs") igual(r[agua], "their last drink") igual(r[libre], nil)
     L.reservados = nil
-end)
-
-prueba("costura: lo que Enhanced usa antes de definirlo", function()
-    hasHoleNearBase, baseHasItem = nil, nil
-    LN.Puente.completarEnhanced()
-    igual(hasHoleNearBase(0), true)
-    local cajas, aguja = L.Storage.containers, {}
-    local function caja(x) return { getFirstEvalRecurse = function(_, f) return x and f(x) and x or nil end } end
-    local function es(x) return x == aguja end
-    L.Storage.containers = function() return { { c = caja({}) } } end igual(baseHasItem(es), false)
-    L.Storage.containers = function() return { { c = caja({}) }, { c = caja(aguja) } } end igual(baseHasItem(es), true)
-    L.Storage.containers = cajas
-    local suya = function() return "suya" end
-    hasHoleNearBase = suya LN.Puente.completarEnhanced() igual(hasHoleNearBase, suya, "no pisa la que haya")
-    hasHoleNearBase, baseHasItem = nil, nil
 end)
 
 prueba("base: microondas", function()
@@ -1077,13 +1062,13 @@ prueba("guardias de noche", function()
     local function pasa() G.paso(J.jugador) end
     J.noche = true pasa() igual(orden(1).kind, "follow", "quien te sigue no hace guardia") J.noche = nil
     L.fichas[1].order = { kind = "chores", auto = true } L.fichas[2].order = { kind = "chores" } pasa() igual(orden(1).kind, "chores", "de dia no")
-    J.noche = true pasa() igual(orden(1).kind, "guard") igual(orden(1).x, 5, "el mas descansado al primero") igual(orden(2).x, 12) igual(L.Sleep.wants({ getStats = L.Bodies.byId[1].getStats, sueno = true }, L.fichas[1], "companion"), false, "aguanta despierto")
+    J.noche = true pasa() igual(orden(1).kind, "keep") igual(orden(1).x, 5, "el mas descansado al primero") igual(orden(2).x, 12) igual(L.Sleep.wants({ getStats = L.Bodies.byId[1].getStats, sueno = true }, L.fichas[1], "companion"), false, "aguanta despierto")
     local v = LN.Canal.pedir("base") igual(v.lugares.guardia[1].quien, "Ana Perez") igual(v.trabajo[1].estado, "guardia")
     cansado[1] = 0.75 pasa() igual(orden(1).kind, "chores", "relevo") igual(orden(1).auto, true, "con lo de antes") pasa() igual(orden(1).kind, "chores", "no repite cansado") igual(LN.Canal.pedir("base").lugares.guardia[1].quien, nil)
-    cansado[1] = 0.3 L.Brain.state[1].asleep = {} J.llamadas = {} pasa() igual(orden(1).kind, "guard") igual(#llamadas("despierta"), 1, "se despierta a quien ya descanso")
+    cansado[1] = 0.3 L.Brain.state[1].asleep = {} J.llamadas = {} pasa() igual(orden(1).kind, "keep") igual(#llamadas("despierta"), 1, "se despierta a quien ya descanso")
     dar("asignar", { 1 }) igual(orden(1).kind, "chores") pasa() igual(orden(1).kind, "chores", "tu orden manda toda la noche") L.fichas[2].order = { kind = "follow" } pasa() pasa() igual(orden(2).kind, "follow", "tambien si se la da otro mod")
-    J.noche = nil pasa() L.fichas[2].order = { kind = "chores" } J.noche = true LN.Config.fijar("Guardias", 2) pasa() igual(orden(1).kind, "chores", "solo el turno de noche") L.fichas[2].shift = "night" pasa() igual(orden(2).kind, "guard")
-    LN.Canal.pedir("refugio") igual(orden(2).lnRefugio, true) pasa() LN.Canal.pedir("finrefugio") igual(orden(2).kind, "guard", "tras el peligro vuelve al puesto")
+    J.noche = nil pasa() L.fichas[2].order = { kind = "chores" } J.noche = true LN.Config.fijar("Guardias", 2) pasa() igual(orden(1).kind, "chores", "solo el turno de noche") L.fichas[2].shift = "night" pasa() igual(orden(2).kind, "keep")
+    LN.Canal.pedir("refugio") igual(orden(2).lnRefugio, true) pasa() LN.Canal.pedir("finrefugio") igual(orden(2).kind, "keep", "tras el peligro vuelve al puesto")
     while LN.Canal.pedir("quitarlugar", { cual = "guardia", n = 1 }) do end pasa() igual(orden(2).kind, "chores", "sin puesto, a lo suyo")
     LN.Config.fijar("Guardias", 1) poner(5) pasa() igual(orden(2).kind, "chores") J.noche, J.luz = nil, nil fueraBase()
 end)
@@ -1974,7 +1959,7 @@ end)
 prueba("panel: pagina de la base", function()
     base("Base.TinnedBeans")
     local p = LN.Panel.instancia
-    p.elegidos, p.cerradas = nil, {} J.reloj = J.reloj + 11000 p:setHeight(3000) p:actualizar()
+    p.elegidos, p.cerradas = nil, { horario = true } J.reloj = J.reloj + 11000 p:setHeight(3000) p:actualizar()
     for _, b in ipairs(p.botones) do clic(b) local l = b.pagina.tabla and p.tabla or p.listaOrdenes igual(l.itemPool[1].dato, l.dataSource[1], "al cambiar de pagina se ve la nueva")
         local dentro, U = false, LN.UI.Filas
         for _, d in ipairs(l.dataSource) do
@@ -2179,7 +2164,7 @@ if arg[5] then
         for _ = 1, 3 do nevera:AddItem(J.comida("Base.Guiso", { cocido = true, edad = _ == 1 and 9.8 or 1 })) end
         L.Storage.containers = function() return { { c = nevera, sq = J.casilla(35, 60) } } end
         J.reloj = J.reloj + 31000 L.Bodies.byId[1]:getInventory():AddItem(J.linterna(1)) LN.Luz.empezar() LN.Luz.vigilar()
-        for _, x in ipairs({ 32, 44 }) do LN.Lugares.guardia()[#LN.Lugares.guardia() + 1] = { x = x, y = 60, z = 0 } end
+        for _, x in ipairs({ 32, 44 }) do LN.Puente.ponerPuesto({ x = x, y = 60, z = 0 }, "Puesto " .. x) end
         J.noche, J.luz = true, function(x) return x < 40 and 1 or 0 end
         L.fichas[1].order = { kind = "chores" }
         L.Bodies.byId[1].getStats = function() return { get = function() return 0.2 end } end LN.Guardia.paso(J.jugador)

@@ -10,6 +10,29 @@ local function los() return LastOnesStanding end
 local JUNTO = 18
 local AGOTADO = 0.8 -- Con este cansancio LOS los acuesta estén donde estén.
 
+-- Puestos: hay una sola lista, la de Enhanced. A quien asignes tú ahí lo lleva Enhanced; LN_Guardia cubre los demás.
+
+--- { { id, nombre, x, y, z, dir, quien = id asignado o nil } }.
+function Puente.puestos()
+    local t = {}
+    if not Puente.tiene("puestos") then return t end
+    for _, p in ipairs(los().Auto.guardPosts()) do
+        t[#t + 1] = { id = p.id, nombre = p.name, x = p.x, y = p.y, z = p.z or 0, dir = p.dir, fx = p.fx, fy = p.fy, quien = p.assignedId }
+    end
+    return t
+end
+
+--- p.dir: "N", "NE"…; sin ella mira hacia fuera de la base. Devuelve si lo ha puesto.
+function Puente.ponerPuesto(p, nombre)
+    if not Puente.tiene("puestos") then return false end
+    local A = los().Auto
+    local centro = not p.dir and A.baseAnchor()
+    local dir = p.dir or A.nearestGuardDir(centro and p.x - centro.x or 0, centro and p.y - centro.y or 0)
+    return A.addGuardPost(p.x, p.y, p.z, dir, nombre) ~= nil
+end
+function Puente.quitarPuesto(id) return Puente.tiene("puestos") and los().Auto.removeGuardPost(id) == true end
+function Puente.topePuestos() return los().Auto.MAX_GUARD_POSTS or 24 end
+
 function Puente.deGuardia(id)
     local rec = los().Records.get(id)
     return rec ~= nil and type(rec.order) == "table" and rec.order.lnGuardia == true
@@ -22,6 +45,11 @@ function Puente.puedeGuardar(id)
     if not npc or npc:isDead() or npc:getVehicle() or not br or br.cookJob then return false end
     if not Puente.trabajaEnBase(id) or Puente.puestoDe(id) or Puente.enAlarma(id) or Puente.esMenorPara(id, "patrol") then return false end
     return L.Auto.isNearBase(npc:getX(), npc:getY(), JUNTO) == true
+end
+
+function Puente.estaEnBase(id)
+    local npc = los().Bodies.byId[id]
+    return npc ~= nil and los().Auto.hasBase() == true and los().Auto.isNearBase(npc:getX(), npc:getY(), 0) == true
 end
 
 --- De 0 a 1; 0 si está lejos y no se sabe.
@@ -38,7 +66,7 @@ function Puente.ponerGuardia(id, p)
     L.Auto.Jobs.release(id)
     if br.asleep then L.Sleep.wake(id, L.Bodies.byId[id], br, "guard change", false, true) end
     br.chore = nil
-    rec.order = { kind = "guard", x = p.x, y = p.y, z = p.z, lnGuardia = true }
+    rec.order = { kind = "keep", x = p.x, y = p.y, z = p.z, fx = p.fx, fy = p.fy, lnGuardia = true } -- Se cubre y mira hacia fuera.
     return antes
 end
 

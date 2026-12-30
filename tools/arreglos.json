@@ -1,0 +1,18 @@
+[
+  {"donde": "Puente.arreglarComercio", "mod": "LastOnesStandingEnhancedAddon", "senal": "kept\\[it\\] = true",
+   "porque": "Enhanced marca con true lo que alguien no entrega y la ventana de comercio de LOS espera un texto"},
+  {"donde": "Puente.prepararEquipo", "mod": "LastOnesStandingEnhancedAddon", "senal": "function putItemInBaseStorage\\(",
+   "porque": "al guardar equipo, Enhanced acaba en cualquier contenedor con hueco"},
+  {"donde": "Puente.sinRepetir", "mod": "LastOnesStandingEnhancedAddon", "senal": "function bestBaseDestFor\\(",
+   "porque": "Enhanced recalcula en cada pensamiento adónde va cada objeto del maletero"},
+  {"donde": "Puente.vaciarCoches", "mod": "LastOnesStandingEnhancedAddon", "senal": "function TR\\.findDesignatedCar\\(",
+   "porque": "Enhanced solo vacía los vehículos marcados uno a uno"},
+  {"donde": "Puente.colgarLinterna", "mod": "LastOnesStandingEnhancedAddon", "senal": "function findEquippedTorch\\(",
+   "porque": "Enhanced solo enciende la linterna que va en la mano o colgada, y la suelta la guarda como trasto"},
+  {"donde": "Puente.acelerarMarcas", "mod": "LastOnesStanding1993", "senal": "for mk, m in pairs\\(f\\.marks\\) do",
+   "porque": "LOS recorre todas las marcas por cada mueble sin marcar"},
+  {"donde": "noAtascarse", "mod": "LastOnesStanding1993", "senal": "br\\.holdFire and ranged and not human and td <= CAUGHT",
+   "porque": "con orden de no disparar y sin nada para golpear, LOS mira al zombi caído sin fin"},
+  {"donde": "Puente.adelantar", "mod": "LastOnesStanding1993", "senal": "TILES_S = 14",
+   "porque": "LOS mueve a todos los vehículos lejanos a la misma velocidad, muy baja"}
+]

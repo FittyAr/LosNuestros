@@ -11,7 +11,7 @@ Dep.JUEGO_PROBADO = "42.23"
 
 -- taller vacio: viene en este mismo articulo. global: variable Lua con la versión real, cuando el mod.info no la refleja.
 Dep.LISTA = {
-    { id = "NeatUI_Framework", taller = "3508537032", nombre = "NeatUI Framework", minimo = "1.0.12", probado = "1.0.12", obligatorio = true },
+    { id = "NeatUI_Framework", taller = "3508537032", nombre = "NeatUI Framework", minimo = "1.0.12", probado = "1.0.13", obligatorio = true },
     { id = "LastOnesStanding1993", taller = "3830310103", nombre = "Last Ones Standing", minimo = "1.5", probado = "1.5", obligatorio = true,
       global = { "LastOnesStanding", "VERSION" } },
     { id = "LastOnesStandingEnhancedAddon", taller = "3861069662", nombre = "Last Ones Standing: Enhanced", minimo = "1.13.0", probado = "1.13.0", obligatorio = true,

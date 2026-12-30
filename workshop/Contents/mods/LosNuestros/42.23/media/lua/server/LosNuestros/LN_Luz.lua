@@ -36,6 +36,7 @@ local function contar()
     for _, id in ipairs(LN.Puente.miembros()) do
         local e = LN.Puente.linterna(id)
         if e == "sinPila" and LN.Puente.cambiarPila(id) then e = "lista" end
+        if e == "lista" then LN.Puente.colgarLinterna(id) end
         if e then
             t.gente = t.gente + 1
             if e == "lista" then t.listas = t.listas + 1 elseif e == "sinPila" then t.sinPila = t.sinPila + 1 end

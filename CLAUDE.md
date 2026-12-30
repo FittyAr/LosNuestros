@@ -17,6 +17,25 @@ búsqueda por tipo, las misiones, los vehículos y la guía dentro del juego.
 | `python3 tools/art.py` | Regenera iconos y póster (Pillow, fontTools y una Nerd Font) |
 | `python3 tools/captura.py salida.png [vista] [variante]` | Dibuja el panel sin abrir el juego |
 | `python3 tools/publish.py` | Ensayo de publicación en el Workshop. Solo publica con `--confirmar` |
+| `python3 tools/ln.py novedades [--notas] [--detalle] [--visto]` | Qué cambió en los mods base desde la última revisión, sus notas y qué arreglos nuestros pueden sobrar |
+| `python3 tools/entrega.py X.Y.Z notas.md "resumen"` | Cierra una versión: número, notas, pruebas, commit, etiqueta, push e instalación |
+
+`tools/piezas.py` reúne las ediciones que tocan varios archivos (textos, iconos, ajustes, contrato, migraciones y servicios).
+`tools/firma.py Clase método…` dice si un método de Java es público y qué recibe.
+
+## Al empezar cada sesión
+
+Los mods base cambian a diario y Enhanced publica varias veces al día sin subir su número de versión. Antes de cualquier tarea:
+
+1. `python3 tools/ln.py novedades --notas` y `python3 tools/ln.py contrato`.
+2. Leer lo nuevo y decidir qué hacer con cada cambio:
+   - **Ya hacen algo nuestro:** usar lo suyo y quitar lo nuestro. Nunca dos sistemas para lo mismo ni dos tablas de datos.
+   - **Han corregido un defecto que rodeábamos** («Puede sobrar»): comprobarlo en su código, retirar el arreglo, su contrato y su prueba, y la entrada de `tools/arreglos.json`.
+   - **Función nueva:** ver cómo encaja con la nuestra (como el Horario o los puestos de guardia) y proponerlo.
+   - **Función que usamos y ha cambiado:** leerla entera con `--detalle`; el contrato solo comprueba que exista.
+3. Contar al usuario lo relevante y, cuando esté revisado, `python3 tools/ln.py novedades --visto`.
+
+Todo arreglo nuevo de un defecto ajeno se apunta en `tools/arreglos.json` con la señal del código que lo delata.
 
 ## Reglas de trabajo
 
@@ -38,7 +57,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
                        LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteAccesos, LN_PuenteMedidor, LN_PuenteFabricar, LN_PuenteFormacion, LN_PuenteAnimo, LN_PuenteObras, LN_PuenteDiplomacia, LN_PuenteTareas, LN_PuenteEquipo, LN_PuenteDiario, LN_PuenteMudanza, LN_PuenteRelevo,
-                       LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteLuz, LN_PuenteGuardia, LN_PuenteAvanzado, LN_PuenteCarros, LN_PuenteInventario, LN_PuenteKnox (adaptador)
+                       LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteLuz, LN_PuenteGuardia, LN_PuenteHorario, LN_PuenteAvanzado, LN_PuenteCarros, LN_PuenteInventario, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
                        LN_Busqueda (lista)   LN_Salidas (quién está fuera y qué lleva)   LN_Base (reservas)
@@ -54,6 +73,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        LN_FilasConjuntos
                        LN_FilasDiario
                        LN_FilasMudanza
+                       LN_FilasHorario
                        LN_VentanaRelevo
                        LN_FilasGuia (página Ayuda: temas y primeros pasos, como datos)
                        LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)   LN_MenuSuelo (clic derecho)
@@ -126,7 +146,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Comida olvidada.** Si el cocinero se va, Enhanced apaga el microondas y lo crudo se queda dentro.
   `Puente.recogerOlvidado` solo toca los aparatos apuntados en `Records.data().cookLeft`: lo que caliente el
   jugador es suyo. `arreglarServir` evita que lo cocinado acabe en un congelador.
-- **Noche.** LOS ya enciende la linterna de quien la lleva (`Looks.torch`), pero ve a los zombis igual a
+- **Noche.** Solo alumbra la linterna que va en la mano o colgada: Enhanced sustituye `Looks.torch`, y `colgarLinterna` la pone en el cinturón. LOS ve a los zombis igual a
   oscuras y guarda la linterna al vaciar la mochila. `LN_PuenteLuz` envuelve `canSee`, `Storage.needs`,
   `resupplyPicks`, `resupplySource` y `Tidy.kitKind`. Enhanced manda a dos personas contra cualquier zombi de la
   base aunque nadie lo vea: `LN_Luz` pone su `losAutoAvoid` a quien no lleva linterna, con `lnPrudente` como
@@ -168,9 +188,11 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Repaso del almacén.** `Almacen.repasar` solo lo deja pendiente; `Almacen.avanzar` hace unos 3 ms por fotograma (`Puente.recorrerCajas`).
   Kahlua se usa sin corrutinas: cada tarea es una función `paso(hasta)` que devuelve si acabó. Los resultados se cambian al terminar, no a medias.
 - **Maletero.** Enhanced recalcula el destino de cada objeto en cada pensamiento, también de camino; `sinRepetir` lo espacia.
-- **Guardias.** Usan la orden `guard` de LOS con `lnGuardia`. LOS acuesta a quien no tenga turno de noche, así que
-  se envuelve `Sleep.wants`. La orden anterior espera en `guardia.gente`; quien recibe otra orden (`soltar`) queda
-  libre hasta el amanecer.
+- **Guardias.** La lista de puestos es la de Enhanced (`Auto.guardPosts`), sin copia. El puesto con `assignedId` lo lleva
+  Enhanced; los demás los cubre `LN_Guardia` de noche con la orden `keep` y `lnGuardia`, sin tocar `assignedId`, porque
+  Enhanced suelta a quien no cuadra con el suyo. LOS acuesta a quien no tenga turno de noche: se envuelve `Sleep.wants`.
+- **Horario.** Una letra por hora en `rec.losAutoSchedule`, de Enhanced. `Puente.turno` sale de ahí cuando existe. En las horas
+  de dormir, ocio o ejercicio no se encarga nada (`Puente.ocupadoPorHorario`).
 - **Avanzado.** No se incrusta la ventana de LOS: dibuja en el mundo, y Enhanced la cambia casi a diario.
 - **Misiones.** Una misión es una salida con `zona`, `hora` y `peligro`; `Salidas.alRevisar` aplica la
   conducta en cada repaso. La zona se marca con una capa que deriva de `LOSMapPick`. Para hacer volver a
@@ -289,6 +311,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.22.0 | Diario de la comunidad |
 | 1.23.0 | Mudanza a otra base |
 | 1.24.0 | Relevo: seguir como uno de los tuyos |
-| 1.25.0 | Otros idiomas |
+| 1.25.0 | Horario y puestos de guardia unidos a los de Enhanced, linternas colgadas y vigilancia de los mods base |
+| Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

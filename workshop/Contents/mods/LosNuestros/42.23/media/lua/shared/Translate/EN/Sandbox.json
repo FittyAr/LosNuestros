@@ -246,5 +246,7 @@
     "Sandbox_LosNuestros_MudanzaCarga": "Carga por viaje",
     "Sandbox_LosNuestros_MudanzaCarga_tooltip": "Cuántos maleteros llenos caben en un viaje, contando asientos y techo. Con más, la mudanza termina antes.",
     "Sandbox_LosNuestros_Relevo": "Seguir como uno de los tuyos al morir",
-    "Sandbox_LosNuestros_Relevo_tooltip": "Al morir puedes elegir a alguien de tu grupo y continuar la partida con esa persona. Conservas el grupo y la base."
+    "Sandbox_LosNuestros_Relevo_tooltip": "Al morir puedes elegir a alguien de tu grupo y continuar la partida con esa persona. Conservas el grupo y la base.",
+    "Sandbox_LosNuestros_DormirSolos": "Que descansen solos",
+    "Sandbox_LosNuestros_DormirSolos_tooltip": "Quien no puede más de sueño y está en la base se va a dormir sin que se lo digas. Con la alarma activa no."
 }

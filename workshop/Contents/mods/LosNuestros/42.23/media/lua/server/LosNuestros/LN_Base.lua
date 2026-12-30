@@ -95,7 +95,7 @@ end
 
 local function listo(p, C)
     return p and not p.perdido and not p.puesto and not p.duerme and (p.salud or 0) >= C("SaludSalida") / 100
-        and p.hambre < 0.6 and p.sed < 0.6 and p.cansancio < 0.7 and LN.Puente.turno(p.id) ~= "night"
+        and p.hambre < 0.6 and p.sed < 0.6 and p.cansancio < 0.7 and LN.Puente.turno(p.id) ~= "night" and not LN.Puente.ocupadoPorHorario(p.id)
         and (datos().descanso[tostring(p.id)] or 0) <= hora() and not LN.Puente.esMenorPara(p.id, "explore") and not LN.Puente.desanimo(p.id)
 end
 

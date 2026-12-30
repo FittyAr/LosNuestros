@@ -134,6 +134,7 @@ function J.linterna(carga, tipo)
     it.getCurrentUsesFloat = function() return it.carga end
     it.setCurrentUsesFloat = function(_, v) it.carga = v end
     it.getContainer = function() return it.caja end
+    it.getAttachedToModel, it.setAttachedToModel, it.setAttachedSlot, it.setAttachedSlotType = function() return it.sitio end, function(_, v) it.sitio = v end, function() end, function() end
     return it
 end
 function J.objeto(tipo)
@@ -215,7 +216,9 @@ function J.persona(id, nombre, x, datos)
     if datos.lejos then return rec end
     local cosas = J.bolsa()
     LastOnesStanding.Bodies.byId[id] = {
-        id = id, getInventory = function() return cosas end, getVehicle = function(yo) return yo.coche end, isDead = function() return datos.muerto == true end, getX = function() return x end, getY = function() return 0 end,
+        id = id, colgado = {}, getAttachedItem = function(yo, s) return yo.colgado[s] end, setAttachedItem = function(yo, s, it) yo.colgado[s] = it end, isEquipped = function() return false end,
+        removeAttachedItem = function(yo, it) for s, x in pairs(yo.colgado) do if x == it then yo.colgado[s] = nil end end end,
+        getInventory = function() return cosas end, getVehicle = function(yo) return yo.coche end, isDead = function() return datos.muerto == true end, getX = function() return x end, getY = function() return 0 end,
         DistTo = function(_, o) assert(o.isDead or o.DistTo or o.caido ~= nil or o.vivo ~= nil, "DistTo solo admite personajes") return math.abs(o:getX() - x) end, getPerkLevel = function(_, h) return datos.habilidades and datos.habilidades[h] or 0 end,
         getWornItems = function() return J.lista(datos.puesto or {}) end, getMaxWeight = function() return 8 end, isSneaking = function() return false end, isSpeaking = function() return datos.habla == true end, getZ = function() return 0 end,
         getStats = function() return { get = function(_, k) return ({ h = 0.2, s = 0.1, c = datos.cansancio or 0.5 })[k] end } end,
@@ -556,6 +559,7 @@ function J.mods()
     J.comunidad.mods(L) J.almacenes(L)
     J.mesas(L)
     J.radios(L)
+    J.horario.mods(L)
     J.llamadas = {}
     return L
 end
