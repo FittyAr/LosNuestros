@@ -188,3 +188,13 @@ Solo en una partida creada con su comienzo.
 5. Que registre un edificio: lo que recoge acaba en el carro. En la base, lo guarda en el almacén y deja el carro.
 6. Con el carro en las manos, acércale un zombi: lo suelta, pelea y vuelve por él.
 7. Aléjate hasta perderlo de vista y vuelve: el carro y su contenido siguen ahí, una sola vez.
+
+## Avisos, plano y asistente (1.29.0 a 1.31.0)
+
+1. Sin base y con alguien en el grupo, pulsa «Base»: debe abrirse «Montar la base» por el primer paso.
+2. «Elegir el edificio» y un clic en la casa: el paso se marca y se abre el almacén. Un clic en la cocina debe rechazarse; en un armario, valer.
+3. «Dibujar una zona» sobre el patio: se suma a la base. Compruébalo en el menú de Last Ones Standing.
+4. Termina los cinco pasos: «Base» abre desde entonces la página de siempre y no vuelve a salir el aviso.
+5. En «Plano» deben verse paredes, puertas y ventanas en su sitio, y cada planta con su botón.
+6. Arrastra un puesto y un lado del muro: cambian de sitio y se conservan el nombre, el horario y las puertas. Fuera de lo permitido, dice por qué.
+7. Pulsa el botón de varios avisos en la ventana flotante: debe señalar el sitio, abrir la página o dar la orden que dice.

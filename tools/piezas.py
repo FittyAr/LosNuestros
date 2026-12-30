@@ -60,7 +60,7 @@ def cadencia(txt): sub(A,('    Events.OnTick.Add(function() LN.cada("Senal"',txt
 def escribe(f,s): (M/f).write_text(s.lstrip('\n'))
 def doc(servidor='',puentes='',cliente='',regla='',tras='- **Trabajo.** Solo se trabaja'):
     p=pathlib.Path('CLAUDE.md'); s=p.read_text()
-    if servidor: s=re.sub(r'(LN_Existencias \(mínimos por objeto\)[^\n]*)',lambda m:m[1]+'   '+servidor,s,count=1)
+    if servidor: s,n=re.subn(r'(LN_Existencias \([^)]*\)[^\n]*)',lambda m:m[1]+'   '+servidor,s,count=1); assert n==1,'falta LN_Existencias en CLAUDE.md'
     if puentes: s=re.sub(r'(LN_PuenteFabricar[^\n]*),\n',lambda m:m[1]+', '+puentes+',\n',s,count=1)
     if cliente: s=re.sub(r'(LN_FilasGuia \(página Ayuda[^\n]*)',lambda m:cliente+'\n                       '+m[1],s,count=1)
     if regla: assert s.count(tras)==1; s=s.replace(tras,regla.strip('\n')+'\n'+tras)
