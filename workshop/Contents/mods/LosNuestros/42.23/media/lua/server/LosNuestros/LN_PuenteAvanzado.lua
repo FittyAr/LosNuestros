@@ -4,7 +4,7 @@
 require "LosNuestros/LN_Puente"
 
 local Puente = LN.Puente
-local PESTANAS = { equipo = "priorities", ordenes = "priorities", base = "storage", ajustes = "settings" }
+local PESTANAS = { equipo = "priorities", ordenes = "priorities", base = "storage", ajustes = "settings", muro = "walls" }
 
 function Puente.abrirAvanzado(pagina, x, y)
     local L = LastOnesStanding

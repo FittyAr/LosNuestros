@@ -10,6 +10,7 @@ require "LosNuestros/LN_Refugio"
 require "LosNuestros/LN_Luz"
 require "LosNuestros/LN_Existencias"
 require "LosNuestros/LN_Formacion"
+require "LosNuestros/LN_Obras"
 
 local Base = {}
 LN.Base = Base
@@ -77,7 +78,7 @@ function Base.faltas()
         local falta = minimo and minimo - (d.existencias[c.id] or 0) - (viene[c.id] or 0) or 0
         if falta > 0 then t[#t + 1] = { clave = c.clave, cantidad = math.min(falta, CADA_VEZ), parte = falta / minimo } end
     end
-    for _, otros in ipairs({ LN.Existencias.faltan(), LN.Formacion.faltan() }) do
+    for _, otros in ipairs({ LN.Existencias.faltan(), LN.Formacion.faltan(), LN.Obras.faltan() }) do
         for _, p in ipairs(otros) do
             local falta = p.cantidad - (trae[p.clave] or 0)
             if falta > 0 then t[#t + 1] = { clave = p.clave, cantidad = math.min(falta, CADA_VEZ), parte = p.parte } end
@@ -211,6 +212,7 @@ function Base.ver(jugador)
     for _, id in ipairs(LN.Puente.miembros()) do t.trabajo[#t.trabajo + 1] = { id = id, estado = LN.Puente.trabajo(id) } end
     t.orden = LN.Almacen and LN.Almacen.ver()
     t.existencias = LN.Existencias.ver(jugador)
+    t.obras = LN.Obras.ver(jugador)
     local _, motivo = Base.elegir(jugador)
     t.motivo = motivo or "saldran"
     return t

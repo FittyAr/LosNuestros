@@ -55,5 +55,7 @@
 
     "formacion": "school", "comunidad": "account_heart",
 
-    "animobien": "emoticon_happy_outline", "animoregular": "emoticon_neutral", "animomal": "emoticon_sad"
+    "animobien": "emoticon_happy_outline", "animoregular": "emoticon_neutral", "animomal": "emoticon_sad",
+
+    "obras": "hammer_wrench"
 }

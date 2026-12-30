@@ -228,5 +228,9 @@
     "Sandbox_LosNuestros_ClasesAvance": "Lo que se avanza en cada clase",
     "Sandbox_LosNuestros_ClasesAvance_tooltip": "Parte del nivel siguiente que se gana en una clase, en tanto por ciento.",
     "Sandbox_LosNuestros_DiasLibres": "Días libres para quien está mal",
-    "Sandbox_LosNuestros_DiasLibres_tooltip": "A quien baja mucho de ánimo y trabaja en la base le dan solos un día libre, de uno en uno y como mucho cada tres días."
+    "Sandbox_LosNuestros_DiasLibres_tooltip": "A quien baja mucho de ánimo y trabaja en la base le dan solos un día libre, de uno en uno y como mucho cada tres días.",
+    "Sandbox_LosNuestros_Obras": "Trabajar en las obras pendientes",
+    "Sandbox_LosNuestros_Obras_tooltip": "Quien trabaja en la base y sabe hacerlo lleva los materiales y construye lo que hayas pedido en la página Base.",
+    "Sandbox_LosNuestros_BuscarMateriales": "Buscar los materiales que falten",
+    "Sandbox_LosNuestros_BuscarMateriales_tooltip": "Las salidas automáticas de la base traen lo que no haya en el almacén para las obras pedidas."
 }

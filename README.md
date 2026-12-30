@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.18.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.19.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -107,6 +107,10 @@ En «Base» asigna también quién vive en
 ella, su turno y el mínimo que quieres de cada cosa. Cuando falte algo saldrá alguien a buscarlo, con el
 horario, la salud y la gente que se queda que fijes en «Ajustes». Lo guardado se cuenta cuando estás a
 menos de 60 casillas; lejos vale la última cuenta más lo que hayan traído.
+
+**Obras.** En la página Base, «Añadir una obra» o clic derecho en el suelo: recolectores de lluvia, compostador, gallinero, cajones, camas,
+mesas… Quien sabe hacerlo lleva los materiales del almacén y lo construye; lo que falte lo traen las salidas de la base. Desde ahí se
+sigue también el muro.
 
 ### Comunidad
 

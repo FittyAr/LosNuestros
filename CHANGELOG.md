@@ -2,6 +2,18 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.19.0 (2026-12-29)
+
+Pide qué construir en la base y lo levantan ellos. Probado con simulaciones; falta comprobarlo dentro del juego.
+
+- **Obras**, en la página Base: recolector y barril de lluvia, compostador, gallinero, cajón, estantería, cama, mesas y silla. Se piden desde
+  «Añadir una obra», en la casilla donde estás, o con clic derecho en el suelo.
+- **Con materiales de verdad**: quien trabaja en la base y sabe hacerlo los lleva del almacén, en los viajes que hagan falta, y construye con el
+  martillo. Lo que cuesta y la habilidad que pide son las del juego.
+- **Qué falta y quién puede**: cada obra dice qué hay en el sitio, qué queda en el almacén y, si nadie sabe hacerla, qué nivel hace falta. Lo
+  que no haya lo traen las salidas de la base; se desactiva en «Ajustes», «Obras».
+- **Muro**: el de Last Ones Standing, con sus tramos hechos y un botón para pausarlo. Se traza en su ventana.
+
 ## 1.18.0 (2026-12-29)
 
 Cómo se siente la gente, por qué, y qué hacer antes de que se marche. Probado con simulaciones; falta comprobarlo dentro del juego.

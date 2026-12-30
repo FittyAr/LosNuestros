@@ -49,9 +49,25 @@ function M.mods(L)
         bump = function(r, n, que) J.llamadas[#J.llamadas + 1] = { "anima", r.id, n, que } r.morale = (r.morale or 65) + n end,
     }
     L.Bonds = { closest = function(r) return r.mejor end, kindOf = function() return "close" end, add = function(r, otro, n) J.llamadas[#J.llamadas + 1] = { "vinculo", r.id, otro, n } end }
+    -- Obras: J.obras apunta lo que se levanta; L.falloObra, que no se pudo. L.niveles: lo que pide cada una.
+    ZombRandFloat = function(a) return a end
+    ItemTag.HAMMER, J.obras, L.niveles = "martillo", {}, {}
+    SpriteConfigManager = { GetObjectInfo = function(nombre)
+        if nombre == "ChickenHutch" then return nil end
+        local function n() return (LastOnesStanding.niveles or {})[nombre] or 0 end
+        local r = { nombre = nombre, nivel = n, getTime = function() return 200 end, getRequiredSkillCount = function() return n() > 0 and 1 or 0 end, getRequiredSkill = function() return { getPerk = function() return "Woodwork" end, getLevel = n } end }
+        return { getRecipe = function() return { getCraftRecipe = function() return r end } end }
+    end }
+    ISBuildIsoEntity = { new = function(_, _, _, lado) return lado end }
+    L.Camps = { buildThing = function(npc, sq, que, con)
+        if L.falloObra then return false, "x", L.falloObra == "nunca" end
+        J.obras[#J.obras + 1] = { que = que, x = sq:getX(), quien = npc.id, piezas = #con, lado = ISBuildIsoEntity:new(npc, nil, 1) }
+        return true
+    end }
+    L.Walls = { get = function() return L.elMuro end, setPaused = function(si) L.elMuro.paused = si end, report = function() return { paused = L.elMuro.paused, done = 12, total = 60, people = { {} } } end }
     local mira
     L.Craft = {
-        recipes = lista, able = function(npc, r) local s = L.recetas[r.nombre].sabe return s == nil or s[npc.id] == true end,
+        recipes = lista, able = function(npc, r) if r.nivel then return npc:getPerkLevel("Woodwork") >= r.nivel() end local s = L.recetas[r.nombre].sabe return s == nil or s[npc.id] == true end,
         look = function(id) mira = { id = id, done = false, list = {}, now = J.reloj, recipes = lista() } J.llamadas[#J.llamadas + 1] = { "mira", id } return mira end,
         work = function() if mira and not mira.done then
             for _, r in ipairs(mira.recipes) do local n = (L.recetas[r.nombre].puede or {})[mira.id] if n then table.insert(mira.list, { name = r.nombre, count = n }) end end
@@ -130,6 +146,38 @@ function M.pruebas(P)
         igual(LN.Canal.pedir("animar", { id = 3, accion = "libre" }), false, "lejos") igual(LN.Canal.pedir("animar", { id = 99, accion = "hablar" }), false) P.fueraBase()
     end)
 
+    prueba("obras: llevan los materiales y construyen", function()
+        P.base() local l = L() l.Auto.isNearBase, J.hora, J.obras = function() return true end, 300, {}
+        local caja = J.mueble("crate", 3, 0, 99) J.deposito(l, { caja }) l.Storage.mark(caja, 0, "tools", true) l.niveles, l.falloObra = { RainCollector_Tarp = 3 }, nil
+        LN.Obras.empezar() local npc, br, k = l.Bodies.byId[2], {}, l.propias.obra l.Brain.state[2], l.fichas[2].order = br, { kind = "chores" } local inv, nivel = npc:getInventory(), 1 for i = #inv.t, 1, -1 do inv:Remove(inv.t[i]) end
+        for id, n in pairs(l.Bodies.byId) do n.getPerkLevel = function() return id == 2 and nivel or 0 end end
+        local function mete(tipo, n, peso, extra) for _ = 1, n do caja.c:AddItem(J.cosa(tipo, "tools", peso, extra)) end end
+        local function hace() J.reloj = J.reloj + 310000 J.llamadas = {} local x = { id = 2, npc = npc, br = br, rec = l.fichas[2], role = "companion", now = J.reloj } local n = 0 while k.wants(x) and n < 80 do k.run(x) J.reloj, x.now, n = J.reloj + 3000, J.reloj + 3000, n + 1 end return #J.obras end
+        local function ver() J.reloj = J.reloj + 11000 local d = LN.Canal.pedir("base").obras assert(LN.Canal.esSimple(d)) return d.lista[1], d end
+        igual(LN.Canal.pedir("obra", { id = "nada" }).motivo, "noDisponible") igual(LN.Canal.pedir("obra", { id = "gallinero" }).motivo, "noDisponible", "el juego no la tiene")
+        J.tapadas = function() return true end igual(LN.Canal.pedir("obra", { id = "recolector", x = 9, y = 0, z = 0 }).motivo, "bajoTecho") J.tapadas = nil
+        igual(LN.Canal.pedir("obra", { id = "recolector", x = 9, y = 0, z = 0 }).ok, true) igual(LN.Canal.pedir("obra", { id = "silla", x = 9, y = 0, z = 0 }).motivo, "estorba")
+        igual(ver().estado, "sinSaber") nivel = 3 igual(ver().estado, "sinMaterial") igual(#ver().materiales, 3) local falta = {} for _, f in ipairs(LN.Obras.faltan()) do falta[f.clave] = f.cantidad end igual(falta["t:Base.Plank"], 4) igual(falta["t:Base.Hammer"], 1)
+        LN.Config.fijar("BuscarMateriales", false) igual(#LN.Obras.faltan(), 0) LN.Config.fijar("BuscarMateriales", true)
+        -- Con parte de los materiales adelanta trabajo; lo llevado se cuenta y no se pierde.
+        mete("Base.Plank", 3, 3) igual(hace(), 0) igual(ver().materiales[1].puesto, 3) igual(#caja.c.t, 0) igual(#inv.t, 0)
+        mete("Base.Plank", 2, 3) mete("Base.Nails", 4, 0.1) mete("Base.Tarp", 1, 1) igual(hace(), 0, "sin martillo no") igual(ver().materiales[3].puesto, 1) igual(ver().estado, "espera")
+        mete("Base.Hammer", 1, 1, { etiqueta = "martillo", estado = 0 }) igual(hace(), 0, "roto") mete("Base.Hammer", 1, 1, { etiqueta = "martillo" }) LN.Config.fijar("Obras", false) igual(hace(), 0) igual(ver().estado, "apagadas") LN.Config.fijar("Obras", true)
+        J.noche = true igual(hace(), 0) J.noche = nil igual(LN.Canal.pedir("girarobra", { n = ver().n }), true) l.falloObra = "ocupado" igual(hace(), 0) igual(ver().estado, "fallo") igual(ver().fallo, "estorba") l.falloObra = nil igual(hace(), 0, "descansa") igual(LN.Canal.pedir("insistirobra", { n = ver().n }), true)
+        igual(hace(), 1) igual(J.obras[1].que, "RainCollector_Tarp") igual(J.obras[1].x, 9) igual(J.obras[1].lado, 2, "girada") igual(ISBuildIsoEntity:new(nil, nil, 1), 1, "sin tocar el del juego") igual(ver(), nil) igual(br.lnObra, nil)
+        local n = 0 for _, it in ipairs(caja.c.t) do if it.tipo == "Base.Plank" then n = n + 1 end end igual(n, 1, "el tablón que sobra sigue en la caja") igual(inv.t[1].tipo, "Base.Hammer") igual(inv.t[1]:getModData().LOS_Haul, true, "el martillo vuelve")
+        P.fueraBase()
+    end)
+
+    prueba("obras: quitar, menu del suelo y muro", function()
+        P.base() local l = L() l.Auto.isNearBase, l.niveles = function() return true end, {} local caja = J.mueble("crate", 3, 0, 99) J.deposito(l, { caja })
+        local suelo, antes = {}, J.casilla J.casilla = function(x, y) local sq = antes(x, y) sq.AddWorldInventoryItem = function(_, tipo) suelo[#suelo + 1] = tipo end return sq end
+        igual(LN.Canal.pedir("obra", { id = "cajon", x = 5, y = 5, z = 0 }).ok, true) local o = LN.Estado.datos().obras.lista[1] o.puesto["Base.Plank"] = 2 igual(LN.Canal.pedir("quitarobra", { n = o.n }), true) igual(#suelo, 2) igual(LN.Canal.pedir("quitarobra", { n = o.n }), false) J.casilla = antes
+        igual(#LN.Canal.pedir("obras"), #LN.Obras.LISTA - 1) for i = 1, 12 do igual(LN.Canal.pedir("obra", { id = "silla", x = i, y = 9, z = 0 }).ok, true) end igual(LN.Canal.pedir("obra", { id = "silla", x = 20, y = 9, z = 0 }).motivo, "muchasObras") LN.Estado.datos().obras.lista = {}
+        l.elMuro = nil igual(LN.Canal.pedir("base").obras.muro.activo, false) igual(LN.Canal.pedir("muro", { parar = true }), false) l.elMuro = { on = true } local m = LN.Canal.pedir("base").obras.muro igual(m.hecho, 12) igual(m.total, 60) igual(LN.Canal.pedir("muro", { parar = true }), true) igual(LN.Canal.pedir("base").obras.muro.parado, true) l.elMuro = nil
+        P.fueraBase()
+    end)
+
     prueba("animo: comer todos juntos", function()
         P.base() J.hora = 200 local antes = LN.Puente.servidos igual(LN.Canal.pedir("animo").cena, "sinPlatos") igual(LN.Canal.pedir("cenar"), false)
         LN.Puente.servidos = function() return { total = 3 } end igual(LN.Canal.pedir("cenar"), true) igual(LN.Canal.pedir("animo").cena, "yaComen") local gente = LN.Puente.comensales() igual(#gente, 0)
@@ -161,6 +209,16 @@ function M.escena(p, vista, L, cerrar)
         } } end
         p.cerradas.formacion, p.abiertas.animo = vista == "comunidad", "a2" if vista == "formacion" then p.cerradas.animo = true end
         p:irA("comunidad")
+    elseif vista == "obras" then
+        for tipo, nombre in pairs({ ["Base.Plank"] = "Tablón", ["Base.Tarp"] = "Lona", ["Base.Nails"] = "Clavos" }) do J.objetos[tipo] = { "tools", "Material", nombre } end
+        LN.Obras.ver = function() return { muro = { activo = true, hecho = 12, total = 60, gente = 1 }, lista = {
+            { n = 1, id = "recolector", x = 9, y = 0, z = 0, estado = "sinMaterial", habilidad = "Carpintería", nivel = 3, materiales = { { tipo = "Base.Plank", n = 4, puesto = 4, hay = 0 }, { tipo = "Base.Nails", n = 4, puesto = 0, hay = 60 }, { tipo = "Base.Tarp", n = 1, puesto = 0, hay = 0 } } },
+            { n = 2, id = "estanteria", x = 9, y = 2, z = 0, estado = "enMarcha", quien = "Ana Perez", materiales = {} }, { n = 3, id = "cama", x = 9, y = 4, z = 0, estado = "sinSaber", habilidad = "Carpintería", nivel = 4, materiales = {} }, { n = 4, id = "silla", x = 1, y = 1, z = 0, estado = "fallo", fallo = "estorba", materiales = {} },
+        } } end
+        p:irA("base") cerrar(p, { obras = false, obra1 = false })
+    elseif vista == "construir" then
+        for tipo, nombre in pairs({ ["Base.Plank"] = "Tablón", ["Base.Tarp"] = "Lona", ["Base.Nails"] = "Clavos", ["Base.Mattress"] = "Colchón" }) do J.objetos[tipo] = { "tools", "Material", nombre } end
+        L.niveles = { RainCollector_Tarp = 3, Wood_Bed = 4 } p:irA("obras")
     elseif vista == "elegir" then p:irA("existencias")
     else return false end
     return true

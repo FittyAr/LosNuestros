@@ -109,6 +109,8 @@ Config.LISTA = {
     { id = "Clases", tipo = "boolean", defecto = true, icono = "formacion", grupo = "Formacion" },
     { id = "ClasesAvance", tipo = "integer", min = 2, max = 50, paso = 2, defecto = 10, icono = "formacion", grupo = "Formacion" },
     { id = "DiasLibres", tipo = "boolean", defecto = true, icono = "relajarse", grupo = "Animo" },
+    { id = "Obras", tipo = "boolean", defecto = true, icono = "obras", grupo = "Obras" },
+    { id = "BuscarMateriales", tipo = "boolean", defecto = true, icono = "buscar", grupo = "Obras" },
     { id = "Medidor", tipo = "boolean", defecto = false, icono = "velocidad", grupo = "Depuracion" },
     { id = "RegistroDetallado", tipo = "boolean", defecto = false, icono = "informe", grupo = "Depuracion" },
 }

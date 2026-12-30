@@ -607,3 +607,15 @@ option LosNuestros.DiasLibres
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_DiasLibres,
 }
+
+option LosNuestros.Obras
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_Obras,
+}
+
+option LosNuestros.BuscarMateriales
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_BuscarMateriales,
+}

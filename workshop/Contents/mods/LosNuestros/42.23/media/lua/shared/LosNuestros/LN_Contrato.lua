@@ -133,6 +133,8 @@ LN.CONTRATO = {
     fabricarsolo = { "Craft.recipes", "Craft.able", "Craft.look", "Craft.work", "Craft.start", "Brain.calm", "Records.get" },
     formacion = { "Skills.level", "Skills.nameOf", "Skills.addXp", "Records.get", "sayRaw", "Leisure.study" },
     animo = { "Morale.of", "Morale.ask", "Morale.canPromise", "Morale.promise", "Morale.bump", "Bonds.closest", "Bonds.kindOf", "Bonds.add", "Leisure.giveBreak", "Leisure.endBreak", "Records.get" },
+    obras = { "Camps.buildThing", "Craft.able", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Scavenge.weightRoom", "Storage.containers", "Orders.of", "Auto.isNearBase", "isNight" },
+    muro = { "Walls.get", "Walls.report", "Walls.setPaused", "StoragePlan.open" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 

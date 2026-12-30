@@ -3,6 +3,7 @@
 
 require "LosNuestros/LN_Canal"
 require "LosNuestros/LN_FilasComunidad"
+require "LosNuestros/LN_FilasObras"
 
 local Menu = {}
 LN.UI.MenuSuelo = Menu
@@ -26,6 +27,11 @@ end
 local function quitar(d) if LN.Canal.pedir("quitarlugar", d) then decir(LN.T("Lugar_Quitado")) end end
 
 local function despensa(d) if LN.Canal.pedir("despensa", d) then decir(LN.T(d.si and "Despensa_Puesta" or "Lugar_Quitado")) end end
+
+local function construir(d)
+    local _, texto = LN.UI.FilasObras.pedir(d)
+    decir(texto)
+end
 
 -- La casilla en la que se hizo clic; si se pulsó un contenedor, la suya.
 local function casilla(objetos)
@@ -52,6 +58,11 @@ function Menu.llenar(jugador, menu, objetos, prueba)
         if n then sub:addOption(LN.T("Lugar_Quitar_" .. cual), { cual = cual, n = n ~= true and n or nil }, quitar)
         elseif cual ~= "servir" or que.mesa then sub:addOption(LN.T("Lugar_Poner_" .. cual), { cual = cual, x = x, y = y, z = z }, elegir) end
     end
+    local obras = LN.Canal.pedir("obras") or {}
+    if #obras == 0 then return end
+    local otro = ISContextMenu:getNew(sub)
+    sub:addSubMenu(sub:addOption(LN.T("Obra_Construir")), otro)
+    for _, o in ipairs(obras) do otro:addOption(LN.T("Obra_" .. o.id), { id = o.id, x = x, y = y, z = z }, construir) end
 end
 
 Events.OnFillWorldObjectContextMenu.Add(function(...) LN.intentar("Menu del suelo", Menu.llenar, ...) end)

@@ -195,6 +195,12 @@ C.atender("meta", function(d) return listo() and LN.Puente.tiene("formacion") an
 C.atender("animo", function(_, jugador) return listo() and LN.Animo.ver(jugador) or nil end, true)
 C.atender("animar", function(d, jugador) return listo() and LN.Puente.tiene("animo") and LN.Animo.hacer(d.id, d.accion, jugador) end)
 C.atender("cenar", function(_, jugador) return listo() and LN.Puente.tiene("animo") and LN.Animo.cenar(jugador) end)
+C.atender("obra", function(d, jugador) return listaBase() and LN.Puente.tiene("obras") and jugador and LN.Obras.pedir(d, jugador) or nil end)
+C.atender("quitarobra", function(d) return listaBase() and LN.Obras.quitar(d.n) end)
+C.atender("girarobra", function(d) return listaBase() and LN.Obras.girar(d.n) end)
+C.atender("insistirobra", function(d) return listaBase() and LN.Obras.insistir(d.n) end)
+C.atender("obras", function() return listaBase() and LN.Obras.catalogo() or {} end, true)
+C.atender("muro", function(d) return listo() and LN.Puente.pararMuro(d.parar) end)
 local enMarcha = false
 local function ponerEnMarcha()
     LN.Puente.ruedas(function() return LN.Config.valor("OcultarRuedas") end)
@@ -218,6 +224,7 @@ local function ponerEnMarcha()
     LN.intentar("Suciedad", LN.Puente.vigilarSuciedad)
     LN.intentar("Carros", LN.Carros.empezar)
     LN.intentar("Almacen", LN.Almacen.empezar)
+    LN.intentar("Obras", LN.Obras.empezar)
     if enMarcha then return end
     enMarcha = true
     Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)

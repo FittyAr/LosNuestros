@@ -57,7 +57,7 @@ local PAGINAS = {
         local datos = LN.Canal.pedir("base")
         return datos and UI.FilasBase.crear(datos, r, p.cerradas, {
             ordenar = function(o, estado, ids) p:ordenar(o, estado, ids) end, actualizar = function() p:actualizar() end,
-            decir = function(texto, color) p:decir(texto, color) end, valores = p.valores, irA = function(pagina) p:irA(pagina) end,
+            decir = function(texto, color) p:decir(texto, color) end, valores = p.valores, irA = function(pagina) p:irA(pagina) end, avanzado = function(pagina) p:modoAvanzado(pagina) end,
         }) or { { dibujar = UI.Filas.nota, nombre = LN.T("Motivo_noDisponible") } }
     end },
     { id = "existencias", icono = "base", de = "base", buscador = true, filas = function(p)
@@ -65,6 +65,9 @@ local PAGINAS = {
         return UI.FilasExistencias.elegir(datos and datos.existencias, p:textoBuscado(), {
             volver = function() p:irA("base") end, actualizar = function() p:actualizar() end, decir = function(texto, color) p:decir(texto, color) end,
         })
+    end },
+    { id = "obras", icono = "base", de = "base", filas = function(p)
+        return UI.FilasObras.elegir(LN.Canal.pedir("obras") or {}, { volver = function() p:irA("base") end, decir = function(texto, color) p:decir(texto, color) end })
     end },
     { id = "comunidad", icono = "comunidad", sola = true, filas = function(p)
         return UI.PaginaComunidad.crear({
@@ -352,8 +355,8 @@ function Panel:inventario(id)
 end
 
 --- Cambia esta ventana por la de Last Ones Standing y Enhanced, que tiene un botón para volver.
-function Panel:modoAvanzado()
-    if LN.Canal.pedir("avanzado", { pagina = self.pagina.id, x = self:getX(), y = self:getY() }) == true then
+function Panel:modoAvanzado(pagina)
+    if LN.Canal.pedir("avanzado", { pagina = pagina or self.pagina.id, x = self:getX(), y = self:getY() }) == true then
         self:soltarTeclado()
         self:setVisible(false)
     else
