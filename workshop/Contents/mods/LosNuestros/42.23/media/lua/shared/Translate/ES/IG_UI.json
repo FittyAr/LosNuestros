@@ -1874,5 +1874,11 @@
     "IGUI_LosNuestros_Marcar_Hecho_almacen": "Es el almacén del grupo.",
     "IGUI_LosNuestros_Motivo_sinContenedor": "Ahí no hay un mueble que valga de almacén",
     "IGUI_LosNuestros_Motivo_yaAlmacen": "Ese ya es almacén del grupo",
-    "IGUI_LosNuestros_Motivo_muchosAlmacenes": "Ya hay dos almacenes principales"
+    "IGUI_LosNuestros_Motivo_muchosAlmacenes": "Ya hay dos almacenes principales",
+    "IGUI_LosNuestros_Fantasma_espera": "%1: sin empezar",
+    "IGUI_LosNuestros_Fantasma_enMarcha": "%1: %2 % de los materiales",
+    "IGUI_LosNuestros_Fantasma_fallo": "%1: parada, algo estorba",
+    "IGUI_LosNuestros_Grupo_Escenario": "Sobre el escenario",
+    "IGUI_LosNuestros_Sub_ajustes_escenario": "Escenario",
+    "IGUI_LosNuestros_Guia_base_9": "La silueta de una obra se ve en su sitio hasta que esté hecha: azul espera, verde en marcha, roja si algo estorba."
 }

@@ -276,5 +276,12 @@
     "Sandbox_LosNuestros_AvisosBotones": "Botones en los avisos",
     "Sandbox_LosNuestros_AvisosBotones_tooltip": "Al pasar por un aviso que se pueda atender sale su botón: lleva al sitio, abre la página o da la orden.",
     "Sandbox_LosNuestros_Asistente": "Asistente de la base",
-    "Sandbox_LosNuestros_Asistente_tooltip": "Sin base, el botón «Base» abre los cinco pasos para montarla y un aviso lo recuerda una vez."
+    "Sandbox_LosNuestros_Asistente_tooltip": "Sin base, el botón «Base» abre los cinco pasos para montarla y un aviso lo recuerda una vez.",
+    "Sandbox_LosNuestros_FantasmasObras": "Ver lo que está por construir",
+    "Sandbox_LosNuestros_FantasmasObras_tooltip": "La silueta de cada obra y del muro se ve en su sitio hasta que esté construida.",
+    "Sandbox_LosNuestros_SitiosEscenario": "Iconos en los sitios",
+    "Sandbox_LosNuestros_SitiosEscenario_tooltip": "Un icono sobre cada puesto de guardia, aparcamiento, mesa, punto de quema y refugio. Con el ratón encima se lee cuál es.",
+    "Sandbox_LosNuestros_SitiosEscenario_option1": "Siempre",
+    "Sandbox_LosNuestros_SitiosEscenario_option2": "Solo al gestionar la base",
+    "Sandbox_LosNuestros_SitiosEscenario_option3": "Nunca"
 }

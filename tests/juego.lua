@@ -564,6 +564,7 @@ function J.mods()
     J.horario.mods(L)
     J.marcador.mods(L)
     J.asistente.mods(L)
+    J.fantasma.mods(L)
     J.llamadas = {}
     return L
 end
@@ -629,6 +630,12 @@ function Base:drawTextureScaled(t, x, y, w, h, a, r, g, b)
     assert(t, "textura nula")
     numeros(x, y, w, h, a, r, g, b)
     traza("imagen", self:getAbsoluteX() + x, self:getAbsoluteY() + y, w, h, r, g, b, a, t.ruta or "")
+end
+J.siluetas = {}
+function Base:drawTextureScaledUniform(t, x, y, escala, a, r, g, b)
+    assert(t, "textura nula") numeros(x, y, escala, a, r, g, b)
+    J.siluetas[#J.siluetas + 1] = { ruta = t.ruta, x = x, y = y, escala = escala }
+    traza("caja", x + 40, y + 130, 48, 90, r, g, b, a)
 end
 NinePatchTexture = { getSharedTexture = function() return { render = function(_, x, y, w, h, r, g, b, a) numeros(x, y, w, h, r, g, b, a) traza("nueve", x, y, w, h, r, g, b, a) end } end }
 

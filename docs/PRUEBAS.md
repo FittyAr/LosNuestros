@@ -198,3 +198,12 @@ Solo en una partida creada con su comienzo.
 5. En «Plano» deben verse paredes, puertas y ventanas en su sitio, y cada planta con su botón.
 6. Arrastra un puesto y un lado del muro: cambian de sitio y se conservan el nombre, el horario y las puertas. Fuera de lo permitido, dice por qué.
 7. Pulsa el botón de varios avisos en la ventana flotante: debe señalar el sitio, abrir la página o dar la orden que dice.
+
+## Fantasmas e iconos (1.32.0)
+
+1. Encarga un cajón con «Añadir una obra»: su silueta azul debe quedar en la casilla exacta y pasar a verde cuando lleven materiales.
+2. Al terminarse, la silueta desaparece y queda el cajón en el mismo sitio y con la misma cara.
+3. Traza un muro: se ve entero. Cada tramo construido deja de tener silueta; las puertas salen con su forma.
+4. Pon un puesto de guardia, un aparcamiento y un punto de quema: cada uno lleva su icono, y el nombre sale con el ratón encima.
+5. Aleja y acerca la vista: siluetas e iconos no se mueven de su casilla.
+6. En «Ajustes», «Escenario», prueba «Solo al gestionar la base» y apaga las siluetas.

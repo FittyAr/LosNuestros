@@ -59,6 +59,7 @@ J.horario = dofile(aqui .. "/horario.lua")(J)
 J.marcador = dofile(aqui .. "/marcador.lua")(J)
 J.plano = dofile(aqui .. "/plano.lua")(J)
 J.asistente = dofile(aqui .. "/asistente.lua")(J)
+J.fantasma = dofile(aqui .. "/fantasmas.lua")(J)
 J.avisos = dofile(aqui .. "/avisos.lua")(J)
 J.mudanza, J.relevo = dofile(aqui .. "/mudanza.lua")(J), dofile(aqui .. "/relevo.lua")(J)
 J.comunidad = dofile(aqui .. "/comunidad.lua")(J)
@@ -2156,6 +2157,7 @@ if arg[5] then
         LN.Marcas.dibujar()
         f:close() os.exit(0)
     end
+    if arg[6] == "fantasmas" then J.fantasma.escena(L) f:close() os.exit(0) end
     if arg[6] == "ajustes" then
         if arg[7] == "medidor" then
             LN.Config.fijar("Medidor", true) LN.Canal.atender("medidor", function() return { fps = 47, peor = 184, lentos = 3, partes = { nuestro = 0.6, los = 13.8, enhanced = 1.2, resto = 84.4 } } end, true)

@@ -101,6 +101,8 @@ Config.LISTA = {
     { id = "IconosArmas", tipo = "boolean", defecto = true, icono = "sinarma", grupo = "Iconos" },
     { id = "IconosConducta", tipo = "boolean", defecto = true, icono = "conducta", grupo = "Iconos" },
     { id = "IconosTamano", tipo = "integer", min = 60, max = 200, paso = 10, defecto = 100, icono = "mas", grupo = "Iconos" },
+    { id = "FantasmasObras", tipo = "boolean", defecto = true, icono = "obras", grupo = "Escenario" },
+    { id = "SitiosEscenario", tipo = "enum", opciones = 3, defecto = 1, icono = "puesto", grupo = "Escenario" },
     { id = "OcultarRuedas", tipo = "boolean", defecto = false, icono = "rueda", grupo = "Interfaz" },
     { id = "BotonPantalla", tipo = "boolean", defecto = true, icono = "integrantes", grupo = "Interfaz" },
     { id = "Opacidad", tipo = "integer", min = 40, max = 100, paso = 5, defecto = 90, icono = "opacidad", grupo = "Interfaz" },

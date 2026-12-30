@@ -18,6 +18,7 @@ require "LosNuestros/LN_Diario"
 require "LosNuestros/LN_Diplomacia"
 require "LosNuestros/LN_Planta"
 require "LosNuestros/LN_Asistente"
+require "LosNuestros/LN_Trazas"
 
 local revision = nil
 
@@ -204,6 +205,7 @@ C.atender("trazarmuro", function(d) return listaBase() and LN.Puente.trazarMuro(
 C.atender("puertamuro", function(d) return listaBase() and LN.Puente.puertaMuro(d, d.probar == true) or nil end)
 C.atender("cambiarmuro", function(d) return listaBase() and LN.Puente.cambiarMuro(d, d.probar == true) or nil end)
 C.atender("girarlugar", function(d) return listo() and LN.Lugares.girar(d.n) end)
+C.atender("trazas", function() return listaBase() and LN.Trazas.ver() or nil end, true)
 C.atender("fundar", function(d) return listo() and LN.Puente.fundar(d, d.probar == true) or nil end)
 C.atender("ponalmacen", function(d) return listo() and LN.Puente.ponerAlmacen(d, d.probar == true) or nil end)
 C.atender("asistente", function() return listo() and LN.Asistente.ver() or nil end, true)

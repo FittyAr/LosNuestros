@@ -9,6 +9,7 @@ require "LosNuestros/LN_VentanaRelevo"
 require "LosNuestros/LN_Pestana"
 require "LosNuestros/LN_VentanaAvisos"
 require "LosNuestros/LN_Marcas"
+require "LosNuestros/LN_Fantasmas"
 require "LosNuestros/LN_Aviso"
 require "LosNuestros/LN_Marcador"
 require "LosNuestros/LN_MenuSuelo"
@@ -113,6 +114,7 @@ local function vigilar()
     LN.cada("Pestana", LN.Pestana.vigilar, ajustes)
     LN.cada("Ventana de avisos", LN.VentanaAvisos.vigilar, ajustes)
     LN.Marcas.vigilar(ajustes)
+    LN.Fantasmas.vigilar(ajustes)
     local v = LN.VentanaTrato.instancia
     if v and ajustes then v.opacidad = ajustes.OpacidadRapidas / 100 end
 end
@@ -129,6 +131,7 @@ Events.OnGameStart.Add(function()
             vigilando = true
             Events.OnTick.Add(function() LN.cada("Interfaz en pantalla", vigilar) end)
             -- Antes que las ventanas: los iconos quedan sobre el mundo y debajo de ellas.
+            Events.OnPreUIDraw.Add(function() LN.cada("Obras y sitios en el escenario", LN.Fantasmas.dibujar) end)
             Events.OnPreUIDraw.Add(function() LN.cada("Iconos de estado", LN.Marcas.dibujar) end)
         end
     end

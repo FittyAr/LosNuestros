@@ -77,6 +77,7 @@ end
 -- Subpestañas y los grupos de LN_Config que lleva cada una.
 Filas.SUBS = {
     { id = "panel", icono = "ajustes", sola = true, grupos = { "Interfaz", "Pestana", "Iconos" } },
+    { id = "escenario", icono = "zona", sola = true, grupos = { "Escenario" } },
     { id = "avisos", icono = "aviso", sola = true, grupos = { "Avisos" } },
     { id = "gente", icono = "integrantes", sola = true, grupos = { "Ordenes", "Encuentros", "Formacion", "Animo", "Diplomacia", "Diario", "Relevo" } },
     { id = "base", icono = "base", sola = true, grupos = { "Base", "Obras", "Mudanza", "Comida" } },

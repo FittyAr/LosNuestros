@@ -68,6 +68,19 @@ function Obras.sitios()
     return t
 end
 
+--- Las obras como se verán terminadas, con lo que llevan hecho, para enseñarlas en su sitio.
+function Obras.trazas()
+    local t = {}
+    for i, o in ipairs(datos().lista) do
+        local hacen, hay = 0, 0
+        for _, m in ipairs(o.materiales) do
+            if m[1] ~= "Base.Hammer" then hacen, hay = hacen + m[2], hay + math.min(m[2], o.puesto[m[1]] or 0) end
+        end
+        t[i] = { id = o.id, que = o.que, lado = o.lado or 1, x = o.x, y = o.y, z = o.z, hecho = hacen > 0 and hay / hacen or 0, estado = (o.pausa or 0) > hora() and "fallo" or hay > 0 and "enMarcha" or "espera" }
+    end
+    return t
+end
+
 --- Lo que ya se había llevado queda en el suelo. Falso si está demasiado lejos para dejarlo.
 function Obras.quitar(n)
     local o, i = buscar(n)

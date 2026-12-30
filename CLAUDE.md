@@ -63,7 +63,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        LN_Busqueda (lista)   LN_Salidas (quién está fuera y qué lleva)   LN_Base (reservas)
                        LN_Refugio (horda y helicóptero)   LN_Lugares (quema, guardia, aparcamiento, mesas y refugio)   LN_Luz (la noche)   LN_Guardia (turnos)   LN_Planta (lo que enseña el plano; el escenario lo lee LN_PuentePlano)
                        LN_Misiones (zona, peligro y grupos)   LN_Viajes (coche de un viaje)   LN_Vehiculos (de quién es cada uno)   LN_Regresos (volver en coche)   LN_Carros (quién lleva uno)
-                       LN_Almacen (sitio, basura, camas, agua y qué falta en la base)   LN_Pedidos (qué cura le falta a cada herido)   LN_Radio (diagnóstico y emisora)   LN_Avisos (historial)   LN_Accesos (a qué no llegan y por qué)   LN_Existencias (reservas de un objeto concreto; las de un tipo, en LN_Base; las recomendadas, en LN_Categorias)   LN_Asistente (montar la base en cinco pasos)   LN_Formacion (quién aprende qué y clases)   LN_Animo (por qué está mal cada uno y qué lo arregla)   LN_Obras (qué construir y dónde)   LN_Diplomacia (grupos vecinos)   LN_Equipo (qué llevan en cada ocasión)   LN_Diario (llegadas, misiones y caídos)   LN_Mudanza (cambiar de base y traer lo que quedó)   LN_Relevo (seguir como uno de los tuyos)
+                       LN_Almacen (sitio, basura, camas, agua y qué falta en la base)   LN_Pedidos (qué cura le falta a cada herido)   LN_Radio (diagnóstico y emisora)   LN_Avisos (historial)   LN_Accesos (a qué no llegan y por qué)   LN_Existencias (reservas de un objeto concreto; las de un tipo, en LN_Base; las recomendadas, en LN_Categorias)   LN_Asistente (montar la base en cinco pasos)   LN_Formacion (quién aprende qué y clases)   LN_Animo (por qué está mal cada uno y qué lo arregla)   LN_Obras (qué construir y dónde)   LN_Diplomacia (grupos vecinos)   LN_Equipo (qué llevan en cada ocasión)   LN_Diario (llegadas, misiones y caídos)   LN_Mudanza (cambiar de base y traer lo que quedó)   LN_Relevo (seguir como uno de los tuyos)   LN_Trazas (lo pendiente y los sitios, para el escenario)
   client/LosNuestros/  LN_Tema   LN_Componentes   LN_Panel (páginas, subpestañas y columnas)   LN_Filas (comunes)
                        LN_FilasEquipo (tabla: primera página)   LN_FilasComunidad   LN_FilasBusqueda   LN_FilasBase   LN_FilasExistencias   LN_FilasRadio   LN_FilasMisiones   LN_FilasInventario   LN_FilasAjustes
                        LN_PaginaComunidad (subpestañas, una por archivo)   LN_FilasFormacion
@@ -76,6 +76,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        LN_FilasHorario
                        LN_VentanaRelevo
                        LN_FilasAsistente (página «Montar la base»: los pasos, como datos)
+                       LN_Fantasmas (obras, muro y sitios sobre el escenario)
                        LN_FilasGuia (página Ayuda: temas y primeros pasos, como datos)
                        LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)   LN_MenuSuelo (clic derecho)   LN_Marcador (sitios sobre el escenario)   LN_VentanaAvisos (lo último, flotante)   LN_Atender (el botón de cada aviso)   LN_Plano (el plano de la base)
                        LN_VentanaTrato   LN_Pestana (riesgo, en un borde)   LN_Marcas (iconos sobre ellos)
@@ -137,6 +138,9 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   personaje sin `LOS_CharId`, llama a `leaveBehind` y a `cleanSlate`, que disuelven el grupo y borran la confianza de todos.
 - **Asistente.** «Base» lo abre mientras no haya base (`Panel:sinBase`); si está hecho cada paso lo dice `Asistente.ver`, no una marca guardada. La casa, las zonas y el
   almacén los guarda LOS (`Storage.setBase`, `addArea`, `set`). `Puente.fundar` es para la primera base y para ampliarla; cambiar de casa es siempre `Mudanza`.
+- **Fantasmas.** `LN_Trazas` reúne lo encargado y `LN_Fantasmas` lo dibuja en `OnPreUIDraw`, sobre el mundo y bajo las ventanas. Dentro del mundo
+  (`RenderGhostTileColor`) el juego apaga la profundidad y la gente que se dibuja después se vería a través de las paredes. `drawTextureScaledUniform` cuenta
+  el recorte de cada baldosa; su esquina está a 32 y 96 puntos de la casilla, por `Core.getTileScale()`.
 - **Trabajo.** Solo se trabaja con la orden `chores`; el rol y «Trabajo automático» no la dan por sí solos.
   La alarma de Enhanced guarda la orden anterior en `losAutoPreRally` y la repone al acabar: quien dé una
   orden nueva llama antes a `Puente.dejarAlarma`. `LucesBase` escribe en `Auto.cfg()` de la partida.
@@ -330,6 +334,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.29.0 | Avisos que llevan al sitio, abren la página o dan la orden |
 | 1.30.0 | Plano de la base: ver y mover sitios, obras y muro |
 | 1.31.0 | Asistente para montar la base en cinco pasos |
+| 1.32.0 | Siluetas de lo que está por construir e iconos en los sitios |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

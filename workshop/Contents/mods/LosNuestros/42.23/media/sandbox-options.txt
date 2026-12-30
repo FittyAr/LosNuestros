@@ -733,3 +733,15 @@ option LosNuestros.Asistente
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_Asistente,
 }
+
+option LosNuestros.FantasmasObras
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_FantasmasObras,
+}
+
+option LosNuestros.SitiosEscenario
+{
+    type = enum, numValues = 3, default = 1,
+    page = LosNuestros, translation = LosNuestros_SitiosEscenario,
+}

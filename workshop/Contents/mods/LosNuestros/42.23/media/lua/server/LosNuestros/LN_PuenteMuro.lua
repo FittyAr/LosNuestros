@@ -91,3 +91,19 @@ function Puente.trazoMuro()
     end
     return t
 end
+
+-- Cómo va un tramo según LOS. Lo demás (hecho, casa o sin cargar) no se enseña.
+local PENDIENTE = { todo = "espera", going = "enMarcha", blocked = "fallo" }
+
+--- Lo que falta del muro trazado, pieza a pieza: { { que, lado, x, y, z, estado } }. Una puerta ocupa dos tramos y sale una vez.
+function Puente.tramosPendientes()
+    local t, w = {}, Puente.tiene("muro") and Puente.tiene("tramos") and muro().get()
+    if not w or not (w.on or w.own and #w.own > 0) then return t end
+    local ahora = getTimestampMs()
+    for _, s in ipairs((muro().segments())) do
+        local puerta = muro().gateOf(s.key)
+        local estado = (not puerta or puerta == s.key) and PENDIENTE[muro().stateOf(s, w, ahora)]
+        if estado then t[#t + 1] = { que = puerta and (muro().GATE and muro().GATE.key or "LogGate") or w.kind or "LogWall", lado = s.north and 2 or 1, x = s.x, y = s.y, z = 0, estado = estado } end
+    end
+    return t
+end

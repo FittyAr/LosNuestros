@@ -142,6 +142,7 @@ LN.CONTRATO = {
     horario = { "Auto.Schedule.effectiveSchedule", "Auto.Schedule.hasCustomSchedule", "Auto.Schedule.getHourBlock", "Auto.Schedule.setSchedule", "Auto.Schedule.applyPreset" },
     puestos = { "Auto.guardPosts", "Auto.addGuardPost", "Auto.removeGuardPost", "Auto.setGuardPostMode", "Auto.setGuardPostDir", "Auto.assignGuardPost", "Auto.nearestGuardDir", "Auto.baseAnchor" },
     fundar = { "Storage.base", "Storage.setBase", "Storage.addArea", "Storage.inBase", "Storage.list", "Storage.set", "Storage.mainOf", "Storage.cooksIn" },
+    tramos = { "Walls.stateOf", "Walls.gateOf" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 

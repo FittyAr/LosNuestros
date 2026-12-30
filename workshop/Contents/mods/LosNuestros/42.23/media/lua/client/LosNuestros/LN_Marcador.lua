@@ -5,6 +5,7 @@ require "ISUI/ISUIElement"
 require "LosNuestros/LN_Tema"
 require "LosNuestros/LN_Canal"
 require "LosNuestros/LN_FilasComunidad"
+require "LosNuestros/LN_Fantasmas"
 
 local Tema = LN.Tema
 local C = Tema.COLOR
@@ -60,6 +61,7 @@ function Marcador.poner(c, x, y, z)
     local r = LN.Canal.pedir(c.tipo.pedido, datos(c, x, y, z)) or { ok = false, motivo = "noDisponible" }
     c.dicho = r.ok and LN.T("Marcar_Hecho_" .. c.cual) or motivo(r.motivo)
     c.salioBien = r.ok
+    LN.Fantasmas.refrescar()
     c.finX, c.finY, c.dir, c.clave = nil, nil, nil, nil
     if r.ok and not c.tipo.sigue then return Marcador.terminar() end
     c.marcas = LN.Canal.pedir("marcas", { cual = c.tipo.ver or c.cual })
@@ -74,24 +76,13 @@ local function rumbo(dx, dy)
     return (ay * 2 >= ax and (dy < 0 and "N" or "S") or "") .. (ax * 2 >= ay and (dx < 0 and "W" or "E") or "")
 end
 
--- Las piezas de una obra, como se verán construidas. El juego las numera por cara: 1 mira al oeste y 0 al norte.
+-- Las baldosas de una obra, listas para dibujarlas bajo el cursor.
 local function piezas(que, lado)
-    local info, t = SpriteConfigManager.GetObjectInfo(que), {}
-    if not info then return t end
-    local cara = nil
-    for _, n in ipairs(lado == 2 and { 0, 3, 2, 1 } or { 1, 0, 3, 2 }) do cara = cara or info:getFace(n) end
-    if not cara then return t end
-    for z = 0, cara:getzLayers() - 1 do
-        for x = 0, cara:getWidth() - 1 do
-            for y = 0, cara:getHeight() - 1 do
-                local p = cara:getTileInfo(x, y, z)
-                if p and p:getSpriteName() then
-                    local s = IsoSprite.new()
-                    s:LoadSingleTexture(p:getSpriteName())
-                    t[#t + 1] = { x = x, y = y, z = z, sprite = s }
-                end
-            end
-        end
+    local t = {}
+    for i, p in ipairs(LN.Fantasmas.piezas(que, lado)) do
+        local s = IsoSprite.new()
+        s:LoadSingleTexture(p.nombre)
+        t[i] = { x = p.x, y = p.y, z = p.z, sprite = s }
     end
     return t
 end
@@ -141,6 +132,8 @@ end
 -- El cartel -------------------------------------------------------------------------------------------------------
 
 local function resaltar(x1, y1, x2, y2, z, color, alfa) addAreaHighlightForPlayer(0, x1, y1, x2 + 1, y2 + 1, z, color.r, color.g, color.b, alfa) end
+
+function Marcador.haciaDonde(dir) return HACIA[dir] end
 
 local function flecha(p, dir, color)
     local h = HACIA[dir]

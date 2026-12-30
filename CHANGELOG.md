@@ -2,6 +2,15 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.32.0 (2026-12-30)
+
+### Añadido
+- Lo que está por construir se ve en su sitio: la silueta de cada obra y de cada tramo del muro, con sus puertas, hasta que se termina.
+  Azul si espera, verde si va en marcha y roja si algo estorba.
+- Un icono sobre cada puesto de guardia, aparcamiento, mesa, punto de quema, refugio y punto de descarga. Con el ratón encima dice cuál
+  es; los de guardia señalan hacia dónde miran, y los de obra, cuántos materiales hay ya.
+- Subpestaña «Escenario» en «Ajustes»: siluetas sí o no, e iconos siempre, solo al gestionar la base o nunca.
+
 ## 1.31.0 (2026-12-30)
 
 ### Añadido
