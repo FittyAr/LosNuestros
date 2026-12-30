@@ -76,11 +76,12 @@ function M.mods(L)
     -- Obras: J.obras apunta lo que se levanta; L.falloObra, que no se pudo. L.niveles: lo que pide cada una.
     ZombRandFloat = function(a) return a end
     ItemTag.HAMMER, J.obras, L.niveles = "martillo", {}, {}
+    local function cara(nombre) return { getzLayers = function() return 1 end, getWidth = function() return 2 end, getHeight = function() return 1 end, getTileInfo = function(_, x) return { getSpriteName = function() return nombre .. x end } end } end
     SpriteConfigManager = { GetObjectInfo = function(nombre)
         if nombre == "ChickenHutch" then return nil end
         local function n() return (LastOnesStanding.niveles or {})[nombre] or 0 end
         local r = { nombre = nombre, nivel = n, getTime = function() return 200 end, getRequiredSkillCount = function() return n() > 0 and 1 or 0 end, getRequiredSkill = function() return { getPerk = function() return "Woodwork" end, getLevel = n } end }
-        return { getRecipe = function() return { getCraftRecipe = function() return r end } end }
+        return { getFace = function(_, n) return n == 1 and cara(nombre) or nil end, getRecipe = function() return { getCraftRecipe = function() return r end } end }
     end }
     ISBuildIsoEntity = { new = function(_, _, _, lado) return lado end }
     L.Camps = { buildThing = function(npc, sq, que, con)
@@ -88,7 +89,6 @@ function M.mods(L)
         J.obras[#J.obras + 1] = { que = que, x = sq:getX(), quien = npc.id, piezas = #con, lado = ISBuildIsoEntity:new(npc, nil, 1) }
         return true
     end }
-    L.Walls = { get = function() return L.elMuro end, setPaused = function(si) L.elMuro.paused = si end, report = function() return { paused = L.elMuro.paused, done = 12, total = 60, people = { {} } } end }
     local mira
     L.Craft = {
         recipes = lista, able = function(npc, r) if r.nivel then return npc:getPerkLevel("Woodwork") >= r.nivel() end local s = L.recetas[r.nombre].sabe return s == nil or s[npc.id] == true end,
@@ -106,6 +106,7 @@ function M.pruebas(P)
     Mudanza.pruebas(P)
     Relevo.pruebas(P)
     J.horario.pruebas(P)
+    J.marcador.pruebas(P)
 
     prueba("existencias: fabrican lo que falta y buscan lo que no pueden", function()
         P.base() local caja = J.mueble("crate", 41, 60, 99) caja.marca = { types = { medical = true } } J.deposito(L(), { caja }) local l = L()
@@ -263,7 +264,7 @@ function M.pruebas(P)
         local suelo, antes = {}, J.casilla J.casilla = function(x, y) local sq = antes(x, y) sq.AddWorldInventoryItem = function(_, tipo) suelo[#suelo + 1] = tipo end return sq end
         igual(LN.Canal.pedir("obra", { id = "cajon", x = 5, y = 5, z = 0 }).ok, true) local o = LN.Estado.datos().obras.lista[1] o.puesto["Base.Plank"] = 2 igual(LN.Canal.pedir("quitarobra", { n = o.n }), true) igual(#suelo, 2) igual(LN.Canal.pedir("quitarobra", { n = o.n }), false) J.casilla = antes
         igual(#LN.Canal.pedir("obras"), #LN.Obras.LISTA - 1) for i = 1, 12 do igual(LN.Canal.pedir("obra", { id = "silla", x = i, y = 9, z = 0 }).ok, true) end igual(LN.Canal.pedir("obra", { id = "silla", x = 20, y = 9, z = 0 }).motivo, "muchasObras") LN.Estado.datos().obras.lista = {}
-        l.elMuro = nil igual(LN.Canal.pedir("base").obras.muro.activo, false) igual(LN.Canal.pedir("muro", { parar = true }), false) l.elMuro = { on = true } local m = LN.Canal.pedir("base").obras.muro igual(m.hecho, 12) igual(m.total, 60) igual(LN.Canal.pedir("muro", { parar = true }), true) igual(LN.Canal.pedir("base").obras.muro.parado, true) l.elMuro = nil
+        l.elMuro = nil igual(LN.Canal.pedir("base").obras.muro.activo, false) igual(LN.Canal.pedir("muro", { que = "parar" }), false) l.elMuro = { on = true, gates = {}, own = { { x1 = 1, y1 = 1, x2 = 4, y2 = 4 } } } local m = LN.Canal.pedir("base").obras.muro igual(m.hecho, 12) igual(m.total, 60) igual(LN.Canal.pedir("muro", { que = "parar" }), true) igual(LN.Canal.pedir("base").obras.muro.parado, true) l.elMuro = nil
         P.fueraBase()
     end)
 

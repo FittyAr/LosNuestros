@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.26.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.27.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -102,8 +102,9 @@ luces.
 - **Horario:** qué hace cada persona a cada hora, en la misma tabla que Enhanced. En sus horas de sueño, ocio o
   ejercicio no se le encarga nada, y quien tiene horas de guardia es la primera opción para los puestos.
 - **Zonas a oscuras:** señala los puestos de guardia donde falta una lámpara.
-- **Cuerpos:** pon hasta cinco puntos de quema donde estés o con clic derecho en el suelo. Hacen falta
-  gasolina y mechero.
+- **Cuerpos:** marca hasta cinco puntos de quema. Hacen falta gasolina y mechero.
+- **Marcar en el escenario:** puestos de guardia, aparcamientos, mesas, puntos de quema, refugio, obras, el muro y sus puertas
+  se ponen con un clic en el suelo. Se ve si ahí se puede, lo que ya hay y hacia dónde mira; R o arrastrar lo giran y Esc termina.
 - **Hordas y helicóptero:** los de la base se ponen a cubierto. Puedes elegir que vayan contigo o que
   defiendan, a partir de cuántos zombis y dónde se refugian.
 
@@ -112,8 +113,8 @@ buscarlo, con el horario, la salud y la gente que se queda que fijes en «Ajuste
 menos de 60 casillas; lejos vale la última cuenta más lo que hayan traído.
 
 **Obras.** En la página Base, «Añadir una obra» o clic derecho en el suelo: recolectores de lluvia, compostador, gallinero, cajones, camas,
-mesas… Quien sabe hacerlo lleva los materiales del almacén y lo construye; lo que falte lo traen las salidas de la base. Desde ahí se
-sigue también el muro.
+mesas… Quien sabe hacerlo lleva los materiales del almacén y lo construye; lo que falte lo traen las salidas de la base. El muro
+se traza en el suelo de esquina a esquina, con sus puertas, y desde ahí se empieza y se detiene.
 
 ### Comunidad
 
@@ -122,7 +123,7 @@ sigue también el muro.
 - **Equipo por ocasión:** qué ropa, armas y objetos llevan para saquear, combatir o hacer guardia de noche. Se equipan solos antes de
   salir y devuelven lo que sobra. Para guardar la ropa de alguien, vístele a tu gusto y pulsa «Guardar».
 - **Diario:** llegadas, misiones, obras y bajas con su fecha, y el recuerdo de los que cayeron: cuánto estuvieron, qué hicieron y dónde murieron.
-- **Mudanza:** eliges otra base y van trayendo, en viajes con los vehículos, los muebles de la anterior con todo lo que tenían dentro.
+- **Mudanza:** marcas el edificio nuevo y van trayendo, en viajes con los vehículos, los muebles de la anterior con todo lo que tenían dentro.
 - **Relevo:** si mueres, sigues la partida como uno de los tuyos, donde esté, con sus habilidades y sus cosas, y conservas el grupo y la base.
 - **Formación:** qué saben hacer entre todos y qué falta. Con + eliges hasta qué nivel debe aprender cada uno. Leen el libro que les
   sirve en su tiempo libre; si no está, lo traen las salidas de la base. Quien sabe más les da clase una vez al día.

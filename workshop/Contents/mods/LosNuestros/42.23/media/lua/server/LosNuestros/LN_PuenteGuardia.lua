@@ -22,13 +22,17 @@ function Puente.puestos()
     return t
 end
 
+--- Hacia dónde mira quien vigile ahí si no se elige: de espaldas al centro de la base.
+function Puente.haciaFuera(p)
+    local A = los().Auto
+    local centro = A.baseAnchor()
+    return A.nearestGuardDir(centro and p.x - centro.x or 0, centro and p.y - centro.y or 0)
+end
+
 --- p.dir: "N", "NE"…; sin ella mira hacia fuera de la base. Devuelve si lo ha puesto.
 function Puente.ponerPuesto(p, nombre)
     if not Puente.tiene("puestos") then return false end
-    local A = los().Auto
-    local centro = not p.dir and A.baseAnchor()
-    local dir = p.dir or A.nearestGuardDir(centro and p.x - centro.x or 0, centro and p.y - centro.y or 0)
-    return A.addGuardPost(p.x, p.y, p.z, dir, nombre) ~= nil
+    return los().Auto.addGuardPost(p.x, p.y, p.z, p.dir or Puente.haciaFuera(p), nombre) ~= nil
 end
 function Puente.quitarPuesto(id) return Puente.tiene("puestos") and los().Auto.removeGuardPost(id) == true end
 function Puente.topePuestos() return los().Auto.MAX_GUARD_POSTS or 24 end

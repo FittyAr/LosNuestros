@@ -61,6 +61,7 @@ function M.mundo(L)
                 sq.suelo[#sq.suelo + 1] = wo
             end
             sq.transmitRemoveItemFromSquare = function() end
+            sq.getBuilding = function() return W.edificio and W.edificio(x) or nil end
             W.casillas[k] = sq
         end
         return sq
@@ -154,12 +155,14 @@ function M.pruebas(P)
 
     prueba("mudanza: todo llega una vez, con la base vieja lejos", function()
         local W, l = dosBases() llena(W)
-        igual(pide("aqui").motivo, "sinEdificio") igual(pide("descargar").ok, false) igual(pide("preparar").ok, true) cuenta()
+        igual(pide("aqui").motivo, "noEdificio") igual(pide("descargar").ok, false) igual(pide("preparar").ok, true) cuenta()
         local m = LN.Mudanza.ver() igual(m.fase, "contada") igual(m.muebles, 3) igual(m.objetos, 6) igual(m.faltan, 0) assert(LN.Canal.esSimple(LN.Canal.pedir("base")))
         igual(pide("preparar").ok, true, "se puede repetir") cuenta() igual(LN.Mudanza.ver().objetos, 6, "sin contar doble")
         -- La base nueva es el edificio en el que está el jugador; la vieja se descarga.
         W.visible = function(x) return x >= 900 end local def = { getX = function() return 1000 end, getY = function() return 0 end, getW = function() return 10 end, getH = function() return 10 end }
-        local x, sq = J.jugador.getX, J.jugador.getCurrentSquare J.jugador.getX = function() return 1005 end J.jugador.getCurrentSquare = function() return { getBuilding = function() return { getDef = function() return def end } end } end
+        local x = J.jugador.getX J.jugador.getX = function() return 1005 end W.edificio = function(q) return q >= 1000 and { getDef = function() return def end } or nil end
+        -- Marcando se puede elegir desde fuera; probar no cambia nada.
+        local vista = LN.Canal.pedir("mudanza", { que = "aqui", x = 1001, y = 1, z = 0, probar = true }) igual(vista.ok, true) igual(vista.zona.x1, 997) igual(LN.Mudanza.ver().fase, "contada") igual(LN.Canal.pedir("mudanza", { que = "aqui", x = 990, y = 1, z = 0 }).motivo, "noEdificio")
         igual(pide("aqui").ok, true) igual(l.zonas[1].x1, 997) igual(LN.Mudanza.ver().fase, "activa") igual(pide("cancelar").ok, false) igual(pide("preparar").motivo, "enMudanza")
         local viajes = 0 while #LN.Estado.datos().mudanza.bultos > 0 and viajes < 40 do viaje(12) viajes = viajes + 1 end assert(viajes >= 4 and viajes < 15, viajes) cuenta()
         local n, muebles, t = W.hay(1000, 1040) igual(n, 7, "con lo de la mochila") igual(muebles, 4) for _, k in ipairs({ "clavos", "martillo", "mochila", "carta", "carne", "libro", "leña" }) do igual(t[k], 1, k) end
@@ -167,7 +170,7 @@ function M.pruebas(P)
         -- Al volver a cargarse la vieja, lo llevado desaparece antes de que se pueda usar.
         igual((W.hay(0, 9)), 7) W.visible = function() return true end cuenta() J.reloj = J.reloj + 3000 cuenta() n, muebles, t = W.hay(0, 9) igual(n, 0) igual(muebles, 3, "pared, lavabo y estante") igual(#LN.Estado.datos().mudanza.quitar, 0)
         J.hora = 300 LN.Mudanza.repasar(J.jugador) cuenta() igual(LN.Mudanza.ver().objetos, 0, "no se vuelve a contar") LN.Mudanza.repasar(J.jugador) igual(LN.Mudanza.ver().fase, nil, "terminada")
-        J.jugador.getX, J.jugador.getCurrentSquare = x, sq limpiar(W)
+        J.jugador.getX = x limpiar(W)
     end)
 
     prueba("mudanza: a la vista manda lo que hay de verdad", function()

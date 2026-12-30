@@ -92,7 +92,7 @@ function Filas.nota(f, d)
         Tema.dibujarIcono(f, d.icono, x - Tema.margen, (f.height - Tema.icono) / 2, Tema.icono, d.color or C.tenue)
         x = x + Tema.icono
     end
-    Tema.parrafo(f, d.nombre, x, 2, f.width - x - Tema.margen * 2, C.tenue, 2)
+    Tema.parrafo(f, d.nombre, x, math.min(2, (f.height - Tema.FH * 2) / 2), f.width - x - Tema.margen * 2, C.tenue, 2)
 end
 
 -- Zona con lo que ya hay guardado, a la izquierda de la casilla; la comparten el dibujo y el clic.

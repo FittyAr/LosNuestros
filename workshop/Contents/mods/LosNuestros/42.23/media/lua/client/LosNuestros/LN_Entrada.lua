@@ -9,6 +9,7 @@ require "LosNuestros/LN_VentanaRelevo"
 require "LosNuestros/LN_Pestana"
 require "LosNuestros/LN_Marcas"
 require "LosNuestros/LN_Aviso"
+require "LosNuestros/LN_Marcador"
 require "LosNuestros/LN_MenuSuelo"
 require "LosNuestros/LN_MenuCoche"
 

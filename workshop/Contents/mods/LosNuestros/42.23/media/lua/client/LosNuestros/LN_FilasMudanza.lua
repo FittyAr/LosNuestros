@@ -28,6 +28,7 @@ function Filas.seccion(t, m, h)
             end,
         }
     end
+    local function marcar(id, cual, icono) t[#t + 1] = { dibujar = Comun.accion, icono = icono, nombre = LN.T("Mudanza_" .. id), ayuda = LN.T("Mudanza_" .. id .. "_ayuda"), pulsar = function() LN.UI.Marcador.empezar({ cual = cual }) end } end
     local function dato(id, icono, detalle, color, ayuda)
         t[#t + 1] = { dibujar = Comun.detalle, parte = 0.4, icono = icono, nombre = LN.T("Mudanza_" .. id), detalle = detalle, colorDetalle = color, ayuda = ayuda or LN.T("Mudanza_" .. id .. "_ayuda") }
     end
@@ -41,7 +42,7 @@ function Filas.seccion(t, m, h)
     if m.faltan > 0 then dato("SinVer", "aviso", tostring(m.faltan), C.regular) end
     if m.quedan > 0 then dato("SeQueda", "aviso", tostring(m.quedan), C.tenue) end
     if m.fase ~= "activa" then
-        accion("Aqui", "aqui", "base", "Mudanza_Empieza")
+        marcar("Aqui", "base", "base")
         accion("Mapa", "mapa", "zona")
         return accion("Cancelar", "cancelar", "quitar")
     end
@@ -52,7 +53,7 @@ function Filas.seccion(t, m, h)
         dibujar = Comun.detalle, parte = 0.4, icono = "senal", nombre = LN.T("Mudanza_Punto"), boton = LN.T("Boton_Senalar"), ayuda = LN.T("Mudanza_Punto_ayuda"),
         pulsar = function(fila, x, ancho) if Comun.enBoton(fila, x, ancho) then Comun.senalar({ x = m.punto.x, y = m.punto.y, z = m.punto.z, nombre = LN.T("Mudanza_Punto") }) end end,
     }
-    accion("DescargarAqui", "descargar", "senal", "Mudanza_PuntoPuesto")
+    marcar("DescargarAqui", "descarga", "senal")
     accion(m.pausa and "Seguir" or "Pausar", "pausa", m.pausa and "refresco" or "relajarse")
     accion("Terminar", "terminar", "quitar", nil, "Mudanza_Seguro")
 end

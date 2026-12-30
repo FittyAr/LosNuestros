@@ -59,7 +59,7 @@ Perks = setmetatable({}, { __index = function(_, k) return k end })
 function ZombRand(n) return math.min(n - 1, J.azar or 0) end
 function instanceof(o, que) if o and o.es then return o.es == que end return o ~= nil and o ~= false and que ~= "Food" and que ~= "InventoryContainer" and que ~= "IsoStove" and que ~= "IsoZombie" and que ~= "DrainableComboItem" and (que ~= "HandWeapon" or not o.clase or o.clase == "melee") end
 function getGameTime() return { getWorldAgeHours = function() return J.hora or 100 end, getHour = function() return (J.hora or 100) % 24 end, getDayPlusOne = function() return 9 end, getMonth = function() return 7 end, getTrueMultiplier = function() return 1 end } end
-function getCell() return { getZombieList = function() return J.lista(J.zombis or {}) end, getGridSquare = function(_, x, y) return math.abs(x) <= 70 and J.casilla(x, y) or nil end } end
+function getCell() return { setDrag = function(_, c) J.cursor = c end, getDrag = function() return J.cursor end, getZombieList = function() return J.lista(J.zombis or {}) end, getGridSquare = function(_, x, y) return math.abs(x) <= 70 and J.casilla(x, y) or nil end } end
 function isHelicopterActive() return J.helicoptero == true end
 --- J.tapadas(x, y): si está bajo techo; J.muertos["x,y"]: cuerpos en esa casilla.
 function J.casilla(x, y) return { getX = function() return x end, getY = function() return y end, getZ = function() return 0 end, isFree = function() return true end, isOutside = function() return not (J.tapadas and J.tapadas(x, y)) end, getDeadBodys = function() return J.lista((J.muertos or {})[x .. "," .. y] or {}) end, getObjects = function() return J.lista((LastOnesStanding.objetos or {})[x .. "," .. y] or {}) end,
@@ -190,7 +190,7 @@ IsoObjectPicker = { Instance = { PickVehicle = function() return J.apuntado end 
 getMouseXScaled, getMouseYScaled = function() return 0 end, function() return 0 end
 CharacterStat = { HUNGER = "h", THIRST = "s", FATIGUE = "c" }
 IsoUtils = { DistanceTo = function(a, b, c, d) return math.sqrt((a - c) ^ 2 + (b - d) ^ 2) end }
-local nucleo = { getGoodHighlitedColor = function() return {} end, getVersion = function() return J.version or "42.23.0 abc" end, getScreenWidth = function() return J.tamano[1] end, getScreenHeight = function() return J.tamano[2] end }
+local nucleo = { getKey = function(_, k) return k == "girar" and 19 or 0 end, isKey = function(_, k, t) return k == t end, getGoodHighlitedColor = function() return {} end, getVersion = function() return J.version or "42.23.0 abc" end, getScreenWidth = function() return J.tamano[1] end, getScreenHeight = function() return J.tamano[2] end }
 function getCore() return nucleo end
 local letras = { getFontHeight = function(_, f) return f == 2 and 24 or 18 end, MeasureStringX = function(_, _, s) return #s * 8 end }
 function getTextManager() return letras end
@@ -560,6 +560,7 @@ function J.mods()
     J.mesas(L)
     J.radios(L)
     J.horario.mods(L)
+    J.marcador.mods(L)
     J.llamadas = {}
     return L
 end

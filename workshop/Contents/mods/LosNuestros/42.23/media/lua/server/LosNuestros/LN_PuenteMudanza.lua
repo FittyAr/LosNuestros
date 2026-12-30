@@ -24,9 +24,9 @@ end
 
 function Puente.fijarBase(r) los().Storage.setBase(r.x1, r.y1, r.x2, r.y2) return Puente.zonasBase() ~= nil end
 
---- El edificio en el que está el jugador, con el margen dado, o nil.
-function Puente.edificioDe(jugador, margen)
-    local sq = jugador:getCurrentSquare()
+--- El edificio de esa casilla, con el margen dado, o nil.
+function Puente.edificioEn(p, margen)
+    local sq = getCell():getGridSquare(p.x, p.y, p.z)
     local def = sq and sq:getBuilding() and sq:getBuilding():getDef()
     if not def then return nil end
     return { x1 = def:getX() - margen, y1 = def:getY() - margen, x2 = def:getX() + def:getW() - 1 + margen, y2 = def:getY() + def:getH() - 1 + margen }

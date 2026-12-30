@@ -121,17 +121,6 @@ local function sitio(t, icono, nombre, detalle, mal, pedido, h, l)
     }
 end
 
-local function poner(t, cual, h)
-    t[#t + 1] = {
-        dibujar = Comun.accion, hondo = true, icono = "mas", nombre = LN.T("Lugar_Anadir"), ayuda = LN.T("Lugar_Aqui_" .. cual .. "_ayuda"),
-        pulsar = function()
-            local ok, texto = LN.UI.MenuSuelo.poner({ cual = cual })
-            h.decir(texto, ok and C.bien or C.mal)
-            h.actualizar()
-        end,
-    }
-end
-
 local function aDistancia(l) return LN.T("Panel_Distancia", tostring(l.distancia)) end
 
 -- Tipos de lugar, cada uno con los suyos dentro. detalle(l) devuelve el texto y si algo va mal.
@@ -153,31 +142,24 @@ local LUGARES = {
 function SECCION.lugares(t, datos, h)
     local l = datos.lugares
     for _, q in ipairs(LUGARES) do
-        local puestos, clave = l[q.id] or {}, "lugar" .. q.id
+        local puestos = l[q.id] or {}
         if q.uno then puestos = l[q.id] and { l[q.id] } or {} end
         local mal = false
         for _, x in ipairs(puestos) do
             local _, falla = q.detalle(x)
             mal = mal or falla
         end
-        local abierta = not h.cerradas[clave]
         t[#t + 1] = {
-            dibujar = Comun.padre, icono = q.icono, color = mal and C.mal or #puestos > 0 and C.bien or C.apagado, nombre = LN.T("Lugar_Tipo_" .. q.id), abierta = abierta,
+            dibujar = Comun.detalle, parte = 0.5, icono = q.icono, color = mal and C.mal or #puestos > 0 and C.bien or C.apagado, nombre = LN.T("Lugar_Tipo_" .. q.id), boton = LN.T("Marcar_Boton"),
             detalle = #puestos == 0 and LN.T("Lugar_Ninguno") or tostring(#puestos), colorDetalle = mal and C.mal or nil, ayuda = LN.T("Lugar_Aqui_" .. q.id .. "_ayuda"),
-            pulsar = function()
-                h.cerradas[clave] = abierta
-                h.actualizar()
-            end,
+            pulsar = function() LN.UI.Marcador.empezar({ cual = q.id }) end,
         }
-        if abierta then
-            for i, x in ipairs(puestos) do
-                local detalle, falla = q.detalle(x)
-                sitio(t, q.icono, x.nombre or LN.T("Lugar_Uno_" .. q.id, tostring(i)), detalle, falla, { cual = q.id, n = not q.uno and i or nil }, h, x)
-            end
-            if q.id == "quema" and l.para and not (l.para.gasolina and l.para.mechero) then
-                t[#t + 1] = { dibujar = Comun.nota, hondo = true, nombre = LN.T(l.para.gasolina and "Lugar_SinMechero" or l.para.mechero and "Lugar_SinGasolina" or "Lugar_SinNada") }
-            end
-            if not (q.uno and #puestos > 0) then poner(t, q.id, h) end
+        for i, x in ipairs(puestos) do
+            local detalle, falla = q.detalle(x)
+            sitio(t, q.icono, x.nombre or LN.T("Lugar_Uno_" .. q.id, tostring(i)), detalle, falla, { cual = q.id, n = not q.uno and i or nil }, h, x)
+        end
+        if q.id == "quema" and l.para and not (l.para.gasolina and l.para.mechero) then
+            t[#t + 1] = { dibujar = Comun.nota, hondo = true, nombre = LN.T(l.para.gasolina and "Lugar_SinMechero" or l.para.mechero and "Lugar_SinGasolina" or "Lugar_SinNada") }
         end
     end
     if l.zonas then

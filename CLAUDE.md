@@ -56,7 +56,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
-                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteAccesos, LN_PuenteMedidor, LN_PuenteFabricar, LN_PuenteFormacion, LN_PuenteAnimo, LN_PuenteObras, LN_PuenteDiplomacia, LN_PuenteTareas, LN_PuenteEquipo, LN_PuenteDiario, LN_PuenteMudanza, LN_PuenteRelevo,
+                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteMuro, LN_PuenteAccesos, LN_PuenteMedidor, LN_PuenteFabricar, LN_PuenteFormacion, LN_PuenteAnimo, LN_PuenteObras, LN_PuenteDiplomacia, LN_PuenteTareas, LN_PuenteEquipo, LN_PuenteDiario, LN_PuenteMudanza, LN_PuenteRelevo,
                        LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteLuz, LN_PuenteGuardia, LN_PuenteHorario, LN_PuenteAvanzado, LN_PuenteCarros, LN_PuenteInventario, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
@@ -76,7 +76,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        LN_FilasHorario
                        LN_VentanaRelevo
                        LN_FilasGuia (página Ayuda: temas y primeros pasos, como datos)
-                       LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)   LN_MenuSuelo (clic derecho)
+                       LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)   LN_MenuSuelo (clic derecho)   LN_Marcador (sitios sobre el escenario)
                        LN_VentanaTrato   LN_Pestana (riesgo, en un borde)   LN_Marcas (iconos sobre ellos)
                        LN_Aviso   LN_Entrada (teclas y vigilancia)
 ```
@@ -112,6 +112,9 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   repaso, porque dura una hora. Cualquier orden lo corta (`soltar`). `Morale.bump` solo se llama al terminar, para que no se pueda repetir sin fin.
 - **Obras.** El catálogo son datos (`Obras.LISTA`, con el nombre de la entidad del juego). Lo llevado al sitio se cuenta en `obra.puesto`, no se deja en el
   suelo; `Camps.buildThing` de LOS crea sus propios materiales y retira los que sobran, así que el coste lo pone nuestra cuenta. El muro es de LOS.
+- **Marcar en el escenario.** `LN.UI.Marcador.empezar({ cual })` usa el cursor de construcción del juego (`ISBuildingObject`). Un tipo nuevo es una línea en
+  `Marcador.TIPO`, sus textos `Marcar_<cual>` y `Marcar_Hecho_<cual>` y un servicio que admita `d.probar`: dice si se puede sin guardar nada. La clase se
+  crea al usarla porque el juego carga `BuildingObjects` después de `client`. No hay que definirle `close`.
 - **Diplomacia.** Todo pasa por `RadioDesk` de LOS (`groups`, `send`, `answer`), que sintoniza la radio y apunta la conversación. Los asuntos salen de
   `Yours.open`; sus horas y nombres, de `Records.data().yours`, solo para leer. `Board.sheet` paga al mirarla: no la uses para enseñar encargos.
 - **Tareas propias.** `LN_PuenteTareas` reúne lo común: ir, buscar en el almacén, tomar y registrarse en la capa `life`. Una tarea nueva se escribe con eso.
@@ -313,6 +316,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.24.0 | Relevo: seguir como uno de los tuyos |
 | 1.25.0 | Horario y puestos de guardia unidos a los de Enhanced, linternas colgadas y vigilancia de los mods base |
 | 1.26.0 | Reservas unidas y ya configuradas; subpestañas y dos columnas en el panel |
+| 1.27.0 | Marcar los lugares, las obras y el muro sobre el escenario |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

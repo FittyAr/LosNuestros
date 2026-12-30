@@ -67,5 +67,7 @@
 
     "mudanza": "truck_delivery",
 
-    "relevo": "account_convert"
+    "relevo": "account_convert",
+
+    "puerta": "gate"
 }

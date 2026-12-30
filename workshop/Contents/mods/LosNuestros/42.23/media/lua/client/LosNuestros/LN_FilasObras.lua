@@ -14,22 +14,24 @@ local GRUPO = { agua = "agua", huerto = "cultivar", almacen = "almacen", dormito
 
 local function motivo(clave) return LN.UI.FilasComunidad.motivo(clave) end
 
---- Pide una obra y dice cómo ha ido. d: { id, x, y, z }.
-function Filas.pedir(d)
-    local r = LN.Canal.pedir("obra", d) or { ok = false, motivo = "noDisponible" }
-    return r.ok, r.ok and LN.T("Obra_Pedida", LN.T("Obra_" .. d.id)) or LN.T("Obra_No", LN.T("Obra_" .. d.id), motivo(r.motivo))
-end
-
 local function muro(t, m, h)
     if not m then return end
-    local hecho = m.activo and LN.T("Obra_Muro_Va", tostring(m.hecho), tostring(m.total)) or LN.T("Obra_Muro_No")
+    local hecho = m.activo and LN.T("Obra_Muro_Va", tostring(m.hecho), tostring(m.total)) or LN.T(m.propio and "Obra_Muro_Trazado" or "Obra_Muro_No")
+    local que = not m.activo and "empezar" or m.parado and "seguir" or "parar"
+    t[#t + 1] = { dibujar = Comun.titulo, icono = "tapiar", nombre = LN.T("Obra_Muro") }
     t[#t + 1] = {
-        dibujar = Comun.detalle, icono = "tapiar", color = m.activo and not m.parado and C.radio or C.tenue, parte = 0.4, nombre = LN.T("Obra_Muro"),
-        detalle = m.parado and LN.T("Obra_Muro_Parado", hecho) or hecho, boton = LN.T(m.activo and (m.parado and "Obra_Muro_Seguir" or "Obra_Muro_Parar") or "Obra_Muro_Trazar"), ayuda = LN.T("Obra_Muro_ayuda"),
-        pulsar = function(d, x, ancho)
-            if m.activo and Comun.enBoton(d, x, ancho) then LN.Canal.pedir("muro", { parar = not m.parado }) h.actualizar() else h.avanzado("muro") end
-        end,
+        dibujar = Comun.detalle, icono = "tapiar", color = m.activo and not m.parado and C.radio or C.tenue, parte = 0.4, nombre = LN.T("Obra_Muro_Estado"),
+        detalle = m.parado and LN.T("Obra_Muro_Parado", hecho) or hecho, boton = m.trazado and LN.T("Obra_Muro_" .. que) or nil, ayuda = LN.T("Obra_Muro_ayuda"),
+        pulsar = m.trazado and function()
+            LN.Canal.pedir("muro", { que = que })
+            h.actualizar()
+        end or nil,
     }
+    local function marcar(cual, icono) t[#t + 1] = { dibujar = Comun.accion, icono = icono, nombre = LN.T("Marcar_" .. cual), ayuda = LN.T("Marcar_" .. cual .. "_ayuda"), pulsar = function() LN.UI.Marcador.empezar({ cual = cual }) end } end
+    marcar("muro", "tapiar")
+    if m.propio then marcar("ampliar", "mas") end
+    if m.trazado then marcar("puerta", "puerta") end
+    t[#t + 1] = { dibujar = Comun.detalle, icono = "ajustes", nombre = LN.T("Obra_Muro_Mas"), detalle = "", ayuda = LN.T("Obra_Muro_Mas_ayuda"), pulsar = function() h.avanzado("muro") end }
 end
 
 local function obra(t, o, h)
@@ -72,11 +74,14 @@ function Filas.seccion(t, datos, h)
     if not datos then return end
     if #datos.lista == 0 then t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Obra_Ninguna") } end
     for _, o in ipairs(datos.lista) do obra(t, o, h) end
-    muro(t, datos.muro, h)
     t[#t + 1] = { dibujar = Comun.accion, icono = "mas", nombre = LN.T("Obra_Anadir"), ayuda = LN.T("Obra_Anadir_ayuda"), pulsar = function() h.irA("obras") end }
+    muro(t, datos.muro, h)
 end
 
---- Página para elegir. h: { volver, decir }.
+--- o: { id, que }, como en "obras".
+function Filas.marcar(o) return LN.UI.Marcador.empezar({ cual = "obra", id = o.id, que = o.que, nombre = LN.T("Obra_" .. o.id) }) end
+
+--- Página para elegir. h: { volver }.
 function Filas.elegir(lista, h)
     local t, grupo = { { dibujar = Comun.accion, icono = "base", nombre = LN.T("Existencia_Volver"), ayuda = LN.T("Obra_Volver_ayuda"), pulsar = h.volver }, { dibujar = Comun.nota, nombre = LN.T("Obra_Donde") } }, nil
     for _, o in ipairs(lista) do
@@ -87,12 +92,9 @@ function Filas.elegir(lista, h)
         local piezas = {}
         for _, m in ipairs(o.materiales) do piezas[#piezas + 1] = LN.T("Obra_Pieza", tostring(m.n), (Buscador.objeto(m.tipo))) end
         t[#t + 1] = {
-            dibujar = Comun.detalle, icono = "obras", color = o.sabe and C.bien or C.regular, parte = 0.5, nombre = LN.T("Obra_" .. o.id), boton = LN.T("Obra_Aqui"),
+            dibujar = Comun.detalle, icono = "obras", color = o.sabe and C.bien or C.regular, parte = 0.5, nombre = LN.T("Obra_" .. o.id), boton = LN.T("Marcar_Boton"),
             detalle = o.nivel > 0 and LN.T("Obra_Pide", o.habilidad, tostring(o.nivel)) or "", ayuda = LN.T("Obra_Pieza_ayuda", table.concat(piezas, ", "), o.sabe or LN.T("Formacion_Nadie")),
-            pulsar = function()
-                local ok, texto = Filas.pedir({ id = o.id })
-                h.decir(texto, ok and C.bien or C.mal)
-            end,
+            pulsar = function() Filas.marcar(o) end,
         }
     end
     if #lista == 0 then t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Motivo_noDisponible") } end

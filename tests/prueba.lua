@@ -56,6 +56,7 @@ dofile(aqui .. "/almacen.lua")(J)
 dofile(aqui .. "/mesa.lua")(J)
 dofile(aqui .. "/radio.lua")(J)
 J.horario = dofile(aqui .. "/horario.lua")(J)
+J.marcador = dofile(aqui .. "/marcador.lua")(J)
 J.mudanza, J.relevo = dofile(aqui .. "/mudanza.lua")(J), dofile(aqui .. "/relevo.lua")(J)
 J.comunidad = dofile(aqui .. "/comunidad.lua")(J)
 local L = J.mods()
@@ -1986,8 +1987,7 @@ prueba("panel: pagina de la base", function()
     clic(filaCon(p.listaOrdenes, "Terminar la alarma de la base")) igual(L.datos.losAutoRally, nil)
     L.fichas[2].order = { kind = "follow" } p:actualizar() clic(filaCon(p.listaOrdenes, "Beto Perez")) igual(L.fichas[2].order.kind, "chores", "con un clic se pone a trabajar")
     p:irA("base/peligro") f = filaCon(p.listaOrdenes, "Si llega una horda") clic(f, f.width - 10) igual(LN.Config.valor("PlanHorda"), 2)
-    p:irA("base/lugares") p.cerradas.lugarguardia, p.cerradas.lugaraparcar, p.cerradas.lugarservir = true, true, true p:actualizar() clic(filaCon(p.listaOrdenes, "Añadir donde estoy")) igual(#LN.Lugares.quema(), 1) J.llamadas = {} clic(filaCon(p.listaOrdenes, "Punto 1"), 60) igual(#LN.Lugares.quema(), 1, "la fila lo senala") igual(#llamadas("halo"), 1) f = filaCon(p.listaOrdenes, "Punto 1") clic(f, f.width - 10) igual(#LN.Lugares.quema(), 0)
-    clic(filaCon(p.listaOrdenes, "Puntos de quema")) igual(p.cerradas.lugarquema, true) clic(filaCon(p.listaOrdenes, "Puntos de quema"))
+    p:irA("base/lugares") clic(filaCon(p.listaOrdenes, "Puntos de quema")) igual(p.visible, false, "se aparta para marcar") J.raton(6, 0) J.raton(6, 0, true) J.raton(6, 0) igual(#LN.Lugares.quema(), 1) LN.UI.Marcador.terminar() igual(p.visible, true) J.llamadas = {} clic(filaCon(p.listaOrdenes, "Punto 1"), 60) igual(#LN.Lugares.quema(), 1, "la fila lo senala") igual(#llamadas("halo"), 1) f = filaCon(p.listaOrdenes, "Punto 1") clic(f, f.width - 10) igual(#LN.Lugares.quema(), 0)
     p:irA("base/peligro") clic(filaCon(p.listaOrdenes, "Todos a cubierto")) igual(LN.Refugio.activo(), true) p:irA("equipo") clic(filaCon(p.tabla, "Pasó el peligro")) igual(LN.Refugio.activo(), false) 
     p:irA("equipo") clic(p.botonAvanzado) igual(p.visible, false) igual(llamadas("plan")[1][2], "priorities") local w = L.StoragePlan.instance w:setX(33) w.children[1].pulsarlo() igual(w.cerrada, true) igual(p.visible, true) igual(p.x, 33)
     L.base, L.almacen = false, false p:actualizar() J.pintar(p) clic(p.botonAvanzado) igual(p.visible, true, "sin base no hay a donde ir") p:irA("base") J.pintar(p) igual(J.recortes, 0) p:irA("ordenes")
@@ -2233,6 +2233,7 @@ if arg[5] then
     J.comunidad.escena(p, arg[6], L)
     if arg[6] == "rol" then p:irA("ordenes/rol") end
     if arg[6] == "relevo" then p = J.relevo.escena() end
+    if arg[6] == "marcar" then p = J.marcador.escena(arg[7]) end
     if arg[6] == "hostil" or arg[6] == "tregua" or arg[6] == "calma" or arg[6] == "radio" or arg[6] == "mios" then
         encuentro()
         L.oyen = { { owner = { id = "Los del puente", known = true }, key = "fz", dist = 90 } }

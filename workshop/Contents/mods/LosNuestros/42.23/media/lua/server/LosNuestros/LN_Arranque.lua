@@ -196,11 +196,20 @@ C.atender("animo", function(_, jugador) return listo() and LN.Animo.ver(jugador)
 C.atender("animar", function(d, jugador) return listo() and LN.Puente.tiene("animo") and LN.Animo.hacer(d.id, d.accion, jugador) end)
 C.atender("cenar", function(_, jugador) return listo() and LN.Puente.tiene("animo") and LN.Animo.cenar(jugador) end)
 C.atender("obra", function(d, jugador) return listaBase() and LN.Puente.tiene("obras") and jugador and LN.Obras.pedir(d, jugador) or nil end)
+C.atender("trazarmuro", function(d) return listaBase() and LN.Puente.trazarMuro(d, d.probar == true) or nil end)
+C.atender("puertamuro", function(d) return listaBase() and LN.Puente.puertaMuro(d, d.probar == true) or nil end)
+-- Lo que ya hay de un tipo, para enseñarlo mientras se marca otro: { puntos = { { x, y, z, dir } }, zonas = { { x1, y1, x2, y2 } } }.
+C.atender("marcas", function(d)
+    if not listo() then return nil end
+    if d.cual == "muro" or d.cual == "puerta" then return LN.Puente.trazoMuro() end
+    if d.cual == "base" then return { puntos = {}, zonas = LN.Puente.zonasBase() or {} } end
+    return { puntos = d.cual == "obra" and LN.Obras.sitios() or LN.Lugares.sitios(d.cual), zonas = {} }
+end)
 C.atender("quitarobra", function(d) return listaBase() and LN.Obras.quitar(d.n) end)
 C.atender("girarobra", function(d) return listaBase() and LN.Obras.girar(d.n) end)
 C.atender("insistirobra", function(d) return listaBase() and LN.Obras.insistir(d.n) end)
 C.atender("obras", function() return listaBase() and LN.Obras.catalogo() or {} end, true)
-C.atender("muro", function(d) return listo() and LN.Puente.pararMuro(d.parar) end)
+C.atender("muro", function(d) return listaBase() and LN.Puente.llevarMuro(d.que) end)
 C.atender("vecinos", function(_, jugador) return listo() and LN.Diplomacia.ver(jugador) or nil end, true)
 C.atender("decirles", function(d, jugador) return listo() and LN.Puente.tiene("diplomacia") and jugador and LN.Puente.decirles(jugador, d.clave, d.que) or nil end)
 C.atender("contestar", function(d, jugador) return listo() and LN.Puente.tiene("diplomacia") and jugador and LN.Puente.contestarles(jugador, d.clave, d.id, d.respuesta, d.frase) or nil end)
@@ -216,7 +225,7 @@ C.atender("diario", function() return listo() and LN.Diario.ver() or nil end, tr
 local MUDANZA = { preparar = "preparar", cancelar = "cancelar", aqui = "aqui", mapa = "mapa", descargar = "descargarAqui", pausa = "pausar", terminar = "terminar" }
 C.atender("mudanza", function(d, jugador)
     if not jugador or not MUDANZA[d.que] or not listo() or not LN.Puente.tiene("mudanza") then return { ok = false, motivo = "noDisponible" } end
-    local r = LN.Mudanza[MUDANZA[d.que]](jugador)
+    local r = LN.Mudanza[MUDANZA[d.que]](jugador, d)
     return type(r) == "table" and r or { ok = r == true }
 end)
 C.atender("relevo", function(_, jugador) return listo() and LN.Relevo.ver(jugador) or nil end, true)

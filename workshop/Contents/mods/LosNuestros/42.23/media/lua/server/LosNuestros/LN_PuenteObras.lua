@@ -1,5 +1,5 @@
 -- Adaptador, parte de obras: alguien de la base lleva los materiales del almacén al sitio, en los viajes que hagan
--- falta, y construye. Lo que se levanta y lo que cuesta es del juego (Camps.buildThing); el muro lo lleva LOS (Walls).
+-- falta, y construye. Lo que se levanta y lo que cuesta es del juego (Camps.buildThing). El muro, en LN_PuenteMuro.
 
 require "TimedActions/ISBaseTimedAction"
 require "LosNuestros/LN_PuenteFabricar"
@@ -264,25 +264,6 @@ function Puente.vigilarObras(cual, fin)
     siguiente, alAcabar = cual, fin
     if not Puente.tiene("obras") then return end
     Tareas.registrar({ nombre = "lnObra", quiere = quiere, trabajar = trabajar, soltar = function(c) acabar(c, ESPERA_FALLO) end })
-end
-
--- El muro de LOS ---------------------------------------------------------------------------------------------------
-
---- { activo, parado, hecho, total, gente } o nil si no se ha empezado.
-function Puente.muro()
-    if not Puente.tiene("muro") then return nil end
-    local W = los().Walls
-    local w = W.get()
-    if not w or not w.on then return { activo = false } end
-    local r = W.report()
-    return { activo = true, parado = r.paused, hecho = r.done, total = r.total, gente = #r.people }
-end
-
-function Puente.pararMuro(si)
-    local w = Puente.tiene("muro") and los().Walls.get()
-    if not w or not w.on then return false end
-    los().Walls.setPaused(si == true)
-    return true
 end
 
 return Puente

@@ -30,23 +30,25 @@ local function aqui(jugador, d)
     return { x = math.floor(x), y = math.floor(y), z = math.floor(z), dir = d.dir }
 end
 
-local function ponerGuardia(p)
+-- En los que siguen, con solo no se añade nada: se dice si se podría.
+local function ponerGuardia(p, solo)
     local t = Lugares.guardia()
     if not LN.Puente.tiene("guardias") or not LN.Puente.tiene("puestos") then return { ok = false, motivo = "noDisponible" } end
     if #t >= LN.Puente.topePuestos() then return { ok = false, motivo = "muchosPuestos" } end
     for _, q in ipairs(t) do if IsoUtils.DistanceTo(p.x, p.y, q.x, q.y) < PEGADOS and p.z == q.z then return { ok = false, motivo = "puestoCerca" } end end
     if not LN.Puente.cercaDeBase(p, FUERA) then return { ok = false, motivo = "fueraBase" } end
+    if solo then return { ok = true, dir = p.dir or LN.Puente.haciaFuera(p), motivo = LN.Puente.iluminado(p) == false and "sinLuz" or nil } end
     if not LN.Puente.ponerPuesto(p, LN.T("Lugar_Uno_guardia", tostring(#t + 1))) then return { ok = false, motivo = "noDisponible" } end
     return { ok = true, motivo = LN.Puente.iluminado(p) == false and "puestoOscuro" or nil }
 end
 
-local function ponerAparcar(p)
+local function ponerAparcar(p, solo)
     local t = datos().aparcar
     if not LN.Puente.tiene("aparcar") then return { ok = false, motivo = "noDisponible" } end
     if #t >= PLAZAS then return { ok = false, motivo = "muchosAparcamientos" } end
     for _, q in ipairs(t) do if IsoUtils.DistanceTo(p.x, p.y, q.x, q.y) < ANCHO then return { ok = false, motivo = "aparcamientoCerca" } end end
     if not LN.Puente.cercaDeBase(p, CERCA_BASE) then return { ok = false, motivo = "fueraBase" } end
-    t[#t + 1] = p
+    if not solo then t[#t + 1] = p end
     return { ok = true }
 end
 
@@ -61,7 +63,7 @@ local function mesaEn(p)
     end
 end
 
-local function ponerServir(p)
+local function ponerServir(p, solo)
     local t = datos().servir
     if not LN.Puente.tiene("mesa") then return { ok = false, motivo = "noDisponible" } end
     if #t >= MESAS then return { ok = false, motivo = "muchasMesas" } end
@@ -69,26 +71,28 @@ local function ponerServir(p)
     p = mesaEn(p)
     if not p then return { ok = false, motivo = "sinMesa" } end
     for _, q in ipairs(t) do if q.x == p.x and q.y == p.y and q.z == p.z then return { ok = false, motivo = "mesaPuesta" } end end
-    t[#t + 1] = p
+    if not solo then t[#t + 1] = p end
     return { ok = true }
 end
 
---- Añade un punto en d.x, d.y, d.z o, sin ellos, donde está el jugador. Devuelve { ok, motivo }.
+--- Añade un punto en d.x, d.y, d.z o, sin ellos, donde está el jugador. Con d.probar solo dice si se puede. Devuelve { ok, motivo, dir }.
 function Lugares.poner(jugador, d)
     local p = aqui(jugador, d)
     if d.cual == "refugio" then
-        datos().refugio = p
+        if not d.probar then datos().refugio = p end
         return { ok = true }
     end
-    if d.cual == "guardia" then return ponerGuardia(p) end
-    if d.cual == "aparcar" then return ponerAparcar(p) end
-    if d.cual == "servir" then return ponerServir(p) end
+    if d.cual == "guardia" then return ponerGuardia(p, d.probar) end
+    if d.cual == "aparcar" then return ponerAparcar(p, d.probar) end
+    if d.cual == "servir" then return ponerServir(p, d.probar) end
     if d.cual ~= "quema" or not LN.Puente.tiene("quema") then return { ok = false, motivo = "noDisponible" } end
     local t = datos().quema
     if #t >= MAXIMO then return { ok = false, motivo = "muchosPuntos" } end
     for _, q in ipairs(t) do if IsoUtils.DistanceTo(p.x, p.y, q.x, q.y) < JUNTOS then return { ok = false, motivo = "puntoCerca" } end end
-    t[#t + 1] = p
-    aplicar()
+    if not d.probar then
+        t[#t + 1] = p
+        aplicar()
+    end
     local fallo = LN.Puente.falloQuema(p)
     return { ok = true, motivo = fallo and "quema" .. fallo or nil }
 end
@@ -121,6 +125,14 @@ function Lugares.olvidar(fn)
 end
 
 local function distancia(jugador, p) return math.floor(IsoUtils.DistanceTo(jugador:getX(), jugador:getY(), p.x + 0.5, p.y + 0.5) + 0.5) end
+
+--- Dónde están los de un tipo: { { x, y, z, dir } }.
+function Lugares.sitios(cual)
+    local t = {}
+    local hay = cual == "guardia" and Lugares.guardia() or cual == "refugio" and { datos().refugio } or datos()[cual] or {}
+    for i, p in ipairs(hay) do t[i] = { x = p.x, y = p.y, z = p.z or 0, dir = p.dir } end
+    return t
+end
 
 --- Lo que hay en una casilla, para el menú del suelo: { quema, guardia, aparcar y servir = número, refugio, despensas, mesa }.
 function Lugares.en(d)

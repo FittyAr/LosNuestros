@@ -2,6 +2,20 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.27.0 (2026-12-30)
+
+### Añadido
+- Marcar en el escenario: puestos de guardia, aparcamientos, mesas, puntos de quema, refugio, obras, muro, puertas, edificio
+  de la mudanza y punto de descarga se ponen con un clic en el suelo. La casilla sale en verde o en rojo, con el motivo.
+- Mientras se marca se ve lo que ya hay de ese tipo y, en las guardias, hacia dónde mira cada puesto.
+- Vista previa de cada obra, que se gira con R o arrastrando antes de ponerla.
+- El muro se traza de esquina a esquina, se amplía, se le ponen puertas y se empieza o se detiene desde «Obras y mudanza».
+
+### Cambiado
+- Desaparecen «Añadir donde estoy», «Aquí» y «Descargar donde estoy»: ahora es «Marcar» y no hace falta estar en el sitio.
+- La mudanza puede elegir el edificio sin entrar en él.
+- «Construir», en el clic derecho, enseña cómo quedará antes de ponerlo.
+
 ## 1.26.0 (2026-12-30)
 
 ### Añadido

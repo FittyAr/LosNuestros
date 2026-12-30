@@ -12,7 +12,7 @@ local LUGARES = { "servir", "quema", "refugio", "guardia", "aparcar" }
 
 local function decir(texto) HaloTextHelper.addGoodText(getSpecificPlayer(0), texto) end
 
---- Pone un sitio y dice cómo ha ido. d: { cual, x, y, z }; sin casilla, donde está el jugador.
+--- Pone un sitio y dice cómo ha ido. d: { cual, x, y, z }.
 function Menu.poner(d)
     local r = LN.Canal.pedir("lugar", d) or { ok = false, motivo = "noDisponible" }
     local motivo = r.motivo and LN.UI.FilasComunidad.motivo(r.motivo)
@@ -28,10 +28,7 @@ local function quitar(d) if LN.Canal.pedir("quitarlugar", d) then decir(LN.T("Lu
 
 local function despensa(d) if LN.Canal.pedir("despensa", d) then decir(LN.T(d.si and "Despensa_Puesta" or "Lugar_Quitado")) end end
 
-local function construir(d)
-    local _, texto = LN.UI.FilasObras.pedir(d)
-    decir(texto)
-end
+local function construir(o) LN.UI.FilasObras.marcar(o) end
 
 -- La casilla en la que se hizo clic; si se pulsó un contenedor, la suya.
 local function casilla(objetos)
@@ -62,7 +59,7 @@ function Menu.llenar(jugador, menu, objetos, prueba)
     if #obras == 0 then return end
     local otro = ISContextMenu:getNew(sub)
     sub:addSubMenu(sub:addOption(LN.T("Obra_Construir")), otro)
-    for _, o in ipairs(obras) do otro:addOption(LN.T("Obra_" .. o.id), { id = o.id, x = x, y = y, z = z }, construir) end
+    for _, o in ipairs(obras) do otro:addOption(LN.T("Obra_" .. o.id), o, construir) end
 end
 
 Events.OnFillWorldObjectContextMenu.Add(function(...) LN.intentar("Menu del suelo", Menu.llenar, ...) end)

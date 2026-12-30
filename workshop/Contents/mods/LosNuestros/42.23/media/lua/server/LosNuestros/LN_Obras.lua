@@ -4,6 +4,7 @@
 require "LosNuestros/LN_Estado"
 require "LosNuestros/LN_Salidas"
 require "LosNuestros/LN_PuenteObras"
+require "LosNuestros/LN_PuenteMuro"
 
 local Obras = {}
 LN.Obras = Obras
@@ -45,9 +46,16 @@ function Obras.pedir(d, jugador)
     for _, o in ipairs(datos().lista) do if o.x == x and o.y == y and o.z == z then return { ok = false, motivo = "estorba" } end end
     local fallo = LN.Puente.falloObra(x, y, z, q.fuera)
     if fallo then return { ok = false, motivo = fallo } end
+    if d.probar then return { ok = true } end
     datos().n = (datos().n or 0) + 1
-    table.insert(datos().lista, { n = datos().n, id = q.id, que = q.que, x = x, y = y, z = z, lado = 1, materiales = LN.copiar(q.materiales), puesto = {} })
+    table.insert(datos().lista, { n = datos().n, id = q.id, que = q.que, x = x, y = y, z = z, lado = d.lado == 2 and 2 or 1, materiales = LN.copiar(q.materiales), puesto = {} })
     return { ok = true }
+end
+
+function Obras.sitios()
+    local t = {}
+    for i, o in ipairs(datos().lista) do t[i] = { x = o.x, y = o.y, z = o.z } end
+    return t
 end
 
 --- Lo que ya se había llevado queda en el suelo. Falso si está demasiado lejos para dejarlo.
@@ -192,7 +200,7 @@ function Obras.catalogo()
     for _, o in ipairs(Obras.LISTA) do
         local q = LN.Puente.requisito(o.que)
         if q then
-            local e = { id = o.id, grupo = o.grupo, habilidad = q.habilidad, nivel = q.nivel, sabe = sabeAlguien(o.que), materiales = {} }
+            local e = { id = o.id, que = o.que, grupo = o.grupo, habilidad = q.habilidad, nivel = q.nivel, sabe = sabeAlguien(o.que), materiales = {} }
             for i, m in ipairs(o.materiales) do e.materiales[i] = { tipo = m[1], n = m[2] } end
             t[#t + 1] = e
         end

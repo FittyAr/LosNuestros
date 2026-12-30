@@ -221,11 +221,17 @@ local function cambiar(r, jugador)
     return { ok = true }
 end
 
---- La base nueva es el edificio en el que estás.
-function Mudanza.aqui(jugador)
-    local r = LN.Puente.edificioDe(jugador, MARGEN)
-    if not r then return { ok = false, motivo = "sinEdificio" } end
-    if dentro({ x = jugador:getX(), y = jugador:getY() }, LN.Puente.zonasBase() or {}) then return { ok = false, motivo = "mismaBase" } end
+local function casilla(jugador, d)
+    return { x = d and d.x or math.floor(jugador:getX()), y = d and d.y or math.floor(jugador:getY()), z = d and d.z or math.floor(jugador:getZ()) }
+end
+
+--- La base nueva es el edificio de esa casilla o, sin ella, el que pisas. Con d.probar solo dice si se puede y qué zona sería.
+function Mudanza.aqui(jugador, d)
+    local p = casilla(jugador, d)
+    local r = LN.Puente.edificioEn(p, MARGEN)
+    if not r then return { ok = false, motivo = "noEdificio" } end
+    if dentro(p, LN.Puente.zonasBase() or {}) then return { ok = false, motivo = "mismaBase" } end
+    if d and d.probar then return { ok = true, zona = r } end
     return cambiar(r, jugador)
 end
 
@@ -242,11 +248,11 @@ function Mudanza.mapa(jugador)
 end
 
 --- Se descarga donde estás.
-function Mudanza.descargarAqui(jugador)
-    local p = { x = math.floor(jugador:getX()), y = math.floor(jugador:getY()), z = math.floor(jugador:getZ()) }
+function Mudanza.descargarAqui(jugador, d)
+    local p = casilla(jugador, d)
     if datos().fase ~= "activa" then return { ok = false, motivo = "sinContar" } end
     if not LN.Puente.juntoABase(p.x, p.y) then return { ok = false, motivo = "lejosBase" } end
-    datos().punto = p
+    if not (d and d.probar) then datos().punto = p end
     return { ok = true }
 end
 
