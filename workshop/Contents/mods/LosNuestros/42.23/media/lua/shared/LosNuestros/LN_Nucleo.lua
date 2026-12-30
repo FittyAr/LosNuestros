@@ -4,7 +4,7 @@
 
 LN = LN or {}
 LN.ID = "LosNuestros"
-LN.VERSION = "1.27.0"
+LN.VERSION = "1.28.0"
 
 local ARCHIVO = "LosNuestros.log"
 -- El almacén pertenece al mod que lo pide: hay que pedirlo al cargar este archivo.
@@ -35,6 +35,7 @@ end
 
 -- Depuración: apagada no mide ni escribe nada. Las dos cambian con sus ajustes (LN_Config).
 LN.detalla = false -- Contar en el registro lo que hace el mod.
+LN.alFallar = nil  -- fn(texto): a quién más se le cuentan los errores.
 LN.mide = false    -- Medir lo que tarda (LN_Medidor).
 
 function LN.info(fmt, ...) if LN.detalla then registrar("INFO", fmt, ...) end end
@@ -48,6 +49,12 @@ function LN.error(fmt, ...)
         registrar("INFO", "Los Nuestros %s", LN.VERSION)
     end
     registrar("ERROR", fmt, ...)
+    local oye = LN.alFallar
+    if not oye then return end
+    LN.alFallar = nil -- Un fallo al contarlo no debe volver aquí.
+    local ok, texto = pcall(string.format, fmt, ...)
+    pcall(oye, ok and texto or tostring(fmt))
+    LN.alFallar = oye
 end
 
 --- Lo que pide el medidor, aunque el detalle esté apagado.

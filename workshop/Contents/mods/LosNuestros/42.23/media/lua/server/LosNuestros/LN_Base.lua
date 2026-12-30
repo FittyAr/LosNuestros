@@ -173,7 +173,7 @@ local function avisarCaducidad(jugador)
     local c = LN.Puente.comidaHecha(jugador)
     if not c or not c.pronto then return end
     d.aviso = hora()
-    LN.Puente.anunciar(LN.T("Caduca_Aviso", tostring(c.pronto.total), c.pronto.lugar.nombre))
+    LN.Puente.anunciar("base", LN.T("Caduca_Aviso", tostring(c.pronto.total), c.pronto.lugar.nombre))
 end
 
 local function sale(id)
@@ -188,7 +188,7 @@ local function sale(id)
     LN.info("Reservas: sale %s a por %s", tostring(id), table.concat(claves, ", "))
     if LN.Config.valor("AvisarSalidas") then
         local c = LN.Categorias.de(claves[1])
-        LN.Puente.anunciar(LN.T("Reserva_Sale", LN.Puente.nombre(id), c and LN.T("Categoria_" .. c.id) or LN.Puente.nombreObjeto(LN.Categorias.objetoDe(claves[1]))))
+        LN.Puente.anunciar("base", LN.T("Reserva_Sale", LN.Puente.nombre(id), c and LN.T("Categoria_" .. c.id) or LN.Puente.nombreObjeto(LN.Categorias.objetoDe(claves[1]))))
     end
 end
 
@@ -232,7 +232,7 @@ end
 --- Alguien acaba de guardar lo que cocinó.
 function Base.servida(id, cuantas, lugar)
     LN.info("Cocina: %s guarda %d alimentos hechos en %s", tostring(id), cuantas, lugar)
-    if LN.Config.valor("AvisarComida") then LN.Puente.anunciar(LN.T("Comida_Aviso", LN.Puente.nombre(id), tostring(cuantas), lugar)) end
+    if LN.Config.valor("AvisarComida") then LN.Puente.anunciar("base", LN.T("Comida_Aviso", LN.Puente.nombre(id), tostring(cuantas), lugar)) end
 end
 
 -- Lo que hace falta para cada subpestaña de la base.

@@ -43,13 +43,13 @@ function Diplomacia.repasar(jugador)
         if antes and antes ~= g.nivel then
             local texto = LN.T("Vecino_Cambio", g.nombre, LN.T("Nivel_" .. g.nivel))
             LN.Diario.anotar("vecino", texto)
-            if avisa then LN.Puente.anunciar(texto, URGENTE[g.nivel]) end
+            if avisa then LN.Puente.anunciar("vecinos", texto, URGENTE[g.nivel]) end
         end
         for _, a in ipairs(g.asuntos) do
             local id = tostring(a.id)
             vistos[id] = true
             if avisa and a.horas and not datos().asuntos[id] then
-                LN.Puente.anunciar(LN.T("Vecino_Espera", g.nombre, LN.T("Asunto_" .. a.tipo, a.otro or "", tostring(a.precio or 0)), tostring(a.horas)), true)
+                LN.Puente.anunciar("vecinos", LN.T("Vecino_Espera", g.nombre, LN.T("Asunto_" .. a.tipo, a.otro or "", tostring(a.precio or 0)), tostring(a.horas)), true)
             end
         end
     end

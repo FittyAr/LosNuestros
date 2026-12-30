@@ -93,7 +93,7 @@ local function revisar(s)
         elseif not LN.Puente.trabajaEnBase(p.id) then sacar(s, p)
         elseif LN.Puente.juntoABase(en.x, en.y) then
             sacar(s, p)
-            if not s.llego and s.viaje.fase ~= "apie" and LN.Config.valor("AvisarSalidas") then LN.Puente.anunciar(LN.T("Regreso_Llega", s.viaje.nombre)) end
+            if not s.llego and s.viaje.fase ~= "apie" and LN.Config.valor("AvisarSalidas") then LN.Puente.anunciar("salida", LN.T("Regreso_Llega", s.viaje.nombre)) end
             s.llego = true
         end
     end

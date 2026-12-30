@@ -57,7 +57,7 @@ function Comunidad.repasar()
             if Comunidad.asignar(id, rol, false) then
                 ocupados[rol] = (ocupados[rol] or 0) + 1
                 -- Aparte: un fallo al mostrarlo no debe dejar a los demás sin rol.
-                LN.intentar("Anunciar rol", LN.Puente.anunciar, LN.T("Rol_Nuevo", LN.Puente.nombre(id), LN.T("Orden_rol" .. rol)))
+                LN.intentar("Anunciar rol", LN.Puente.anunciar, "gente", LN.T("Rol_Nuevo", LN.Puente.nombre(id), LN.T("Orden_rol" .. rol)))
             end
         end
     end

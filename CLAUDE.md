@@ -76,7 +76,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        LN_FilasHorario
                        LN_VentanaRelevo
                        LN_FilasGuia (página Ayuda: temas y primeros pasos, como datos)
-                       LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)   LN_MenuSuelo (clic derecho)   LN_Marcador (sitios sobre el escenario)
+                       LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)   LN_MenuSuelo (clic derecho)   LN_Marcador (sitios sobre el escenario)   LN_VentanaAvisos (lo último, flotante)
                        LN_VentanaTrato   LN_Pestana (riesgo, en un borde)   LN_Marcas (iconos sobre ellos)
                        LN_Aviso   LN_Entrada (teclas y vigilancia)
 ```
@@ -112,6 +112,8 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   repaso, porque dura una hora. Cualquier orden lo corta (`soltar`). `Morale.bump` solo se llama al terminar, para que no se pueda repetir sin fin.
 - **Obras.** El catálogo son datos (`Obras.LISTA`, con el nombre de la entidad del juego). Lo llevado al sitio se cuenta en `obra.puesto`, no se deja en el
   suelo; `Camps.buildThing` de LOS crea sus propios materiales y retira los que sobran, así que el coste lo pone nuestra cuenta. El muro es de LOS.
+- **Avisos.** Todo pasa por `Puente.anunciar(tipo, texto, siempre)`: `tipo` elige icono y color en `LN_VentanaAvisos` y `siempre` es solo para lo urgente, lo
+  único que además sale sobre el personaje. La ventana no define `onMouseDown`: así el ratón la atraviesa. Los clics los recibe su barra, que es otra ventana.
 - **Marcar en el escenario.** `LN.UI.Marcador.empezar({ cual })` usa el cursor de construcción del juego (`ISBuildingObject`). Un tipo nuevo es una línea en
   `Marcador.TIPO`, sus textos `Marcar_<cual>` y `Marcar_Hecho_<cual>` y un servicio que admita `d.probar`: dice si se puede sin guardar nada. La clase se
   crea al usarla porque el juego carga `BuildingObjects` después de `client`. No hay que definirle `close`.
@@ -317,6 +319,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.25.0 | Horario y puestos de guardia unidos a los de Enhanced, linternas colgadas y vigilancia de los mods base |
 | 1.26.0 | Reservas unidas y ya configuradas; subpestañas y dos columnas en el panel |
 | 1.27.0 | Marcar los lugares, las obras y el muro sobre el escenario |
+| 1.28.0 | Ventana flotante de avisos |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

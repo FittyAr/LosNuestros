@@ -108,9 +108,15 @@ function Puente.alUnirse(fn)
     los().Hooks.on("joined", function(ev) LN.intentar("Rol al unirse", fn, ev.id) end)
 end
 
---- Texto breve sobre el jugador. Uno igual a otro reciente solo se apunta, salvo con siempre.
-function Puente.anunciar(texto, siempre)
-    if not LN.Avisos.anotar(texto, siempre) then return end
+local URGENTES, TODOS = 2, 3 -- Valores del ajuste AvisosSobre.
+
+--- Un aviso: va a la ventana flotante y, según los ajustes, también sobre el personaje. tipo: el de LN_Avisos.
+-- Uno igual a otro reciente solo se apunta, salvo con siempre, que es para lo urgente.
+function Puente.anunciar(tipo, texto, siempre)
+    if not LN.Avisos.anotar(texto, siempre, tipo) then return end
+    local sobre = LN.Config.valor("AvisosSobre")
+    -- Sin la ventana tienen que verse en algún sitio.
+    if LN.Config.valor("VentanaAvisos") and sobre ~= TODOS and not (siempre and sobre == URGENTES) then return end
     local j = getSpecificPlayer(0)
     if j and HaloTextHelper then HaloTextHelper.addGoodText(j, texto) end
 end

@@ -77,7 +77,7 @@ function Vigilancia.avisarAgotados(jugador)
             end
         end
     end
-    if #nombres > 0 then LN.Puente.anunciar(LN.T(#nombres == 1 and "Agotado_Aviso" or "Agotados_Aviso", table.concat(nombres, ", ")), true) end
+    if #nombres > 0 then LN.Puente.anunciar("gente", LN.T(#nombres == 1 and "Agotado_Aviso" or "Agotados_Aviso", table.concat(nombres, ", ")), true) end
 end
 
 function Vigilancia.posiciones(jugador) return LN.Puente.posiciones(jugador, ALCANCE) end

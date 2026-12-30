@@ -3,6 +3,7 @@
 --             notas = { { tipo, texto, fecha } }, caidos = { { ... } }, zombis = de quienes ya no están }
 
 require "LosNuestros/LN_Estado"
+require "LosNuestros/LN_Avisos"
 require "LosNuestros/LN_Config"
 require "LosNuestros/LN_Salidas"
 require "LosNuestros/LN_PuenteDiario"
@@ -18,11 +19,15 @@ local function fecha()
     local g = getGameTime()
     return string.format("%02d/%02d", g:getDayPlusOne(), g:getMonth() + 1)
 end
+-- Lo que también sale en los avisos; lo demás ya se anuncia donde ocurre.
+local AVISA = { llegada = "gente", marcha = "gente", vuelta = "gente", caida = "peligro", perdido = "peligro" }
+
 local function activo() return LN.Config.valor("Diario") end
 local function dias(desde, hasta) return math.max(0, math.floor((hasta - desde) / 24)) end
 
 --- Apunta algo. El texto se guarda ya escrito: quien lo protagoniza puede faltar mañana.
 function Diario.anotar(tipo, texto)
+    if AVISA[tipo] then LN.Avisos.anotar(texto, tipo == "caida", AVISA[tipo]) end
     if not activo() then return end
     local t = datos().notas
     table.insert(t, 1, { tipo = tipo, texto = texto, fecha = fecha() })

@@ -36,7 +36,7 @@ local function avisar(asunto, texto)
     local avisos = datos().avisos
     if hora() - (avisos[asunto] or -AL_DIA) < AL_DIA then return end
     avisos[asunto] = hora()
-    LN.Puente.anunciar(texto)
+    LN.Puente.anunciar("base", texto)
 end
 
 -- Sitio ------------------------------------------------------------------------------------------
@@ -95,7 +95,7 @@ local function camas()
     if not LN.Puente.tiene("camas") then return nil end
     local dadas, libres = LN.Puente.repartirCamas(valor("CamasSolas"))
     local sin = LN.Puente.sinCama()
-    if dadas > 0 then LN.Puente.anunciar(LN.T("Camas_Repartidas", tostring(dadas))) end
+    if dadas > 0 then LN.Puente.anunciar("base", LN.T("Camas_Repartidas", tostring(dadas))) end
     if #sin > 0 and libres == 0 and valor("AvisarCama") then avisar("camas", LN.T("Camas_Faltan", tostring(#sin))) end
     return libres
 end
@@ -115,7 +115,7 @@ local function vigilarAgua()
     local a, d = Almacen.agua(), datos()
     if not a or a.estado == "bien" or d.agua == a.estado then return end
     -- Quien ya la tenía cortada al instalar el mod no necesita saberlo.
-    if a.estado == "pronto" or d.agua == "pronto" then LN.Puente.anunciar(LN.T("Agua_Aviso_" .. a.estado)) end
+    if a.estado == "pronto" or d.agua == "pronto" then LN.Puente.anunciar("base", LN.T("Agua_Aviso_" .. a.estado)) end
     d.agua = a.estado
 end
 

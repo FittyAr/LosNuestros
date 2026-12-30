@@ -57,6 +57,7 @@ dofile(aqui .. "/mesa.lua")(J)
 dofile(aqui .. "/radio.lua")(J)
 J.horario = dofile(aqui .. "/horario.lua")(J)
 J.marcador = dofile(aqui .. "/marcador.lua")(J)
+J.avisos = dofile(aqui .. "/avisos.lua")(J)
 J.mudanza, J.relevo = dofile(aqui .. "/mudanza.lua")(J), dofile(aqui .. "/relevo.lua")(J)
 J.comunidad = dofile(aqui .. "/comunidad.lua")(J)
 local L = J.mods()
@@ -67,7 +68,7 @@ for _, m in ipairs({ "Nucleo", "Version", "Estado", "Config", "Canal", "Contrato
 
 local function grupo()
     L = J.mods()
-    J.guardado, SandboxVars.LosNuestros = {}, { ReservasRecomendadas = false } -- Las recomendadas tienen su prueba.
+    J.guardado, SandboxVars.LosNuestros = {}, { ReservasRecomendadas = false, AvisosSobre = 3 } -- Las recomendadas y los avisos tienen su prueba.
     J.persona(1, "Ana", 3, { trade = "medic" })
     J.persona(2, "Beto", 8, { sangra = true })
     J.persona(3, "Caro", 200, { lejos = true })
@@ -1600,7 +1601,7 @@ prueba("coste con doce personas", function()
     -- Límites con holgura: al superarlos, algo que se repite sin parar se ha encarecido.
     local function limite(que, maximo, fn)
         fn()
-        local n = coste(fn)
+        local n = coste(fn) if os.getenv('COSTE') then J.imprimir('COSTE ' .. que .. ' ' .. n .. ' de ' .. maximo) end
         if n > maximo then error(que .. ": " .. n .. " cientos de instrucciones, el limite es " .. maximo) end
     end
     local function pide(nombre, maximo, d) limite(nombre, maximo, function() LN.Canal.pedir(nombre, d) end) end
@@ -1742,10 +1743,10 @@ prueba("radio: la emisora de la base y la mesa de Knox", function()
 end)
 
 prueba("avisos: sin repetir y con historial", function()
-    grupo() J.hora = 100 J.llamadas = {} for _ = 1, 3 do LN.Puente.anunciar("hola") end igual(#llamadas("halo"), 1)
-    LN.Puente.anunciar("peligro", true) LN.Puente.anunciar("peligro", true) igual(#llamadas("halo"), 3) local a = LN.Avisos.ver() igual(a[1].texto, "peligro") igual(a[1].n, 2) igual(a[2].n, 3)
-    J.hora = 104 LN.Puente.anunciar("hola") igual(#llamadas("halo"), 4, "pasadas las horas, si") LN.Config.fijar("AvisosRepetir", 0) LN.Puente.anunciar("hola") igual(#llamadas("halo"), 5)
-    for i = 1, 30 do LN.Puente.anunciar("n" .. i) end igual(#LN.Avisos.ver(), 6) igual(#LN.Estado.datos().avisos, 20) LN.Config.fijar("AvisosRepetir", 3) J.hora = nil
+    grupo() J.hora = 100 J.llamadas = {} for _ = 1, 3 do LN.Puente.anunciar("base", "hola") end igual(#llamadas("halo"), 1)
+    LN.Puente.anunciar("base", "peligro", true) LN.Puente.anunciar("base", "peligro", true) igual(#llamadas("halo"), 3) local a = LN.Avisos.ver() igual(a[1].texto, "peligro") igual(a[1].n, 2) igual(a[2].n, 3)
+    J.hora = 104 LN.Puente.anunciar("base", "hola") igual(#llamadas("halo"), 4, "pasadas las horas, si") LN.Config.fijar("AvisosRepetir", 0) LN.Puente.anunciar("base", "hola") igual(#llamadas("halo"), 5)
+    for i = 1, 30 do LN.Puente.anunciar("base", "n" .. i) end igual(#LN.Avisos.ver(), 6) igual(#LN.Estado.datos().avisos, 30) LN.Config.fijar("AvisosRepetir", 3) J.hora = nil
 end)
 
 prueba("camas: por turnos y en pareja", function()
@@ -2199,7 +2200,7 @@ if arg[5] then
         end
         if arg[7] == "radio" then
             J.hora = 100 J.conRadio(J.walkie({ canal = 98600, pila = 0.8 })) L.canal = 91200
-            LN.Puente.anunciar("Beto trae 6 cosas") LN.Puente.anunciar("Ana cocinó 4 raciones: están en la mesa") LN.Puente.anunciar("Ana cocinó 4 raciones: están en la mesa") J.hora = 102 LN.Puente.anunciar("Faltan camas para 2 personas")
+            LN.Puente.anunciar("base", "Beto trae 6 cosas") LN.Puente.anunciar("base", "Ana cocinó 4 raciones: están en la mesa") LN.Puente.anunciar("base", "Ana cocinó 4 raciones: están en la mesa") J.hora = 102 LN.Puente.anunciar("base", "Faltan camas para 2 personas")
             L.Bodies.byId[1]:getInventory():AddItem(J.walkie({ canal = 98600, pila = 0.6 })) L.Bodies.byId[2]:getInventory():AddItem(J.walkie({ canal = 98600, pila = 0 }))
             LN.Estado.datos().radio.emisora = { lista = false, corriente = true, x = 1, y = 1, z = 0, canal = 98600, alcance = 7500 } LN.Radio.empezar()
             knox() J.mensajes = 3 p.mensaje = nil
@@ -2233,6 +2234,7 @@ if arg[5] then
     J.comunidad.escena(p, arg[6], L)
     if arg[6] == "rol" then p:irA("ordenes/rol") end
     if arg[6] == "relevo" then p = J.relevo.escena() end
+    if arg[6] == "avisos" then p = J.avisos.escena(arg[7]) end
     if arg[6] == "marcar" then p = J.marcador.escena(arg[7]) end
     if arg[6] == "hostil" or arg[6] == "tregua" or arg[6] == "calma" or arg[6] == "radio" or arg[6] == "mios" then
         encuentro()

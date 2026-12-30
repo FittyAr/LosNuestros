@@ -601,6 +601,7 @@ function Base:getRight() return self.x + self.width end
 function Base:getAbsoluteX() return self.x + (self.parent and self.parent:getAbsoluteX() or 0) end
 function Base:getAbsoluteY() return self.y + (self.parent and self.parent:getAbsoluteY() or 0) end
 function Base:setVisible(v) self.visible = v end
+function Base:setWantMouseEvents(v) self.recibe = v end
 function Base:getIsVisible() return self.visible end
 Base.isReallyVisible = Base.getIsVisible
 function Base:bringToTop() end

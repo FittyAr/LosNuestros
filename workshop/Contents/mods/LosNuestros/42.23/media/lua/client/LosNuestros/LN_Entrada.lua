@@ -7,6 +7,7 @@ require "LosNuestros/LN_Mapa"
 require "LosNuestros/LN_VentanaTrato"
 require "LosNuestros/LN_VentanaRelevo"
 require "LosNuestros/LN_Pestana"
+require "LosNuestros/LN_VentanaAvisos"
 require "LosNuestros/LN_Marcas"
 require "LosNuestros/LN_Aviso"
 require "LosNuestros/LN_Marcador"
@@ -110,6 +111,7 @@ local function vigilar()
     end
     mostrar(boton, conBoton)
     LN.cada("Pestana", LN.Pestana.vigilar, ajustes)
+    LN.cada("Ventana de avisos", LN.VentanaAvisos.vigilar, ajustes)
     LN.Marcas.vigilar(ajustes)
     local v = LN.VentanaTrato.instancia
     if v and ajustes then v.opacidad = ajustes.OpacidadRapidas / 100 end

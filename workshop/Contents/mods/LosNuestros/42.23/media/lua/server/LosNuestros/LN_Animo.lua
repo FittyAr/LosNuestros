@@ -90,7 +90,7 @@ function Animo.cenar(jugador)
     if Animo.sinCena(jugador) then return false end
     datos().cena = hora()
     LN.Puente.convocar(CENA)
-    LN.Puente.anunciar(LN.T("Animo_Cena_Aviso"))
+    LN.Puente.anunciar("gente", LN.T("Animo_Cena_Aviso"))
     return true
 end
 
@@ -103,7 +103,7 @@ local function acabarCena()
         LN.Puente.animar(id, ANIMA_CENA, "a meal together")
         for j = i + 1, #gente do LN.Puente.unir(id, gente[j], 2, "a meal together") end
     end
-    LN.Puente.anunciar(LN.T("Animo_Cena_Fin", tostring(#gente)))
+    LN.Puente.anunciar("gente", LN.T("Animo_Cena_Fin", tostring(#gente)))
 end
 
 -- Avisa una vez por mala racha, antes de que LOS cuente las horas para irse.
@@ -112,7 +112,7 @@ local function avisar(id, a)
     if a.valor >= BAJO then datos().avisado[k] = nil return end
     if a.valor >= FUERA or a.familia or datos().avisado[k] then return end
     datos().avisado[k] = true
-    LN.Puente.anunciar(LN.T("Animo_SeVa", LN.Puente.nombre(id), LN.TO("Animo_Causa_" .. tostring(a.causa), a.porQuien or "") or LN.T("Animo_Causa_low")), true)
+    LN.Puente.anunciar("gente", LN.T("Animo_SeVa", LN.Puente.nombre(id), LN.TO("Animo_Causa_" .. tostring(a.causa), a.porQuien or "") or LN.T("Animo_Causa_low")), true)
 end
 
 --- Cada diez minutos.
@@ -135,7 +135,7 @@ function Animo.repasar(jugador)
     for k, l in pairs(acaban) do if vivos[k] then terminar(vivos[k], l) else d.libres[k] = nil end end
     -- De uno en uno, para que la base no se quede parada.
     if peor and LN.Config.valor("DiasLibres") and contar(d.libres) == 0 and Animo.librar(peor, nil, jugador) then
-        LN.Puente.anunciar(LN.T("Animo_Libre_Aviso", LN.Puente.nombre(peor)))
+        LN.Puente.anunciar("gente", LN.T("Animo_Libre_Aviso", LN.Puente.nombre(peor)))
     end
 end
 

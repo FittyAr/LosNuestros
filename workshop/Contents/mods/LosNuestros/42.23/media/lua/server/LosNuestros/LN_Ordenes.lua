@@ -100,7 +100,7 @@ function VIAS.mapa(o, ids, jugador)
         local n = LN.Equipo.preparar(e.pueden, LN.Equipo.deMision(), function(listos)
             relevando(personas, function() return LN.Misiones.salir(listos, zona, hora) end)
         end)
-        if n > 0 then LN.Puente.anunciar(LN.T("Equipo_Preparan", tostring(n))) end
+        if n > 0 then LN.Puente.anunciar("gente", LN.T("Equipo_Preparan", tostring(n))) end
     end)
     return abierto and #ids or 0
 end

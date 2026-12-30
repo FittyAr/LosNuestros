@@ -89,7 +89,7 @@ function Formacion.repasar(jugador)
         dada = LN.Puente.clase(maestro, id, habilidad, LN.Config.valor("ClasesAvance") / 100, LN.T("Clase_Dice", materia), LN.T("Clase_Responde"))
         if dada then
             clases()[tostring(id)] = ahora
-            LN.Puente.anunciar(LN.T("Clase_Aviso", LN.Puente.nombre(maestro), LN.Puente.nombre(id), materia))
+            LN.Puente.anunciar("gente", LN.T("Clase_Aviso", LN.Puente.nombre(maestro), LN.Puente.nombre(id), materia))
         end
     end)
 end

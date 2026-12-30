@@ -52,6 +52,7 @@ local function alAjustar(ok)
 end
 C.atender("medidor", LN.Medidor.ver, true)
 C.atender("ajuste", function(d) return alAjustar(LN.Config.fijar(d.id, d.valor)) end)
+C.atender("avisos", function() return listo() and LN.Avisos.ver(LN.Config.valor("AvisosCuantos"), LN.Config.valor("AvisosHoras")) or nil end, true)
 C.atender("restablecer", function() return alAjustar(LN.Config.restablecer()) end)
 C.atender("panel", function(d, jugador)
     if not jugador or not listo() then return nil end

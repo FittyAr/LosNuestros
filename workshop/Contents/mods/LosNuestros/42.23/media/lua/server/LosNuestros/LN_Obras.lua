@@ -132,11 +132,11 @@ function Obras.terminar(obra, id, hecha, fallo)
     if hecha then
         table.remove(datos().lista, i)
         local texto = LN.T("Obra_Hecha", LN.Puente.nombre(id), LN.T("Obra_" .. o.id))
-        LN.Puente.anunciar(texto)
+        LN.Puente.anunciar("base", texto)
         LN.Diario.anotar("obra", texto)
     else
         o.pausa, o.fallo = hora() + PAUSA, fallo or "estorba"
-        LN.Puente.anunciar(LN.T("Obra_Fallo", LN.T("Obra_" .. o.id), LN.T("Motivo_" .. o.fallo)))
+        LN.Puente.anunciar("base", LN.T("Obra_Fallo", LN.T("Obra_" .. o.id), LN.T("Motivo_" .. o.fallo)))
     end
 end
 

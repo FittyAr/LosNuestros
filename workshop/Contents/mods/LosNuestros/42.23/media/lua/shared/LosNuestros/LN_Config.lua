@@ -105,7 +105,14 @@ Config.LISTA = {
     { id = "BotonPantalla", tipo = "boolean", defecto = true, icono = "integrantes", grupo = "Interfaz" },
     { id = "Opacidad", tipo = "integer", min = 40, max = 100, paso = 5, defecto = 90, icono = "opacidad", grupo = "Interfaz" },
     { id = "Refresco", tipo = "integer", min = 1, max = 10, paso = 1, defecto = 2, icono = "refresco", grupo = "Interfaz" },
-    { id = "AvisosRepetir", tipo = "integer", min = 0, max = 24, paso = 1, defecto = 3, icono = "aviso", grupo = "Interfaz" },
+    { id = "AvisosRepetir", tipo = "integer", min = 0, max = 24, paso = 1, defecto = 3, icono = "aviso", grupo = "Avisos" },
+    { id = "VentanaAvisos", tipo = "boolean", defecto = true, icono = "aviso", grupo = "Avisos" },
+    { id = "AvisosOpacidad", tipo = "integer", min = 0, max = 100, paso = 5, defecto = 35, icono = "opacidad", grupo = "Avisos" },
+    { id = "AvisosAncho", tipo = "enum", opciones = 3, defecto = 2, icono = "linea", grupo = "Avisos" },
+    { id = "AvisosCuantos", tipo = "integer", min = 1, max = 15, paso = 1, defecto = 6, icono = "mas", grupo = "Avisos" },
+    { id = "AvisosHoras", tipo = "integer", min = 0, max = 72, paso = 6, defecto = 24, icono = "hora", grupo = "Avisos" },
+    { id = "AvisosFijar", tipo = "boolean", defecto = false, icono = "fijar", grupo = "Avisos" },
+    { id = "AvisosSobre", tipo = "enum", opciones = 3, defecto = 2, icono = "integrantes", grupo = "Avisos" },
     { id = "AvisarDependencias", tipo = "boolean", defecto = true, icono = "aviso", grupo = "Interfaz" },
     { id = "BuscarLibros", tipo = "boolean", defecto = true, icono = "buscar", grupo = "Formacion" },
     { id = "Clases", tipo = "boolean", defecto = true, icono = "formacion", grupo = "Formacion" },
@@ -122,6 +129,7 @@ Config.LISTA = {
     { id = "Relevo", tipo = "boolean", defecto = true, icono = "relevo", grupo = "Relevo" },
     { id = "Medidor", tipo = "boolean", defecto = false, icono = "velocidad", grupo = "Depuracion" },
     { id = "RegistroDetallado", tipo = "boolean", defecto = false, icono = "informe", grupo = "Depuracion" },
+    { id = "ErroresEnAvisos", tipo = "boolean", defecto = false, icono = "informe", grupo = "Depuracion" },
 }
 
 Config.porId = {}
@@ -137,19 +145,26 @@ local function valido(d, v)
     return v >= d.min and v <= d.max
 end
 
+local NADA = {}
+-- Lo cambiado en esta partida, si no lo de su configuración y si no el valor de fábrica.
+local function leer(d, partida, inicial)
+    local v = partida[d.id]
+    if v ~= nil and valido(d, v) then return v end
+    v = inicial[d.id]
+    if v ~= nil and valido(d, v) then return v end
+    return d.defecto
+end
+
 function Config.valor(id)
     local d = Config.porId[id]
     if not d then error("ajuste desconocido: " .. tostring(id)) end
-    local v = LN.Estado.datos().ajustes[id]
-    if v ~= nil and valido(d, v) then return v end
-    v = SandboxVars and SandboxVars.LosNuestros and SandboxVars.LosNuestros[id]
-    if v ~= nil and valido(d, v) then return v end
-    return d.defecto
+    return leer(d, LN.Estado.datos().ajustes, SandboxVars and SandboxVars.LosNuestros or NADA)
 end
 
 --- Pone en marcha o apaga lo que es solo para depurar, según los ajustes.
 function Config.depurar()
     LN.detalla = Config.valor("RegistroDetallado")
+    LN.alFallar = Config.valor("ErroresEnAvisos") and function(texto) LN.Avisos.anotar(texto, nil, "fallo") end or nil
     LN.Medidor.activar(Config.valor("Medidor"))
 end
 
@@ -172,8 +187,8 @@ function Config.restablecer()
 end
 
 function Config.todos()
-    local t = {}
-    for _, d in ipairs(Config.LISTA) do t[d.id] = Config.valor(d.id) end
+    local t, partida, inicial = {}, LN.Estado.datos().ajustes, SandboxVars and SandboxVars.LosNuestros or NADA
+    for _, d in ipairs(Config.LISTA) do t[d.id] = leer(d, partida, inicial) end
     return t
 end
 

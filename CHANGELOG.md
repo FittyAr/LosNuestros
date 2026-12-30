@@ -2,6 +2,20 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.28.0 (2026-12-30)
+
+### Añadido
+- Ventana flotante de avisos, translúcida y siempre a la vista. El ratón la atraviesa: no estorba para apuntar ni construir.
+  Al pasar por encima sale una barra para moverla, fijarla, ocultarla o abrir sus ajustes. Recuerda su sitio.
+- Los avisos llevan icono según el tema, cuánto hace que ocurrieron y resaltan los recientes y los urgentes.
+- También entran las llegadas, marchas, bajas y desapariciones del grupo.
+- Subpestaña «Avisos» en «Ajustes»: fondo, ancho, cuántos se ven, cuándo se quitan, fijarla y qué sale sobre el personaje.
+- Ajuste de depuración, apagado, para ver en la ventana los errores del mod.
+
+### Cambiado
+- Con la ventana activa, sobre el personaje solo sale lo urgente.
+- Leer los ajustes cuesta menos: la consulta del estado del grupo baja alrededor de un 20 %.
+
 ## 1.27.0 (2026-12-30)
 
 ### Añadido

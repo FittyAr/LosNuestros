@@ -57,7 +57,7 @@ local function empezar(motivo, plan)
     local n = cubrir()
     LN.info("Peligro en la base (%s, %d zombis): %s, %d personas", motivo, zombis, plan, n)
     if n > 0 and motivo ~= "orden" then LN.Diario.anotar("peligro", LN.T("Diario_peligro", LN.T("Refugio_Motivo_" .. motivo))) end
-    if n > 0 then LN.Puente.anunciar(LN.T("Refugio_Aviso_" .. plan, LN.T("Refugio_Motivo_" .. motivo)), true) end
+    if n > 0 then LN.Puente.anunciar("peligro", LN.T("Refugio_Aviso_" .. plan, LN.T("Refugio_Motivo_" .. motivo)), true) end
     return n
 end
 
@@ -109,7 +109,7 @@ function Refugio.paso(jugador)
     d.calma = d.calma or hora()
     if hora() - d.calma >= C("CalmaRefugio") * HORAS then
         Refugio.terminar()
-        LN.Puente.anunciar(LN.T("Refugio_Fin"))
+        LN.Puente.anunciar("peligro", LN.T("Refugio_Fin"))
     end
 end
 

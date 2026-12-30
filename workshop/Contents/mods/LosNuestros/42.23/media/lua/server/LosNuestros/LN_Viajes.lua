@@ -56,7 +56,7 @@ end
 -- callado: ya se ha dicho, o no es noticia.
 local function aPie(s, porque, callado)
     s.viaje.fase = "apie"
-    if not callado then LN.Puente.anunciar(LN.T("Viaje_APie")) end
+    if not callado then LN.Puente.anunciar("salida", LN.T("Viaje_APie")) end
     dejarRemolque(s.viaje, LN.Puente.cocheEn(s.viaje))
     LN.info("%s %d: siguen a pie (%s)", s.regreso and "Regreso" or "Mision", s.n, tostring(porque))
 end
@@ -89,7 +89,7 @@ local function seVan(s, meta)
     if s.regreso and LN.Config.valor("AvisarSalidas") then
         local en = LN.Puente.dondeEsta(v.conductor)
         local s2 = en and LN.Puente.duracion(IsoUtils.DistanceTo(en.x, en.y, v.casa.x, v.casa.y)) or 0
-        LN.Puente.anunciar(LN.T("Regreso_Sale", v.nombre, tostring(math.max(1, math.floor(s2 / 60 + 0.5)))))
+        LN.Puente.anunciar("salida", LN.T("Regreso_Sale", v.nombre, tostring(math.max(1, math.floor(s2 / 60 + 0.5)))))
     end
 end
 

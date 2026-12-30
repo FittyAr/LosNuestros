@@ -242,7 +242,7 @@ function Mudanza.mapa(jugador)
     if not id then return { ok = false, motivo = "sinGente" } end
     local ok = LN.Puente.marcarZona({ id = id, corto = LN.T("Mision_ElGrupo"), nombres = LN.T("Mudanza_Mapa"), hora = false, alMarcar = function(zona)
         local r = cambiar(zona, jugador)
-        LN.Puente.anunciar(r.ok and LN.T("Mudanza_Empieza") or LN.T("Motivo_" .. r.motivo), true)
+        LN.Puente.anunciar("salida", r.ok and LN.T("Mudanza_Empieza") or LN.T("Motivo_" .. r.motivo), true)
     end })
     return { ok = ok, motivo = not ok and "noDisponible" or nil }
 end
@@ -265,7 +265,7 @@ local function acabar(clave)
     local d = datos()
     d.fase, d.bultos, d.vieja, d.pausa, total, motivo = nil, {}, nil, nil, nil, nil
     LN.Diario.anotar("mudanza", LN.T(clave, tostring(d.viajes or 0)))
-    LN.Puente.anunciar(LN.T(clave, tostring(d.viajes or 0)), true)
+    LN.Puente.anunciar("salida", LN.T(clave, tostring(d.viajes or 0)), true)
 end
 
 --- Se deja allí lo que falte. Los viajes en marcha terminan y descargan.
@@ -330,7 +330,7 @@ local function salir(que, jugador)
     end
     if n == 0 then return "sinGente" end
     LN.info("Mudanza: viaje %d con %d en %s, caben %d", s.n, n, viaje.nombre, s.cabida)
-    if LN.Config.valor("AvisarSalidas") then LN.Puente.anunciar(LN.T("Mudanza_Sale", LN.Puente.nombre(viaje.conductor), viaje.nombre)) end
+    if LN.Config.valor("AvisarSalidas") then LN.Puente.anunciar("salida", LN.T("Mudanza_Sale", LN.Puente.nombre(viaje.conductor), viaje.nombre)) end
     return nil
 end
 
@@ -357,7 +357,7 @@ local function alCerrar(s, informe)
     if #informe.nombres > 0 then
         for _, b in ipairs(s.carga) do table.insert(d.entregas, b) end
         d.viajes = (d.viajes or 0) + 1
-        LN.Puente.anunciar(LN.T("Mudanza_Llega", tostring(#s.carga)))
+        LN.Puente.anunciar("salida", LN.T("Mudanza_Llega", tostring(#s.carga)))
     elseif d.fase == "activa" then -- No volvió nadie: lo que llevaban espera allí.
         for _, b in ipairs(s.carga) do table.insert(d.bultos, b) end
         total = nil

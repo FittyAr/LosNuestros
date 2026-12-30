@@ -53,9 +53,9 @@ function Relevo.avanzar()
     if not r or jugador:isDead() then return end
     local nombre = LN.Puente.nombre(r.id)
     LN.Salidas.olvidar(r.id)
-    if not LN.Puente.encarnar(jugador, r.id) then return LN.Puente.anunciar(LN.T("Relevo_Tarde"), true) end
+    if not LN.Puente.encarnar(jugador, r.id) then return LN.Puente.anunciar("gente", LN.T("Relevo_Tarde"), true) end
     LN.Diario.relevar(r.id, nombre, r.antes)
-    LN.Puente.anunciar(LN.T("Relevo_Hecho", nombre), true)
+    LN.Puente.anunciar("gente", LN.T("Relevo_Hecho", nombre), true)
 end
 
 function Relevo.empezar()

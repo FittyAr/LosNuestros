@@ -673,3 +673,51 @@ option LosNuestros.ReservasRecomendadas
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_ReservasRecomendadas,
 }
+
+option LosNuestros.VentanaAvisos
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_VentanaAvisos,
+}
+
+option LosNuestros.AvisosOpacidad
+{
+    type = integer, min = 0, max = 100, default = 35,
+    page = LosNuestros, translation = LosNuestros_AvisosOpacidad,
+}
+
+option LosNuestros.AvisosAncho
+{
+    type = enum, numValues = 3, default = 2,
+    page = LosNuestros, translation = LosNuestros_AvisosAncho,
+}
+
+option LosNuestros.AvisosCuantos
+{
+    type = integer, min = 1, max = 15, default = 6,
+    page = LosNuestros, translation = LosNuestros_AvisosCuantos,
+}
+
+option LosNuestros.AvisosHoras
+{
+    type = integer, min = 0, max = 72, default = 24,
+    page = LosNuestros, translation = LosNuestros_AvisosHoras,
+}
+
+option LosNuestros.AvisosFijar
+{
+    type = boolean, default = false,
+    page = LosNuestros, translation = LosNuestros_AvisosFijar,
+}
+
+option LosNuestros.AvisosSobre
+{
+    type = enum, numValues = 3, default = 2,
+    page = LosNuestros, translation = LosNuestros_AvisosSobre,
+}
+
+option LosNuestros.ErroresEnAvisos
+{
+    type = boolean, default = false,
+    page = LosNuestros, translation = LosNuestros_ErroresEnAvisos,
+}
