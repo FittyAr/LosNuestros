@@ -76,7 +76,7 @@ function M.mods(L)
     -- Obras: J.obras apunta lo que se levanta; L.falloObra, que no se pudo. L.niveles: lo que pide cada una.
     ZombRandFloat = function(a) return a end
     ItemTag.HAMMER, J.obras, L.niveles = "martillo", {}, {}
-    local function cara(nombre) return { getzLayers = function() return 1 end, getWidth = function() return 2 end, getHeight = function() return 1 end, getTileInfo = function(_, x) return { getSpriteName = function() return nombre .. x end } end } end
+    local function cara(nombre) return { getzLayers = function() return 1 end, getWidth = function() return ({ Wood_Bed = 2, FW_CommandRadioDesk = 2, Wood_Bookcase_Lvl1 = 2, RainCollector_Tarp = 2 })[nombre] or 1 end, getHeight = function() return 1 end, getTileInfo = function(_, x) return { getSpriteName = function() return nombre .. x end } end } end
     SpriteConfigManager = { GetObjectInfo = function(nombre)
         if nombre == "ChickenHutch" then return nil end
         local function n() return (LastOnesStanding.niveles or {})[nombre] or 0 end
@@ -270,9 +270,22 @@ function M.pruebas(P)
         P.base() local l = L() l.Auto.isNearBase, l.niveles = function() return true end, {} local caja = J.mueble("crate", 3, 0, 99) J.deposito(l, { caja })
         local suelo, antes = {}, J.casilla J.casilla = function(x, y) local sq = antes(x, y) sq.AddWorldInventoryItem = function(_, tipo) suelo[#suelo + 1] = tipo end return sq end
         igual(LN.Canal.pedir("obra", { id = "cajon", x = 5, y = 5, z = 0 }).ok, true) local o = LN.Estado.datos().obras.lista[1] o.puesto["Base.Plank"] = 2 igual(LN.Canal.pedir("quitarobra", { n = o.n }), true) igual(#suelo, 2) igual(LN.Canal.pedir("quitarobra", { n = o.n }), false) J.casilla = antes
-        igual(#LN.Canal.pedir("obras"), #LN.Obras.LISTA - 1) for i = 1, 12 do igual(LN.Canal.pedir("obra", { id = "silla", x = i, y = 9, z = 0 }).ok, true) end igual(LN.Canal.pedir("obra", { id = "silla", x = 20, y = 9, z = 0 }).motivo, "muchasObras") LN.Estado.datos().obras.lista = {}
+        igual(#LN.Canal.pedir("obras"), #LN.Obras.LISTA - 2, "ni la que el juego no tiene ni la de Knox") for i = 1, 12 do igual(LN.Canal.pedir("obra", { id = "silla", x = i, y = 9, z = 0 }).ok, true) end igual(LN.Canal.pedir("obra", { id = "silla", x = 20, y = 9, z = 0 }).motivo, "muchasObras") LN.Estado.datos().obras.lista = {}
         l.elMuro = nil igual(LN.Canal.pedir("base").obras.muro.activo, false) igual(LN.Canal.pedir("muro", { que = "parar" }), false) l.elMuro = { on = true, gates = {}, own = { { x1 = 1, y1 = 1, x2 = 4, y2 = 4 } } } local m = LN.Canal.pedir("base").obras.muro igual(m.hecho, 12) igual(m.total, 60) igual(LN.Canal.pedir("muro", { que = "parar" }), true) igual(LN.Canal.pedir("base").obras.muro.parado, true) l.elMuro = nil
         P.fueraBase()
+    end)
+
+    prueba("obras: la mesa de radio de Knox", function()
+        P.base() local l = L() l.Auto.isNearBase, l.niveles = function() return true end, {} local caja = J.mueble("crate", 3, 0, 99) J.deposito(l, { caja }) l.Storage.mark(caja, 0, "tools", true)
+        local estado = { owners = {}, desks = {} } FactionWar = { PLAYER = "player" } for _, r in ipairs(LN.CONTRATO_KNOX) do local k = string.gsub(r, "FactionWar.", "") FactionWar[k] = function() end end
+        FactionWar.on, FactionWar.state, FactionWar.zoneAt, FactionWar.ownerOf = function() return true end, function() return estado end, function() return 1 end, function(z) return estado.owners[tostring(z)] end
+        local esta = false for _, o in ipairs(LN.Canal.pedir("obras")) do if o.id == "radioknox" then esta = o.materiales[4].nombre == "radio" end end igual(esta, true)
+        local function pide(x, y) return LN.Canal.pedir("obra", { id = "radioknox", x = x, y = y or 9, z = 0, probar = true }).motivo end
+        local techo, base = 0, J.casilla J.casilla = function(x, y) local sq = base(x, y) sq.getRoom = function() return x < techo and {} or nil end return sq end igual(pide(5), "sinTecho") techo = 8 igual(pide(5), nil) igual(pide(7), "sinTecho", "ocupa dos casillas") estado.owners["1"] = "convicts" igual(pide(5), "regionConMesa") estado.owners["1"] = nil estado.desks["1"] = {} igual(pide(5), "regionConMesa") estado.desks["1"] = nil
+        igual(LN.Canal.pedir("obra", { id = "radioknox", x = 5, y = 9, z = 0 }).ok, true) igual(LN.Canal.pedir("obra", { id = "silla", x = 6, y = 9, z = 0 }).motivo, "estorba")
+        caja.c:AddItem(J.cosa("Base.RadioBlack", "radios", 1)) J.reloj = J.reloj + 11000 local d = LN.Canal.pedir("base").obras.lista[1] igual(d.materiales[3].hay, 1, "vale cualquier radio") for _, f in ipairs(LN.Obras.faltan()) do assert(f.clave ~= "t:Base.WalkieTalkie1") end
+        local o = LN.Estado.datos().obras.lista[1] o.puesto["Base.WalkieTalkie1"], o.trajo = 1, { ["Base.WalkieTalkie1"] = { "Base.RadioBlack" } } local suelo, antes = {}, J.casilla J.casilla = function(x, y) local sq = antes(x, y) sq.AddWorldInventoryItem = function(_, tipo) suelo[#suelo + 1] = tipo end return sq end
+        igual(LN.Canal.pedir("quitarobra", { n = o.n }), true) igual(suelo[1], "Base.RadioBlack", "devuelve la misma") J.casilla, FactionWar = base, nil P.fueraBase()
     end)
 
     prueba("animo: comer todos juntos", function()

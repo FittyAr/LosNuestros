@@ -46,13 +46,33 @@ function Puente.sabeConstruir(id, nombre)
     return npc ~= nil and r ~= nil and los().Craft.able(npc, r) == true
 end
 
---- Por qué no se puede poner ahí una obra, o nil.
-function Puente.falloObra(x, y, z, fuera)
-    local sq = getCell():getGridSquare(x, y, z)
-    if not sq then return "lejos" end
-    if not los().Auto.isNearBase(x, y, MARGEN) then return "fueraDeBase" end
-    if fuera and not sq:isOutside() then return "bajoTecho" end
-    if not sq:isFree(false) then return "estorba" end
+local ocupa = {}
+--- Las casillas que ocupa una obra desde la suya: { { x, y, z } }. El juego numera las caras: 1 mira al oeste y 0 al norte.
+function Puente.ocupa(que, lado)
+    local clave = que .. (lado or 1)
+    if ocupa[clave] then return ocupa[clave] end
+    local info, cara, t = SpriteConfigManager.GetObjectInfo(que), nil, {}
+    for _, n in ipairs(lado == 2 and { 0, 3, 2, 1 } or { 1, 0, 3, 2 }) do cara = cara or info and info:getFace(n) end
+    if not cara then return { { x = 0, y = 0, z = 0 } } end
+    for z = 0, cara:getzLayers() - 1 do for x = 0, cara:getWidth() - 1 do for y = 0, cara:getHeight() - 1 do
+        local p = cara:getTileInfo(x, y, z)
+        if p and p:getSpriteName() then t[#t + 1] = { x = x, y = y, z = z } end
+    end end end
+    ocupa[clave] = t
+    return t
+end
+
+--- Por qué no se puede poner ahí una obra, o nil. q: su fila del catálogo.
+function Puente.falloObra(x, y, z, q, lado)
+    if q.knox and Puente.falloMesaKnox(x, y) then return "regionConMesa" end
+    for _, c in ipairs(Puente.ocupa(q.que, lado)) do
+        local sq = getCell():getGridSquare(x + c.x, y + c.y, z + c.z)
+        if not sq then return "lejos" end
+        if not los().Auto.isNearBase(x + c.x, y + c.y, MARGEN) then return "fueraDeBase" end
+        if q.fuera and not sq:isOutside() then return "bajoTecho" end
+        if q.dentro and not sq:getRoom() then return "sinTecho" end
+        if not sq:isFree(false) then return "estorba" end
+    end
     return nil
 end
 
@@ -60,7 +80,7 @@ end
 function Puente.devolver(o)
     local sq = getCell():getGridSquare(o.x, o.y, o.z)
     if not sq then return false end
-    for tipo, n in pairs(o.puesto) do for _ = 1, n do sq:AddWorldInventoryItem(tipo, 0.3 + ZombRandFloat(0, 0.4), 0.3 + ZombRandFloat(0, 0.4), 0) end end
+    for tipo, n in pairs(o.puesto) do for i = 1, n do sq:AddWorldInventoryItem(o.trajo and o.trajo[tipo] and o.trajo[tipo][i] or tipo, 0.3 + ZombRandFloat(0, 0.4), 0.3 + ZombRandFloat(0, 0.4), 0) end end
     return true
 end
 
@@ -134,9 +154,15 @@ function Puente.obraDe(id)
     return br and br.lnObra and br.lnObra.obra.n or nil
 end
 
-local function llevados(job, tipo)
+local function sirve(m, tipo)
+    if not m.vale then return m[1] == tipo end
+    for _, x in ipairs(m.vale) do if x == tipo then return true end end
+    return false
+end
+
+local function llevados(job, m)
     local n = 0
-    for _, it in ipairs(job.items) do if it:getFullType() == tipo then n = n + 1 end end
+    for _, it in ipairs(job.items) do if sirve(m, it:getFullType()) then n = n + 1 end end
     return n
 end
 
@@ -149,10 +175,10 @@ local function preparar(npc, job)
         local tipo, falta = m[1], m[2] - (o.puesto[m[1]] or 0)
         if tipo ~= "Base.Hammer" and falta > 0 then
             completa = false
-            falta = falta - llevados(job, tipo)
-            local b = falta > 0 and queda > 0.5 and buscar(npc, function(it) return it:getFullType() == tipo end)
+            falta = falta - llevados(job, m)
+            local b = falta > 0 and queda > 0.5 and buscar(npc, function(it) return sirve(m, it:getFullType()) end)
             if b and (b.it:getUnequippedWeight() <= queda or #job.items == 0) and hacia(npc, job, "traer", b.sq) then
-                job.trae = { c = b.c, tipo = tipo, n = falta }
+                job.trae = { c = b.c, m = m, n = falta }
                 return true
             end
         end
@@ -208,7 +234,7 @@ function LLEGA.traer(c, job)
         return preparar(c.npc, job) or acabar(c, ESPERA_FALLO)
     end
     local cosas, t = q.c:getItems(), {}
-    for i = 0, cosas:size() - 1 do if #t < q.n and cosas:get(i):getFullType() == q.tipo then t[#t + 1] = cosas:get(i) end end
+    for i = 0, cosas:size() - 1 do if #t < q.n and sirve(q.m, cosas:get(i):getFullType()) then t[#t + 1] = cosas:get(i) end end
     for _, it in ipairs(t) do
         -- Una pieza se lleva siempre, aunque pese; las demás, si caben.
         if (n == 0 or los().Scavenge.weightRoom(c.npc) >= it:getUnequippedWeight()) and tomar(c.npc, q.c, it) then
@@ -225,7 +251,17 @@ function LLEGA.sitio(c, job)
     for _, it in ipairs(job.items) do
         if inv:contains(it) then
             inv:Remove(it)
-            o.puesto[it:getFullType()] = (o.puesto[it:getFullType()] or 0) + 1
+            for _, m in ipairs(o.materiales) do
+                if sirve(m, it:getFullType()) then
+                    o.puesto[m[1]] = (o.puesto[m[1]] or 0) + 1
+                    if m.vale then
+                        o.trajo = o.trajo or {}
+                        o.trajo[m[1]] = o.trajo[m[1]] or {}
+                        table.insert(o.trajo[m[1]], it:getFullType())
+                    end
+                    break
+                end
+            end
         end
     end
     job.items = {}

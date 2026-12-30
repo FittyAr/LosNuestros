@@ -2,6 +2,14 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.38.0 (2026-12-30)
+
+### Añadido
+- **Mesa de radio de Knox Dominion.** Está en el catálogo de obras cuando la partida usa ese mod. Sirve cualquier radio del almacén, tiene que ir dentro de un edificio y avisa si la región ya tiene mesa o dueño. Al terminarla solo queda reclamar la región.
+
+### Corregido
+- Una obra que ocupa varias casillas comprueba todas, no solo la primera, y no se superpone a otra pendiente.
+
 ## 1.37.0 (2026-12-30)
 
 ### Añadido

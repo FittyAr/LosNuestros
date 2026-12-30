@@ -12,8 +12,14 @@ LN.Obras = Obras
 local MAXIMO, PAUSA = 12, 6 -- Obras a la vez y horas sin insistir en una que falló.
 
 local T, C, H = "Base.Plank", "Base.Nails", { "Base.Hammer", 1 }
+-- Un material con "vale" se puede cubrir con cualquiera de esos tipos; su nombre es el texto Vale_.
+local RADIO = { "Base.WalkieTalkie1", 1, nombre = "radio", vale = {} }
+for tipo in string.gmatch("WalkieTalkie1 WalkieTalkie2 WalkieTalkie3 WalkieTalkie4 WalkieTalkie5 WalkieTalkieMakeShift ManPackRadio HamRadio1 HamRadio2 HamRadioMakeShift RadioBlack RadioRed RadioMakeShift", "%w+") do
+    table.insert(RADIO.vale, "Base." .. tipo)
+end
 
---- que: nombre en el juego. fuera: solo a cielo abierto. Añadir una obra es añadir una fila y su texto Obra_.
+--- que: nombre en el juego. fuera: solo a cielo abierto. dentro: solo en un edificio. knox: solo con Knox Dominion en marcha.
+-- Añadir una obra es añadir una fila y su texto Obra_.
 Obras.LISTA = {
     { id = "recolector", grupo = "agua", que = "RainCollector_Tarp", fuera = true, materiales = { H, { T, 4 }, { C, 4 }, { "Base.Tarp", 1 } } },
     { id = "deposito", grupo = "agua", que = "RainCollectorRound_Tarp", fuera = true, materiales = { H, { T, 6 }, { C, 5 }, { "Base.Tarp", 1 } } },
@@ -25,12 +31,15 @@ Obras.LISTA = {
     { id = "mesa", grupo = "comedor", que = "Wood_TableLvl1", materiales = { H, { T, 4 }, { C, 4 } } },
     { id = "silla", grupo = "comedor", que = "Wood_Chair_Lvl1", materiales = { H, { T, 2 }, { C, 2 } } },
     { id = "cajonera", grupo = "comedor", que = "Wood_TableDrawerLvl1", materiales = { H, { T, 4 }, { C, 4 } } },
+    { id = "radioknox", grupo = "mando", que = "FW_CommandRadioDesk", dentro = true, knox = true, materiales = { H, { T, 4 }, { C, 4 }, RADIO } },
 }
 local por = {}
 for _, o in ipairs(Obras.LISTA) do por[o.id] = o end
 
 local function datos() return LN.Estado.datos().obras end
 local function hora() return getGameTime():getWorldAgeHours() end
+
+local function disponible(q) return q ~= nil and LN.Puente.requisito(q.que) ~= nil and not (q.knox and not LN.Puente.hayKnox()) end
 
 local function buscar(n)
     for i, o in ipairs(datos().lista) do if o.n == n then return o, i end end
@@ -43,11 +52,16 @@ function Obras.pedir(d, jugador)
     local vieja, i = buscar(d.mueve)
     if d.mueve and not vieja then return { ok = false, motivo = "noDisponible" } end
     local q = por[vieja and vieja.id or d.id]
-    if not q or not LN.Puente.requisito(q.que) then return { ok = false, motivo = "noDisponible" } end
+    if not disponible(q) then return { ok = false, motivo = "noDisponible" } end
     local x, y, z = d.x or math.floor(jugador:getX()), d.y or math.floor(jugador:getY()), d.z or math.floor(jugador:getZ())
     if not vieja and #datos().lista >= MAXIMO then return { ok = false, motivo = "muchasObras" } end
-    for _, o in ipairs(datos().lista) do if o ~= vieja and o.x == x and o.y == y and o.z == z then return { ok = false, motivo = "estorba" } end end
-    local fallo = LN.Puente.falloObra(x, y, z, q.fuera)
+    local lado = (vieja and vieja.lado or d.lado) == 2 and 2 or 1
+    local pisa = {}
+    for _, o in ipairs(datos().lista) do
+        if o ~= vieja then for _, c in ipairs(LN.Puente.ocupa(o.que, o.lado)) do pisa[(o.x + c.x) .. "," .. (o.y + c.y) .. "," .. (o.z + c.z)] = true end end
+    end
+    for _, c in ipairs(LN.Puente.ocupa(q.que, lado)) do if pisa[(x + c.x) .. "," .. (y + c.y) .. "," .. (z + c.z)] then return { ok = false, motivo = "estorba" } end end
+    local fallo = LN.Puente.falloObra(x, y, z, q, lado)
     if fallo then return { ok = false, motivo = fallo } end
     if d.probar then
         if q.grupo ~= "agua" or z < 1 then return { ok = true } end
@@ -62,7 +76,7 @@ function Obras.pedir(d, jugador)
         return { ok = true }
     end
     datos().n = (datos().n or 0) + 1
-    table.insert(datos().lista, { n = datos().n, id = q.id, que = q.que, x = x, y = y, z = z, lado = d.lado == 2 and 2 or 1, materiales = LN.copiar(q.materiales), puesto = {} })
+    table.insert(datos().lista, { n = datos().n, id = q.id, que = q.que, x = x, y = y, z = z, lado = lado, materiales = LN.copiar(q.materiales), puesto = {} })
     return { ok = true }
 end
 
@@ -117,21 +131,28 @@ end
 local function faltaDe(o, f)
     for _, m in ipairs(o.materiales) do
         local n = m[2] - (o.puesto[m[1]] or 0)
-        if n > 0 then f(m[1], n) end
+        if n > 0 then f(m[1], n, m) end
     end
+end
+
+-- Cuántos hay guardados de un material, de cualquiera de los tipos que valen.
+local function hayDe(m, hay)
+    local n = 0
+    for _, tipo in ipairs(m.vale or { m[1] }) do n = n + (hay["t:" .. tipo] and hay["t:" .. tipo].n or 0) end
+    return n
 end
 
 local function enAlmacen(lista, jugador)
     local claves, visto = {}, {}
-    for _, o in ipairs(lista) do for _, m in ipairs(o.materiales) do
-        if not visto[m[1]] then visto[m[1]], claves[#claves + 1] = true, "t:" .. m[1] end
-    end end
+    for _, o in ipairs(lista) do for _, m in ipairs(o.materiales) do for _, tipo in ipairs(m.vale or { m[1] }) do
+        if not visto[tipo] then visto[tipo], claves[#claves + 1] = true, "t:" .. tipo end
+    end end end
     return #claves > 0 and jugador and LN.Puente.guardados(claves, jugador) or {}
 end
 
 local function hayAlgo(o, hay)
     local algo, completa = false, true
-    faltaDe(o, function(tipo) if tipo ~= "Base.Hammer" then completa, algo = false, algo or hay["t:" .. tipo] ~= nil end end)
+    faltaDe(o, function(tipo, _, m) if tipo ~= "Base.Hammer" then completa, algo = false, algo or hayDe(m, hay) > 0 end end)
     return algo or completa
 end
 
@@ -161,6 +182,8 @@ function Obras.terminar(obra, id, hecha, fallo)
         local texto = LN.T("Obra_Hecha", LN.Puente.nombre(id), LN.T("Obra_" .. o.id))
         LN.Puente.anunciar("base", texto, nil, LN.Avisos.lugar(o, LN.T("Obra_" .. o.id)))
         LN.Diario.anotar("obra", texto)
+        local sigue = LN.TO("Obra_Despues_" .. o.id)
+        if sigue then LN.Puente.anunciar("base", sigue, nil, LN.Avisos.lugar(o, LN.T("Obra_" .. o.id))) end
     else
         o.pausa, o.fallo = hora() + PAUSA, fallo or "estorba"
         LN.Puente.anunciar("base", LN.T("Obra_Fallo", LN.T("Obra_" .. o.id), LN.T("Motivo_" .. o.fallo)), nil, { va = "pagina", pagina = "base/obras" })
@@ -169,13 +192,12 @@ end
 
 --- Materiales que no hay en la base: { { clave, cantidad, parte } } para las salidas.
 function Obras.faltan()
-    local t, suma = {}, {}
+    local t, suma, cual = {}, {}, {}
     if not LN.Config.valor("BuscarMateriales") or #datos().lista == 0 then return t end
-    for _, o in ipairs(datos().lista) do faltaDe(o, function(tipo, n) suma[tipo] = tipo == "Base.Hammer" and 1 or (suma[tipo] or 0) + n end) end
+    for _, o in ipairs(datos().lista) do faltaDe(o, function(tipo, n, m) suma[tipo], cual[tipo] = tipo == "Base.Hammer" and 1 or (suma[tipo] or 0) + n, m end) end
     local hay = enAlmacen(datos().lista, getSpecificPlayer(0))
     for tipo, n in pairs(suma) do
-        local a = hay["t:" .. tipo]
-        local falta = n - (a and a.n or 0)
+        local falta = n - hayDe(cual[tipo], hay)
         if falta > 0 and not (tipo == "Base.Hammer" and LN.Puente.alguienLleva("martillo")) then t[#t + 1] = { clave = "t:" .. tipo, cantidad = falta, parte = 0.4 } end
     end
     return t
@@ -193,10 +215,7 @@ local function estadoDe(o, hay)
     if not LN.Config.valor("Obras") then return "apagadas" end
     if not sabeAlguien(o.que) then return "sinSaber" end
     local falta = false
-    faltaDe(o, function(tipo, n)
-        local a = hay["t:" .. tipo]
-        falta = falta or tipo ~= "Base.Hammer" and (a and a.n or 0) < n
-    end)
+    faltaDe(o, function(tipo, n, m) falta = falta or tipo ~= "Base.Hammer" and hayDe(m, hay) < n end)
     return falta and "sinMaterial" or "espera"
 end
 
@@ -211,8 +230,7 @@ function Obras.ver(jugador)
         e.habilidad, e.nivel = q and q.habilidad, q and q.nivel
         for _, m in ipairs(o.materiales) do
             if m[1] ~= "Base.Hammer" then
-                local a = hay["t:" .. m[1]]
-                e.materiales[#e.materiales + 1] = { tipo = m[1], n = m[2], puesto = o.puesto[m[1]] or 0, hay = a and a.n or 0 }
+                e.materiales[#e.materiales + 1] = { tipo = m[1], nombre = m.nombre, n = m[2], puesto = o.puesto[m[1]] or 0, hay = hayDe(m, hay) }
             end
         end
         t.lista[i] = e
@@ -225,10 +243,10 @@ function Obras.catalogo()
     local t = {}
     if not LN.Puente.tiene("obras") then return t end
     for _, o in ipairs(Obras.LISTA) do
-        local q = LN.Puente.requisito(o.que)
+        local q = disponible(o) and LN.Puente.requisito(o.que)
         if q then
             local e = { id = o.id, que = o.que, grupo = o.grupo, habilidad = q.habilidad, nivel = q.nivel, sabe = sabeAlguien(o.que), materiales = {} }
-            for i, m in ipairs(o.materiales) do e.materiales[i] = { tipo = m[1], n = m[2] } end
+            for i, m in ipairs(o.materiales) do e.materiales[i] = { tipo = m[1], nombre = m.nombre, n = m[2] } end
             t[#t + 1] = e
         end
     end

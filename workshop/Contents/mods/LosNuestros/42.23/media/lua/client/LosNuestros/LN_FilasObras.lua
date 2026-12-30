@@ -10,7 +10,13 @@ local Filas = {}
 LN.UI.FilasObras = Filas
 
 local COLOR = { enMarcha = C.radio, espera = C.bien, sinMaterial = C.regular, sinSaber = C.mal, fallo = C.mal, apagadas = C.tenue }
-local GRUPO = { agua = "agua", huerto = "cultivar", almacen = "almacen", dormitorio = "cama", comedor = "servir" }
+local GRUPO = { agua = "agua", huerto = "cultivar", almacen = "almacen", dormitorio = "cama", comedor = "servir", mando = "radio" }
+
+-- { tipo, nombre }: un objeto, o "una radio cualquiera".
+local function material(m)
+    local que, textura = Buscador.objeto(m.tipo)
+    return m.nombre and LN.T("Vale_" .. m.nombre) or que, textura
+end
 
 local function motivo(clave) return LN.UI.FilasComunidad.motivo(clave) end
 
@@ -47,7 +53,7 @@ local function obra(t, o, h)
     }
     if not abierta then return end
     for _, m in ipairs(o.materiales) do
-        local que, textura = Buscador.objeto(m.tipo)
+        local que, textura = material(m)
         local listo = m.puesto >= m.n
         t[#t + 1] = {
             dibujar = Comun.detalle, hondo = true, icono = "objeto", textura = textura, nombre = que, color = listo and C.bien or m.hay >= m.n - m.puesto and C.texto or C.regular,
@@ -90,7 +96,7 @@ function Filas.elegir(lista, h)
             t[#t + 1] = { dibujar = Comun.titulo, icono = GRUPO[grupo], nombre = LN.T("ObraGrupo_" .. grupo) }
         end
         local piezas = {}
-        for _, m in ipairs(o.materiales) do piezas[#piezas + 1] = LN.T("Obra_Pieza", tostring(m.n), (Buscador.objeto(m.tipo))) end
+        for _, m in ipairs(o.materiales) do piezas[#piezas + 1] = LN.T("Obra_Pieza", tostring(m.n), (material(m))) end
         t[#t + 1] = {
             dibujar = Comun.detalle, icono = "obras", color = o.sabe and C.bien or C.regular, parte = 0.5, nombre = LN.T("Obra_" .. o.id), boton = LN.T("Marcar_Boton"),
             detalle = o.nivel > 0 and LN.T("Obra_Pide", o.habilidad, tostring(o.nivel)) or "", ayuda = LN.T("Obra_Pieza_ayuda", table.concat(piezas, ", "), o.sabe or LN.T("Formacion_Nadie")),

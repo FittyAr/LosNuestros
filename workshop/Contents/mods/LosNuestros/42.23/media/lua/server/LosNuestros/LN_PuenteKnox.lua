@@ -32,6 +32,13 @@ function Puente.regionEn(x, y)
     return { nombre = F.zoneName(z.name), dueno = de and F.ownerName(de) or nil, trato = trato }
 end
 
+--- Si en esa región no tiene sentido otra mesa de mando: ya la hay, o la región es de alguien.
+function Puente.falloMesaKnox(x, y)
+    local F = knox()
+    local zid = F and F.zoneAt(x, y)
+    return not zid or F.ownerOf(zid) ~= nil or F.state().desks[tostring(zid)] ~= nil
+end
+
 --- El nombre de la facción de alguien ajeno, o nil.
 function Puente.faccionDe(rec)
     local F = rec and rec.fwFaction and knox()

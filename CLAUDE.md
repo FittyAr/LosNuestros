@@ -354,6 +354,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.35.0 | Pisos en la vista libre y arreglo del error de calma |
 | 1.36.0 | Órdenes en toda la base, emisora que repite y ánimo a un clic |
 | 1.37.0 | Conservas, agua de lluvia y qué falta para usarlas |
+| 1.38.0 | Mesa de radio de Knox Dominion en las obras |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

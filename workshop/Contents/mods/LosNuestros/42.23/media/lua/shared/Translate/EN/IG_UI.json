@@ -1952,5 +1952,11 @@
     "IGUI_LosNuestros_Estado_lnConserva": "Busca algo de comer",
     "IGUI_LosNuestros_Estado_lnLluvia": "Recoge agua de lluvia",
     "IGUI_LosNuestros_Sub_ajustes_comida": "Comida",
-    "IGUI_LosNuestros_Sub_ajustes_obras": "Obras y mudanza"
+    "IGUI_LosNuestros_Sub_ajustes_obras": "Obras y mudanza",
+    "IGUI_LosNuestros_Obra_radioknox": "Mesa de radio de mando",
+    "IGUI_LosNuestros_ObraGrupo_mando": "Knox Dominion",
+    "IGUI_LosNuestros_Vale_radio": "Una radio cualquiera",
+    "IGUI_LosNuestros_Motivo_sinTecho": "Tiene que ir dentro de un edificio",
+    "IGUI_LosNuestros_Motivo_regionConMesa": "Esta región ya tiene mesa o dueño",
+    "IGUI_LosNuestros_Obra_Despues_radioknox": "La mesa de mando está lista. Acércate y úsala para reclamar la región."
 }

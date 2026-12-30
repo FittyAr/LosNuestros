@@ -254,3 +254,9 @@ Solo en una partida creada con su comienzo.
 4. Con el agua cortada, pon baldes fuera y espera a que llueva. De día, alguien lleva botellas vacías, las llena, las hierve y las guarda.
 5. Sin cocina ni fuego, el agua se guarda sin hervir y lo avisa la misma lista.
 6. Sin recolectores y con baldes vacíos en el almacén, los sacan fuera, hasta seis. Quien ordena la base no los vuelve a guardar.
+
+## Mesa de radio de Knox Dominion (1.38.0)
+
+1. Con Knox Dominion en marcha y en una región sin dueño, «Base», «Obras», «Añadir una obra»: aparece «Mesa de radio de mando».
+2. Ponla dentro de un edificio de la base. Fuera, o en una región que ya tiene mesa o dueño, el cartel dice por qué no se puede.
+3. Deja 4 tablas, 4 clavos, un martillo y una radio cualquiera en el almacén: la construyen. Acércate a la mesa y reclama la región.
