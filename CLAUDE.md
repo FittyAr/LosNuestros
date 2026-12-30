@@ -61,7 +61,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
                        LN_Busqueda (lista)   LN_Salidas (quién está fuera y qué lleva)   LN_Base (reservas)
-                       LN_Refugio (horda y helicóptero)   LN_Lugares (quema, guardia, aparcamiento, mesas y refugio)   LN_Luz (la noche)   LN_Guardia (turnos)
+                       LN_Refugio (horda y helicóptero)   LN_Lugares (quema, guardia, aparcamiento, mesas y refugio)   LN_Luz (la noche)   LN_Guardia (turnos)   LN_Planta (lo que enseña el plano; el escenario lo lee LN_PuentePlano)
                        LN_Misiones (zona, peligro y grupos)   LN_Viajes (coche de un viaje)   LN_Vehiculos (de quién es cada uno)   LN_Regresos (volver en coche)   LN_Carros (quién lleva uno)
                        LN_Almacen (sitio, basura, camas, agua y qué falta en la base)   LN_Pedidos (qué cura le falta a cada herido)   LN_Radio (diagnóstico y emisora)   LN_Avisos (historial)   LN_Accesos (a qué no llegan y por qué)   LN_Existencias (reservas de un objeto concreto; las de un tipo, en LN_Base; las recomendadas, en LN_Categorias)   LN_Formacion (quién aprende qué y clases)   LN_Animo (por qué está mal cada uno y qué lo arregla)   LN_Obras (qué construir y dónde)   LN_Diplomacia (grupos vecinos)   LN_Equipo (qué llevan en cada ocasión)   LN_Diario (llegadas, misiones y caídos)   LN_Mudanza (cambiar de base y traer lo que quedó)   LN_Relevo (seguir como uno de los tuyos)
   client/LosNuestros/  LN_Tema   LN_Componentes   LN_Panel (páginas, subpestañas y columnas)   LN_Filas (comunes)
@@ -76,7 +76,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        LN_FilasHorario
                        LN_VentanaRelevo
                        LN_FilasGuia (página Ayuda: temas y primeros pasos, como datos)
-                       LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)   LN_MenuSuelo (clic derecho)   LN_Marcador (sitios sobre el escenario)   LN_VentanaAvisos (lo último, flotante)   LN_Atender (el botón de cada aviso)
+                       LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)   LN_MenuSuelo (clic derecho)   LN_Marcador (sitios sobre el escenario)   LN_VentanaAvisos (lo último, flotante)   LN_Atender (el botón de cada aviso)   LN_Plano (el plano de la base)
                        LN_VentanaTrato   LN_Pestana (riesgo, en un borde)   LN_Marcas (iconos sobre ellos)
                        LN_Aviso   LN_Entrada (teclas y vigilancia)
 ```
@@ -114,6 +114,8 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   suelo; `Camps.buildThing` de LOS crea sus propios materiales y retira los que sobran, así que el coste lo pone nuestra cuenta. El muro es de LOS.
 - **Avisos.** Todo pasa por `Puente.anunciar(tipo, texto, siempre, accion)`: `tipo` elige icono y color en `LN_VentanaAvisos` y `siempre` es solo para lo urgente, lo
   único que además sale sobre el personaje. La ventana no define `onMouseDown`: así el ratón la atraviesa. Los clics los recibe su barra, que es otra ventana.
+- **Plano.** `Puente.planta` lee el escenario por trozos y junta lo igual en rectángulos: dibujar casilla a casilla en cada fotograma no es viable. Mover es
+  poner con `d.mueve = n` («lugar», «obra»), con las mismas comprobaciones. Un archivo de `client` no puede llamarse como uno de `server`: `require` solo carga uno.
 - **Marcar en el escenario.** `LN.UI.Marcador.empezar({ cual })` usa el cursor de construcción del juego (`ISBuildingObject`). Un tipo nuevo es una línea en
   `Marcador.TIPO`, sus textos `Marcar_<cual>` y `Marcar_Hecho_<cual>` y un servicio que admita `d.probar`: dice si se puede sin guardar nada. La clase se
   crea al usarla porque el juego carga `BuildingObjects` después de `client`. No hay que definirle `close`.
@@ -323,6 +325,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.28.0 | Ventana flotante de avisos |
 | 1.28.1 | Guardias en su puesto y armas cambiadas a su sitio |
 | 1.29.0 | Avisos que llevan al sitio, abren la página o dan la orden |
+| 1.30.0 | Plano de la base: ver y mover sitios, obras y muro |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

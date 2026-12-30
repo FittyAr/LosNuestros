@@ -62,7 +62,9 @@ function getGameTime() return { getWorldAgeHours = function() return J.hora or 1
 function getCell() return { setDrag = function(_, c) J.cursor = c end, getDrag = function() return J.cursor end, getZombieList = function() return J.lista(J.zombis or {}) end, getGridSquare = function(_, x, y) return math.abs(x) <= 70 and J.casilla(x, y) or nil end } end
 function isHelicopterActive() return J.helicoptero == true end
 --- J.tapadas(x, y): si está bajo techo; J.muertos["x,y"]: cuerpos en esa casilla.
-function J.casilla(x, y) return { getX = function() return x end, getY = function() return y end, getZ = function() return 0 end, isFree = function() return true end, isOutside = function() return not (J.tapadas and J.tapadas(x, y)) end, getDeadBodys = function() return J.lista((J.muertos or {})[x .. "," .. y] or {}) end, getObjects = function() return J.lista((LastOnesStanding.objetos or {})[x .. "," .. y] or {}) end,
+-- J.casa(x, y, bandera): si es interior (sin bandera) o si esa casilla lleva esa pared, puerta o ventana.
+function J.casilla(x, y) return { getRoom = function() return J.casa and J.casa(x, y) and {} or nil end, has = function(_, b) assert(b, "bandera que no existe") return J.casa ~= nil and J.casa(x, y, b) == true end, TreatAsSolidFloor = function() return true end,
+    getX = function() return x end, getY = function() return y end, getZ = function() return 0 end, isFree = function() return true end, isOutside = function() return not (J.tapadas and J.tapadas(x, y)) end, getDeadBodys = function() return J.lista((J.muertos or {})[x .. "," .. y] or {}) end, getObjects = function() return J.lista((LastOnesStanding.objetos or {})[x .. "," .. y] or {}) end,
     getWorldObjects = function() return J.lista(J.objetosEn and J.objetosEn(x, y) or {}) end, haveFire = function() return J.fuego ~= nil and J.fuego[x .. "," .. y] == true end,
     hasNaturalFloor = function() return J.tierra == true end, HasStairs = function() return false end,
     -- J.pared(x, y, x2, y2): si hay pared. J.puerta(x, y, x2, y2): la puerta entre dos casillas.

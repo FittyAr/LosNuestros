@@ -30,25 +30,36 @@ local function aqui(jugador, d)
     return { x = math.floor(x), y = math.floor(y), z = math.floor(z), dir = d.dir }
 end
 
--- En los que siguen, con solo no se añade nada: se dice si se podría.
-local function ponerGuardia(p, solo)
+-- En los que siguen, con solo no se añade nada: se dice si se podría. mueve: el número del que cambia de sitio, que no cuenta.
+local function lleno(t, tope, mueve) return #t - (mueve and 1 or 0) >= tope end
+local function junto(t, p, distancia, mueve)
+    for i, q in ipairs(t) do if i ~= mueve and IsoUtils.DistanceTo(p.x, p.y, q.x, q.y) < distancia then return q end end
+    return nil
+end
+local function guardar(t, p, mueve)
+    if mueve then t[mueve] = p else t[#t + 1] = p end
+end
+
+local function ponerGuardia(p, solo, mueve)
     local t = Lugares.guardia()
     if not LN.Puente.tiene("guardias") or not LN.Puente.tiene("puestos") then return { ok = false, motivo = "noDisponible" } end
-    if #t >= LN.Puente.topePuestos() then return { ok = false, motivo = "muchosPuestos" } end
-    for _, q in ipairs(t) do if IsoUtils.DistanceTo(p.x, p.y, q.x, q.y) < PEGADOS and p.z == q.z then return { ok = false, motivo = "puestoCerca" } end end
+    if lleno(t, LN.Puente.topePuestos(), mueve) then return { ok = false, motivo = "muchosPuestos" } end
+    for i, q in ipairs(t) do if i ~= mueve and IsoUtils.DistanceTo(p.x, p.y, q.x, q.y) < PEGADOS and p.z == q.z then return { ok = false, motivo = "puestoCerca" } end end
     if not LN.Puente.cercaDeBase(p, FUERA) then return { ok = false, motivo = "fueraBase" } end
     if solo then return { ok = true, dir = p.dir or LN.Puente.haciaFuera(p), motivo = LN.Puente.iluminado(p) == false and "sinLuz" or nil } end
-    if not LN.Puente.ponerPuesto(p, LN.T("Lugar_Uno_guardia", tostring(#t + 1))) then return { ok = false, motivo = "noDisponible" } end
+    local ok
+    if mueve then ok = LN.Puente.moverPuesto(t[mueve].id, p) else ok = LN.Puente.ponerPuesto(p, LN.T("Lugar_Uno_guardia", tostring(#t + 1))) end
+    if not ok then return { ok = false, motivo = "noDisponible" } end
     return { ok = true, motivo = LN.Puente.iluminado(p) == false and "puestoOscuro" or nil }
 end
 
-local function ponerAparcar(p, solo)
+local function ponerAparcar(p, solo, mueve)
     local t = datos().aparcar
     if not LN.Puente.tiene("aparcar") then return { ok = false, motivo = "noDisponible" } end
-    if #t >= PLAZAS then return { ok = false, motivo = "muchosAparcamientos" } end
-    for _, q in ipairs(t) do if IsoUtils.DistanceTo(p.x, p.y, q.x, q.y) < ANCHO then return { ok = false, motivo = "aparcamientoCerca" } end end
+    if lleno(t, PLAZAS, mueve) then return { ok = false, motivo = "muchosAparcamientos" } end
+    if junto(t, p, ANCHO, mueve) then return { ok = false, motivo = "aparcamientoCerca" } end
     if not LN.Puente.cercaDeBase(p, CERCA_BASE) then return { ok = false, motivo = "fueraBase" } end
-    if not solo then t[#t + 1] = p end
+    if not solo then guardar(t, p, mueve) end
     return { ok = true }
 end
 
@@ -63,34 +74,36 @@ local function mesaEn(p)
     end
 end
 
-local function ponerServir(p, solo)
+local function ponerServir(p, solo, mueve)
     local t = datos().servir
     if not LN.Puente.tiene("mesa") then return { ok = false, motivo = "noDisponible" } end
-    if #t >= MESAS then return { ok = false, motivo = "muchasMesas" } end
+    if lleno(t, MESAS, mueve) then return { ok = false, motivo = "muchasMesas" } end
     if not LN.Puente.cercaDeBase(p, 0) then return { ok = false, motivo = "fueraBase" } end
     p = mesaEn(p)
     if not p then return { ok = false, motivo = "sinMesa" } end
-    for _, q in ipairs(t) do if q.x == p.x and q.y == p.y and q.z == p.z then return { ok = false, motivo = "mesaPuesta" } end end
-    if not solo then t[#t + 1] = p end
+    for i, q in ipairs(t) do if i ~= mueve and q.x == p.x and q.y == p.y and q.z == p.z then return { ok = false, motivo = "mesaPuesta" } end end
+    if not solo then guardar(t, p, mueve) end
     return { ok = true }
 end
 
---- Añade un punto en d.x, d.y, d.z o, sin ellos, donde está el jugador. Con d.probar solo dice si se puede. Devuelve { ok, motivo, dir }.
+--- Añade un punto en d.x, d.y, d.z o, sin ellos, donde está el jugador. Con d.probar solo dice si se puede.
+-- Con d.mueve, el que tiene ese número pasa a estar ahí. Devuelve { ok, motivo, dir }.
 function Lugares.poner(jugador, d)
-    local p = aqui(jugador, d)
+    local p, mueve = aqui(jugador, d), d.mueve
+    if mueve and d.cual ~= "refugio" and not Lugares.sitios(d.cual)[mueve] then return { ok = false, motivo = "noDisponible" } end
     if d.cual == "refugio" then
         if not d.probar then datos().refugio = p end
         return { ok = true }
     end
-    if d.cual == "guardia" then return ponerGuardia(p, d.probar) end
-    if d.cual == "aparcar" then return ponerAparcar(p, d.probar) end
-    if d.cual == "servir" then return ponerServir(p, d.probar) end
+    if d.cual == "guardia" then return ponerGuardia(p, d.probar, mueve) end
+    if d.cual == "aparcar" then return ponerAparcar(p, d.probar, mueve) end
+    if d.cual == "servir" then return ponerServir(p, d.probar, mueve) end
     if d.cual ~= "quema" or not LN.Puente.tiene("quema") then return { ok = false, motivo = "noDisponible" } end
     local t = datos().quema
-    if #t >= MAXIMO then return { ok = false, motivo = "muchosPuntos" } end
-    for _, q in ipairs(t) do if IsoUtils.DistanceTo(p.x, p.y, q.x, q.y) < JUNTOS then return { ok = false, motivo = "puntoCerca" } end end
+    if lleno(t, MAXIMO, mueve) then return { ok = false, motivo = "muchosPuntos" } end
+    if junto(t, p, JUNTOS, mueve) then return { ok = false, motivo = "puntoCerca" } end
     if not d.probar then
-        t[#t + 1] = p
+        guardar(t, p, mueve)
         aplicar()
     end
     local fallo = LN.Puente.falloQuema(p)
@@ -111,6 +124,12 @@ function Lugares.quitar(d)
     if d.cual ~= "quema" or not datos().quema[d.n] then return false end
     table.remove(datos().quema, d.n)
     return aplicar()
+end
+
+--- Gira un puesto de guardia.
+function Lugares.girar(n)
+    local p = Lugares.guardia()[n]
+    return p ~= nil and LN.Puente.girarPuesto(p)
 end
 
 --- Quita los sitios que cumplan fn(punto).

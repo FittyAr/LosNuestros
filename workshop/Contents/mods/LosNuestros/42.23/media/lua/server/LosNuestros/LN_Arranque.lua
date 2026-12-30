@@ -16,6 +16,7 @@ require "LosNuestros/LN_Relevo"
 require "LosNuestros/LN_Mudanza"
 require "LosNuestros/LN_Diario"
 require "LosNuestros/LN_Diplomacia"
+require "LosNuestros/LN_Planta"
 
 local revision = nil
 
@@ -200,6 +201,10 @@ C.atender("cenar", function(_, jugador) return listo() and LN.Puente.tiene("anim
 C.atender("obra", function(d, jugador) return listaBase() and LN.Puente.tiene("obras") and jugador and LN.Obras.pedir(d, jugador) or nil end)
 C.atender("trazarmuro", function(d) return listaBase() and LN.Puente.trazarMuro(d, d.probar == true) or nil end)
 C.atender("puertamuro", function(d) return listaBase() and LN.Puente.puertaMuro(d, d.probar == true) or nil end)
+C.atender("cambiarmuro", function(d) return listaBase() and LN.Puente.cambiarMuro(d, d.probar == true) or nil end)
+C.atender("girarlugar", function(d) return listo() and LN.Lugares.girar(d.n) end)
+C.atender("plano", function(_, jugador) return listaBase() and jugador and LN.Planta.ver(jugador) or nil end, true)
+C.atender("planta", function(d) return listaBase() and LN.Planta.leer(d.z, d.nueva == true) or nil end, true)
 -- Lo que ya hay de un tipo, para enseñarlo mientras se marca otro: { puntos = { { x, y, z, dir } }, zonas = { { x1, y1, x2, y2 } } }.
 C.atender("marcas", function(d)
     if not listo() then return nil end

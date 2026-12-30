@@ -69,5 +69,7 @@
 
     "relevo": "account_convert",
 
-    "puerta": "gate"
+    "puerta": "gate",
+
+    "plano": "floor_plan"
 }

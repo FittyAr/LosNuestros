@@ -23,6 +23,10 @@ function M.mods(L)
         t[#t + 1] = { id = L.siguientePuesto, x = x, y = y, z = z, dir = dir, fx = 0, fy = -1, name = nombre }
         return t[#t]
     end
+    local function puesto(id) for _, p in ipairs(A.guardPosts()) do if p.id == id then return p end end end
+    A.setGuardPostMode = function(id, m) puesto(id).mode = m return true end
+    A.setGuardPostDir = function(id, d) if puesto(id) then puesto(id).dir = d return true end return false end
+    A.assignGuardPost = function(id, quien) puesto(id).assignedId = quien return true end
     A.removeGuardPost = function(id) for i, p in ipairs(A.guardPosts()) do if p.id == id then table.remove(L.datos.puestos, i) return true end end return false end
 end
 

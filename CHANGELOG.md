@@ -2,6 +2,19 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.30.0 (2026-12-30)
+
+### Añadido
+- «Base», «Plano»: la casa vista desde arriba, con sus paredes, puertas y ventanas, y encima los puestos de guardia, aparcamientos,
+  mesas, puntos de quema, refugio, obras, muro y gente. Tiene plantas, se acerca con la rueda y se mueve arrastrando.
+- Arrastra algo para cambiarlo de sitio: se ve si ahí se puede y, si no, por qué. Un puesto conserva su nombre, su horario y a
+  quien tenga asignado; una obra, lo que ya le hayan llevado.
+- Arrastra un lado del muro para cambiar su tamaño. Se conservan las puertas que sigan en él.
+- Desde el plano también se pone, se gira, se señala y se quita.
+
+### Cambiado
+- Las subpestañas de «Base» vuelven a caber con su nombre.
+
 ## 1.29.0 (2026-12-30)
 
 ### Añadido

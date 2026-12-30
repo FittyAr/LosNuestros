@@ -14,6 +14,7 @@ require "LosNuestros/LN_PaginaComunidad"
 require "LosNuestros/LN_FilasAjustes"
 require "LosNuestros/LN_FilasGuia"
 require "LosNuestros/LN_FilasInventario"
+require "LosNuestros/LN_Plano"
 
 local Tema, UI = LN.Tema, LN.UI
 local C = Tema.COLOR
@@ -66,6 +67,10 @@ local PAGINAS = {
             return UI.FilasBusqueda.crear(datos, sub, r.ordenes and r.ordenes.buscarlista, p:textoBuscado(), UI.FilasComunidad.motivo, acciones(p))
         end },
     { id = "base", icono = "base", subs = UI.FilasBase.SUBS, filas = function(p, _, sub)
+        if sub == "plano" then
+            p.plano:recibir(LN.Canal.pedir("plano"))
+            return p.plano:filas(acciones(p)), {}
+        end
         local datos = LN.Canal.pedir("base", { parte = sub })
         if not datos then return { { dibujar = UI.Filas.nota, nombre = LN.T("Motivo_noDisponible") } } end
         return UI.FilasBase.crear(datos, sub, acciones(p))
@@ -172,6 +177,7 @@ function Panel:createChildren()
     self.listaOrdenes = UI.Lista.crear(self, Tema.filaOrden)
     self.columna = UI.Lista.crear(self, Tema.filaOrden) -- La segunda, cuando no hay lista de gente.
     self.tabla = UI.Lista.crear(self, Tema.filaEquipo)
+    self.plano = UI.Plano.crear(self)
     self.buscador = ISTextEntryBox:new("", 0, 0, 10, Tema.FH + Tema.margen * 2)
     self.buscador:initialise()
     self.buscador:instantiate()
@@ -221,7 +227,7 @@ function Panel:acomodar()
     local alto = self.pieY - self.cuerpoY - m
     local sola = self:aSolas()
     -- Dos columnas iguales, o la gente y sus órdenes.
-    self.izquierda = math.floor((w - m * 3) * (sola and 0.5 or 0.48))
+    self.izquierda = math.floor((w - m * 3) * (self:conPlano() and 0.36 or sola and 0.5 or 0.48))
     self.derechaX = m * 2 + self.izquierda
     self.derecha = w - m - self.derechaX
     UI.Lista.colocar(self.lista, m + 3, self.cuerpoY, self.izquierda - 6, alto)
@@ -236,7 +242,8 @@ function Panel:acomodar()
         cabecera = cabecera + self.buscador.height + m * 2
     end
     UI.Lista.colocar(self.listaOrdenes, x + 3, self.cuerpoY + cabecera, ancho - 6, alto - cabecera)
-    if sola then UI.Lista.colocar(self.columna, self.derechaX + 3, self.cuerpoY, self.derecha - 6, alto) end
+    if self:conPlano() then self.plano:colocar(self.derechaX + 3, self.cuerpoY + 3, self.derecha - 6, alto - 6)
+    elseif sola then UI.Lista.colocar(self.columna, self.derechaX + 3, self.cuerpoY, self.derecha - 6, alto) end
 end
 
 --- Subpestañas de la página, o de la página de la que se abrió. Sin sitio, solo la elegida conserva el texto.
@@ -281,6 +288,12 @@ function Panel:aSolas()
     return false
 end
 
+--- La subpestaña que lleva el plano en lugar de la segunda columna.
+function Panel:conPlano()
+    for _, s in ipairs(self.pagina.subs or {}) do if s.id == self:sub() then return s.plano == true end end
+    return false
+end
+
 function Panel:conBuscador()
     local b = self.pagina.busca
     return b == true or b ~= nil and b[self:sub()] == true
@@ -296,7 +309,9 @@ function Panel:irA(destino)
     local sola = self:aSolas()
     self.tabla:setVisible(self.pagina.tabla == true)
     self.listaOrdenes:setVisible(not self.pagina.tabla)
-    self.columna:setVisible(sola and not self.pagina.tabla)
+    self.columna:setVisible(sola and not self.pagina.tabla and not self:conPlano())
+    self.plano:setVisible(self:conPlano())
+    if self:conPlano() then self.plano:abrir() end
     self.lista:setVisible(not sola)
     self.botonTodos:setVisible(not sola)
     self.buscador:setVisible(self:conBuscador())

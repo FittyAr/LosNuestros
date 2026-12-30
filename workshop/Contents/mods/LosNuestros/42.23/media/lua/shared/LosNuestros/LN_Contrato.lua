@@ -140,7 +140,7 @@ LN.CONTRATO = {
     mudanza = { "Storage.base", "Storage.setBase", "Storage.markOf", "Storage.mainOf", "Storage.clear", "Storage.clearMark", "Storage.setPrivate", "Storage.mark", "Storage.set", "Storage.placeFor", "Storage.typeOf", "Storage.trunkPart", "Items.save", "Items.make", "Items.copyPlain", "Movers.piece", "eachTile", "vehicles", "Expedition.send" },
     relevo = { "Records.get", "Records.data", "Bodies.capture", "Bodies.despawn", "Bodies.delete", "Bodies.applyFace", "Background.apply", "Items.make", "Items.fillContainer", "Health.restore" },
     horario = { "Auto.Schedule.effectiveSchedule", "Auto.Schedule.hasCustomSchedule", "Auto.Schedule.getHourBlock", "Auto.Schedule.setSchedule", "Auto.Schedule.applyPreset" },
-    puestos = { "Auto.guardPosts", "Auto.addGuardPost", "Auto.removeGuardPost", "Auto.nearestGuardDir", "Auto.baseAnchor" },
+    puestos = { "Auto.guardPosts", "Auto.addGuardPost", "Auto.removeGuardPost", "Auto.setGuardPostMode", "Auto.setGuardPostDir", "Auto.assignGuardPost", "Auto.nearestGuardDir", "Auto.baseAnchor" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 

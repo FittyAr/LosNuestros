@@ -35,6 +35,23 @@ function Puente.ponerPuesto(p, nombre)
     return los().Auto.addGuardPost(p.x, p.y, p.z, p.dir or Puente.haciaFuera(p), nombre) ~= nil
 end
 function Puente.quitarPuesto(id) return Puente.tiene("puestos") and los().Auto.removeGuardPost(id) == true end
+
+--- Lo cambia de sitio con su nombre, su horario y quien lo tenga asignado.
+function Puente.moverPuesto(id, p)
+    local A, de = los().Auto, nil
+    for _, q in ipairs(A.guardPosts()) do if q.id == id then de = { nombre = q.name, dir = q.dir, modo = q.mode, quien = q.assignedId } end end
+    if not de or not A.removeGuardPost(id) then return false end
+    local nuevo = A.addGuardPost(p.x, p.y, p.z, p.dir or de.dir, de.nombre)
+    if not nuevo then return false end
+    if de.modo then A.setGuardPostMode(nuevo.id, de.modo) end
+    if de.quien then A.assignGuardPost(nuevo.id, de.quien) end
+    return true
+end
+
+local GIROS = { N = "NE", NE = "E", E = "SE", SE = "S", S = "SW", SW = "W", W = "NW", NW = "N" }
+--- Un octavo de vuelta a la derecha.
+function Puente.girarPuesto(p) return Puente.tiene("puestos") and los().Auto.setGuardPostDir(p.id, GIROS[p.dir] or "N") == true end
+
 function Puente.topePuestos() return los().Auto.MAX_GUARD_POSTS or 24 end
 
 function Puente.deGuardia(id)

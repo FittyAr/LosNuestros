@@ -241,7 +241,7 @@ function Puente.juntoABase(x, y) return los().Auto.isNearBase(x, y) == true end
 
 function Puente.dondeEsta(id)
     local npc, rec = cuerpo(id), los().Records.get(id)
-    return rec and { x = npc and npc:getX() or rec.x, y = npc and npc:getY() or rec.y } or nil
+    return rec and { x = npc and npc:getX() or rec.x, y = npc and npc:getY() or rec.y, z = npc and npc:getZ() or rec.z or 0 } or nil
 end
 
 --- LOS deja que quien te sigue tome cualquier coche que arranque para ir detrás del tuyo, y mira antes si

@@ -65,6 +65,8 @@ for k, v in textos.items():
 
 # Código
 lua = {f: lee(f) for f in sorted(L.LUA.rglob("*.lua"))}
+nombres = [f.name for f in lua]
+pide(len(nombres) == len(set(nombres)), f"archivos con el mismo nombre, require solo cargaría uno: {sorted({n for n in nombres if nombres.count(n) > 1})}")
 todo = "\n".join(lua.values())
 sin_comentarios = lambda s: "\n".join(re.sub(r"--.*", "", l) for l in s.splitlines())
 for f, s in lua.items():

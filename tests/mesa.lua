@@ -27,7 +27,7 @@ function J.casilla(x, y)
         o.getContainer = o.getContainer or function() end
         o.getContainerCount = o.getContainerCount or function() return 0 end
     end
-    sq.getRoom = function() return J.cuarto and J.cuarto(x) or "sala" end
+    sq.getRoom = function() if J.casa then return J.casa(x, y) and "sala" or nil end return J.cuarto and J.cuarto(x) or "sala" end
     if J.enSuelo[k] then sq.getWorldObjects = function() return J.lista(J.enSuelo[k]) end end
     sq.AddWorldInventoryItem = function(_, it, dx, dy, z)
         local wo = mundo(it, { x, y })

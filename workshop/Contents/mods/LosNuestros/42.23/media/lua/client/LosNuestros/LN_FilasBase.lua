@@ -209,6 +209,7 @@ Filas.SUBS = {
     { id = "gente", icono = "oficio", sola = true, { "trabajo" }, { "horario" } },
     { id = "reservas", icono = "reserva", sola = true, { "reservas" } },
     { id = "lugares", icono = "zona", sola = true, { "lugares" }, { "coches" } },
+    { id = "plano", icono = "plano", sola = true, plano = true },
     { id = "obras", icono = "obras", sola = true, { "obras" }, { "mudanza" } },
     { id = "peligro", icono = "horda", sola = true, { "peligro" } },
     { id = "radio", icono = "radio", sola = true, { "radio" }, { "avisos" } },

@@ -37,16 +37,26 @@ local function buscar(n)
     return nil
 end
 
---- Pide una obra. d: { id, x, y, z }; sin casilla, donde está el jugador. Devuelve { ok, motivo }.
+--- Pide una obra. d: { id, x, y, z }; sin casilla, donde está el jugador. Con mueve, la obra con ese número
+-- pasa a estar ahí, con lo que ya se había llevado. Devuelve { ok, motivo }.
 function Obras.pedir(d, jugador)
-    local q = por[d.id]
+    local vieja, i = buscar(d.mueve)
+    if d.mueve and not vieja then return { ok = false, motivo = "noDisponible" } end
+    local q = por[vieja and vieja.id or d.id]
     if not q or not LN.Puente.requisito(q.que) then return { ok = false, motivo = "noDisponible" } end
     local x, y, z = d.x or math.floor(jugador:getX()), d.y or math.floor(jugador:getY()), d.z or math.floor(jugador:getZ())
-    if #datos().lista >= MAXIMO then return { ok = false, motivo = "muchasObras" } end
-    for _, o in ipairs(datos().lista) do if o.x == x and o.y == y and o.z == z then return { ok = false, motivo = "estorba" } end end
+    if not vieja and #datos().lista >= MAXIMO then return { ok = false, motivo = "muchasObras" } end
+    for _, o in ipairs(datos().lista) do if o ~= vieja and o.x == x and o.y == y and o.z == z then return { ok = false, motivo = "estorba" } end end
     local fallo = LN.Puente.falloObra(x, y, z, q.fuera)
     if fallo then return { ok = false, motivo = fallo } end
     if d.probar then return { ok = true } end
+    if vieja then
+        -- Una copia: quien estuviera con ella ve que la vieja ya no está y vuelve a empezar en el sitio nuevo.
+        local o = LN.copiar(vieja)
+        o.x, o.y, o.z, o.pausa, o.fallo, vieja.quitada = x, y, z, nil, nil, true
+        datos().lista[i] = o
+        return { ok = true }
+    end
     datos().n = (datos().n or 0) + 1
     table.insert(datos().lista, { n = datos().n, id = q.id, que = q.que, x = x, y = y, z = z, lado = d.lado == 2 and 2 or 1, materiales = LN.copiar(q.materiales), puesto = {} })
     return { ok = true }
@@ -54,7 +64,7 @@ end
 
 function Obras.sitios()
     local t = {}
-    for i, o in ipairs(datos().lista) do t[i] = { x = o.x, y = o.y, z = o.z } end
+    for i, o in ipairs(datos().lista) do t[i] = { n = o.n, id = o.id, x = o.x, y = o.y, z = o.z } end
     return t
 end
 

@@ -57,6 +57,7 @@ dofile(aqui .. "/mesa.lua")(J)
 dofile(aqui .. "/radio.lua")(J)
 J.horario = dofile(aqui .. "/horario.lua")(J)
 J.marcador = dofile(aqui .. "/marcador.lua")(J)
+J.plano = dofile(aqui .. "/plano.lua")(J)
 J.avisos = dofile(aqui .. "/avisos.lua")(J)
 J.mudanza, J.relevo = dofile(aqui .. "/mudanza.lua")(J), dofile(aqui .. "/relevo.lua")(J)
 J.comunidad = dofile(aqui .. "/comunidad.lua")(J)
@@ -2097,7 +2098,7 @@ prueba("multijugador", function()
     J.mp = true igual(LN.Puente.listo(), false) J.mp = nil
 end)
 
-J.comunidad.pruebas({ prueba = prueba, igual = igual, L = function() return L end, dar = dar, llamadas = llamadas, base = base, fueraBase = fueraBase, grupo = grupo })
+J.comunidad.pruebas({ prueba = prueba, igual = igual, L = function() return L end, dar = dar, llamadas = llamadas, base = base, fueraBase = fueraBase, grupo = grupo, coste = coste })
 
 prueba("no faltan textos ni hubo errores ocultos", function()
     for clave in pairs(J.faltan) do error("falta el texto " .. clave) end
@@ -2208,6 +2209,7 @@ if arg[5] then
             knox() J.mensajes = 3 p.mensaje = nil
         end
         p:irA("base/" .. (arg[7] == "comida" and "estado" or arg[7] or "estado"))
+        if arg[7] == "plano" then J.plano.escena(p, L) end
     end
     if arg[6] == "ayuda" then p:irA("ayuda") end
     if arg[6] == "misiones" then

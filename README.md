@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.29.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.30.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -106,6 +106,8 @@ luces.
   ejercicio no se le encarga nada, y quien tiene horas de guardia es la primera opción para los puestos.
 - **Zonas a oscuras:** señala los puestos de guardia donde falta una lámpara.
 - **Cuerpos:** marca hasta cinco puntos de quema. Hacen falta gasolina y mechero.
+- **Plano de la base:** en «Base», «Plano», la casa desde arriba con todo lo que has puesto. Arrastra para cambiarlo de sitio, también los
+  lados del muro; la rueda acerca y hay un botón por planta. Lejos de la base se ven los sitios, pero no la casa.
 - **Marcar en el escenario:** puestos de guardia, aparcamientos, mesas, puntos de quema, refugio, obras, el muro y sus puertas
   se ponen con un clic en el suelo. Se ve si ahí se puede, lo que ya hay y hacia dónde mira; R o arrastrar lo giran y Esc termina.
 - **Hordas y helicóptero:** los de la base se ponen a cubierto. Puedes elegir que vayan contigo o que
