@@ -148,6 +148,7 @@ LN.CONTRATO = {
     lluvia = { "eachSquare", "Storage.base", "Storage.containers", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Scavenge.weightRoom", "Orders.of", "Auto.hasBase", "Auto.isNearBase", "isNight" },
     practica = { "Skills.addXp", "Skills.level", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Storage.containers", "Orders.of", "Auto.isNearBase", "isNight" },
     recetas = { "Skills.noteRecipes", "Records.get", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Storage.containers", "Orders.of", "Auto.isNearBase" },
+    generador = { "Base.upkeepStep", "Power.plan", "Power.need", "Storage.base", "Storage.inBase", "Storage.containers", "Storage.looseBoxes", "Storage.trunkPart", "Steps.resting", "Steps.noReach", "Scavenge.standingSquare", "Objectives.walkTo", "Auto.hasBase" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 

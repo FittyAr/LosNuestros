@@ -12,6 +12,7 @@ require "LosNuestros/LN_Carros"
 require "LosNuestros/LN_Almacen"
 require "LosNuestros/LN_PuenteInventario"
 require "LosNuestros/LN_Radio"
+require "LosNuestros/LN_Generador"
 require "LosNuestros/LN_Autonomia"
 require "LosNuestros/LN_Relevo"
 require "LosNuestros/LN_Mudanza"
@@ -307,6 +308,7 @@ local function ponerEnMarcha()
     LN.intentar("Mudanza", LN.Mudanza.empezar)
     LN.intentar("Relevo", LN.Relevo.empezar)
     LN.intentar("Autonomia", LN.Autonomia.empezar)
+    LN.intentar("Generador", LN.Generador.empezar)
     if enMarcha then return end
     enMarcha = true
     Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)
@@ -355,6 +357,7 @@ local function ponerEnMarcha()
     Events.OnTick.Add(function() LN.cada("Cuenta y descarga de la mudanza", LN.Mudanza.avanzar) end)
     Events.OnCreatePlayer.Add(function(n, jugador) if n == 0 then LN.intentar("Relevo", LN.Relevo.alNacer, jugador) LN.intentar("Autonomia", LN.Autonomia.empezar) end end)
     Events.OnTick.Add(function() LN.cada("Pasar el relevo", LN.Relevo.avanzar) end)
+    if LN.Puente.tiene("generador") then Events.OnTick.Add(function() LN.cada("Generador", LN.Generador.vigilar) end) end
     Events.OnTick.Add(function() LN.cada("Senal", LN.Puente.vigilarSenal, getSpecificPlayer(0)) end)
     if LN.Puente.tiene("salidas") then Events.OnTick.Add(function() LN.cada("Salidas", LN.Salidas.paso, getTimestampMs()) end) end
 end

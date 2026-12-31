@@ -346,5 +346,14 @@
     "Sandbox_LosNuestros_EncargarDesdeMenu": "Encargar desde el menú de construcción",
     "Sandbox_LosNuestros_EncargarDesdeMenu_tooltip": "Añade «Encargar a la base» al menú de construcción del juego: sirve para cualquier estructura, aunque no tengas el plano ni los materiales.",
     "Sandbox_LosNuestros_AprenderPlanos": "Aprender los planos que faltan",
-    "Sandbox_LosNuestros_AprenderPlanos_tooltip": "Si nadie conoce el plano de una obra, quien más sabe del oficio lee la revista que lo enseña. Los que tú conoces los explicas al estar en la base."
+    "Sandbox_LosNuestros_AprenderPlanos_tooltip": "Si nadie conoce el plano de una obra, quien más sabe del oficio lee la revista que lo enseña. Los que tú conoces los explicas al estar en la base.",
+    "Sandbox_LosNuestros_LuzTodaBase": "Luz del generador en toda la base",
+    "Sandbox_LosNuestros_LuzTodaBase_tooltip": "Con el generador de la base encendido, la corriente llega a toda la base y no solo a lo que tiene cerca. Lo lejano también gasta gasolina.",
+    "Sandbox_LosNuestros_GeneradorGasolina": "Gasolina del generador",
+    "Sandbox_LosNuestros_GeneradorGasolina_tooltip": "De dónde la toman cuando le queda menos del 40 %. Del almacén: solo de contenedores marcados. De toda la base: también del suelo y de cajas sin marcar. Y maleteros: además, de los vehículos aparcados dentro.",
+    "Sandbox_LosNuestros_GeneradorGasolina_option1": "Del almacén",
+    "Sandbox_LosNuestros_GeneradorGasolina_option2": "De toda la base",
+    "Sandbox_LosNuestros_GeneradorGasolina_option3": "Y maleteros",
+    "Sandbox_LosNuestros_GeneradorEncender": "Encender el generador al llenarlo",
+    "Sandbox_LosNuestros_GeneradorEncender_tooltip": "Si se paró por falta de gasolina, lo vuelve a encender cualquiera de la base. Conectarlo y repararlo sigue pidiendo saber de electricidad."
 }

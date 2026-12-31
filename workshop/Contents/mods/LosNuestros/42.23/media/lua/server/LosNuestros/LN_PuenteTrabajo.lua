@@ -108,6 +108,8 @@ local function cerrado(v)
     return p ~= nil and p:getInventoryItem() ~= nil and p:getDoor() ~= nil and p:getDoor():isLocked()
 end
 
+Puente.maleteroCerrado = cerrado
+
 -- Los que no hay que tocar se guardan por su número de la base de datos del juego, que no cambia.
 local function intocables() return LN.Estado.datos().intocables end
 

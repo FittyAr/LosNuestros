@@ -401,16 +401,18 @@ function Yo.pilas(j)
     return firmar(j)
 end
 
-local function deGasolina(it)
-    local fc = it:getFluidContainer()
-    return fc ~= nil and not fc:isEmpty() and fc:isPureFluid(Fluid.Petrol)
-end
-
 function Yo.generador(j, minimo)
     local g = cercano(j, hallado and hallado.generadores, function(o) return o:getFuelPercentage() < minimo end)
     if not g then return false end
-    local bidon = encima(j, deGasolina)[1]
-    if not bidon then return traer(j, guardado(deGasolina, 1)) end
+    local bidon = encima(j, Puente.deGasolina)[1]
+    if not bidon then
+        local en = guardado(Puente.deGasolina, 1)
+        if #en > 0 then return traer(j, en) end
+        local wo = LN.Config.valor("GeneradorGasolina") > 1 and cercano(j, Puente.bidonesSueltos(), function() return true end)
+        if not wo or not luautils.walkAdj(j, wo:getSquare()) then return false end
+        ISTimedActionQueue.add(ISGrabItemAction:new(j, wo, ISWorldObjectContextMenu.grabItemTime(j, wo)))
+        return firmar(j)
+    end
     local arma = j:getPrimaryHandItem()
     if arma ~= bidon then manos = { it = arma, dos = arma ~= nil and j:getSecondaryHandItem() == arma } end
     ISWorldObjectContextMenu.doAddFuelGenerator(nil, g, nil, bidon, 0)

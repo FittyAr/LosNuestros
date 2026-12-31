@@ -30,7 +30,15 @@ local PENDIENTE = { alarma = true, contigo = true, otra = true }
 local SECCION = {}
 
 -- Lo que falta: icono de cada línea. Las que tienen solución la aplican con un clic; el resto dice qué hacer.
-local FALTA = { agua = "agua", camas = "sincama", camaslibres = "cama", sitio = "almacen", cubo = "basura", cubolleno = "basura", fuera = "ordenar", cura = "catmedicina", curapedida = "catmedicina", compost = "podrida", hervir = "agua", lluvia = "agua", abrelatas = "catcomida" }
+local FALTA = { agua = "agua", camas = "sincama", camaslibres = "cama", sitio = "almacen", cubo = "basura", cubolleno = "basura", fuera = "ordenar", cura = "catmedicina", curapedida = "catmedicina", compost = "podrida", hervir = "agua", lluvia = "agua", abrelatas = "catcomida", gasolina = "gasolina" }
+
+local function estadoGenerador(g, toda)
+    if g.encendido then return toda and "toda" or "encendido", C.bien end
+    if g.roto then return "roto", C.mal end
+    if g.techo then return "techo", C.regular end
+    if not g.conectado then return "suelto", C.tenue end
+    return g.parte == 0 and "vacio" or "apagado", C.regular
+end
 
 function SECCION.falta(t, datos, h)
     local o = datos.orden
@@ -49,6 +57,13 @@ function SECCION.falta(t, datos, h)
         t[#t + 1] = {
             dibujar = Comun.detalle, parte = 0.5, icono = "agua", color = o.agua.estado == "bien" and C.bien or C.tenue, nombre = LN.T("Agua_Titulo"),
             detalle = LN.T("Agua_" .. o.agua.estado, tostring(o.agua.dias or "")), ayuda = LN.T("Agua_ayuda"),
+        }
+    end
+    for i, g in ipairs(o.generador and o.generador.lista or {}) do
+        local estado, color = estadoGenerador(g, o.generador.toda)
+        t[#t + 1] = {
+            dibujar = Comun.detalle, parte = 0.36, icono = "generador", color = color, nombre = LN.T("Generador_Titulo") .. (#o.generador.lista > 1 and " " .. i or ""),
+            detalle = LN.T("Generador_" .. estado, tostring(g.parte)), ayuda = LN.T("Generador_" .. estado .. "_ayuda") .. " " .. LN.T("Generador_Litros", tostring(o.generador.litros)),
         }
     end
     t[#t + 1] = {

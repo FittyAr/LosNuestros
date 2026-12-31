@@ -216,6 +216,8 @@ function Almacen.faltas()
     local lluvia = agua and agua.estado == "cortada" and LN.Puente.aguaDeLluvia()
     if lluvia and lluvia.litros > 0 and not lluvia.hierve then pon("hervir", "regular", lluvia.litros) end
     if lluvia and not lluvia.colector and lluvia.recipientes == 0 then pon("lluvia", "regular") end
+    local g = LN.Generador.ver()
+    if g and g.poca and g.litros == 0 then pon("gasolina", "mal", g.poca) end
     if LN.Puente.faltaAbrelatas() then pon("abrelatas", "mal", nil, true) end
     for _, c in ipairs(LN.Pedidos.ver()) do
         t[#t + 1] = { id = c.enLista and "curapedida" or "cura", cual = c.id, nivel = "mal", dato = LN.T("Cura_" .. c.id), quienes = c.quienes, puede = not c.enLista }
@@ -257,7 +259,7 @@ end
 
 --- Para la página de la base: { faltas, puestas, agua, mirado }.
 function Almacen.ver()
-    local t = { faltas = Almacen.faltas(), puestas = {}, agua = Almacen.agua(), mirado = foto ~= nil }
+    local t = { faltas = Almacen.faltas(), puestas = {}, agua = Almacen.agua(), generador = LN.Generador.ver(), mirado = foto ~= nil }
     conciliar()
     for clave, p in pairs(datos().puestas) do
         local tipos = {}

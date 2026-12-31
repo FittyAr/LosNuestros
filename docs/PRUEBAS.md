@@ -299,3 +299,11 @@ Solo en una partida creada con su comienzo.
 3. Deja materiales, soplete, varillas y martillo: lleva los materiales al sitio, toma las herramientas, construye y devuelve lo que sobra.
 4. Prueba un mueble, un suelo, una valla y una puerta sin marco: la puerta no se deja poner y dice por qué.
 5. Con materiales y plano, el botón original sigue igual: construyes tú.
+
+## Generador de la base (1.44.0)
+
+1. Con el generador de la base vacío y un bidón lleno en el suelo de la base, alguien de tareas lo recoge, lo llena y lo enciende. El bidón acaba en el almacén.
+2. «Base», «Qué falta»: la fila «Generador» dice cuánta gasolina tiene y si da luz a toda la base.
+3. Ve al rincón más alejado y a la última planta: lámparas, neveras y radios funcionan.
+4. Apágalo: a los pocos segundos se quedan sin luz los mismos sitios. No lo vuelven a encender.
+5. En Ajustes, «Base», quita «Luz del generador en toda la base»: solo queda la de alrededor.

@@ -65,6 +65,7 @@ J.autonomia = dofile(aqui .. "/autonomia.lua")(J)
 J.provisiones = dofile(aqui .. "/provisiones.lua")(J)
 J.planos = dofile(aqui .. "/planos.lua")(J)
 J.libres = dofile(aqui .. "/libres.lua")(J)
+J.generador = dofile(aqui .. "/generador.lua")(J)
 J.aprender = dofile(aqui .. "/aprender.lua")(J)
 J.avisos = dofile(aqui .. "/avisos.lua")(J)
 J.mudanza, J.relevo = dofile(aqui .. "/mudanza.lua")(J), dofile(aqui .. "/relevo.lua")(J)
@@ -2140,6 +2141,7 @@ if arg[5] then
     LN.Comunidad.repasar()
     LN.Puente.ponerPrioridad(1, "food", 1) LN.Puente.ponerPrioridad(2, "logistics", 1) LN.Puente.ponerPrioridad(2, "crafts", false) LN.Puente.ponerPrioridad(4, "woodwork", 1)
     L.manchas, L.desorden, J.reloj = 12, true, J.reloj + 11000
+    LN.Generador.ver = function() return { toda = true, litros = 48.1, lista = { { parte = 82, encendido = true, conectado = true }, { parte = 0, conectado = true } } } end
     LN.Panel.instancia = nil
     LN.Panel.alternar()
     local p = LN.Panel.instancia

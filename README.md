@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.43.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.44.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -111,6 +111,7 @@ luces.
   mismo canal, sin límite de distancia. Donde hay corriente funciona sin pila.
 - **Horario:** qué hace cada persona a cada hora, en la misma tabla que Enhanced. En sus horas de sueño, ocio o
   ejercicio no se le encarga nada, y quien tiene horas de guardia es la primera opción para los puestos.
+- **Generador:** con el de la base encendido hay luz en toda la base, no solo a su alrededor. Lo llenan con cualquier bidón del almacén, del suelo o de una caja sin marcar (los maleteros, si lo activas) y lo vuelven a encender si se paró por falta de gasolina. «Qué falta» dice cuánto le queda.
 - **Zonas a oscuras:** señala los puestos de guardia donde falta una lámpara.
 - **Cuerpos:** marca hasta cinco puntos de quema. Hacen falta gasolina y mechero.
 - **Montar la base:** sin base, el botón «Base» abre un asistente de cinco pasos: la casa, el almacén, las camas, la defensa y la gente.

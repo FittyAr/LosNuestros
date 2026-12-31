@@ -63,7 +63,7 @@ function getCell() return { setDrag = function(_, c) J.cursor = c end, getDrag =
 function isHelicopterActive() return J.helicoptero == true end
 --- J.tapadas(x, y): si está bajo techo; J.muertos["x,y"]: cuerpos en esa casilla.
 -- J.casa(x, y, bandera): si es interior (sin bandera) o si esa casilla lleva esa pared, puerta o ventana.
-function J.casilla(x, y) return { haveElectricity = function() return J.luz == true end, hasGridPower = function() return false end, getRoom = function() return J.casa and J.casa(x, y) and {} or nil end, has = function(_, b) assert(b, "bandera que no existe") return J.casa ~= nil and J.casa(x, y, b) == true end, TreatAsSolidFloor = function() return true end,
+function J.casilla(x, y) return { getGenerator = function() end, getChunk = function() return { getMaxLevel = function() return 0 end, addGeneratorPos = function() end, removeGeneratorPos = function() end } end, haveElectricity = function() return J.luz == true end, hasGridPower = function() return false end, getRoom = function() return J.casa and J.casa(x, y) and {} or nil end, has = function(_, b) assert(b, "bandera que no existe") return J.casa ~= nil and J.casa(x, y, b) == true end, TreatAsSolidFloor = function() return true end,
     getX = function() return x end, getY = function() return y end, getZ = function() return 0 end, getFloor = function() return {} end, isFree = function() return true end, isOutside = function() return not (J.tapadas and J.tapadas(x, y)) end, getDeadBodys = function() return J.lista((J.muertos or {})[x .. "," .. y] or {}) end, getObjects = function() return J.lista((LastOnesStanding.objetos or {})[x .. "," .. y] or {}) end,
     getWorldObjects = function() return J.lista(J.objetosEn and J.objetosEn(x, y) or {}) end, haveFire = function() return J.fuego ~= nil and J.fuego[x .. "," .. y] == true end,
     hasNaturalFloor = function() return J.tierra == true end, HasStairs = function() return false end,
@@ -571,6 +571,7 @@ function J.mods()
     J.autonomia.mods(L)
     J.provisiones.mods(L)
     J.planos.mods(L)
+    J.generador.mods(L)
     J.aprender.mods(L)
     J.llamadas = {}
     return L

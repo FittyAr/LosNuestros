@@ -925,3 +925,21 @@ option LosNuestros.AprenderPlanos
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_AprenderPlanos,
 }
+
+option LosNuestros.LuzTodaBase
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_LuzTodaBase,
+}
+
+option LosNuestros.GeneradorGasolina
+{
+    type = enum, numValues = 3, default = 2,
+    page = LosNuestros, translation = LosNuestros_GeneradorGasolina,
+}
+
+option LosNuestros.GeneradorEncender
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_GeneradorEncender,
+}

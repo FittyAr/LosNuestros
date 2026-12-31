@@ -79,7 +79,7 @@ function M.pruebas(P)
         local de = getCell empieza()
         local casas = {} local function casilla(x, y, z)
             if z < 0 or z > 1 or z == 1 and (x < 14 or x > 18 or y < 8 or y > 12) then return nil end
-            local k = x .. " " .. y .. " " .. z casas[k] = casas[k] or { getX = function() return x end, getY = function() return y end, getZ = function() return z end, getFloor = function() return {} end, getBuilding = function() return x >= 20 and "casa" or nil end, isOutside = function() return true end } return casas[k]
+            local k = x .. " " .. y .. " " .. z casas[k] = casas[k] or { getObjects = function() return J.lista({}) end, getX = function() return x end, getY = function() return y end, getZ = function() return z end, getFloor = function() return {} end, getBuilding = function() return x >= 20 and "casa" or nil end, isOutside = function() return true end } return casas[k]
         end
         getCell = function() local c = de() return setmetatable({ getGridSquare = function(_, x, y, z) return casilla(x, y, z) end }, { __index = c }) end
         esta(10.4, 10.6) p.lz, normal.lz = 0.2, 0.2 igual(p.sq, casilla(10, 10, 0))

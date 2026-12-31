@@ -2,6 +2,18 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.44.0 (2026-12-30)
+
+### Corregido
+- **Nadie llenaba el generador.** Last Ones Standing solo busca gasolina en contenedores marcados. Ahora toman también los bidones del suelo de la base y de cajas sin marcar y, si lo activas, de los maleteros de los vehículos aparcados dentro.
+- **Nadie lo volvía a encender.** Si se paró por falta de gasolina y ya está conectado, lo enciende cualquiera de la base. Conectarlo y repararlo sigue pidiendo saber de electricidad.
+
+### Añadido
+- **Luz en toda la base.** Con el generador de la base encendido, la corriente llega a todas sus casillas y plantas. Lo que queda lejos también gasta gasolina. Los generadores de fuera de la base no cambian.
+- Filas del generador en «Qué falta»: cuánta gasolina tiene, si está encendido y cuántos litros hay al alcance. Avisa si se queda sin nada.
+- Tres ajustes en «Base»: luz en toda la base, de dónde toman la gasolina y encender al llenarlo.
+- Tu personaje, cuando actúa por su cuenta, también usa los bidones del suelo.
+
 ## 1.43.0 (2026-12-30)
 
 ### Añadido
