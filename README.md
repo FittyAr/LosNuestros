@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.41.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.42.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -137,7 +137,7 @@ El turno de cada persona se elige en sus órdenes o en el horario. Cuando falte 
 buscarlo, con el horario, la salud y la gente que se queda que fijes en «Ajustes». Lo guardado se cuenta cuando estás a
 menos de 60 casillas; lejos vale la última cuenta más lo que hayan traído.
 
-**Obras.** En la página Base, «Añadir una obra» o clic derecho en el suelo: recolectores de lluvia, compostador, gallinero, cajones, camas,
+**Obras.** En la página Base, «Obras y mudanza»: a la izquierda la cola, con lo que lleva cada una y cuántas caben (30, ajustable), y a la derecha lo de la elegida. «Añadir una obra» o clic derecho en el suelo: recolectores de lluvia, compostador, gallinero, cajones, camas,
 mesas… Quien sabe hacerlo lleva los materiales del almacén y lo construye; lo que falte lo traen las salidas de la base. El muro
 se traza en el suelo de esquina a esquina, con sus puertas, y desde ahí se empieza y se detiene. Con Knox Dominion, también su mesa de
 radio de mando, con cualquier radio que haya en el almacén.

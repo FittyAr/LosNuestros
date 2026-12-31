@@ -340,5 +340,7 @@
     "Sandbox_LosNuestros_PracticaAvance": "Avance por ensayo, %",
     "Sandbox_LosNuestros_PracticaAvance_tooltip": "Parte del nivel siguiente que se gana en cada ensayo, en tanto por ciento. Un libro ya leído lo multiplica.",
     "Sandbox_LosNuestros_MetasPorObras": "Aprender lo que pidan las obras",
-    "Sandbox_LosNuestros_MetasPorObras_tooltip": "Si nadie sabe hacer una obra encargada, la persona que más cerca está de saberlo se pone a aprenderlo."
+    "Sandbox_LosNuestros_MetasPorObras_tooltip": "Si nadie sabe hacer una obra encargada, la persona que más cerca está de saberlo se pone a aprenderlo.",
+    "Sandbox_LosNuestros_ObrasMaximo": "Obras en cola como mucho",
+    "Sandbox_LosNuestros_ObrasMaximo_tooltip": "Cuántas obras se pueden tener encargadas a la vez. Cuando la cola está llena, el panel y el cursor lo dicen."
 }

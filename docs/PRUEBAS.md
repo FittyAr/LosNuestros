@@ -284,3 +284,10 @@ Solo en una partida creada con su comienzo.
 1. En «Comunidad», «Formación», pon a alguien una meta de Carpintería. Deja más de diez tablas en el almacén y ninguna obra pendiente que las pida.
 2. En sus horas libres toma una tabla y ensaya un rato; la tabla se gasta y la habilidad sube un poco. No repite hasta doce horas después.
 3. Encarga un plano que nadie sepa hacer, como la torre: avisa de quién va a aprender Carpintería y hasta qué nivel.
+
+## Cola de obras (1.42.0)
+
+1. «Base», «Obras y mudanza»: el título dice cuántas hay y cuántas caben. Elige una y a la derecha salen su estado, lo que falta y cuatro acciones.
+2. Pulsa «Primera» en la última: pasa arriba y es la que empiezan si hay materiales.
+3. En Ajustes, baja «Obras en cola como mucho» hasta las que tengas: «Añadir una obra» se apaga y dice por qué, y clic derecho en el suelo también lo dice.
+4. Lleva el cursor sobre una pared: el motivo sale junto al ratón.

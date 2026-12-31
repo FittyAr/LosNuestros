@@ -62,11 +62,13 @@ end
 
 function Marcador.poner(c, x, y, z)
     local r = LN.Canal.pedir(c.tipo.pedido, datos(c, x, y, z)) or { ok = false, motivo = "noDisponible" }
-    c.dicho = r.ok and LN.T("Marcar_Hecho_" .. c.cual) or motivo(r.motivo)
+    local cupo = r.ok and r.cupo
+    local fin = cupo and cupo.van >= cupo.caben
+    c.dicho = cupo and LN.T(fin and "Obra_Llena" or "Obra_Puesta", tostring(cupo.van), tostring(cupo.caben)) or r.ok and LN.T("Marcar_Hecho_" .. c.cual) or motivo(r.motivo)
     c.salioBien = r.ok
     LN.Fantasmas.refrescar()
     c.finX, c.finY, c.dir, c.clave = nil, nil, nil, nil
-    if r.ok and not c.tipo.sigue then return Marcador.terminar() end
+    if fin or r.ok and not c.tipo.sigue then return Marcador.terminar() end
     c.marcas = LN.Canal.pedir("marcas", { cual = c.tipo.ver or c.cual })
 end
 
@@ -193,6 +195,13 @@ local function claseCartel()
         if c.dicho and not c.isLeftDown and not (estado and color == C.mal) then estado, color = c.dicho, c.salioBien and C.bien or C.mal end
         if estado then Tema.texto(self, estado, m, y, self.width - m * 2, color) end
         Tema.texto(self, c.como, m, y + FH + 2, self.width - m * 2, C.tenue)
+        -- Por qué no se puede, también junto al ratón: es donde se está mirando.
+        if self.estado and self.color == C.mal and not self:isMouseOver() then
+            local x, ry = getMouseX() - self:getAbsoluteX() + Tema.icono, getMouseY() - self:getAbsoluteY() + Tema.icono
+            local ancho = getTextManager():MeasureStringX(UIFont.Small, self.estado)
+            Tema.panel(self, Tema.TEX.tarjeta, x, ry, ancho + m * 2, FH + m, C.fondo, 0.9)
+            Tema.texto(self, self.estado, x + m, ry + m / 2, ancho + 2, C.mal)
+        end
     end
     function Cartel:onMouseDown() return true end
     function Cartel:onMouseUp()

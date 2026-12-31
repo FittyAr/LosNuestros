@@ -139,6 +139,7 @@ Config.LISTA = {
     { id = "Obras", tipo = "boolean", defecto = true, icono = "obras", grupo = "Obras" },
     { id = "BuscarMateriales", tipo = "boolean", defecto = true, icono = "buscar", grupo = "Obras" },
     { id = "PersonasPlano", tipo = "integer", min = 1, max = 6, paso = 1, defecto = 3, icono = "integrantes", grupo = "Obras" },
+    { id = "ObrasMaximo", tipo = "integer", min = 5, max = 60, paso = 5, defecto = 30, icono = "obras", grupo = "Obras" },
     { id = "AvisosDiplomacia", tipo = "boolean", defecto = true, icono = "vecinos", grupo = "Diplomacia" },
     { id = "EquipoMision", tipo = "boolean", defecto = true, icono = "conjunto", grupo = "Equipo" },
     { id = "Diario", tipo = "boolean", defecto = true, icono = "diario", grupo = "Diario" },

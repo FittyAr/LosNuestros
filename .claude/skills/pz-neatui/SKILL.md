@@ -47,6 +47,8 @@ Se juega con zombis cerca: la interfaz se usa en segundos y mirando poco. Antes 
 | `LN.UI.Lista.colocar(l, x, y, w, h)` | Mover o cambiar de tamaño; crea las filas que falten |
 | `l:setDataSource(filas, true)` | Datos. El `true` es necesario: sin él no se repintan las filas visibles |
 | Fila `{ dibujar, pulsar, ayuda }` | `dibujar(f, dato, encima)`, `pulsar(dato, x, ancho)`; `ayuda` sale al pie y `globo`, junto al cursor |
+| `Filas.botones` + `Filas.pulsarBotones` | Varios botones en una fila, para las acciones de lo que se ve a la derecha |
+| `d.elegida` en `Filas.detalle` | La fila cuyo detalle está en la segunda columna (`LN_FilasObras`) |
 | `Filas.boton`, `FilasAjustes.opcion` | Botón que envía un pedido; ajuste de la partida en cualquier página |
 | `LN.UI.Boton:new(icono, texto, fn)` | Botón con icono y texto |
 | `NI_SquareButton:new(x, y, lado, textura, destino, fn)` | Botón cuadrado de NeatUI |

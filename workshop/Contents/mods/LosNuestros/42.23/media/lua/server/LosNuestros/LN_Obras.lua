@@ -12,7 +12,7 @@ local Obras = {}
 LN.Obras = Obras
 local Plano = LN.ObrasPlano
 
-local MAXIMO, PAUSA = 12, 6 -- Obras a la vez y horas sin insistir en una que falló.
+local PAUSA = 6 -- Horas sin insistir en una que falló.
 
 local T, C, H = "Base.Plank", "Base.Nails", { "Base.Hammer", 1 }
 -- Un material con "vale" se puede cubrir con cualquiera de esos tipos; su nombre es el texto Vale_.
@@ -63,6 +63,14 @@ local function buscar(n)
     return nil
 end
 
+--- Cuántas hay en cola y cuántas caben.
+function Obras.cupo() return { van = #datos().lista, caben = LN.Config.valor("ObrasMaximo") } end
+
+local function llena()
+    local c = Obras.cupo()
+    return c.van >= c.caben
+end
+
 --- Pide una obra. d: { id, x, y, z }; sin casilla, donde está el jugador. Con mueve, la obra con ese número
 -- pasa a estar ahí, con lo que ya se había llevado. Devuelve { ok, motivo }.
 function Obras.pedir(d, jugador)
@@ -71,7 +79,7 @@ function Obras.pedir(d, jugador)
     local q = por[vieja and vieja.id or d.id]
     if not disponible(q) then return { ok = false, motivo = "noDisponible" } end
     local x, y, z = d.x or math.floor(jugador:getX()), d.y or math.floor(jugador:getY()), d.z or math.floor(jugador:getZ())
-    if not vieja and #datos().lista >= MAXIMO then return { ok = false, motivo = "muchasObras" } end
+    if not vieja and llena() then return { ok = false, motivo = "muchasObras" } end
     -- Un plano se mueve por su centro, que es donde se señala.
     if vieja and vieja.en then x, y = x - vieja.en.x + vieja.x, y - vieja.en.y + vieja.y end
     local lado = vieja and vieja.lado or d.lado
@@ -104,7 +112,16 @@ function Obras.pedir(d, jugador)
     nueva.n, nueva.puesto = datos().n, {}
     if q.plano then Plano.preparar(nueva, hechas, van) else nueva.materiales = LN.copiar(q.materiales) end
     table.insert(datos().lista, nueva)
-    return { ok = true }
+    return { ok = true, cupo = Obras.cupo() }
+end
+
+--- La pone la primera de la cola: es la que antes se mira al repartir el trabajo.
+function Obras.primero(n)
+    local o, i = buscar(n)
+    if not o then return false end
+    table.remove(datos().lista, i)
+    table.insert(datos().lista, 1, o)
+    return true
 end
 
 function Obras.sitios()
@@ -318,9 +335,9 @@ end
 --- Lo pendiente, para la página de la base.
 function Obras.ver(jugador)
     if not LN.Puente.tiene("obras") then return nil end
-    local t, hay = { lista = {}, muro = LN.Puente.muro() }, enAlmacen(datos().lista, jugador)
+    local t, hay = { lista = {}, muro = LN.Puente.muro(), cupo = Obras.cupo() }, enAlmacen(datos().lista, jugador)
     for i, o in ipairs(datos().lista) do
-        local e = { n = o.n, id = o.id, x = (o.en or o).x, y = (o.en or o).y, z = o.z, fallo = o.fallo, materiales = {} }
+        local e = { n = o.n, id = o.id, grupo = por[o.id].grupo, x = (o.en or o).x, y = (o.en or o).y, z = o.z, fallo = o.fallo, materiales = {} }
         local que, piden = o.que, o
         if o.plano then
             local ahora = nil

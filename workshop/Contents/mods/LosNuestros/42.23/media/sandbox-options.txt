@@ -907,3 +907,9 @@ option LosNuestros.MetasPorObras
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_MetasPorObras,
 }
+
+option LosNuestros.ObrasMaximo
+{
+    type = integer, min = 5, max = 60, default = 30,
+    page = LosNuestros, translation = LosNuestros_ObrasMaximo,
+}

@@ -2,6 +2,18 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.42.0 (2026-12-30)
+
+### Corregido
+- **La cola de obras se llenaba sin decirlo.** El tope era fijo, 12. Ahora es 30 y se ajusta entre 5 y 60.
+- Con la cola llena lo dicen el panel, el menú del suelo y el cursor, antes de marcar nada.
+- El motivo por el que no se puede poner algo sale también junto al ratón, no solo en el cartel de arriba.
+
+### Cambiado
+- **«Obras y mudanza», rehecha.** A la izquierda, la cola con el estado de cada obra y cuántas caben; a la derecha, lo de la elegida, con lo que falta primero y las acciones en una fila. El muro y la mudanza se eligen igual.
+- Las obras repetidas llevan número y se puede poner una la primera de la cola.
+- **Elegir qué construir.** Grupos a la izquierda y sus obras a la derecha, sin plegar ni desplegar. Al pulsar una se ve todo lo que pide.
+
 ## 1.41.0 (2026-12-30)
 
 ### Corregido

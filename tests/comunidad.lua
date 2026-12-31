@@ -271,7 +271,14 @@ function M.pruebas(P)
         P.base() local l = L() l.Auto.isNearBase, l.niveles = function() return true end, {} local caja = J.mueble("crate", 3, 0, 99) J.deposito(l, { caja })
         local suelo, antes = {}, J.casilla J.casilla = function(x, y) local sq = antes(x, y) sq.AddWorldInventoryItem = function(_, tipo) suelo[#suelo + 1] = tipo end return sq end
         igual(LN.Canal.pedir("obra", { id = "cajon", x = 5, y = 5, z = 0 }).ok, true) local o = LN.Estado.datos().obras.lista[1] o.puesto["Base.Plank"] = 2 igual(LN.Canal.pedir("quitarobra", { n = o.n }), true) igual(#suelo, 2) igual(LN.Canal.pedir("quitarobra", { n = o.n }), false) J.casilla = antes
-        igual(#LN.Canal.pedir("obras"), #LN.Obras.LISTA - 2 + #LN.Planos.LISTA - 1, "ni las que el juego no tiene ni la de Knox") for i = 1, 12 do igual(LN.Canal.pedir("obra", { id = "silla", x = i, y = 9, z = 0 }).ok, true) end igual(LN.Canal.pedir("obra", { id = "silla", x = 20, y = 9, z = 0 }).motivo, "muchasObras") LN.Estado.datos().obras.lista = {}
+        igual(#LN.Canal.pedir("obras"), #LN.Obras.LISTA - 2 + #LN.Planos.LISTA - 1, "ni las que el juego no tiene ni la de Knox") LN.Config.fijar("ObrasMaximo", 12) for i = 1, 12 do igual(LN.Canal.pedir("obra", { id = "silla", x = i, y = 9, z = 0 }).cupo.van, i) end igual(LN.Canal.pedir("obra", { id = "silla", x = 20, y = 9, z = 0 }).motivo, "muchasObras")
+        -- Con la cola llena se dice antes de sacar el cursor; con más tope, vuelve a caber.
+        local silla for _, x in ipairs(LN.Canal.pedir("obras")) do if x.id == "silla" then silla = x end end J.cursor = nil igual(LN.UI.FilasObras.marcar(silla), false) igual(J.cursor, nil)
+        local d, dicho, ido = LN.Canal.pedir("base", { parte = "obras" }), nil, nil igual(d.obras.cupo.van, 12) assert(LN.Canal.esSimple(d)) local h = { abiertas = {}, decir = function(x) dicho = x end, irA = function(x) ido = x end, actualizar = function() end } local t = {} LN.UI.FilasObras.seccion(t, d, h) igual(t[2].apagada, true) t[2].pulsar() assert(dicho:find("12 de 12"), dicho) igual(ido, nil) igual(t[4].nombre, "Silla 2")
+        LN.Config.fijar("ObrasMaximo", 15) t = {} LN.UI.FilasObras.seccion(t, LN.Canal.pedir("base", { parte = "obras" }), h) t[2].pulsar() igual(ido, "obras") igual(LN.Canal.pedir("obra", { id = "silla", x = 20, y = 9, z = 0 }).ok, true)
+        -- La elegida se ve a la derecha y se puede poner la primera.
+        local lista = LN.Estado.datos().obras.lista local ultima = lista[13].n t = {} LN.UI.FilasObras.seccion(t, LN.Canal.pedir("base", { parte = "obras" }), h) t[15].pulsar() d = LN.Canal.pedir("base", { parte = "obras" }) t = {} LN.UI.FilasObras.detalle(t, d, h) igual(t[1].nombre, "Silla 13") igual(#t[3].botones, 4) t[3].pulsar(t[3], 130, 400) igual(lista[1].n, ultima) igual(LN.Canal.pedir("primeraobra", { n = 999 }), false)
+        for _, que in ipairs({ "muro", "mudanza" }) do h.abiertas.obras = que t = {} LN.UI.FilasObras.detalle(t, d, h) assert(#t > 1, que) end LN.Estado.datos().obras.lista = {} t = {} h.abiertas.obras = 5 LN.UI.FilasObras.detalle(t, LN.Canal.pedir("base", { parte = "obras" }), h) igual(t[1].nombre, "Muro de la base", "sin obras se ve el muro")
         l.elMuro = nil igual(LN.Canal.pedir("base").obras.muro.activo, false) igual(LN.Canal.pedir("muro", { que = "parar" }), false) l.elMuro = { on = true, gates = {}, own = { { x1 = 1, y1 = 1, x2 = 4, y2 = 4 } } } local m = LN.Canal.pedir("base").obras.muro igual(m.hecho, 12) igual(m.total, 60) igual(LN.Canal.pedir("muro", { que = "parar" }), true) igual(LN.Canal.pedir("base").obras.muro.parado, true) l.elMuro = nil
         P.fueraBase()
     end)
@@ -339,17 +346,17 @@ function M.escena(p, vista, L)
         p.abiertas.diario_Caidos = true p:irA("comunidad/diario")
     elseif vista == "mudanza" then
         LN.Mudanza.ver = function() return { fase = "activa", viajes = 3, enCamino = 1, entregas = 2, faltan = 0, quedan = 1, motivo = "sinCoche", muebles = 38, objetos = 1240, peso = 610, punto = { x = 1, y = 1, z = 0 } } end
-        p:irA("base/obras")
+        p.abiertas.obras = "mudanza" p:irA("base/obras")
     elseif vista == "obras" then
         for tipo, nombre in pairs({ ["Base.Plank"] = "Tablón", ["Base.Tarp"] = "Lona", ["Base.Nails"] = "Clavos" }) do J.objetos[tipo] = { "tools", "Material", nombre } end
-        LN.Obras.ver = function() return { muro = { activo = true, hecho = 12, total = 60, gente = 1 }, lista = {
-            { n = 1, id = "recolector", x = 9, y = 0, z = 0, estado = "sinMaterial", habilidad = "Carpintería", nivel = 3, materiales = { { tipo = "Base.Plank", n = 4, puesto = 4, hay = 0 }, { tipo = "Base.Nails", n = 4, puesto = 0, hay = 60 }, { tipo = "Base.Tarp", n = 1, puesto = 0, hay = 0 } } },
-            { n = 2, id = "basechica", x = 9, y = 2, z = 0, estado = "enMarcha", quien = "Ana Perez, Luis Gil", van = 34, son = 212, materiales = { { tipo = "Base.Plank", n = 310, puesto = 12, hay = 80 } } }, { n = 3, id = "cama", x = 9, y = 4, z = 0, estado = "sinSaber", habilidad = "Carpintería", nivel = 4, materiales = {} }, { n = 4, id = "silla", x = 1, y = 1, z = 0, estado = "fallo", fallo = "estorba", materiales = {} },
+        LN.Obras.ver = function() return { cupo = { van = 4, caben = 30 }, muro = { activo = true, hecho = 12, total = 60, gente = 1 }, lista = {
+            { n = 1, id = "recolector", grupo = "agua", x = 9, y = 0, z = 0, estado = "sinMaterial", habilidad = "Carpintería", nivel = 3, materiales = { { tipo = "Base.Plank", n = 4, puesto = 4, hay = 0 }, { tipo = "Base.Nails", n = 4, puesto = 0, hay = 60 }, { tipo = "Base.Tarp", n = 1, puesto = 0, hay = 0 } } },
+            { n = 2, id = "basechica", grupo = "bases", x = 9, y = 2, z = 0, estado = "enMarcha", quien = "Ana Perez, Luis Gil", van = 34, son = 212, materiales = { { tipo = "Base.Plank", n = 310, puesto = 12, hay = 80 } } }, { n = 3, id = "cama", grupo = "dormitorio", x = 9, y = 4, z = 0, estado = "sinSaber", habilidad = "Carpintería", nivel = 4, materiales = {} }, { n = 4, id = "silla", grupo = "comedor", x = 1, y = 1, z = 0, estado = "fallo", fallo = "estorba", materiales = {} },
         } } end
-        p.cerradas.obra1, p.cerradas.obra2 = false, false p:irA("base/obras")
+        p:irA("base/obras")
     elseif vista == "construir" then
         for tipo, nombre in pairs({ ["Base.Plank"] = "Tablón", ["Base.Tarp"] = "Lona", ["Base.Nails"] = "Clavos", ["Base.Mattress"] = "Colchón" }) do J.objetos[tipo] = { "tools", "Material", nombre } end
-        L.niveles = { RainCollector_Tarp = 3, Wood_Bed = 4 } p.cerradas.catalogo_agua, p.cerradas.catalogo_ambientes = false, false p:irA("obras")
+        L.niveles = { RainCollector_Tarp = 3, Wood_Bed = 4 } p.abiertas.catalogogrupo, p.abiertas.catalogo = "ambientes", "dormitorio" p:irA("obras")
     elseif vista == "elegir" then p:irA("existencias")
     else return false end
     return true

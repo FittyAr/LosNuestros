@@ -52,7 +52,8 @@ end
 function Filas.base(f, d, encima)
     local s, lado = Filas.sangrar(f, d), Tema.icono
     local m = s + Tema.margen
-    Tema.panel(f, Tema.TEX.tarjeta, s, 0, f.width - s, f.height, encima and d.pulsar and not d.apagada and C.encima or C.tarjeta, 0.95)
+    Tema.panel(f, Tema.TEX.tarjeta, s, 0, f.width - s, f.height, (d.elegida or encima and d.pulsar and not d.apagada) and C.encima or C.tarjeta, 0.95)
+    if d.elegida then f:drawRect(s, 3, 3, f.height - 6, 1, C.acento.r, C.acento.g, C.acento.b) end
     if d.textura then f:drawTextureScaled(d.textura, m, math.floor((f.height - lado) / 2), lado, lado, 1, 1, 1, 1)
     else Tema.dibujarIcono(f, d.icono, m, (f.height - lado) / 2, lado, d.apagada and C.apagado or d.color or C.tenue) end
     return m + lado + Tema.margen, (f.height - Tema.FH) / 2
@@ -199,6 +200,35 @@ function Filas.accion(f, d, encima)
     Tema.dibujarIcono(f, d.icono, s + Tema.margen, (f.height - Tema.icono) / 2, Tema.icono, viva and C.acento or C.apagado)
     local w = Tema.texto(f, d.nombre, x, (f.height - Tema.FH) / 2, f.width - x - Tema.margen, viva and C.texto or C.apagado)
     if d.detalle then Tema.textoDerecha(f, d.detalle, f.width - Tema.margen, (f.height - Tema.FH) / 2, f.width - x - w - Tema.margen * 2, viva and C.regular or C.apagado) end
+end
+
+-- Dónde empieza cada uno de los botones de una fila y lo que mide.
+local function reparto(d, ancho)
+    local s = (d.nivel or 0) * Tema.sangria
+    return s, (ancho - s + Tema.hueco) / #d.botones
+end
+
+--- Varios botones en una fila. d.botones: { { icono, nombre, ayuda, apagada, pulsar } }; la fila responde con Filas.pulsarBotones.
+function Filas.botones(f, d, encima)
+    Filas.sangrar(f, d)
+    local s, w = reparto(d, f.width)
+    local raton = encima and getMouseX() - f:getAbsoluteX() or -1
+    d.ayuda = nil
+    for i, b in ipairs(d.botones) do
+        local x, viva = s + (i - 1) * w, not b.apagada
+        local bajo = raton >= x and raton < x + w
+        if bajo then d.ayuda = b.ayuda end
+        Tema.panel(f, Tema.TEX.tarjeta, x, 0, w - Tema.hueco, f.height, viva and (bajo and C.encima or C.elegida) or C.tarjeta, 1)
+        Tema.dibujarIcono(f, b.icono, x + Tema.margen, (f.height - Tema.icono) / 2, Tema.icono, viva and C.acento or C.apagado)
+        local tx = Tema.margen * 1.5 + Tema.icono
+        Tema.texto(f, b.nombre, x + tx, (f.height - Tema.FH) / 2, w - Tema.hueco - tx - 2, viva and C.texto or C.apagado)
+    end
+end
+
+function Filas.pulsarBotones(d, x, ancho)
+    local s, w = reparto(d, ancho)
+    local b = x >= s and d.botones[math.floor((x - s) / w) + 1]
+    if b and not b.apagada then b.pulsar() end
 end
 
 --- Añade un botón que envía un pedido y repinta. Textos: clave y clave_ayuda.

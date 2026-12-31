@@ -161,6 +161,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   Se usan las acciones del juego, nunca atajos que cambien objetos o necesidades por detrás.
 - **Conservas y lluvia.** Son tareas propias (`Tareas.registrar`): `lnConserva` solo trae la lata y con qué abrirla, y LOS la abre y la come;
   `lnLluvia` recoge, hierve y guarda. El juego da por contaminada la lluvia. Solo se llenan envases de las categorías de `PARA_BEBER`: un bidón de gasolina vacío también admite agua.
+- **Cola de obras.** El tope es `ObrasMaximo` y lo da `Obras.cupo()`; quien ofrezca una obra pasa por `FilasObras.marcar`, que avisa si no cabe.
 - **Trabajo.** Solo se trabaja con la orden `chores`; el rol y «Trabajo automático» no la dan por sí solos.
   La alarma de Enhanced guarda la orden anterior en `losAutoPreRally` y la repone al acabar: quien dé una
   orden nueva llama antes a `Puente.dejarAlarma`. `LucesBase` escribe en `Auto.cfg()` de la partida.
@@ -364,6 +365,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.39.0 | Planos: ambientes, casas, torres con escalera y corrales |
 | 1.40.0 | Practican en los ratos libres y aprenden lo que piden las obras |
 | 1.41.0 | la vista libre se mueve de verdad y tiene botón para llevar al personaje |
+| 1.42.0 | cola de obras ajustable y pestaña de obras rehecha |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.
