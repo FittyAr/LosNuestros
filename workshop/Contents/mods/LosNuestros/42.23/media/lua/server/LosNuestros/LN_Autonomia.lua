@@ -4,6 +4,7 @@
 
 require "LosNuestros/LN_Config"
 require "LosNuestros/LN_PuenteYo"
+require "LosNuestros/LN_Ocio"
 
 local Autonomia = {}
 LN.Autonomia = Autonomia
@@ -57,8 +58,9 @@ local TAREAS = {
     { id = "generador", ajuste = "AutonomiaGenerador", hacer = function(j) return Yo.generador(j, GENERADOR) end },
     { id = "asearse", ajuste = "AutonomiaAseo", quiere = function(j) return Yo.suciedad(j) >= SUCIO end, hacer = Yo.asearse, mide = Yo.suciedad },
     { id = "ordenar", ajuste = "AutonomiaOrden", hacer = Yo.ordenar },
+    { id = "ocio", ajuste = "AutonomiaOcio", quiere = aburrido, hacer = function(j) return LN.Ocio.entretener(j) end },
     { id = "videos", ajuste = "AutonomiaVideos", quiere = function(j) return not Yo.viendo(j) end, sigue = Yo.viendo, acaba = Yo.sacarVideo, hacer = function(j)
-        local puesto, otra = Yo.video(j)
+        local puesto, otra = Yo.video(j, aburrido(j) and LN.Ocio.meGusta or nil)
         return puesto or Yo.sacarVideo(j), otra
     end },
     { id = "leer", ajuste = "AutonomiaLeer", quiere = Yo.puedeLeer, larga = true, hacer = function(j) return Yo.leer(j, aburrido(j)) end },
@@ -159,7 +161,7 @@ function Autonomia.paso(j, d)
     if porque or d.mueve and not d.vista then
         cortar(j)
         vida = nil
-        if porque == "fuera" then Yo.olvidar() end
+        if porque == "fuera" and not LN.Puente.enBase(j, 60) then Yo.olvidar() end
         return estado(false, porque)
     end
     if peligro(j) then

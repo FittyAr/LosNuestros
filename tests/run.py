@@ -134,6 +134,22 @@ for a, b in re.findall(r'(?:pon|necesidad)\("(\w+)"|return "(sin\w+)"', vigilanc
 for c in re.findall(r'\{ id = "(\w+)" \}', lua[L.LUA / "shared/LosNuestros/LN_Conductas.lua"]):
     pide("conducta" + c in dict(ordenes), f"conducta {c}: falta su orden en el catálogo")
 
+# Sonidos: cada uno declarado con su archivo, y ningún archivo de más
+def sonidos_de(mod, archivo):
+    s = dict(re.findall(r"sound (\w+)\s*\{(.*?)\n    \}", lee(mod / "media/scripts" / archivo), re.S))
+    usa = {r.strip() for cuerpo in s.values() for r in re.findall(r"file = ([^,]+),", cuerpo)}
+    son = {str(f.relative_to(mod)) for f in (mod / "media/sound").glob("*.ogg")}
+    pide(usa == son, f"{archivo}: sonidos sin archivo o archivos sin uso: {sorted(usa ^ son)}")
+    return s
+propios = sonidos_de(L.MOD, "ln_sonidos.txt")
+discos = lua[L.LUA / "shared/LosNuestros/LN_Discos.lua"]
+generos = re.findall(r'"(\w+)"', re.search(r"Discos\.MUSICA = \{(.*?)\}", discos)[1])
+pide({f"LN_Musica_{g}" for g in [*generos, "viejas"]} | {"LN_Recreativa"} == set(propios), "ln_sonidos.txt no cubre los géneros de LN_Discos.lua")
+
+# El juego da formato a los textos de sandbox: un % suelto deja un error en su registro.
+for k, v in textos.items():
+    pide(not k.startswith("Sandbox_") or "%" not in v, f"% suelto en {k}")
+
 # Sandbox: igual que LN_Config.lua
 sandbox = lee(L.MOD / "media/sandbox-options.txt")
 decl = {m[1]: m[2] for m in re.finditer(r"option LosNuestros\.(\w+)\s*\{(.*?)\}", sandbox, re.S)}
@@ -174,15 +190,12 @@ for i in decl_c:
     for k in (f"Sandbox_LosNuestrosCarros_{i}", f"Sandbox_LosNuestrosCarros_{i}_tooltip"):
         pide(k in textos_c, f"falta el texto {k}")
 lua_c = {f: lee(f) for f in sorted((C / "media/lua").rglob("*.lua"))}
-sonidos = dict(re.findall(r"sound (\w+)\s*\{(.*?)\n    \}", lee(C / "media/scripts/lnc_sonidos.txt"), re.S))
+sonidos = sonidos_de(C, "lnc_sonidos.txt")
 for f, s in lua_c.items():
     codigo = sin_comentarios(s)
     pide(codigo.isascii(), f"{f.name}: carácter no ASCII fuera de un comentario")
     for n in re.findall(r'"(LNC_\w+)"', codigo):
         pide(n in sonidos, f"{f.name}: sonido {n} sin declarar")
-for n, cuerpo in sonidos.items():
-    for r in re.findall(r"file = ([^,]+),", cuerpo):
-        pide((C / r.strip()).is_file(), f"sonido {n}: falta {r}")
 # Solo su puente habla con los carros
 for f, s in lua.items():
     pide(f.name == "LN_PuenteCarros.lua" or not re.search(r"\bLNC\b|UnifiedCarts\.", sin_comentarios(s)), f"{f.name}: solo LN_PuenteCarros.lua puede tocar los carros")

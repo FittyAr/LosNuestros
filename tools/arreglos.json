@@ -18,5 +18,6 @@
   {"donde": "Puente.adelantar", "mod": "LastOnesStanding1993", "senal": "TILES_S = 14",
    "porque": "LOS mueve a todos los vehículos lejanos a la misma velocidad, muy baja"},
   {"donde": "Puente.vigilarConservas", "mod": "LastOnesStanding1993", "senal": "function N\\.openerFor\\(all, it\\)", "porque": "LOS solo saca una lata del almacén si quien tiene hambre ya lleva con qué abrirla"},
-  {"donde": "Puente.vigilarLluvia", "mod": "LastOnesStanding1993", "senal": "function W\\.isCleanSource\\(o\\)\\s+if instanceof\\(o, \"IsoWorldInventoryObject\"\\)", "porque": "LOS no usa el agua de los recipientes puestos en el suelo"}
+  {"donde": "Puente.vigilarLluvia", "mod": "LastOnesStanding1993", "senal": "function W\\.isCleanSource\\(o\\)\\s+if instanceof\\(o, \"IsoWorldInventoryObject\"\\)", "porque": "LOS no usa el agua de los recipientes puestos en el suelo"},
+  {"donde": "sandbox-options.txt: MultiplierConfig.FWReputation", "mod": "KnoxDominion", "senal": "p:getXp\\(\\):AddXP\\(perk, amount\\)", "porque": "Knox no declara el multiplicador de su habilidad de Reputación y el juego falla al darle experiencia; mirar también si ya lo declara en su sandbox-options.txt"}
 ]

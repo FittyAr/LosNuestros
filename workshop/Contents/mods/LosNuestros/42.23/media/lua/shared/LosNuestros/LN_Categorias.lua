@@ -37,6 +37,8 @@ Categorias.LISTA = {
         muestra = { "Base.Battery", "Base.HandTorch", "Base.WalkieTalkie1" } },
     { id = "libros", icono = "catlibros", clases = { "books" }, salas = { "book", "library", "living", "bedroom", "office", "school", "class" },
         muestra = { "Base.Book", "Base.Magazine", "Base.BookCarpentry1", "Base.BookFirstAid1" } },
+    { id = "ocio", icono = "ocio", clases = { "media" }, salas = { "living", "bedroom", "music", "video", "electronic" },
+        muestra = { "Base.Disc_Retail", "Base.VHS_Retail" } },
     { id = "cocina", icono = "catcocina", fijo = 4, persona = 0, clases = { "cooking" }, salas = { "kitchen", "restaurant", "cafe" },
         muestra = { "Base.TinOpener", "Base.Pot", "Base.Pan" } },
     { id = "huerto", icono = "cathuerto", clases = { "farming", "animalfeed" }, salas = { "garden", "shed", "farm", "barn", "greenhouse" },

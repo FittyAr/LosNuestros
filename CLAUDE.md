@@ -13,6 +13,7 @@ búsqueda por tipo, las misiones, los vehículos y la guía dentro del juego.
 | `python3 tools/ln.py contrato` | Comprueba que los mods instalados conservan las funciones que usamos y que no les damos argumentos de menos |
 | `python3 tools/ln.py build` | Copia los textos ES a los idiomas sin traducir. Tras tocar `Translate/ES` |
 | `python3 tools/ln.py install` | Copia el mod a `Zomboid/Workshop/LosNuestros` para probarlo. Con el juego cerrado |
+| `python3 tools/musica.py` | Regenera la música de la rocola y el sonido de las recreativas (Python, numpy y ffmpeg) |
 | `python3 tools/sonidos.py` | Regenera los sonidos de las ruedas (Python y ffmpeg) |
 | `python3 tools/art.py` | Regenera iconos y póster (Pillow, fontTools y una Nerd Font) |
 | `python3 tools/captura.py salida.png [vista] [variante]` | Dibuja el panel sin abrir el juego |
@@ -56,18 +57,18 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
-                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteMuro, LN_PuenteAccesos, LN_PuenteMedidor, LN_PuenteFabricar, LN_PuenteFormacion, LN_PuenteAnimo, LN_PuenteObras, LN_PuenteDiplomacia, LN_PuenteTareas, LN_PuenteEquipo, LN_PuenteDiario, LN_PuenteMudanza, LN_PuenteRelevo, LN_PuenteFundar, LN_PuenteYo, LN_PuenteConservas, LN_PuenteLluvia, LN_PuenteLevantar, LN_PuentePractica, LN_PuenteLibres, LN_PuenteRecetas, LN_PuenteGenerador, LN_PuentePlatos,
+                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteTrayecto, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteOcio, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteMuro, LN_PuenteAccesos, LN_PuenteMedidor, LN_PuenteFabricar, LN_PuenteFormacion, LN_PuenteAnimo, LN_PuenteObras, LN_PuenteDiplomacia, LN_PuenteTareas, LN_PuenteEquipo, LN_PuenteDiario, LN_PuenteMudanza, LN_PuenteRelevo, LN_PuenteFundar, LN_PuenteYo, LN_PuenteConservas, LN_PuenteLluvia, LN_PuenteLevantar, LN_PuentePractica, LN_PuenteLibres, LN_PuenteRecetas, LN_PuenteGenerador, LN_PuentePlatos,
                        LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteLuz, LN_PuenteGuardia, LN_PuenteHorario, LN_PuenteAvanzado, LN_PuenteCarros, LN_PuenteInventario, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
                        LN_Busqueda (lista)   LN_Salidas (quién está fuera y qué lleva)   LN_Base (reservas)
                        LN_Refugio (horda y helicóptero)   LN_Lugares (quema, guardia, aparcamiento, mesas y refugio)   LN_Luz (la noche)   LN_Guardia (turnos)   LN_Planta (lo que enseña el plano; el escenario lo lee LN_PuentePlano)
                        LN_Misiones (zona, peligro y grupos)   LN_Viajes (coche de un viaje)   LN_Vehiculos (de quién es cada uno)   LN_Regresos (volver en coche)   LN_Carros (quién lleva uno)
-                       LN_Almacen (sitio, basura, camas, agua y qué falta en la base)   LN_Pedidos (qué cura le falta a cada herido)   LN_Radio (diagnóstico y emisora)   LN_Avisos (historial)   LN_Accesos (a qué no llegan y por qué)   LN_Existencias (reservas de un objeto concreto; las de un tipo, en LN_Base; las recomendadas, en LN_Categorias)   LN_Asistente (montar la base en cinco pasos)   LN_Formacion (quién aprende qué y clases)   LN_Animo (por qué está mal cada uno y qué lo arregla)   LN_Obras (qué construir y dónde)   LN_Diplomacia (grupos vecinos)   LN_Equipo (qué llevan en cada ocasión)   LN_Diario (llegadas, misiones y caídos)   LN_Mudanza (cambiar de base y traer lo que quedó)   LN_Relevo (seguir como uno de los tuyos)   LN_Trazas (lo pendiente y los sitios, para el escenario)   LN_Autonomia (qué hace tu personaje por su cuenta en la base)   LN_Planos (medidas de los planos)   LN_ObrasPlano (reparto de un plano)   LN_Generador (gasolina, encendido y luz en toda la base)   LN_Platos (qué plato conviene, encargos y recetas de cocina)   LN_PlatosLista (los platos, sus pasos previos y las latas)
+                       LN_Almacen (sitio, basura, camas, agua y qué falta en la base)   LN_Pedidos (qué cura le falta a cada herido)   LN_Radio (diagnóstico y emisora)   LN_Avisos (historial)   LN_Accesos (a qué no llegan y por qué)   LN_Existencias (reservas de un objeto concreto; las de un tipo, en LN_Base; las recomendadas, en LN_Categorias)   LN_Asistente (montar la base en cinco pasos)   LN_Formacion (quién aprende qué y clases)   LN_Animo (por qué está mal cada uno y qué lo arregla)   LN_Obras (qué construir y dónde)   LN_Diplomacia (grupos vecinos)   LN_Equipo (qué llevan en cada ocasión)   LN_Diario (llegadas, misiones y caídos)   LN_Mudanza (cambiar de base y traer lo que quedó)   LN_Relevo (seguir como uno de los tuyos)   LN_Trazas (lo pendiente y los sitios, para el escenario)   LN_Autonomia (qué hace tu personaje por su cuenta en la base)   LN_Planos (medidas de los planos)   LN_ObrasPlano (reparto de un plano)   LN_Generador (gasolina, encendido y luz en toda la base)   LN_Platos (qué plato conviene, encargos y recetas de cocina)   LN_PlatosLista (los platos, sus pasos previos y las latas)   LN_Ocio (rocola, recreativas, cine y CD según gustos)
   client/LosNuestros/  LN_Tema   LN_Componentes   LN_Panel (páginas, subpestañas y columnas)   LN_Filas (comunes)
                        LN_FilasEquipo (tabla: primera página)   LN_FilasComunidad   LN_FilasBusqueda   LN_FilasBase   LN_FilasExistencias   LN_FilasRadio   LN_FilasMisiones   LN_FilasInventario   LN_FilasAjustes
                        LN_PaginaComunidad (subpestañas, una por archivo)   LN_FilasFormacion
-                       LN_FilasAnimo
+                       LN_FilasAnimo   LN_FilasOcio, LN_MenuOcio (rocola, máquinas y gustos)
                        LN_FilasObras
                        LN_FilasDiplomacia
                        LN_FilasConjuntos
@@ -170,6 +171,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Platos.** `LN_PuentePlatos` prepara un `br.cookJob` de LOS con `lnPlato` y envuelve `Cook.step`: entre etapa y etapa decide el siguiente paso (`siguiente`) según lo que haya encima, así que un plato es una cadena de recetas y no una sola. Andar, recoger, cocinar y servir es de LOS. `lnPlato.cosas` es lo recogido o fabricado: al acabar, lo que quede encima vuelve al almacén con `LOS_Haul`.
 - **Platos: datos.** Un plato nuevo se añade en `LN_PlatosLista`; sus ingredientes salen de la receta evolutiva del juego. Las tortitas no: `ReplaceOnCooked` hace que LOS pierda el objeto. El recuento va por partes (`recorrerCajas`), cada veinte segundos, y los platos se revisan una vez por recuento.
 - **Recetas por leer.** `Puente.vigilarRecetas(nombre, cual, fin)` admite varias fuentes (obras y cocina), cada una con su descanso.
+- **Ocio.** En el juego la rocola (`recreational_01_0/1`) y las recreativas (`_16` a `_27`) son muebles sin función: el sonido, la corriente y el uso los pone `LN_PuenteOcio`. Los géneros están en `LN_Discos` por el principio del identificador; un género de música nuevo necesita su tema en `tools/musica.py` y en `ln_sonidos.txt`. LOS sienta a la gente a ver la tele: nosotros solo elegimos la cinta. El ánimo se acumula y se entrega de punto en punto, porque cada `Morale.bump` avisa a todos.
 - **Trabajo.** Solo se trabaja con la orden `chores`; el rol y «Trabajo automático» no la dan por sí solos.
   La alarma de Enhanced guarda la orden anterior en `losAutoPreRally` y la repone al acabar: quien dé una
   orden nueva llama antes a `Puente.dejarAlarma`. `LucesBase` escribe en `Auto.cfg()` de la partida.
@@ -382,6 +384,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.44.0 | Generador: gasolina de cualquier bidón, encendido y luz en toda la base |
 | 1.45.0 | platos completos paso a paso, recetas de cocina y página Cocina |
 | 1.45.1 | misiones que respetan a los heridos y aviso si Enhanced se apaga |
+| 1.46.0 | Ocio: rocola que mejora con discos, recreativas, cine y gustos de cada persona |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

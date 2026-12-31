@@ -63,8 +63,10 @@ function getCell() return { setDrag = function(_, c) J.cursor = c end, getDrag =
 function isHelicopterActive() return J.helicoptero == true end
 --- J.tapadas(x, y): si está bajo techo; J.muertos["x,y"]: cuerpos en esa casilla.
 -- J.casa(x, y, bandera): si es interior (sin bandera) o si esa casilla lleva esa pared, puerta o ventana.
+--- En el juego todo objeto de una casilla tiene getSprite.
+function J.conLamina(t) for _, o in ipairs(t) do o.getSprite = o.getSprite or function() end end return t end
 function J.casilla(x, y) return { getGenerator = function() end, getChunk = function() return { getMaxLevel = function() return 0 end, addGeneratorPos = function() end, removeGeneratorPos = function() end } end, haveElectricity = function() return J.luz == true end, hasGridPower = function() return false end, getRoom = function() return J.casa and J.casa(x, y) and {} or nil end, has = function(_, b) assert(b, "bandera que no existe") return J.casa ~= nil and J.casa(x, y, b) == true end, TreatAsSolidFloor = function() return true end,
-    getX = function() return x end, getY = function() return y end, getZ = function() return 0 end, getFloor = function() return {} end, isFree = function() return true end, isOutside = function() return not (J.tapadas and J.tapadas(x, y)) end, getDeadBodys = function() return J.lista((J.muertos or {})[x .. "," .. y] or {}) end, getObjects = function() return J.lista((LastOnesStanding.objetos or {})[x .. "," .. y] or {}) end,
+    getX = function() return x end, getY = function() return y end, getZ = function() return 0 end, getFloor = function() return {} end, isFree = function() return true end, isOutside = function() return not (J.tapadas and J.tapadas(x, y)) end, getDeadBodys = function() return J.lista((J.muertos or {})[x .. "," .. y] or {}) end, getObjects = function() return J.lista(J.conLamina((LastOnesStanding.objetos or {})[x .. "," .. y] or {})) end,
     getWorldObjects = function() return J.lista(J.objetosEn and J.objetosEn(x, y) or {}) end, haveFire = function() return J.fuego ~= nil and J.fuego[x .. "," .. y] == true end,
     hasNaturalFloor = function() return J.tierra == true end, HasStairs = function() return false end,
     -- J.pared(x, y, x2, y2): si hay pared. J.puerta(x, y, x2, y2): la puerta entre dos casillas.
@@ -197,6 +199,7 @@ function getCore() return nucleo end
 local letras = { getFontHeight = function(_, f) return f == 2 and 24 or 18 end, MeasureStringX = function(_, _, s) return #s * 8 end }
 function getTextManager() return letras end
 J.jugador = {
+    getDescriptor = function() return { getForename = function() return "Yo" end, getSurname = function() return "Mismo" end } end,
     getVehicle = function() end,
     getInventory = function() return J.misCosas end,
     getZ = function() return 0 end, isAiming = function() return J.apunta == true end, getDotWithForwardDirection = function() return 1 end,
@@ -415,7 +418,7 @@ function J.mods()
     ISTimedActionQueue = { getTimedActionQueue = function() return { queue = {} } end, isPlayerDoingAction = function() return true end, clear = function() end, add = function(a) anota(a.que, a.a) if a.hacer then a.hacer() end end }
     LOSStomp = { new = function(_, _, z) return { que = "pisa", a = z } end }
     L.propias = {}
-    L.Behaviours = { waiting = function(br) br.espera = true end, of = function(capa) return capa == "danger" and lista or {} end, add = function(b) if b.name == "lnCarro" then L.propias.carro = b elseif b.name == "lnCarga" then L.propias.carga = b elseif b.name == "lnTrapos" then L.propias.trapos = b elseif b.name == "lnQuemar" then L.propias.quemar = b elseif b.name == "lnObra" then L.propias.obra = b elseif b.name == "lnEquipo" then L.propias.equipo = b elseif b.name == "lnConserva" or b.name == "lnLluvia" or b.name == "lnPractica" or b.name == "lnReceta" then L.propias[b.name] = b else L.propia = b end end }
+    L.Behaviours = { waiting = function(br) br.espera = true end, of = function(capa) return capa == "danger" and lista or {} end, add = function(b) if b.name == "lnOcio" then L.propias.lnOcio = b elseif b.name == "lnCarro" then L.propias.carro = b elseif b.name == "lnCarga" then L.propias.carga = b elseif b.name == "lnTrapos" then L.propias.trapos = b elseif b.name == "lnQuemar" then L.propias.quemar = b elseif b.name == "lnObra" then L.propias.obra = b elseif b.name == "lnEquipo" then L.propias.equipo = b elseif b.name == "lnConserva" or b.name == "lnLluvia" or b.name == "lnPractica" or b.name == "lnReceta" then L.propias[b.name] = b else L.propia = b end end }
     --- Una vuelta del cerebro de id viendo a ve. Devuelve lo que hizo.
     function J.pensar(id, ve, extra)
         J.hizo = {}
@@ -572,7 +575,7 @@ function J.mods()
     J.provisiones.mods(L)
     J.planos.mods(L)
     J.generador.mods(L) J.platos.mods(L)
-    J.aprender.mods(L)
+    J.aprender.mods(L) J.ocio.mods(L)
     J.llamadas = {}
     return L
 end

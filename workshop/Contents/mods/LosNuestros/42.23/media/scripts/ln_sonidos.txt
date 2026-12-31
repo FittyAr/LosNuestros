@@ -1,0 +1,59 @@
+module Base
+{
+    sound LN_Musica_viejas
+    {
+        category = Object,
+        loop = true,
+        is3D = true,
+        clip { file = media/sound/ln_viejas.ogg, distanceMin = 3, distanceMax = 30, volume = 0.8, }
+    }
+    sound LN_Musica_pop
+    {
+        category = Object,
+        loop = true,
+        is3D = true,
+        clip { file = media/sound/ln_pop.ogg, distanceMin = 3, distanceMax = 30, volume = 0.8, }
+    }
+    sound LN_Musica_rock
+    {
+        category = Object,
+        loop = true,
+        is3D = true,
+        clip { file = media/sound/ln_rock.ogg, distanceMin = 3, distanceMax = 30, volume = 0.8, }
+    }
+    sound LN_Musica_country
+    {
+        category = Object,
+        loop = true,
+        is3D = true,
+        clip { file = media/sound/ln_country.ogg, distanceMin = 3, distanceMax = 30, volume = 0.8, }
+    }
+    sound LN_Musica_soul
+    {
+        category = Object,
+        loop = true,
+        is3D = true,
+        clip { file = media/sound/ln_soul.ogg, distanceMin = 3, distanceMax = 30, volume = 0.8, }
+    }
+    sound LN_Musica_baile
+    {
+        category = Object,
+        loop = true,
+        is3D = true,
+        clip { file = media/sound/ln_baile.ogg, distanceMin = 3, distanceMax = 30, volume = 0.8, }
+    }
+    sound LN_Musica_clasica
+    {
+        category = Object,
+        loop = true,
+        is3D = true,
+        clip { file = media/sound/ln_clasica.ogg, distanceMin = 3, distanceMax = 30, volume = 0.8, }
+    }
+    sound LN_Recreativa
+    {
+        category = Object,
+        loop = true,
+        is3D = true,
+        clip { file = media/sound/ln_recreativa.ogg, distanceMin = 1, distanceMax = 12, volume = 0.5, }
+    }
+}

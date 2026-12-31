@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.45.1.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.46.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -158,6 +158,9 @@ incluida una terraza, o para empezar en mitad del campo.
 
 ### Comunidad
 
+- **Ocio:** una rocola en la base se deja sonando y anima despacio a quien la oye. Con CD de música sube de nivel, anima
+  más y cubre más gustos. También juegan a las recreativas y ven películas del género que les gusta. Tú, igual: con el
+  botón derecho o por tu cuenta cuando estás aburrido.
 - **Ánimo:** cómo se siente cada uno, por qué y qué lo arregla: escucharle, prometerle que mejorará, un día libre o pasarlo con
   un amigo. Avisa antes de que alguien se marche. Con comida servida, puedes hacer que coman todos juntos.
 - **Equipo por ocasión:** qué ropa, armas y objetos llevan para saquear, combatir o hacer guardia de noche. Se equipan solos antes de

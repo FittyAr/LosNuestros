@@ -25,6 +25,7 @@ local TEMAS = {
     { id = "base", sub = "base", icono = "base", frases = 14, tecla = "vista" },
     { id = "cocina", sub = "base", icono = "cocinar", frases = 5 },
     { id = "comunidad", sub = "gente", icono = "comunidad", frases = 6 },
+    { id = "ocio", sub = "gente", icono = "ocio", frases = 5 },
     { id = "mudanza", sub = "base", icono = "mudanza", frases = 5 },
     { id = "relevo", sub = "gente", icono = "relevo", frases = 3 },
     { id = "noche", sub = "base", icono = "linterna", frases = 4 },

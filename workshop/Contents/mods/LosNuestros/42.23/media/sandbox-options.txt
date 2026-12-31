@@ -961,3 +961,52 @@ option LosNuestros.AprenderRecetas
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_AprenderRecetas,
 }
+
+option LosNuestros.Ocio
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_Ocio,
+}
+
+option LosNuestros.OcioEfecto
+{
+    type = integer, min = 50, max = 200, default = 100,
+    page = LosNuestros, translation = LosNuestros_OcioEfecto,
+}
+
+option LosNuestros.RocolaDiscos
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_RocolaDiscos,
+}
+
+option LosNuestros.RocolaNoche
+{
+    type = boolean, default = false,
+    page = LosNuestros, translation = LosNuestros_RocolaNoche,
+}
+
+option LosNuestros.RocolaAtrae
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_RocolaAtrae,
+}
+
+option LosNuestros.RocolaMusica
+{
+    type = integer, min = 0, max = 100, default = 70,
+    page = LosNuestros, translation = LosNuestros_RocolaMusica,
+}
+
+option LosNuestros.AutonomiaOcio
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AutonomiaOcio,
+}
+
+/* Knox Dominion no declara el multiplicador de su habilidad y, sin él, el juego falla al darle experiencia. */
+option MultiplierConfig.FWReputation
+{
+    type = double, min = 0, max = 1000, default = 1,
+    page = Character, translation = LosNuestros_MultReputacion,
+}

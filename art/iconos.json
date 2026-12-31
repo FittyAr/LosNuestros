@@ -81,5 +81,7 @@
 
     "piso": "layers_triple", "subir": "arrow_up_bold", "bajar": "arrow_down_bold",
 
-    "vistalibre": "cursor_move"
+    "vistalibre": "cursor_move",
+
+    "ocio": "music", "rocola": "music_box", "maquina": "gamepad_variant", "cine": "movie", "disco": "disc", "volumen": "volume_medium", "callar": "music_off"
 }

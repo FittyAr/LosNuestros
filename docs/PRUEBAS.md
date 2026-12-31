@@ -325,3 +325,18 @@ Pon a alguien en tareas de la base con la cocina como lo primero.
 1. Con «Misiones: ante el peligro» en «Volver heridos», manda a una zona a dos personas que te estén siguiendo y ve con ellas. Si a una la muerden mientras registra, vuelve ella sola; con «Volver todos», vuelven las dos, y con «Aguantar», ninguna.
 2. Repite con alguien que lleve solo un arma de fuego y se quede sin balas: vuelve. Si lleva también un arma de mano, sigue.
 3. Cuando Last Ones Standing se actualice antes que Enhanced, al entrar debe avisar de que Enhanced se apagó solo, y en Ajustes, «Sistema», figurar como «apagado».
+
+## Ocio: rocola, recreativas, cine y CD (1.46.0)
+
+Pon la rocola y una recreativa dentro de la base, con corriente, y espera unos segundos cerca.
+
+1. Botón derecho en la rocola, «Encender»: tu personaje va hasta ella y suena música en bucle, más baja al alejarte. En «Comunidad», «Ocio», dice «suena: canciones viejas».
+2. Con tres CD de música encima, «Poner los discos que llevas (3)»: sube al nivel 2 y suena el último. Un audiolibro no cuenta. «Otro disco» cambia de música; cada hora de juego cambia sola.
+3. Corta la corriente: se calla; al volver, suena. Al anochecer se calla y por la mañana vuelve. Apágala tú: nadie la enciende en doce horas.
+4. Sin tocarla, con gente en tareas de la base y ratos libres: alguien la enciende y mete, de uno en uno, los CD de música del almacén.
+5. Botón derecho en la recreativa, «Jugar»: suena la máquina, tarda cerca de un minuto y da puntos. Si alguien supera tu récord, avisa. Mientras juega otra persona, la opción sale apagada.
+6. Guarda en el almacén una película y un vídeo que enseñe algo, con una tele con corriente: ponen la película, alguien se sienta a verla y al final la cinta vuelve al almacén y la tele se apaga.
+7. Levanta la rocola con discos dentro: caen al suelo.
+8. Con zombis cerca y volumen alto, se acercan. En Ajustes, «Ánimo», «La música atrae zombis» lo quita.
+9. Deja a tu personaje aburrido sin tocar nada: pone la rocola o juega.
+10. Con Knox Dominion, pasa un día de juego con territorios: el registro ya no debe mostrar «getOptionByName … is null» con `FW_Rewards.lua`.

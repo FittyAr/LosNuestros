@@ -38,6 +38,8 @@ local function firmar(j)
     return #cola(j) > 0
 end
 
+Yo.firmar = firmar
+
 --- Si aún queda algo de lo que puso el mod. Con sigue, todo lo que haya: descansar y dormir encadenan acciones.
 function Yo.enCurso(j, sigue)
     for _, a in ipairs(cola(j)) do if sigue or a.lnYo then return true end end
@@ -48,7 +50,7 @@ function Yo.parar(j) ISTimedActionQueue.clear(j) end
 
 -- Lo que hay en la base -----------------------------------------------------------------------------
 
-local hallado, vuelta = nil, nil -- hallado: { agua, teles, radios, generadores, camas, sueltos, hora }.
+local hallado, vuelta = nil, nil -- hallado: { agua, teles, radios, generadores, camas, ocio, sueltos, hora }.
 
 local function mirarCosas(v, sq)
     local W, Bd, cosas = los().Water, los().Beds, sq:getObjects()
@@ -58,7 +60,8 @@ local function mirarCosas(v, sq)
         elseif instanceof(o, "IsoWaveSignal") then v.radios[#v.radios + 1] = o
         elseif instanceof(o, "IsoGenerator") then v.generadores[#v.generadores + 1] = o
         elseif W.isCleanSource(o) then v.agua[#v.agua + 1] = o
-        elseif Bd.isBed(o) then v.camas[#v.camas + 1] = o end
+        elseif Bd.isBed(o) then v.camas[#v.camas + 1] = o
+        elseif Puente.deOcio(o) then v.ocio[#v.ocio + 1] = o end
     end
     local suelo = sq:getWorldObjects()
     for i = 0, suelo:size() - 1 do
@@ -72,7 +75,7 @@ function Yo.mirar(ahora)
     if not vuelta then
         local b = los().Storage.base()
         if not b then return false end
-        vuelta = { partes = b.parts, n = 1, agua = {}, teles = {}, radios = {}, generadores = {}, camas = {}, sueltos = {} }
+        vuelta = { partes = b.parts, n = 1, agua = {}, teles = {}, radios = {}, generadores = {}, camas = {}, ocio = {}, sueltos = {} }
     end
     local v, celda = vuelta, getCell()
     for _ = 1, COLUMNAS do
@@ -97,6 +100,13 @@ end
 function Yo.olvidar() hallado, vuelta = nil, nil end
 
 local function sigueAhi(o) return o:getSquare() ~= nil and (instanceof(o, "IsoWorldInventoryObject") or o:getObjectIndex() ~= -1) end
+
+--- Lo que se ha visto de una clase y sigue en su sitio. clase: una de las listas de hallado.
+function Yo.vistos(clase)
+    local t = {}
+    for _, o in ipairs(hallado and hallado[clase] or {}) do if sigueAhi(o) then t[#t + 1] = o end end
+    return t
+end
 
 -- El más cercano que valga; cada planta de diferencia cuenta como diez casillas.
 local function cercano(j, lista, vale)
@@ -486,7 +496,8 @@ function Yo.viendo(j)
     return tele:getDeviceData():isPlayingMedia() and sq:getZ() == j:getZ() and IsoUtils.DistanceTo(j:getX(), j:getY(), sq:getX() + 0.5, sq:getY() + 0.5) <= JUNTO_TV
 end
 
-function Yo.video(j)
+--- prefiere(cinta), si se da: qué vídeos van antes.
+function Yo.video(j, prefiere)
     local en = cercano(j, hallado and hallado.teles, function(o)
         local dd = o:getDeviceData()
         return dd ~= nil and dd:getMediaType() >= 0 and not dd:isPlayingMedia() and (dd:getIsBatteryPowered() and dd:getPower() > 0 or dd:canBePoweredHere())
@@ -496,7 +507,10 @@ function Yo.video(j)
     local function cinta(it) return it:isRecordedMedia() and it:getMediaType() == dd:getMediaType() and sinVer(j, it:getMediaData()) end
     local dentro = dd:hasMedia() and sinVer(j, dd:getMediaData())
     local nueva = not dentro and encima(j, cinta)[1] or nil
-    if not dentro and not nueva then return traer(j, guardado(cinta, 1)) end
+    if not dentro and not nueva then
+        local mejor = prefiere and guardado(function(it) return cinta(it) and prefiere(it) end, 1) or {}
+        return traer(j, #mejor > 0 and mejor or guardado(cinta, 1))
+    end
     if not luautils.walkAdjObject(j, en, true, false) then return false end
     if not dentro then
         ISInventoryPaneContextMenu.transferIfNeeded(j, nueva)

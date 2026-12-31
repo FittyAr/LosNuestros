@@ -12,6 +12,7 @@ require "LosNuestros/LN_Carros"
 require "LosNuestros/LN_Almacen"
 require "LosNuestros/LN_PuenteInventario"
 require "LosNuestros/LN_Radio"
+require "LosNuestros/LN_Ocio"
 require "LosNuestros/LN_Generador"
 require "LosNuestros/LN_Autonomia"
 require "LosNuestros/LN_Relevo"
@@ -281,6 +282,11 @@ end)
 C.atender("tomas", function() return listaBase() and LN.Puente.tomas() or {} end)
 C.atender("encargable", function(d) return listaBase() and LN.Puente.tiene("obras") and LN.Obras.encargable(d.que) or { ok = false, motivo = "sinBase" } end)
 C.atender("encargarplato", function(d) return listaBase() and LN.Platos.encargar(d.id) end)
+C.atender("ocio", function(_, jugador) return listo() and jugador and LN.Ocio.ver(jugador) or nil end, true)
+C.atender("muebleocio", function(d, jugador) return listo() and jugador and LN.Ocio.mueble(d, jugador) or nil end)
+C.atender("usarocio", function(d, jugador) return listo() and jugador ~= nil and LN.Ocio.usar(jugador, d) end)
+C.atender("gustoocio", function(d) return listo() and LN.Ocio.cambiarGusto(d.que) end)
+
 local enMarcha = false
 local function ponerEnMarcha()
     LN.Puente.ruedas(function() return LN.Config.valor("OcultarRuedas") end)
@@ -311,6 +317,7 @@ local function ponerEnMarcha()
     LN.intentar("Autonomia", LN.Autonomia.empezar)
     LN.intentar("Generador", LN.Generador.empezar)
     LN.intentar("Platos", LN.Platos.empezar)
+    LN.intentar("Ocio", LN.Ocio.empezar)
     if enMarcha then return end
     enMarcha = true
     Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)
@@ -365,6 +372,11 @@ local function ponerEnMarcha()
     Events.OnCreatePlayer.Add(function(n, jugador) if n == 0 then LN.intentar("Relevo", LN.Relevo.alNacer, jugador) LN.intentar("Autonomia", LN.Autonomia.empezar) end end)
     Events.OnTick.Add(function() LN.cada("Pasar el relevo", LN.Relevo.avanzar) end)
     if LN.Puente.tiene("generador") then Events.OnTick.Add(function() LN.cada("Generador", LN.Generador.vigilar) end) end
+    if LN.Puente.tiene("ocio") then
+        Events.OnTick.Add(function() LN.cada("Ocio", LN.Ocio.vigilar) end)
+        Events.EveryTenMinutes.Add(function() LN.cada("Rato de ocio", LN.Ocio.repasar, getSpecificPlayer(0)) end)
+        Events.OnObjectAboutToBeRemoved.Add(function(o) LN.cada("Retirar la rocola", LN.Ocio.alQuitar, o) end)
+    end
     Events.OnTick.Add(function() LN.cada("Senal", LN.Puente.vigilarSenal, getSpecificPlayer(0)) end)
     if LN.Puente.tiene("salidas") then Events.OnTick.Add(function() LN.cada("Salidas", LN.Salidas.paso, getTimestampMs()) end) end
 end

@@ -2,6 +2,24 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.46.0 (2026-12-31)
+
+### Añadido
+- **Rocola.** Puesta en la base y con corriente, se deja sonando y levanta despacio el ánimo de quien la oye, según sus gustos. La enciende cualquiera de los tuyos o tú, con el botón derecho.
+- **La rocola mejora con discos.** Con 2, 5, 9 y 14 CD de música distintos sube hasta el nivel 5: anima más, llega a un ánimo más alto y va cambiando de género. Los supervivientes meten los del almacén; los audiolibros y sermones no cuentan.
+- Se calla sola de noche, sin corriente o con alarma, y vuelve después. Tiene tres volúmenes: más alto llega a más gente y a más zombis.
+- **Recreativas y pinball.** Se pueden jugar, de uno en uno, con récords por máquina. Cada partida del mismo día anima menos.
+- **Cine.** En los ratos libres ponen películas del género que les gusta. Los vídeos que enseñan algo se dejan para aprender. Al acabar guardan la cinta y apagan la tele.
+- **CD en un reproductor** cuando no hay rocola.
+- **Gustos.** Cada persona tiene dos músicas y dos clases de película favoritas y una que no soporta. Están en «Comunidad», «Ocio», donde también eliges los tuyos.
+- Tu personaje se distrae solo si está aburrido, y prefiere las películas que le gustan.
+- «Ocio» en Búsqueda, para pedir CD y vídeos en las salidas.
+- Siete ajustes nuevos, en «Ánimo» y «Tu personaje».
+
+### Corregido
+- **Error diario de Knox Dominion.** Desde la 42.23 el juego necesita una opción que ese mod no declara y fallaba al dar la experiencia de Reputación. Ahora la declaramos nosotros.
+- Tres textos de opciones con un signo de porcentaje dejaban avisos en el registro del juego.
+
 ## 1.45.1 (2026-12-31)
 
 ### Corregido
