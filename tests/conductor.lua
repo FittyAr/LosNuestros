@@ -10,9 +10,9 @@ function M.pruebas(P)
     local function pide(que) return LN.Canal.pedir("conducir", { id = 7, que = que }) end
     local function conductor() for id in pairs(volante) do return id end end
     --- Lo que diría el menú.
-    local function menu()
+    local function menu(cual)
         local m = J.menu() J.emitir("OnFillWorldObjectContextMenu", 0, m, {}, false)
-        for _, o in ipairs(m.opciones) do if o.nombre == LN.T("Conductor_Ir") or o.nombre == LN.T("Conductor_Parar") then return o end end
+        for _, o in ipairs(m.opciones) do if cual then if o.nombre == LN.T(cual) then return o end elseif o.nombre == LN.T("Conductor_Ir") or o.nombre == LN.T("Conductor_Parar") then return o end end
     end
 
     local function empieza(datos)
@@ -46,7 +46,7 @@ function M.pruebas(P)
         L.fichas[1].order = { kind = "stay" } pasa() local id = conductor() assert(id) igual(volante[id].o.kmh, 50) igual(L.Bodies.byId[id], J.jugador, "LOS lo encuentra")
         for k in pairs(L.Bodies.byId) do assert(k ~= id, "nadie mas lo ve") end
         igual(volante[id].x, 120, "por tramos") v.x = 80 pasa(2000) igual(volante[id].x, 190) v.x = 170 pasa(2000) igual(volante[id].x, 280) igual(pide().conduciendo, true) igual(menu().nombre, LN.T("Conductor_Parar"))
-        v.x = 990 acaba(true, "there") igual(L.Bodies.byId[id], nil) igual(pide(), nil, "ya esta en la base") fin()
+        v.x = 990 acaba(true, "there") igual(L.Bodies.byId[id], nil) igual(pide().base, false, "ya esta en la base") fin()
     end)
 
     prueba("conducir solo: cualquier mando te lo devuelve", function()
@@ -66,9 +66,20 @@ function M.pruebas(P)
         local function motivo(datos, algo) empieza(datos) if algo then algo() end local r = pide("ir") igual(r.ok, false) if not J.enCoche then igual(menu().notAvailable, true) end fin() assert(LN.T("Motivo_" .. r.motivo) ~= "Motivo_" .. r.motivo) return r.motivo end
         igual(motivo({ roto = true }), "noArranca") igual(motivo({ sinLlave = true }), "sinLlaveTuya") igual(motivo({ litros = 0.5 }), "sinGasolinaIda") igual(motivo({ techo = 0 }), "volcado")
         igual(motivo(nil, function() v.asientos[0] = {} end), "ocupado") igual(motivo(nil, function() v.x = 90 end), "cocheLejosTuyo") igual(motivo(nil, function() J.enCoche = J.coche(8, 5) end), "enOtroCoche")
+        empieza({ sinLlave = true }) igual(menu("Conductor_Elegir").notAvailable, true) fin()
         empieza({ sinLlave = true }) J.conLlave = true igual(pide("ir").ok, true) fin()
         empieza() J.enCoche = v pide("ir") igual(J.cambia, 0, "de pasajero al volante") fin()
-        empieza() v.x = 995 igual(menu(), nil, "en la base no viene a cuento") fin()
+        empieza() v.x = 995 igual(menu(), nil, "en la base no viene a cuento") igual(menu("Conductor_Elegir") ~= nil, true, "a otro punto, si") L.mapa = false igual(pide(), nil) L.mapa = nil fin()
+    end)
+
+    --- El mapa donde se elige el destino.
+    local function mapa(x, y) local c = L.capa c:createChildren() c:onMouseUp(x, y) c:prerender() return c end
+
+    prueba("conducir solo: a un punto del mapa, con la ruta a la vista", function()
+        empieza() L.Auto.isNearBase = function() return false end menu("Conductor_Elegir").elegir() local c = mapa(400, 30) igual(c.car, v) igual(c.warn, nil) J.llamadas = {} c.bGo.onclick(c) igual(#llamadas("conduceLOS"), 0, "conduce lo nuestro") igual(J.sube[1], v)
+        sienta() for _ = 1, 4 do pasa() end assert(conductor()) menu("Conductor_Cambiar").elegir() c = mapa(200, 0) igual(c.warn, nil, "va el, no esta ocupado") c.bGo.onclick(c) pasa(2000) igual(pide().conduciendo, true) v.x = 199 acaba(true, "there") igual(pide().conduciendo, nil) igual(#llamadas("halo") >= 3, true) v.x = 10
+        pide("elegir") c = mapa(90000, 0) assert(c.warn, "no llega la gasolina") c.job = { } local r = LOSDrivePick.prerender LOSDrivePick.prerender = function(p) p.job, p.way, p.warn = nil, nil, "de LOS" end c:prerender() igual(c.warn, LN.T("Motivo_sinGasolinaIda"), "LOS no lo tapa") c.motivo, c.job = nil, {} c:prerender() igual(c.warn, LN.T("Conductor_SinRuta")) LOSDrivePick.prerender = r igual(c.bGo.activo, false) LN.Notas.empezar() LN.Notas.anotar({ tipo = "horda", x = 150, y = 0, cuantos = 40 }) pide("elegir") c = mapa(300, 0) assert(string.find(c.warn, "40", 1, true)) igual(c.bGo.activo, true, "avisa, no lo impide")
+        LN.Estado.datos().mapa.notas = {} L.mapa = false igual(pide("elegir").ok, false) L.mapa = nil fin()
     end)
 end
 

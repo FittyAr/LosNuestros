@@ -66,7 +66,7 @@ function isHelicopterActive() return J.helicoptero == true end
 --- En el juego todo objeto de una casilla tiene getSprite.
 function J.conLamina(t) for _, o in ipairs(t) do o.getSprite = o.getSprite or function() end end return t end
 function J.casilla(x, y) return { getGenerator = function() end, getChunk = function() return { getMaxLevel = function() return 0 end, addGeneratorPos = function() end, removeGeneratorPos = function() end } end, haveElectricity = function() return J.luz == true end, hasGridPower = function() return false end, getRoom = function() return J.casa and J.casa(x, y) and {} or nil end, has = function(_, b) assert(b, "bandera que no existe") return J.casa ~= nil and J.casa(x, y, b) == true end, TreatAsSolidFloor = function() return true end,
-    getX = function() return x end, getY = function() return y end, getZ = function() return 0 end, getFloor = function() return {} end, isFree = function() return true end, isOutside = function() return not (J.tapadas and J.tapadas(x, y)) end, getDeadBodys = function() return J.lista((J.muertos or {})[x .. "," .. y] or {}) end, getObjects = function() return J.lista(J.conLamina((LastOnesStanding.objetos or {})[x .. "," .. y] or {})) end,
+    getX = function() return x end, getY = function() return y end, getZ = function() return 0 end, getFloor = function() return { getSprite = function() end } end, isFree = function() return true end, isOutside = function() return not (J.tapadas and J.tapadas(x, y)) end, getDeadBodys = function() return J.lista((J.muertos or {})[x .. "," .. y] or {}) end, getObjects = function() return J.lista(J.conLamina((LastOnesStanding.objetos or {})[x .. "," .. y] or {})) end,
     getWorldObjects = function() return J.lista(J.objetosEn and J.objetosEn(x, y) or {}) end, haveFire = function() return J.fuego ~= nil and J.fuego[x .. "," .. y] == true end,
     hasNaturalFloor = function() return J.tierra == true end, HasStairs = function() return false end,
     -- J.pared(x, y, x2, y2): si hay pared. J.puerta(x, y, x2, y2): la puerta entre dos casillas.
@@ -273,7 +273,7 @@ function J.mods()
     L.volantes = volantes
     L.Drive = {
         takeWheel = function(id, v, o) anota("volante", id) if L.niega == id then return false, "no" end volantes[id] = { v = v, o = o } return true end,
-        go = function(id, x, y) anota("conduce", id, x, y) return true end, isDriver = function(id) return volantes[id] ~= nil end, endNow = function(id) volantes[id] = nil return true end,
+        go = function(id, x, y) anota("conduce", id, x, y) return true end, get = function(id) return L.trayectos and L.trayectos[id] end, isDriver = function(id) return volantes[id] ~= nil end, endNow = function(id) volantes[id] = nil return true end,
         driverOf = function(v) for id, d in pairs(volantes) do if d.v == v then return id end end end,
     }
     L.seatDoorSpot = function(v) return v.x end
@@ -281,7 +281,8 @@ function J.mods()
     function J.finTrayecto(id, ok, motivo) local d = volantes[id] volantes[id] = nil d.o.onDone(id, ok, motivo) end
     function J.sentar(id, v, a) v.asientos[a], L.Bodies.byId[id].coche = L.Bodies.byId[id], v end
     function J.alejar(id, x) L.Bodies.byId[id], L.fichas[id].x = nil, x end
-    L.Convoy = { rideFor = function() end }
+    L.Convoy = { rideFor = function() end, any = function() return L.detras == true end, ask = function() anota("convoy") return 1 end, park = function() anota("paran") L.detras = false end }
+    L.DriveMenu = {}
     L.Items = { save = function(it) return { type = it.tipo, keyId = it.llave } end }
     L.Cars = {
         FUEL_TILE = 0.0018, capture = function(d, v) d.script, d.keyId, d.fuel, d.x, d.y, d.modelo, d.parts, d.maletero = "Base.Van", v:getKeyId(), v.litros, v.x, 0, v, { { id = "GasTank" }, { id = "TruckBed" } }, v.maletero end,
@@ -443,6 +444,7 @@ function J.mods()
     }
     L.Relations = { hostileToPlayer = function(r) return r.role == "raider" or r.hostilePlayer == true or (r.dueno ~= nil and r.dueno.hostilePlayer == true) end }
     L.Standing = {
+        byKey = function(k) return L.grupos[string.sub(k, 2)] or L.grupos[k] end,
         ownerOf = function(r) return r.dueno end, keyOf = function(o) return o and "f" .. o.id or nil end, nameOf = function(o) return o.id end,
         level = function(o) return o and (o.hostile and "raiders" or o.hostilePlayer and "hostile") or "neutral" end, isFaction = function() return true end,
         addFor = function(r, n) anota("relacion", r.id, n) end,
@@ -648,6 +650,7 @@ local function numeros(...) for i = 1, select("#", ...) do assert(type((select(i
 function Base:drawText(s, x, y, r, g, b, a) numeros(x, y, r, g, b, a) J.pintado[#J.pintado + 1] = s traza("texto", self:getAbsoluteX() + x, self:getAbsoluteY() + y, 0, 0, r, g, b, a, s) end
 function Base:drawTextCentre(s, x, ...) self:drawText(s, x - #s * 4, ...) end
 function Base:drawRect(x, y, w, h, a, r, g, b) numeros(x, y, w, h, a, r, g, b) traza("caja", self:getAbsoluteX() + x, self:getAbsoluteY() + y, w, h, r, g, b, a) end
+function Base:drawRectBorder(x, y, w, h, a, r, g, b) numeros(x, y, w, h, a, r, g, b) end
 function Base:drawTextureScaled(t, x, y, w, h, a, r, g, b)
     assert(t, "textura nula")
     numeros(x, y, w, h, a, r, g, b)
@@ -698,10 +701,40 @@ function ISTextEntryBox:prerender() self:drawRect(0, 0, self.width, self.height,
 ISModalRichText = { new = function(_, x, y, w, h, texto) J.modal = texto return Base.new(Base, x, y, w, h) end }
 ISWorldMap = Base:derive("ISWorldMap")
 function ISWorldMap:render() end
+function ISWorldMap:close() self.visible = false end
+function ISWorldMap:onRightMouseUp() return false end
+function ISWorldMap:getMouseX() return J.sobreMapa and J.sobreMapa[1] or 0 end
+function ISWorldMap:getMouseY() return J.sobreMapa and J.sobreMapa[2] or 0 end
+function ISWorldMap.IsAllowed() return J.sinMapa ~= true end
+function ISWorldMap.ShowWorldMap(_, x, y, aumento) J.mapaEn = { x, y, aumento } end
+ISMiniMapOuter = Base:derive("ISMiniMapOuter")
+function ISMiniMapOuter:render() end
+ISContextMenu.get = function() J.menuMapa = J.menu() return J.menuMapa end
 LOSMapPick = ISPanel:derive("LOSMapPick")
 function LOSMapPick:new(_, id) local o = Base.new(self, 0, 0, 800, 600) o.id, o.hour = id, 19 return o end
 function LOSMapPick:recount() end
+-- Como en LOS: el botón lleva la función de la clase original.
+function LOSMapPick:onSend() J.llamadas[#J.llamadas + 1] = { "envioDeLOS" } end
+function LOSMapPick:createChildren() self.bSend = { onclick = LOSMapPick.onSend } end
+LOSDrivePick = ISPanel:derive("LOSDrivePick")
+function LOSDrivePick:new(_, id)
+    local o = Base.new(self, 0, 0, 800, 600)
+    o.id, o.car, LastOnesStanding.DriveMenu.car = id, LastOnesStanding.DriveMenu.car, nil
+    return o
+end
+function LOSDrivePick:onGo() J.llamadas[#J.llamadas + 1] = { "conduceLOS" } end
+function LOSDrivePick:createChildren() self.bGo = { onclick = LOSDrivePick.onGo, setEnable = function(b, si) b.activo = si end } end
+function LOSDrivePick:onMouseUp(x, y)
+    self.spot, self.way, self.warn = { x = x, y = y }, nil, nil
+    self.job = LastOnesStanding.Roads.plan(0, 0, x, y, { own = self.car })
+    self.bGo:setEnable(true)
+    return true
+end
+function LOSDrivePick:prerender()
+    if self.job then self.way, self.job = { points = J.camino or { { x = 0, y = 0 }, { x = self.spot.x, y = self.spot.y } }, length = 1, openCells = 0 }, nil end
+end
 function LOSMapPick:closeMap() self.cerrado = true end
+LOSDrivePick.closeMap = LOSMapPick.closeMap
 ISLayoutManager = { RegisterWindow = function() end }
 NeatTool = { truncateText = function(s, w) assert(type(s) == "string") return #s * 8 <= w and s or string.sub(s, 1, math.max(0, math.floor(w / 8))) end }
 UIManager = { getMillisSinceLastRender = function() return 33 end }

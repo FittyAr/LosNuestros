@@ -7,6 +7,7 @@ require "LosNuestros/LN_Avisos"
 require "LosNuestros/LN_Config"
 require "LosNuestros/LN_Salidas"
 require "LosNuestros/LN_PuenteDiario"
+require "LosNuestros/LN_Notas"
 
 local Diario = {}
 LN.Diario = Diario
@@ -45,6 +46,7 @@ local function seFue(k, p)
     d.gente[k], d.muertes[k] = nil, nil
     d.zombis = (d.zombis or 0) + (p.zombis or 0)
     if not m then Diario.anotar("marcha", LN.T("Diario_marcha", p.nombre)) return end
+    LN.Notas.caido(p.nombre, m)
     -- «heridas» es que nadie vio más: si llevaba la infección, fue eso.
     local causa = m.causa == "heridas" and p.mordida and "infeccion" or m.causa
     table.insert(d.caidos, 1, { nombre = p.nombre, dias = dias(p.desde, hora()), fecha = fecha(), causa = causa, x = m.x, y = m.y, z = m.z, zombis = p.zombis or 0, personas = p.personas or 0, arma = p.arma })

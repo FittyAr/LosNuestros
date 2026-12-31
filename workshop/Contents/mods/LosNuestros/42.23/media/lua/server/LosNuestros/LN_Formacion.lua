@@ -109,14 +109,14 @@ function Formacion.practicado(id, que)
     LN.Puente.ensayo(id, que.habilidad, LN.Config.valor("PracticaAvance") / 100)
 end
 
--- Quien más sabe, si no es menor ni está aprendiendo ya otra cosa.
-local function aprendiz(habilidad)
+-- Quien más sabe, si no es menor ni está aprendiendo ya otra cosa. menos: alguien que no cuenta.
+local function aprendiz(habilidad, menos)
     local mejor, nivel = nil, -1
     for _, id in ipairs(LN.Puente.miembros()) do
         local ocupado = false
         for otra, meta in pairs(LN.Puente.metasDe(id)) do ocupado = ocupado or otra ~= habilidad and LN.Puente.nivelDe(id, otra) < meta end
         local n = LN.Puente.nivelDe(id, habilidad)
-        if not ocupado and n > nivel and not LN.Puente.esMenorPara(id, "chores") then mejor, nivel = id, n end
+        if id ~= menos and not ocupado and n > nivel and not LN.Puente.esMenorPara(id, "chores") then mejor, nivel = id, n end
     end
     return mejor
 end
@@ -133,6 +133,50 @@ local function porObras()
             return
         end
     end
+end
+
+-- Lo que una comunidad necesita que alguien sepa, por orden, y si sin ello peligra la vida.
+local CLAVES = {
+    { "Doctor", true }, { "Cooking", true }, { "Farming", true }, { "Woodwork", true }, { "Mechanics" }, { "Electricity" }, { "MetalWelding" }, { "Tailoring" }, { "Trapping" }, { "Fishing" },
+}
+local OBJETIVO = 4 -- Hasta dónde se propone aprender.
+
+--- Lo que falta: { { id, nombre, que, vital, quien, nivel, aprende, propone = { id, nombre, nivel } } }.
+-- que: "nadie" (nadie llega a defenderse) o "uno" (si falta esa persona, no queda quien lo haga).
+function Formacion.carencias()
+    local t, gente = {}, LN.Puente.miembros()
+    if not LN.Puente.tiene("formacion") or #gente == 0 then return t end
+    for _, c in ipairs(CLAVES) do
+        local h = conocida(c[1])
+        local saben, mejor, nivel, aprende = 0, nil, 0, nil
+        for _, id in ipairs(h and gente or {}) do
+            local n = LN.Puente.nivelDe(id, h.id)
+            if n >= FLOJO then saben = saben + 1 end
+            if n > nivel then mejor, nivel = id, n end
+            if n < FLOJO and (LN.Puente.metasDe(id)[h.id] or 0) >= FLOJO then aprende = id end
+        end
+        local que = saben == 0 and "nadie" or saben == 1 and #gente > 1 and "uno" or nil
+        if h and que then
+            local p = not aprende and aprendiz(h.id, que == "uno" and mejor or nil) or nil
+            t[#t + 1] = {
+                id = h.id, nombre = h.nombre, que = que, vital = c[2], quien = mejor and LN.Puente.nombre(mejor), nivel = nivel, aprende = aprende and LN.Puente.nombre(aprende),
+                propone = p and { id = p, nombre = LN.Puente.nombre(p), nivel = LN.Puente.nivelDe(p, h.id), hasta = OBJETIVO } or nil,
+            }
+        end
+    end
+    return t
+end
+
+-- Un aviso cuando cambia lo vital que nadie sabe y nadie está aprendiendo. A lo sumo, uno al día.
+function Formacion.avisarCarencias()
+    if not LN.Config.valor("AvisarCarencias") then return end
+    local d, ahora, faltan = LN.Estado.datos().formacion, getGameTime():getWorldAgeHours(), {}
+    if ahora - (d.avisado or -CADA) < CADA then return end
+    for _, c in ipairs(Formacion.carencias()) do if c.que == "nadie" and c.vital and not c.aprende then faltan[#faltan + 1] = c.nombre end end
+    local s = table.concat(faltan, ", ")
+    if s == (d.faltaban or "") then return end
+    d.faltaban, d.avisado = s, ahora
+    if s ~= "" then LN.Puente.anunciar("gente", LN.T("Carencia_Aviso", s), nil, { va = "pagina", pagina = "comunidad/formacion" }) end
 end
 
 --- Cada diez minutos: como mucho una clase, entre dos que estén en la base y en calma.

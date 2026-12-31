@@ -35,6 +35,9 @@ local function esCampo(cx, cy)
     return nombre ~= nil and string.find(nombre, "natural", 1, true) ~= nil
 end
 
+--- ¿Es pasto, bosque o tierra sin camino?
+function Puente.campoEn(x, y) return esCampo(math.floor(x / CELDA), math.floor(y / CELDA)) end
+
 local function hayCerca(ruta, k, ancho, que)
     for dx = -ancho * CLAVE, ancho * CLAVE, CLAVE do
         for dy = -ancho, ancho do
@@ -56,6 +59,8 @@ end
 -- LOS apunta en cells y en open lo que ve, y en costs lo que ya calculó: el coste del terreno abierto se le da hecho.
 local function encarecer(ruta)
     local campo, vista = {}, ruta.view
+    -- Lo anotado en el mapa: { [cuadro] = lo que se añade }. Lo pone LN_Notas.
+    local caras = Puente.celdasCaras and Puente.celdasCaras() or {}
     setmetatable(ruta.cells, { __index = vistos, __newindex = function(t, k, v)
         rawset(t, k, v)
         if v == CALLE then recordar(k) end
@@ -65,8 +70,9 @@ local function encarecer(ruta)
         campo[k] = esCampo(vista.cx, vista.cy)
     end })
     setmetatable(ruta.costs, { __index = function(t, k)
-        if campo[k] == nil or ruta.cells[k] then return nil end
-        local c = coste(ruta, k, campo[k])
+        local mas, esCalle = caras[k], ruta.cells[k] ~= nil
+        if (campo[k] == nil or esCalle) and not mas then return nil end
+        local c = coste(ruta, k, not esCalle and campo[k] == true) + (mas or 0)
         rawset(t, k, c)
         return c
     end })

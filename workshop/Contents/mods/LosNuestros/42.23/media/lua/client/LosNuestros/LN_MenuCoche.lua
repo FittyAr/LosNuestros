@@ -34,17 +34,37 @@ local function casilla(sub, texto, d, si) sub:setOptionChecked(sub:addOption(tex
 
 local function conducir(d)
     local r = LN.Canal.pedir("conducir", d)
-    if d.que == "ir" and not (r and r.ok) then decir(LN.UI.FilasComunidad.motivo(r and r.motivo or "rechazada"), true) end
+    if d.que ~= "parar" and not (r and r.ok) then decir(LN.UI.FilasComunidad.motivo(r and r.motivo or "rechazada"), true) end
 end
 
---- Tu personaje lo lleva hasta la base. A la vista, sin submenú.
+local function opcion(menu, texto, d, fn, ayuda, motivo)
+    local o, globo = menu:addOption(LN.T(texto), d, fn), ISWorldObjectContextMenu.addToolTip()
+    globo.description = motivo and LN.UI.FilasComunidad.motivo(motivo) or LN.T(ayuda)
+    o.toolTip, o.notAvailable = globo, motivo ~= nil
+end
+
+--- Tu personaje lo lleva hasta la base o a donde digas. A la vista, sin submenú.
 local function conductor(menu, v)
-    local que = LN.Canal.pedir("conducir", { id = v:getId() })
+    local que, id = LN.Canal.pedir("conducir", { id = v:getId() }), v:getId()
     if not que then return end
-    if que.conduciendo then return menu:addOption(LN.T("Conductor_Parar"), { que = "parar" }, conducir) end
-    local o, ayuda = menu:addOption(LN.T("Conductor_Ir"), { que = "ir", id = v:getId() }, conducir), ISWorldObjectContextMenu.addToolTip()
-    ayuda.description = que.motivo and LN.UI.FilasComunidad.motivo(que.motivo) or LN.T("Conductor_Ayuda")
-    o.toolTip, o.notAvailable = ayuda, que.motivo ~= nil
+    if que.conduciendo then
+        menu:addOption(LN.T("Conductor_Parar"), { que = "parar" }, conducir)
+        if que.mapa then opcion(menu, "Conductor_Cambiar", { que = "elegir", id = id }, conducir, "Conductor_Elegir_ayuda") end
+        return
+    end
+    if que.base then opcion(menu, "Conductor_Ir", { que = "ir", id = id }, conducir, "Conductor_Ayuda", que.motivo) end
+    if que.mapa then opcion(menu, "Conductor_Elegir", { que = "elegir", id = id }, conducir, "Conductor_Elegir_ayuda", que.motivoMapa) end
+end
+
+local function mandar(d) if LN.Canal.pedir("convoy", d) then decir(LN.T("Convoy_" .. d.que .. "_hecho")) end end
+
+--- Que los que te siguen tomen otro vehículo.
+local function convoy(menu, v)
+    local id = v:getId()
+    local que = LN.Canal.pedir("convoy", { id = id })
+    if not que then return end
+    if que.pueden > 0 then opcion(menu, "Convoy_venir", { que = "venir", id = id }, mandar, "Convoy_venir_ayuda") end
+    if que.van then opcion(menu, "Convoy_parar", { que = "parar", id = id }, mandar, "Convoy_parar_ayuda") end
 end
 
 function Menu.llenar(jugador, menu, _, prueba)
@@ -53,6 +73,7 @@ function Menu.llenar(jugador, menu, _, prueba)
     if not v then return end
     Menu.delGrupo(menu, v)
     conductor(menu, v)
+    convoy(menu, v)
 end
 
 function Menu.delGrupo(menu, v)

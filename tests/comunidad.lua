@@ -309,6 +309,7 @@ function M.pruebas(P)
     J.ocio.pruebas(P)
     J.conductor.pruebas(P)
     J.ruta.pruebas(P)
+    J.viajes.pruebas(P)
 end
 
 --- Escenas para tools/captura.py. Devuelve si la vista era suya.
@@ -321,6 +322,7 @@ function M.escena(p, vista, L)
         } end
         LN.Config.fijar("ReservasRecomendadas", true) p.cerradas.reservasin = nil p:irA("base/reservas")
     elseif vista == "ocio" then J.ocio.escena(p)
+    elseif J.viajes.escena(p, vista) then return true
     elseif vista == "comunidad" or vista == "formacion" then
         LN.Formacion.ver = function() return {
             { id = "Woodwork", nombre = "Carpintería", nivel = 5, quien = "Ana Perez", como = "bien", aprenden = 2, gente = {

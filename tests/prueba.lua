@@ -71,6 +71,7 @@ J.aprender = dofile(aqui .. "/aprender.lua")(J)
 J.ocio = dofile(aqui .. "/ocio.lua")(J)
 J.conductor = dofile(aqui .. "/conductor.lua")(J)
 J.ruta = dofile(aqui .. "/ruta.lua")(J)
+J.viajes = dofile(aqui .. "/viajes.lua")(J)
 J.avisos = dofile(aqui .. "/avisos.lua")(J)
 J.mudanza, J.relevo = dofile(aqui .. "/mudanza.lua")(J), dofile(aqui .. "/relevo.lua")(J)
 J.comunidad = dofile(aqui .. "/comunidad.lua")(J)
@@ -1650,6 +1651,11 @@ prueba("coste con doce personas", function()
     LN.Config.fijar("RepartoEquilibrado", true) LN.Puente.equilibrarReparto() limite("reparto de tareas", 330, function() J.reloj = J.reloj + 3000 L.Auto.computeAutoMatrix() end) limite("reparto ya hecho", 2, function() L.Auto.computeAutoMatrix() end) LN.Config.fijar("RepartoEquilibrado", false)
     local function pide(nombre, maximo, d) limite(nombre, maximo, function() LN.Canal.pedir(nombre, d) end) end
     limite("iconos, en cada fotograma", 120, LN.Marcas.dibujar) limite("conducta, en cada pensamiento", 3, function() LN.Conducta.activa(1, { orden = "follow", distancia = 3 }) end)
+    -- Notas y convoy: lo que se hace en cada instante casi nunca pasa de mirar el reloj.
+    J.zombis = {} for i = 1, 300 do J.zombis[i] = { isDead = function() return false end, getX = function() return i % 60 end, getY = function() return i % 45 end, getSquare = function() return { isCanSee = function() return true end } end } end
+    L.canSee, L.notOneOfTheDead = L.canSee or function() return true end, L.notOneOfTheDead or function() return false end
+    LN.Notas.paso(J.jugador, J.reloj) limite("notas, en cada instante", 1, function() LN.Notas.paso(J.jugador, J.reloj) end) limite("notas, una vuelta con 300 zombis", 900, function() for _ = 1, 4 do J.reloj = J.reloj + 800 LN.Notas.paso(J.jugador, J.reloj) end end)
+    LN.Puente.vigilarConvoy(J.reloj) limite("convoy, en cada instante", 1, function() LN.Puente.vigilarConvoy(J.reloj) end) limite("convoy, dos veces por segundo", 15, function() J.reloj = J.reloj + 600 LN.Puente.vigilarConvoy(J.reloj) end) J.zombis = nil LN.Estado.datos().mapa.notas = {}
     -- "ajustes" crece con la lista: lo que se vigila es el coste de cada uno.
     pide("estados", 190) pide("resumen", 45) pide("ajustes", math.ceil(#LN.Config.LISTA * 0.7)) pide("panel", 445, { ids = todos, secciones = { mover = true } })
     pide("equipo", 400, { celdas = LN.UI.FilasEquipo.CELDAS }) pide("misiones", 25, { ids = todos }) pide("busqueda", 10)

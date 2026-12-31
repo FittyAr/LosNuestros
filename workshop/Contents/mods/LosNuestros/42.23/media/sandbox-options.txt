@@ -1028,3 +1028,63 @@ option LosNuestros.PorCarretera
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_PorCarretera,
 }
+
+option LosNuestros.NotasMapa
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_NotasMapa,
+}
+
+option LosNuestros.NotasGente
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_NotasGente,
+}
+
+option LosNuestros.NotasZombis
+{
+    type = integer, min = 5, max = 50, default = 10,
+    page = LosNuestros, translation = LosNuestros_NotasZombis,
+}
+
+option LosNuestros.NotasDias
+{
+    type = integer, min = 0, max = 30, default = 5,
+    page = LosNuestros, translation = LosNuestros_NotasDias,
+}
+
+option LosNuestros.NotasEvitar
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_NotasEvitar,
+}
+
+option LosNuestros.NotasAviso
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_NotasAviso,
+}
+
+option LosNuestros.NotasMinimapa
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_NotasMinimapa,
+}
+
+option LosNuestros.RegistroViajes
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_RegistroViajes,
+}
+
+option LosNuestros.ConvoyConDistancia
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_ConvoyConDistancia,
+}
+
+option LosNuestros.AvisarCarencias
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AvisarCarencias,
+}

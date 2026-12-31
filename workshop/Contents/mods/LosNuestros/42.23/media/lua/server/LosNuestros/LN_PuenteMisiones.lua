@@ -21,11 +21,18 @@ local function prepararCapa()
         if p.hora ~= nil then o.hour = p.hora end
         return o
     end
+    -- El botón de LOS lleva fijada su función, y la nuestra no se llamaría nunca.
+    function Capa:createChildren()
+        LOSMapPick.createChildren(self)
+        self.bSend.onclick = Capa.onSend
+    end
     function Capa:recount()
         LOSMapPick.recount(self)
         local r = self.rect
         local region = r and Puente.regionEn((r.x1 + r.x2) / 2, (r.y1 + r.y2) / 2)
         if region and region.trato == "guerra" and not self.warn then self.warn = LN.T("Region_Guerra", region.nombre, region.dueno) end
+        local hay = r and not self.warn and Puente.avisoZona and Puente.avisoZona(r)
+        if hay then self.warn = LN.T("Nota_EnZona", hay) end
     end
     function Capa:onSend()
         if not self.rect then return end

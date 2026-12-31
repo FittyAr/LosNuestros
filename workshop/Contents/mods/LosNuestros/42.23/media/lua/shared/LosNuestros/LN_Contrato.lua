@@ -155,6 +155,10 @@ LN.CONTRATO = {
     conductor = { "vehicles", "Drive.takeWheel", "Drive.go", "Drive.isDriver", "Drive.endNow", "Drive.driverOf", "Records.get", "Auto.hasBase", "Auto.baseAnchor", "Auto.isNearBase" },
     ruta = { "Roads.plan", "Roads.step", "Roads.isStreet" },
     reparto = { "Auto.computeAutoMatrix", "Auto.categoryAllowedFor", "Background.tradeOf", "Ways.mindOf", "Orders.of", "Records.get" },
+    bitacora = { "Drive.get", "Orders.playerFaction" },
+    notas = { "canSee", "notOneOfTheDead", "Relations.hostileToPlayer", "Standing.ownerOf", "Standing.keyOf", "Standing.byKey", "Standing.nameOf", "Standing.level", "Roads.isStreet", "Records.get", "Auto.isNearBase" },
+    destino = { "MapPick.open", "MapPick.can", "Roads.plan", "Roads.isStreet" },
+    convoy = { "Drive.get", "Convoy.ask", "Convoy.park", "Convoy.any", "Orders.of", "Records.get" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 

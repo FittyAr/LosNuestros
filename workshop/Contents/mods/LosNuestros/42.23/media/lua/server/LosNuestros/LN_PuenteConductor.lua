@@ -10,6 +10,7 @@ local Puente = LN.Puente
 local function los() return LastOnesStanding end
 
 local YO = -46001
+Puente.YO = YO
 local ALCANCE = 40    -- Hasta dónde va andando a por el vehículo.
 local PASAJEROS = 15  -- Quienes te siguen a menos de esto suben contigo.
 local prestado = {}
@@ -40,7 +41,8 @@ function Puente.impideConducir(cocheId, jugador, x, y)
     if mio and mio ~= v then return "enOtroCoche" end
     if IsoUtils.DistanceTo(jugador:getX(), jugador:getY(), v:getX(), v:getY()) > ALCANCE then return "cocheLejosTuyo" end
     if v:getVehicleTowing() then return "remolca" end
-    if los().Drive.driverOf(v) or (v:isSeatOccupied(0) and v:getCharacter(0) ~= jugador) then return "ocupado" end
+    local lleva = los().Drive.driverOf(v)
+    if (lleva and lleva ~= YO) or (v:isSeatOccupied(0) and v:getCharacter(0) ~= jugador) then return "ocupado" end
     if v:getVehicleTowedBy() then return "remolcado" end
     if Puente.estaVolcado(cocheId) then return "volcado" end
     if not v:isSeatInstalled(0) or not de.arranca(v) then return "noArranca" end
@@ -81,6 +83,8 @@ end
 local TECLAS = { "FORWARD", "BACKWARD", "LEFT", "RIGHT", "BRAKE" }
 --- ¿Estás usando los mandos del vehículo?
 function Puente.mandosPulsados(jugador)
+    -- Con el mapa abierto las teclas mueven el mapa.
+    if ISWorldMap_instance and ISWorldMap_instance:isVisible() then return false end
     for _, t in ipairs(TECLAS) do if isKeyDown(KeybindId[t]) then return true end end
     local mando = jugador:getJoypadBind()
     return mando ~= -1 and (isJoypadRTPressed(mando) or isJoypadLTPressed(mando) or math.abs(getJoypadMovementAxisX(mando)) > 0.4)

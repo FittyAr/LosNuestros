@@ -3,6 +3,8 @@
 -- Aquí se reparten entre todos: cada tarea tiene un encargado y, si admite varios, un apoyo.
 --   gente   { { id, esta, hace = { tarea = { nivel, afin, oficio, fija } } } }   sin hace[tarea], no puede
 --   tareas  { { id, esencial, varios, suelta } }   suelta: se hace al no quedar nada más, no cuenta como carga
+-- Causas: "tuya" (la fijaste en primer lugar), "sabe" (quien mejor la hace con hueco), "nadie" (nadie sabe y tenía menos encargos),
+-- "apoyo", "ayuda" (la lleva otro) y "ultimo".
 
 local Reparto = {}
 LN.Reparto = Reparto
@@ -23,12 +25,12 @@ local function elegir(tarea, estan, carga, tope, menos)
     return mejor
 end
 
---- { [id] = { tarea = 1 a 4 } }. Las que no puede hacer quedan fuera.
+--- { [id] = { tarea = 1 a 4 } }, y por qué: { [id] = { tarea = causa } }, { tarea = id de quien la lleva }. Las que no puede hacer quedan fuera.
 function Reparto.hacer(gente, tareas)
-    local estan, carga, encargos, encargado, r = {}, {}, {}, {}, {}
+    local estan, carga, encargos, encargado, r, causa, lleva = {}, {}, {}, {}, {}, {}, {}
     for _, p in ipairs(gente) do
         if p.esta then estan[#estan + 1] = p end
-        carga[p], encargos[p], r[p.id] = 0, {}, {}
+        carga[p], encargos[p], r[p.id], causa[p.id] = 0, {}, {}, {}
     end
     if #estan == 0 then estan = gente end
 
@@ -38,15 +40,15 @@ function Reparto.hacer(gente, tareas)
         for _, p in ipairs(estan) do
             local h = p.hace[t.id]
             if h and h.fija == 1 and not encargado[t.id] then
-                encargado[t.id] = p
+                encargado[t.id], causa[p.id][t.id] = p, "tuya"
                 if not t.suelta then carga[p] = carga[p] + 1 end
             end
         end
         if not encargado[t.id] and not t.suelta then pendientes = pendientes + 1 end
     end
     local tope = math.max(PRIMERAS, math.ceil(pendientes / math.max(1, #estan)))
-    local function encargar(t, p)
-        encargado[t.id] = p
+    local function encargar(t, p, porque)
+        encargado[t.id], causa[p.id][t.id] = p, porque
         if not t.suelta then carga[p] = carga[p] + 1 end
         table.insert(encargos[p], t)
     end
@@ -64,14 +66,14 @@ function Reparto.hacer(gente, tareas)
         return a.orden < b.orden
     end)
     for _, x in ipairs(parejas) do
-        if not encargado[x.t.id] and (x.t.suelta or carga[x.p] < tope) then encargar(x.t, x.p) end
+        if not encargado[x.t.id] and (x.t.suelta or carga[x.p] < tope) then encargar(x.t, x.p, "sabe") end
     end
     -- Después, lo que no sabe hacer nadie: a quien tenga menos. Lo esencial, antes.
     for vuelta = 1, 2 do
         for _, t in ipairs(tareas) do
             if not encargado[t.id] and (vuelta == 2 or t.esencial) then
                 local p = elegir(t, estan, carga, math.huge)
-                if p then encargar(t, p) end
+                if p then encargar(t, p, "nadie") end
             end
         end
     end
@@ -95,17 +97,21 @@ function Reparto.hacer(gente, tareas)
     for _, t in ipairs(tareas) do
         if t.varios and not t.suelta then
             local p = elegir(t, estan, carga, math.huge, encargado[t.id])
-            if p and not r[p.id][t.id] then r[p.id][t.id], carga[p] = 2, carga[p] + 1 end
+            if p and not r[p.id][t.id] then r[p.id][t.id], causa[p.id][t.id], carga[p] = 2, "apoyo", carga[p] + 1 end
         end
     end
     -- El resto: se ayuda en lo que se sabe y en lo esencial, sin adelantarlo a lo propio.
     for _, p in ipairs(gente) do
         for _, t in ipairs(tareas) do
             local h = p.hace[t.id]
-            if h and not r[p.id][t.id] then r[p.id][t.id] = (not t.suelta and (t.esencial or h.oficio or h.nivel > 0)) and 3 or 4 end
+            if h and not r[p.id][t.id] then
+                local ayuda = not t.suelta and (t.esencial or h.oficio or h.nivel > 0)
+                r[p.id][t.id], causa[p.id][t.id] = ayuda and 3 or 4, causa[p.id][t.id] or (ayuda and "ayuda" or "ultimo")
+            end
         end
     end
-    return r
+    for tarea, p in pairs(encargado) do lleva[tarea] = p.id end
+    return r, causa, lleva
 end
 
 return Reparto

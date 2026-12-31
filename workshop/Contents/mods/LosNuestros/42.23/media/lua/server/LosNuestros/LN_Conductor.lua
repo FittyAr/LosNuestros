@@ -1,9 +1,10 @@
--- Tu personaje conduce solo hasta la base. Se pide con clic derecho en el vehículo: va hasta él, sube, espera a quienes te
--- siguen y arranca. Cualquier mando del vehículo te lo devuelve al momento. No se guarda: al cargar la partida conduces tú.
---   viaje = { conductor, clave, modelo, nombre, cocheId, fase, desde, limpio, intentos, meta, tramo }
+-- Tu personaje conduce solo hasta la base o hasta un punto del mapa. Se pide con clic derecho en el vehículo: va hasta él,
+-- sube, espera a quienes te siguen y arranca. Cualquier mando del vehículo te lo devuelve al momento. No se guarda: al cargar la partida conduces tú.
+--   viaje = { conductor, clave, modelo, nombre, cocheId, fase, desde, limpio, intentos, meta, tramo, a }   a: el punto elegido; nil, la base
 -- Fases: "subiendo", "esperando" (a los pasajeros y a que sueltes las teclas) y "conduciendo".
 
 require "LosNuestros/LN_PuenteConductor"
+require "LosNuestros/LN_PuenteDestino"
 require "LosNuestros/LN_Lugares"
 
 local Conductor = {}
@@ -23,31 +24,55 @@ local function decir(clave, bien, ...)
 end
 
 local function destino(v)
+    if v.a then return v.a end
     local b = LN.Puente.puntoBase()
     return b and LN.Lugares.dondeDejarlo(v, b.x, b.y)
 end
 
---- Lo que enseña el menú: { conduciendo } | { motivo } | {} si puede | nil si no viene a cuento.
+--- Lo que enseña el menú: { conduciendo, mapa } | { base, motivo, mapa, motivoMapa } | nil si no viene a cuento.
+-- base: si se puede pedir ir a ella, que no se está ya allí. mapa: si hay dónde elegir otro punto.
 function Conductor.menu(cocheId, jugador)
-    if viaje then return viaje.cocheId == cocheId and { conduciendo = true } or nil end
+    local mapa = LN.Puente.hayMapa()
+    if viaje then return viaje.cocheId == cocheId and { conduciendo = true, mapa = mapa } or nil end
     local v, b = LN.Puente.cochePorId(cocheId), LN.Puente.puntoBase()
-    if not v or not b or LN.Puente.juntoABase(v.x, v.y) then return nil end
-    return { motivo = LN.Puente.impideConducir(cocheId, jugador, b.x, b.y) }
+    if not v then return nil end
+    local t = { base = b ~= nil and not LN.Puente.juntoABase(v.x, v.y), mapa = mapa }
+    if t.base then t.motivo = LN.Puente.impideConducir(cocheId, jugador, b.x, b.y) end
+    if mapa then t.motivoMapa = LN.Puente.impideConducir(cocheId, jugador, v.x, v.y) end
+    return (t.base or mapa) and t or nil
 end
 
-function Conductor.ir(cocheId, jugador)
-    Conductor.parar()
-    local b = LN.Puente.puntoBase()
+--- a: { x, y }, un punto del mapa; nil, la base. Si ya conduce ese vehículo, cambia de destino sin parar.
+function Conductor.ir(cocheId, jugador, a)
+    local b = a or LN.Puente.puntoBase()
     if not b then return { ok = false, motivo = "sinBase" } end
     local motivo = LN.Puente.impideConducir(cocheId, jugador, b.x, b.y)
+    local v = viaje
+    if v and v.cocheId == cocheId and v.fase == "conduciendo" then
+        if motivo then return { ok = false, motivo = motivo } end
+        v.a, v.intentos = a, 1
+        v.meta = destino(v) or v.meta
+        LN.Puente.conducir(v, v.meta.x, v.meta.y)
+        decir("Conductor_Cambia", true)
+        return { ok = true }
+    end
+    Conductor.parar()
     if motivo then return { ok = false, motivo = motivo } end
     viaje = LN.Puente.irAlVolante(cocheId, jugador)
-    viaje.fase, viaje.desde, viaje.limpio, viaje.intentos = "subiendo", getTimestampMs(), 0, 0
+    viaje.fase, viaje.desde, viaje.limpio, viaje.intentos, viaje.a = "subiendo", getTimestampMs(), 0, 0, a
     -- El camino se busca mientras sube.
     local m = destino(viaje)
     if m then LN.Puente.guiar(viaje, m.x, m.y) end
-    LN.info("Tu personaje conduce a la base en %s", viaje.modelo)
+    LN.info("Tu personaje conduce a %s en %s", a and a.x .. "," .. a.y or "la base", viaje.modelo)
     return { ok = true }
+end
+
+--- Abre el mapa para elegir a dónde ir. La ruta se ve antes de salir.
+function Conductor.elegir(cocheId, jugador)
+    return LN.Puente.elegirDestino(cocheId, jugador, function(a)
+        local r = Conductor.ir(cocheId, jugador, a)
+        if not r.ok then decir("Motivo_" .. r.motivo, false) end
+    end)
 end
 
 --- Devuelve si estaba conduciendo o a punto.
@@ -62,9 +87,9 @@ local function alTerminar(v, ok, motivo)
     if viaje ~= v then return end
     LN.info("Fin de tu trayecto: %s", tostring(motivo))
     local en, m = LN.Puente.cocheEn(v), v.meta
-    if en and (IsoUtils.DistanceTo(en.x, en.y, m.x, m.y) <= LLEGA or LN.Puente.juntoABase(en.x, en.y)) then
+    if en and (IsoUtils.DistanceTo(en.x, en.y, m.x, m.y) <= LLEGA or (not v.a and LN.Puente.juntoABase(en.x, en.y))) then
         viaje = nil
-        return decir("Conductor_Llega", true)
+        return decir(v.a and "Conductor_LlegaPunto" or "Conductor_Llega", true)
     end
     -- Acabó un tramo antes de pedir el siguiente.
     if ok and v.intentos < INTENTOS then
@@ -100,7 +125,7 @@ local function esperando(v, jugador, ahora)
         viaje = nil
         return decir("Conductor_NoSigue", false)
     end
-    if v.intentos == 1 then decir("Conductor_Sale", true) end
+    if v.intentos == 1 then decir(v.a and "Conductor_SalePunto" or "Conductor_Sale", true) end
 end
 
 local function conduciendo(v, jugador, ahora)

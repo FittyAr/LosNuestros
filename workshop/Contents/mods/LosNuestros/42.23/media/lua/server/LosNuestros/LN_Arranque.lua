@@ -12,6 +12,9 @@ require "LosNuestros/LN_Carros"
 require "LosNuestros/LN_Almacen"
 require "LosNuestros/LN_PuenteInventario"
 require "LosNuestros/LN_Radio"
+require "LosNuestros/LN_PuenteConvoy"
+require "LosNuestros/LN_Notas"
+require "LosNuestros/LN_Bitacora"
 require "LosNuestros/LN_Conductor"
 require "LosNuestros/LN_Ocio"
 require "LosNuestros/LN_Generador"
@@ -288,13 +291,34 @@ C.atender("muebleocio", function(d, jugador) return listo() and jugador and LN.O
 C.atender("usarocio", function(d, jugador) return listo() and jugador ~= nil and LN.Ocio.usar(jugador, d) end)
 C.atender("gustoocio", function(d) return listo() and LN.Ocio.cambiarGusto(d.que) end)
 
--- Tu personaje al volante. d.id: el vehículo; d.que: "ir", "parar" o nada para saber qué se puede.
+-- Tu personaje al volante. d.id: el vehículo; d.que: "ir", "elegir" (en el mapa), "parar" o nada para saber qué se puede.
 C.atender("conducir", function(d, jugador)
     if not listo() or not jugador or not LN.Puente.tiene("conductor") then return nil end
     if d.que == "parar" then return LN.Conductor.parar() end
     if d.que == "ir" then return LN.Conductor.ir(d.id, jugador) end
+    if d.que == "elegir" then return { ok = LN.Conductor.elegir(d.id, jugador), motivo = "sinMapa" } end
     return LN.Conductor.menu(d.id, jugador)
 end)
+
+-- Notas del mapa y registro de viajes.
+C.atender("notas", function(_, jugador) return listo() and jugador and LN.Notas.ver(jugador) or nil end, true)
+C.atender("borrarnota", function(d) return listo() and LN.Notas.borrar(d.n) end)
+C.atender("viajes", function(d) return listo() and LN.Bitacora.ver(d.abierto) or nil end, true)
+C.atender("vaciarviajes", function() return listo() and LN.Bitacora.vaciar() end)
+
+-- Los que te siguen en otro vehículo. d.que: "venir", "parar" o nada para saber qué se puede.
+C.atender("convoy", function(d, jugador)
+    if not listo() or not jugador or not LN.Puente.tiene("convoy") then return nil end
+    if d.que then return LN.Puente.mandarConvoy(d.id, jugador, d.que) end
+    return LN.Puente.convoy(d.id, jugador)
+end)
+
+-- Qué no sabe hacer el grupo, y por qué alguien tiene ese nivel en una tarea.
+C.atender("carencias", function() return listo() and LN.Formacion.carencias() or nil end, true)
+C.atender("porque", function(d)
+    local o = LN.Catalogo.porId[d.orden]
+    return listo() and o and o.categoria and LN.Puente.porque(d.id, o.categoria) or nil
+end, true)
 
 local enMarcha = false
 local function ponerEnMarcha()
@@ -330,6 +354,8 @@ local function ponerEnMarcha()
     LN.intentar("Platos", LN.Platos.empezar)
     LN.intentar("Ocio", LN.Ocio.empezar)
     LN.intentar("Conductor", LN.Conductor.empezar)
+    LN.intentar("Notas del mapa", LN.Notas.empezar)
+    LN.intentar("Registro de viajes", LN.Bitacora.empezar)
     if enMarcha then return end
     enMarcha = true
     Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)
@@ -400,6 +426,13 @@ local function ponerEnMarcha()
         end)
     end
     if LN.Puente.tiene("conductor") then Events.OnTick.Add(function() LN.cada("Conductor", LN.Conductor.paso, getTimestampMs()) end) end
+    if LN.Puente.tiene("notas") then
+        Events.OnTick.Add(function() LN.cada("Notas del mapa", LN.Notas.paso, getSpecificPlayer(0), getTimestampMs()) end)
+        Events.EveryTenMinutes.Add(function() LN.cada("Repaso de las notas", LN.Notas.repasar, getSpecificPlayer(0)) end)
+    end
+    if LN.Puente.tiene("bitacora") then Events.OnTick.Add(function() LN.cada("Registro de viajes", LN.Bitacora.paso, getTimestampMs()) end) end
+    if LN.Puente.tiene("convoy") then Events.OnTick.Add(function() LN.cada("Convoy", LN.Puente.vigilarConvoy, getTimestampMs()) end) end
+    if LN.Puente.tiene("formacion") then Events.EveryTenMinutes.Add(function() LN.cada("Carencias", LN.Formacion.avisarCarencias) end) end
     Events.OnTick.Add(function() LN.cada("Senal", LN.Puente.vigilarSenal, getSpecificPlayer(0)) end)
     if LN.Puente.tiene("salidas") then Events.OnTick.Add(function() LN.cada("Salidas", LN.Salidas.paso, getTimestampMs()) end) end
 end

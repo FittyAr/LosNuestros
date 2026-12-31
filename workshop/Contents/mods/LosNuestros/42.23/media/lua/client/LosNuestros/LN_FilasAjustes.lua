@@ -86,7 +86,7 @@ Filas.SUBS = {
     { id = "comida", icono = "catcomida", sola = true, grupos = { "Comida" } },
     { id = "almacen", icono = "almacen", sola = true, grupos = { "Almacen" } },
     { id = "peligro", icono = "horda", sola = true, grupos = { "Peligro", "Combate", "Noche" } },
-    { id = "salidas", icono = "explorar", sola = true, grupos = { "Salidas", "Equipo" } },
+    { id = "salidas", icono = "explorar", sola = true, grupos = { "Salidas", "Equipo", "Mapa" } },
     { id = "sistema", icono = "mods", sola = true, grupos = { "Depuracion" } },
 }
 

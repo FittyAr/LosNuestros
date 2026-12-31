@@ -60,6 +60,8 @@ local function loQueHace(id, rec, cat, meta, fijas)
     return { nivel = nivel, oficio = oficio, afin = nivel + (oficio and 4 or 0) + fuerza * 0.05 + cuidado * 0.5, fija = fijas and fijas[cat] }
 end
 
+local porques = nil -- Lo que explica el último reparto: { causa, lleva, sabe = { [id] = { tarea = nivel } } }.
+
 local function repartoPropio()
     local A, gente, tareas = los().Auto, {}, {}
     for _, cat in ipairs(A.CATEGORY_ORDER) do
@@ -75,7 +77,8 @@ local function repartoPropio()
             gente[#gente + 1] = p
         end
     end
-    local r = LN.Reparto.hacer(gente, tareas)
+    local r, causa, lleva = LN.Reparto.hacer(gente, tareas)
+    porques = { causa = causa, lleva = lleva, gente = gente }
     -- Lo que no puede hacer, y lo que Enhanced solo activa si se pide, va apagado.
     for _, fila in pairs(r) do
         for _, cat in ipairs(A.CATEGORY_ORDER) do if fila[cat] == nil then fila[cat] = false end end
@@ -99,6 +102,21 @@ function Puente.equilibrarReparto()
         end
         return hecho
     end
+end
+
+--- Por qué tiene ese nivel en una tarea: { causa, sabe (nivel), oficio, lleva (nombre), otro } o nil. Con el reparto de Enhanced no se sabe.
+function Puente.porque(id, cat)
+    if not Puente.tiene("reparto") or not LN.Config.valor("RepartoEquilibrado") then return nil end
+    los().Auto.computeAutoMatrix()
+    if not porques or not porques.causa[id] then return nil end
+    local _, mano = Puente.nivel(id, cat)
+    local quien, t = porques.lleva[cat], { causa = mano and "mano" or porques.causa[id][cat] }
+    if not t.causa then return nil end
+    if quien and quien ~= id then t.lleva = Puente.nombre(quien) end
+    for _, p in ipairs(porques.gente) do
+        if p.id == id and p.hace[cat] then t.sabe, t.oficio, t.fuera = p.hace[cat].nivel, p.hace[cat].oficio, not p.esta end
+    end
+    return t
 end
 
 --- Si puede dedicarse a eso (un menor no hace guardias, por ejemplo).

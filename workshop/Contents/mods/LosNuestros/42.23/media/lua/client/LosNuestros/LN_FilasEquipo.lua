@@ -113,12 +113,29 @@ local function dibujarNivel(f, c, q, no, lado, ancho)
     if q.mano then f:drawRect(math.floor(medio + Tema.FH * 0.4), y + lado + math.floor(Tema.FH * 0.4), 3, 3, 1, C.regular.r, C.regular.g, C.regular.b) end
 end
 
+-- Por qué lleva ese número. Se pregunta al pasar el ratón y se recuerda un momento.
+local PORQUE_MS = 2000
+local dicho = { hasta = 0 }
+local function porque(d, c)
+    if #d.ids ~= 1 then return nil end
+    local ahora = getTimestampMs()
+    if dicho.id ~= d.ids[1] or dicho.tarea ~= c.id or ahora >= dicho.hasta then
+        local r = LN.Canal.pedir("porque", { id = d.ids[1], orden = c.id })
+        dicho = { id = d.ids[1], tarea = c.id, hasta = ahora + PORQUE_MS }
+        if r then
+            dicho.texto = LN.T("Porque_" .. r.causa, r.lleva or LN.T("Porque_otro"), tostring(r.sabe or 0))
+            if r.fuera and r.causa ~= "mano" then dicho.texto = LN.T("Porque_Fuera") end
+        end
+    end
+    return dicho.texto
+end
+
 -- Nombre junto al cursor y explicación al pie.
 local function explicar(d, c)
     local q = c.nivel and d.niveles[c.id]
     if q and not d.no[c.id] then
         local cual = q.n == nil and "Nivel_varios" or q.n == 0 and "Nivel_apagado" or "Nivel_" .. q.n
-        return LN.T("Equipo_Nivel", c.nombre, LN.T(cual), LN.T(q.mano and "Nivel_mano" or "Nivel_solo")), LN.T("Equipo_Nivel_ayuda") .. " " .. c.ayuda
+        return LN.T("Equipo_Nivel", c.nombre, LN.T(cual), LN.T(q.mano and "Nivel_mano" or "Nivel_solo")), (porque(d, c) or c.ayuda) .. " " .. LN.T("Equipo_Nivel_ayuda")
     end
     if c.id == "conducta" and d.conducta then
         return LN.T("Equipo_ConductaEs", d.conducta == "mixta" and LN.T("Pestana_Mixta") or LN.T("Orden_" .. LN.Conductas.porId[d.conducta].orden)), c.ayuda

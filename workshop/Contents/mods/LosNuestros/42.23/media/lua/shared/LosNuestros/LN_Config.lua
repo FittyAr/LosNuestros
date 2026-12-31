@@ -33,6 +33,7 @@ Config.LISTA = {
     { id = "RadioCoche", tipo = "integer", min = 10, max = 60, paso = 10, defecto = 30, icono = "coche", grupo = "Salidas" },
     { id = "EsperaSubir", tipo = "integer", min = 15, max = 120, paso = 15, defecto = 45, icono = "hora", grupo = "Salidas" },
     { id = "CargarMaletero", tipo = "boolean", defecto = true, icono = "maletero", grupo = "Salidas" },
+    { id = "ConvoyConDistancia", tipo = "boolean", defecto = true, icono = "convoy", grupo = "Salidas" },
     { id = "PlanHorda", tipo = "enum", opciones = 3, defecto = 1, icono = "horda", grupo = "Peligro" },
     { id = "HordaDesde", tipo = "integer", min = 5, max = 60, paso = 5, defecto = 15, icono = "zombi", grupo = "Peligro" },
     { id = "HordaRadio", tipo = "integer", min = 10, max = 60, paso = 5, defecto = 30, icono = "objetivo", grupo = "Peligro" },
@@ -142,6 +143,7 @@ Config.LISTA = {
     { id = "Practica", tipo = "boolean", defecto = true, icono = "formacion", grupo = "Formacion" },
     { id = "PracticaAvance", tipo = "integer", min = 1, max = 30, paso = 1, defecto = 4, icono = "formacion", grupo = "Formacion" },
     { id = "MetasPorObras", tipo = "boolean", defecto = true, icono = "obras", grupo = "Formacion" },
+    { id = "AvisarCarencias", tipo = "boolean", defecto = true, icono = "falta", grupo = "Formacion" },
     { id = "DiasLibres", tipo = "boolean", defecto = true, icono = "relajarse", grupo = "Animo" },
     { id = "Ocio", tipo = "boolean", defecto = true, icono = "ocio", grupo = "Animo" },
     { id = "OcioEfecto", tipo = "integer", min = 50, max = 200, paso = 25, defecto = 100, icono = "animobien", grupo = "Animo" },
@@ -177,9 +179,17 @@ Config.LISTA = {
     { id = "AutonomiaOcio", tipo = "boolean", defecto = true, icono = "maquina", grupo = "Autonomia" },
     { id = "ConducirKmh", tipo = "integer", min = 30, max = 90, paso = 10, defecto = 50, icono = "velocidad", grupo = "Autonomia" },
     { id = "PorCarretera", tipo = "boolean", defecto = true, icono = "velocidad", grupo = "Autonomia" },
+    { id = "NotasMapa", tipo = "boolean", defecto = true, icono = "nota", grupo = "Mapa" },
+    { id = "NotasGente", tipo = "boolean", defecto = true, icono = "integrantes", grupo = "Mapa" },
+    { id = "NotasZombis", tipo = "integer", min = 5, max = 50, paso = 5, defecto = 10, icono = "zombi", grupo = "Mapa" },
+    { id = "NotasDias", tipo = "integer", min = 0, max = 30, paso = 1, defecto = 5, icono = "hora", grupo = "Mapa" },
+    { id = "NotasEvitar", tipo = "boolean", defecto = true, icono = "mover", grupo = "Mapa" },
+    { id = "NotasAviso", tipo = "boolean", defecto = true, icono = "aviso", grupo = "Mapa" },
+    { id = "NotasMinimapa", tipo = "boolean", defecto = true, icono = "zona", grupo = "Mapa" },
     { id = "Medidor", tipo = "boolean", defecto = false, icono = "velocidad", grupo = "Depuracion" },
     { id = "RegistroDetallado", tipo = "boolean", defecto = false, icono = "informe", grupo = "Depuracion" },
     { id = "ErroresEnAvisos", tipo = "boolean", defecto = false, icono = "informe", grupo = "Depuracion" },
+    { id = "RegistroViajes", tipo = "boolean", defecto = true, icono = "viajes", grupo = "Depuracion" },
 }
 
 Config.porId = {}

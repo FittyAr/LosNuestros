@@ -365,3 +365,35 @@ Lejos de la base, con un vehículo que funcione y su llave.
 7. Sal con quien lleva Medic: en unos segundos el 1 pasa a otro, y vuelve a su dueño al regresar.
 8. Fija a mano un 1 o un «apagado»: se respeta y los demás se ajustan.
 9. Con «Reparto equilibrado de tareas» desactivado, los números son los de Enhanced.
+
+## Notas en el mapa, viajes, destino y convoy (1.49.0)
+
+Notas en el mapa:
+
+1. Fuera de la base, acércate a un grupo de más de 10 zombis hasta verlo y abre el mapa: hay una nota. Con 25 o más es una horda.
+2. Pasa el ratón por la nota: dice qué es, quién lo vio y hace cuánto. Clic derecho: señalar o borrar. Fuera de una nota, el clic derecho hace lo de siempre.
+3. Mata al grupo y pasa por el sitio: la nota desaparece.
+4. Con el minimapa abierto, las notas también salen ahí. En Ajustes, «Notas en el minimapa» las quita.
+5. Manda a alguien fuera contigo y que vea una horda antes que tú: te avisa, con quién la anotó. Sin radio y lejos, no sale hasta que vuelva.
+6. Un camino tapado de lado a lado por vehículos: a los 8 segundos se anota. Pide después una ruta por ahí: lo rodea si hay otro camino.
+7. Gente hostil y la base de un grupo que no sea amigo: se anotan al verlos.
+8. «Misiones», «En el mapa»: la misma lista. «Misión: marcar zona en el mapa» sobre una horda anotada: lo advierte.
+9. Marca una zona con tres personas elegidas y pulsa «Enviar»: salen las tres, no solo una.
+
+Conducir a un punto y registro de viajes:
+
+10. Clic derecho en un vehículo, «Conducir solo a un punto del mapa»: se abre el mapa, clic en el destino, sale la ruta y al confirmar conduce. Junto a una carretera, va a ella.
+11. A mitad de camino, «Cambiar el destino en el mapa»: sigue hacia el nuevo sin parar. Mover el mapa con el teclado no te devuelve el volante.
+12. Un destino demasiado lejos para la gasolina: lo dice y no deja confirmar.
+13. Al terminar, «Misiones», «Viajes»: está el viaje, con atascos y paradas. «Ver la ruta en el mapa» la dibuja y se quita al cerrarlo.
+
+Convoy:
+
+14. Con dos personas siguiéndote y otro vehículo cerca, al volante: clic derecho, «Que me sigan en otro vehículo». Van detrás, por tu camino.
+15. A 80 km/h dejan mucho más hueco que a 20, y al frenar en seco no te embisten. Al parar quedan en fila, sin pegarse.
+16. Con «El convoy guarda la distancia» desactivado, van como en LOS: todos a 12 casillas.
+
+Grupo:
+
+17. «Comunidad», «Formación»: «Lo que le falta al grupo» coincide con las habilidades de tu gente. «Que aprenda» le pone la meta.
+18. En «Equipo», pasa el ratón por los números: al pie dice por qué. En uno fijado a mano, «Lo fijaste tú».

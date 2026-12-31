@@ -4,6 +4,7 @@ require "LosNuestros/LN_Filas"
 require "LosNuestros/LN_FilasBusqueda"
 require "LosNuestros/LN_FilasComunidad"
 require "LosNuestros/LN_Config"
+require "LosNuestros/LN_FilasViajes"
 
 local Tema = LN.Tema
 local C = Tema.COLOR
@@ -78,6 +79,7 @@ end
 -- r: respuesta de "panel". elegidos: ids elegidos.
 function Filas.crear(datos, sub, r, elegidos, valores, p)
     if sub == "curso" then return enCurso(datos, p) elseif sub == "vehiculos" then return vehiculos(datos, elegidos, p) end
+    if sub == "viajes" or sub == "notas" then return LN.UI.FilasViajes[sub](p) end
     local t, nombres = {}, {}
     for _, i in ipairs(r.integrantes) do nombres[i.id] = i.nombre end
     local estado = r.ordenes.mision

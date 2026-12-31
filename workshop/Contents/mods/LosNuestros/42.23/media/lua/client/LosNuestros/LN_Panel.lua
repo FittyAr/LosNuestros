@@ -101,7 +101,7 @@ local PAGINAS = {
         h.ocasion, h.volver = p.ocasion, function() p:irA("comunidad/equipo") end
         return UI.FilasConjuntos.elegir(p:textoBuscado(), h)
     end },
-    { id = "misiones", icono = "mision", subs = { { id = "preparar", icono = "mision" }, { id = "curso", icono = "regresar", sola = true }, { id = "vehiculos", icono = "llave" } }, filas = function(p, r, sub)
+    { id = "misiones", icono = "mision", subs = { { id = "preparar", icono = "mision" }, { id = "curso", icono = "regresar", sola = true }, { id = "vehiculos", icono = "llave" }, { id = "notas", icono = "nota", sola = true }, { id = "viajes", icono = "viajes", sola = true } }, filas = function(p, r, sub)
         local datos, h = LN.Canal.pedir("misiones", { ids = p:idsElegidos() }), acciones(p)
         h.elegir = function(ids) p:elegirA(ids) end
         return datos and UI.FilasMisiones.crear(datos, sub, r, p:idsElegidos(), p.valores, h) or { { dibujar = UI.Filas.nota, nombre = LN.T("Motivo_noDisponible") } }

@@ -2,6 +2,21 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.49.0 (2026-12-31)
+
+### Añadido
+- **Notas en el mapa.** Lo que tú y los tuyos ven fuera de la base se anota solo: grupos de zombis, hordas, gente hostil, bases ajenas, caminos cortados, atascos y dónde cayó alguien. Se ven en el mapa, en el minimapa y en «Misiones», «En el mapa».
+- Las notas se corrigen solas: se borran al ver el sitio despejado y caducan con los días. Quien no tiene voz ni radio lo cuenta al recuperar el contacto.
+- Las rutas evitan lo anotado si hay otro camino, y las misiones avisan si la zona contiene algo peligroso.
+- **Conducir solo a un punto del mapa**, con la ruta a la vista antes de salir. En marcha se puede cambiar el destino.
+- **Convoy.** «Que me sigan en otro vehículo», con clic derecho en el tuyo. Van en fila y con más hueco cuanto más rápido, y avisa si alguien se queda atrás o se pierde.
+- **Registro de viajes**, en «Misiones»: ruta, atascos, paradas y lo recorrido fuera del camino. Se puede apagar.
+- **Lo que le falta al grupo**, en «Formación»: qué no sabe hacer nadie, qué sabe solo una persona y a quién enseñar, con un botón. Avisa si falta algo vital.
+- En la tabla de «Equipo», al pasar el ratón se explica por qué alguien tiene ese nivel en una tarea.
+
+### Corregido
+- Al marcar la zona de una misión, el botón de enviar podía usar la función de LOS, que manda a una sola persona, en lugar de al grupo elegido.
+
 ## 1.48.0 (2026-12-31)
 
 ### Añadido

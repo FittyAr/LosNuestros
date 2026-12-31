@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.48.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.49.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -93,10 +93,19 @@ luces.
 - **Vehículos:** vacían el maletero de todo lo aparcado en la base, salvo el que desmarques.
 - **Conducir solo hasta la base:** clic derecho en un vehículo y tu personaje sube, espera a quienes te siguen y conduce hasta
   un aparcamiento marcado o la carretera más cercana. Cualquier tecla de conducir te devuelve el control.
+- **Conducir a un punto del mapa:** el mismo menú abre el mapa. Haz clic en el destino, mira la ruta y confirma. Avisa si pasa
+  junto a algo peligroso y en marcha se puede cambiar.
+- **Convoy:** al volante, clic derecho y «Que me sigan en otro vehículo». Van en fila por tu mismo camino, con más hueco cuanto más
+  rápido vayas, y avisa si alguien se queda atrás o se pierde.
+- **Notas en el mapa:** hordas, gente hostil, bases ajenas, caminos cortados, atascos y caídos se anotan solos cuando tú o los tuyos
+  los ven. Las rutas los evitan, las misiones avisan y se borran al ver el sitio despejado. Quien no tiene radio lo cuenta al volver.
+- **Registro de viajes:** por dónde fue cada vehículo, dónde se atascó y dónde paró, con la ruta en el mapa. Se puede apagar.
 - **Siempre por caminos:** tu personaje y tus supervivientes van por carretera o por caminos de ripio. Solo salen de ellos para
   rodear un obstáculo, y al salir o al llegar si no hay camino hasta allí.
 - **Reparto equilibrado:** las tareas en automático se reparten entre todos. Cada una tiene un encargado, nadie carga con más de
   dos en primer lugar y quien está fuera no cuenta hasta que vuelve. Lo que fijes a mano no se toca.
+- **Por qué cada número:** en la tabla de «Equipo», pasa el ratón por una tarea y al pie dice por qué esa persona tiene ese nivel.
+- **Lo que le falta al grupo:** en «Comunidad», «Formación», qué no sabe hacer nadie, qué sabe solo una persona y a quién enseñar.
 - **De quién es cada vehículo:** clic derecho en él, o en «Misiones», y elige: del grupo, solo tuyo o de las
   personas que digas. Con «Vuelve a la base», quien esté lejos va en uno cercano que tenga permitido.
 - **Cocina:** sirve una cocina con luz, una hoguera, una estufa, una chimenea o una barbacoa de carbón o de
