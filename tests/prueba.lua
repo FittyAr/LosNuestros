@@ -122,6 +122,16 @@ prueba("dependencias con problemas", function()
     igual(LN.Aviso.texto({ lista = {}, unJugador = true, rotas = {} }), nil)
 end)
 
+prueba("dependencias: Enhanced se apaga solo si LOS cambia", function()
+    grupo()
+    L.Auto.BASE_UPDATE_DISABLED = true
+    local e, lista, grave = {}, LN.Dependencias.revisar()
+    for _, r in ipairs(lista) do e[r.id] = r.estado end
+    igual(grave, true) igual(e.LastOnesStandingEnhancedAddon, "apagado") igual(e.LastOnesStanding1993, "ok")
+    assert(string.find(LN.Aviso.texto({ lista = lista, grave = grave, unJugador = true, rotas = { "equipo" } }), LN.T("Aviso_apagado", "Last Ones Standing: Enhanced"), 1, true))
+    L.Auto.BASE_UPDATE_DISABLED = false igual(select(2, LN.Dependencias.revisar()), false)
+end)
+
 prueba("ajustes: partida, sandbox y defecto", function()
     grupo()
     igual(LN.Config.valor("Opacidad"), 90)
@@ -1257,6 +1267,22 @@ prueba("mision: conducta ante el peligro", function()
     end
     igual(#con(1), 2, "vuelven todos") local e = con(2) igual(#e, 1, "vuelve el herido") igual(e[1][2], 1) igual(#con(3), 0)
     mision({ 1, 2 }) LN.Config.fijar("PeligroMision", 1) L.capa:onSend() J.llamadas = {} table.remove(L.grupo, 1) L.fichas[1] = nil paso() paso() igual(#llamadas("endRun"), 1, "una baja tambien cuenta")
+end)
+
+prueba("mision: vuelve quien no puede seguir, aunque Enhanced lo retenga", function()
+    local function con(opcion, preparar)
+        mision({ 1, 2 }) LN.Config.fijar("PeligroMision", opcion) L.capa:onSend() J.llamadas = {}
+        for id = 1, 2 do L.fichas[id].order.kind = "scavenge" end
+        preparar(L.Bodies.byId[1]) paso() paso() return llamadas("endRun")
+    end
+    local function mordido(n) n.mordida = true end
+    igual(#con(1, mordido), 2, "vuelven todos") local e = con(2, mordido) igual(#e, 1, "solo el mordido") igual(e[1][2], 1) igual(#con(3, mordido), 0, "aguantar es aguantar")
+    igual(#con(2, function(n) mordido(n) L.fichas[1].order.kind = "expedition" end), 0, "de camino decide LOS")
+    local function seco(n) L.armas[1] = { es = "HandWeapon", isRanged = function() return true end, carga = "dry", getFullType = function() return "Base.Pistol" end, getCondition = function() return 5 end, getConditionMax = function() return 10 end } end
+    local antes = L.Loadout.backupMelee
+    L.Loadout.backupMelee = function() return nil end igual(#con(2, function(n) L.Loadout.backupMelee = function() return nil end seco(n) end), 1, "sin balas ni con que golpear")
+    igual(#con(2, function(n) L.Loadout.backupMelee = function() return {} end seco(n) end), 0, "con un arma de mano sigue")
+    L.Loadout.backupMelee = antes
 end)
 
 -- Coches ------------------------------------------------------------------------------

@@ -9,6 +9,8 @@
    "porque": "Enhanced solo vacía los vehículos marcados uno a uno"},
   {"donde": "Puente.colgarLinterna", "mod": "LastOnesStandingEnhancedAddon", "senal": "function findEquippedTorch\\(",
    "porque": "Enhanced solo enciende la linterna que va en la mano o colgada, y la suelta la guarda como trasto"},
+  {"donde": "Puente.debeVolver", "mod": "LastOnesStandingEnhancedAddon", "senal": "ord\\.kind == \"scavenge\" and not A\\.isAutoSupplyRun\\(rec\\) then\\s+return nil",
+   "porque": "Enhanced no deja volver a quien tiene una mordedura o no tiene balas si venía de seguirte"},
   {"donde": "Puente.acelerarMarcas", "mod": "LastOnesStanding1993", "senal": "for mk, m in pairs\\(f\\.marks\\) do",
    "porque": "LOS recorre todas las marcas por cada mueble sin marcar"},
   {"donde": "noAtascarse", "mod": "LastOnesStanding1993", "senal": "br\\.holdFire and ranged and not human and td <= CAUGHT",

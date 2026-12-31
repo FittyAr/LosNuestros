@@ -189,6 +189,19 @@ function Puente.salidaDe(id)
     }
 end
 
+--- Si ya no puede seguir buscando: con una mordedura o sin balas ni nada con que golpear.
+-- LOS lo manda a casa, pero Enhanced lo impide en lo que ordena el jugador, y para él eso es toda salida de quien
+-- no estaba en el trabajo automático.
+function Puente.debeVolver(id)
+    if not Puente.tiene("retirada") then return false end
+    local L = los()
+    local npc, rec = L.Bodies and L.Bodies.byId[id], L.Records.get(id)
+    if not npc or npc:isDead() or not (rec and rec.order and rec.order.kind == "scavenge") then return false end
+    if L.Mind.bitten(npc) then return true end
+    local w = L.weaponOf(npc)
+    return w ~= nil and w.isRanged ~= nil and w:isRanged() and L.Ammo.status(npc, w) == "dry" and not L.Loadout.backupMelee(npc)
+end
+
 --- La tarea que tiene ahora, para retomarla al volver.
 function Puente.tareaActual(id)
     local L = los()

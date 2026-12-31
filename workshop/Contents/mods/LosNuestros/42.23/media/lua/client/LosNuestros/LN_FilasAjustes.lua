@@ -14,7 +14,7 @@ local Comun = LN.UI.Filas
 
 local ESTADO = {
     ok = { "marcada", C.bien }, nueva = { "aviso", C.regular }, desconocida = { "aviso", C.regular },
-    ausente = { "sinmarcar", C.apagado }, falta = { "aviso", C.mal }, antigua = { "aviso", C.mal }, conflicto = { "aviso", C.mal },
+    ausente = { "sinmarcar", C.apagado }, falta = { "aviso", C.mal }, antigua = { "aviso", C.mal }, apagado = { "aviso", C.mal }, conflicto = { "aviso", C.mal },
 }
 
 --- Frase sobre un mod: "1.12.0, hace falta 1.13.0 o posterior".

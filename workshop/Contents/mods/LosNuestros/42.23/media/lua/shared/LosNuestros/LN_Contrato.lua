@@ -98,6 +98,7 @@ LN.CONTRATO = {
     conducta = { "Behaviours.of", "Commands.stayBack", "targetOf", "idOf", "Orders.of" },
     rematar = { "isDown", "deadOnLevel", "notOneOfTheDead", "Loadout.backupMelee", "Bodies.equip" },
     armas = { "weaponOf", "Ammo.status" },
+    retirada = { "Mind.bitten", "weaponOf", "Ammo.status", "Loadout.backupMelee" },
     descanso = { "Leisure.giveBreak" },
     dormir = { "Sleep.rest" },
     informe = { "Orders.status" },

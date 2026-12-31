@@ -2,6 +2,18 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.45.1 (2026-12-31)
+
+### Corregido
+- **Heridos que no volvían de una misión.** Enhanced ya no deja volver a quien recibe una mordedura o se queda sin balas en una salida ordenada por ti. En las misiones eso anulaba el ajuste «Misiones: ante el peligro» para quien venía de seguirte. Ahora vuelve a cumplirse: «Volver todos», «Volver heridos» o «Aguantar». Quien se queda sin balas pero lleva un arma de mano sigue.
+- Lo mismo para quien sale solo a por las reservas de la base.
+
+### Añadido
+- **Aviso si Enhanced se apaga solo.** Desde el 31 de diciembre se desactiva cuando Last Ones Standing cambia de versión y él aún no. El aviso y Ajustes dicen qué ha pasado, en lugar de una lista de funciones que faltan.
+
+### Mods base
+- Revisado Enhanced del 31 de diciembre. La comida pasada pero comestible ya no cuenta como basura, buscan antes un arma de fuego en el almacén y no tocan los armarios de otras facciones de Knox Dominion. Nada de eso se cruza con lo nuestro.
+
 ## 1.45.0 (2026-12-30)
 
 - **Platos completos.** Quien cocina prepara estofados, sopas, salteados, asados, pasta, arroz, pizza, tartas, repostería, omelettes, avena, bocadillos y ensaladas con todos sus pasos: recipiente, agua, masa, ingredientes, fuego y mesa. Antes, casi todo era comida suelta calentada.

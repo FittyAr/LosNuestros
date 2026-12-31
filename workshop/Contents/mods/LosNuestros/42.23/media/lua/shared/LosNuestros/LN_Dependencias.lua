@@ -9,13 +9,14 @@ LN.Dependencias = Dep
 
 Dep.JUEGO_PROBADO = "42.23"
 
+-- apagado: variable que el mod pone a true cuando se desactiva solo. Enhanced lo hace si LOS cambia de versión y él aún no.
 -- taller vacio: viene en este mismo articulo. global: variable Lua con la versión real, cuando el mod.info no la refleja.
 Dep.LISTA = {
     { id = "NeatUI_Framework", taller = "3508537032", nombre = "NeatUI Framework", minimo = "1.0.12", probado = "1.0.13", obligatorio = true },
     { id = "LastOnesStanding1993", taller = "3830310103", nombre = "Last Ones Standing", minimo = "1.5", probado = "1.5", obligatorio = true,
       global = { "LastOnesStanding", "VERSION" } },
     { id = "LastOnesStandingEnhancedAddon", taller = "3861069662", nombre = "Last Ones Standing: Enhanced", minimo = "1.13.0", probado = "1.13.0", obligatorio = true,
-      global = { "LastOnesStanding", "Auto", "VERSION" } },
+      global = { "LastOnesStanding", "Auto", "VERSION" }, apagado = { "LastOnesStanding", "Auto", "BASE_UPDATE_DISABLED" } },
     { id = "UnifiedCarts", taller = "3841311674", nombre = "Unified Carts", minimo = "0.87.1", probado = "0.87.1", obligatorio = true },
     { id = "LosNuestrosCarros", taller = "", nombre = "Los Nuestros: carros", minimo = "1.0.0", probado = "1.0.0", obligatorio = true },
     { id = "KnoxDominion", taller = "3861883568", nombre = "Knox Dominion", minimo = "3.8", probado = "3.8", obligatorio = false },
@@ -31,19 +32,22 @@ local function activo(id)
     return mods ~= nil and mods:contains(id) == true
 end
 
+local function leer(ruta)
+    local v = _G
+    for _, k in ipairs(ruta) do v = type(v) == "table" and v[k] or nil end
+    return v
+end
+
 local function versionDe(d)
-    if d.global then
-        local v = _G
-        for _, k in ipairs(d.global) do v = type(v) == "table" and v[k] or nil end
-        if v ~= nil then return tostring(v) end
-    end
+    local real = d.global and leer(d.global)
+    if real then return tostring(real) end
     local info = getModInfoByID(d.id)
     local v = info and info:getModVersion()
     return v and v ~= "" and tostring(v) or nil
 end
 
 --- Lista de { id, nombre, taller, obligatorio, version, minimo, estado, grave }.
--- estado: ok, nueva, antigua, falta, ausente (opcional), desconocida, conflicto.
+-- estado: ok, nueva, antigua, apagado, falta, ausente (opcional), desconocida, conflicto.
 function Dep.revisar()
     local lista, grave = {}, false
     for _, d in ipairs(Dep.LISTA) do
@@ -56,10 +60,11 @@ function Dep.revisar()
             local contraMinimo = LN.Version.comparar(r.version, d.minimo)
             if not contraMinimo then r.estado = "desconocida"
             elseif contraMinimo < 0 then r.estado = "antigua"
+            elseif d.apagado and leer(d.apagado) == true then r.estado = "apagado"
             elseif LN.Version.comparar(r.version, d.probado) > 0 then r.estado = "nueva"
             else r.estado = "ok" end
         end
-        r.grave = r.estado == "falta" or r.estado == "antigua"
+        r.grave = r.estado == "falta" or r.estado == "antigua" or r.estado == "apagado"
         grave = grave or r.grave
         lista[#lista + 1] = r
     end

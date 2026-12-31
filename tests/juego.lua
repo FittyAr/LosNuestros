@@ -360,7 +360,7 @@ function J.mods()
     L.Cook.switchOff = function() anota("apaga") end
     L.Brain.standUp = function() end
     L.Brain.ctx = { standUp = function() return false end, setState = function() end, orderMove = function(npc, sq, _, tag) anota("camina", npc.id, sq:getX(), tag) end }
-    L.Mind = { quitWhy = function(npc) return npc.desanimo end }
+    L.Mind = { quitWhy = function(npc) return npc.desanimo end, bitten = function(npc) return npc.mordida == true end }
     L.Expedition = { send = function(id, zona, hora)
         anota("send", id, zona.x1, hora)
         if L.niega == id then return false, "held back: trust" end

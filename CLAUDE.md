@@ -241,6 +241,10 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Misiones.** Una misión es una salida con `zona`, `hora` y `peligro`; `Salidas.alRevisar` aplica la
   conducta en cada repaso. La zona se marca con una capa que deriva de `LOSMapPick`. Para hacer volver a
   alguien, el motivo de `endRun` tiene que estar en el `NO_RESTART` de LOS o saldrá solo al día siguiente.
+  Enhanced anula `Mind.quitWhy` (mordedura, sin balas) en toda orden `scavenge` que no venga del trabajo automático, y una `expedition` pasa a serlo al llegar:
+  `Puente.debeVolver` lo mira por su cuenta, según `PeligroMision`.
+- **Enhanced apagado.** Si LOS cambia de versión y Enhanced no, se apaga solo (`Auto.BASE_UPDATE_DISABLED`): casi todos sus archivos no se cargan y el
+  contrato desactiva esas partes. `LN_Dependencias` lo muestra como `apagado`.
 - **Coches.** Cerca de ti conduce LOS (`Drive.takeWheel/go`); mientras van sentados su orden es «sígueme» y
   la de verdad espera en `persona.orden`. Al perderse de vista, el coche es una tabla de `Cars.capture` en
   `viaje.datos`; `convoyAway` y `convoyCar` hacen que LOS los mueva deprisa y lo reponga. Un coche está en
@@ -377,6 +381,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.43.0 | encargar cualquier estructura desde el menú de construcción del juego |
 | 1.44.0 | Generador: gasolina de cualquier bidón, encendido y luz en toda la base |
 | 1.45.0 | platos completos paso a paso, recetas de cocina y página Cocina |
+| 1.45.1 | misiones que respetan a los heridos y aviso si Enhanced se apaga |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

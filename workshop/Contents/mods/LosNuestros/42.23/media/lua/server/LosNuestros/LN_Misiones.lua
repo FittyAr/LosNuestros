@@ -104,19 +104,26 @@ function Misiones.volver(id)
     return como ~= nil and como.volviendo or LN.Puente.regresar(id)
 end
 
-local function enPeligro(como, salud, minimo)
-    return como.perdido or como.refugiado or HERIDA[como.porque] or (salud or 1) < minimo
+local function enPeligro(id, como, salud, minimo)
+    return LN.Puente.debeVolver(id) or como.perdido or como.refugiado or HERIDA[como.porque] or (salud or 1) < minimo
 end
 
 --- Se llama en cada revisión de una salida, antes de mirar si está completa.
 local function alRevisar(s, jugador)
-    if not s.zona then return end
+    if not s.zona then
+        -- A por reservas salen solos, aunque Enhanced lo tome por una orden tuya si el trabajo automático está apagado.
+        for _, p in pairs(s.origen == "reserva" and s.gente or {}) do
+            local como = LN.Puente.salidaDe(p.id)
+            if como and not como.volviendo and LN.Puente.debeVolver(p.id) then LN.Puente.regresar(p.id) end
+        end
+        return
+    end
     if s.viaje then LN.cada("Coche de la mision", LN.Viajes.paso, s) end
     for _, p in pairs(s.gente) do
         local como, quien = LN.Puente.salidaDe(p.id), LN.Puente.integrante(p.id, jugador)
         if como and quien then
-            if s.peligro == PRUDENTE and enPeligro(como, quien.salud, SALUD_GRUPO) then s.volver = true end
-            if s.peligro == NORMAL and not como.volviendo and (quien.salud or 1) < SALUD_PROPIA then LN.Puente.regresar(p.id) end
+            if s.peligro == PRUDENTE and enPeligro(p.id, como, quien.salud, SALUD_GRUPO) then s.volver = true end
+            if s.peligro == NORMAL and not como.volviendo and ((quien.salud or 1) < SALUD_PROPIA or LN.Puente.debeVolver(p.id)) then LN.Puente.regresar(p.id) end
         end
     end
     if s.peligro == PRUDENTE and s.perdidos then s.volver = true end

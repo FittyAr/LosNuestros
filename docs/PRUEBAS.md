@@ -319,3 +319,9 @@ Pon a alguien en tareas de la base con la cocina como lo primero.
 5. Pon una barbacoa dentro de casa: no la usan y la página dice que está bajo techo. Al aire libre, sí.
 6. Mientras cocina, ordénale «Sígueme»: al volver, lo que llevaba encima acaba en el almacén.
 7. En Ajustes, «Comida», apaga «Preparar platos completos»: cocinan como antes.
+
+## Heridos en misión y Enhanced apagado (1.45.1)
+
+1. Con «Misiones: ante el peligro» en «Volver heridos», manda a una zona a dos personas que te estén siguiendo y ve con ellas. Si a una la muerden mientras registra, vuelve ella sola; con «Volver todos», vuelven las dos, y con «Aguantar», ninguna.
+2. Repite con alguien que lleve solo un arma de fuego y se quede sin balas: vuelve. Si lleva también un arma de mano, sigue.
+3. Cuando Last Ones Standing se actualice antes que Enhanced, al entrar debe avisar de que Enhanced se apagó solo, y en Ajustes, «Sistema», figurar como «apagado».
