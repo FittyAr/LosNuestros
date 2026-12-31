@@ -121,10 +121,4 @@ function Puente.debeSoltar(viaje, jugador)
     return nil
 end
 
---- ¿Hay ya un vehículo en ese sitio? Si no está cargado, no se sabe y vale.
-function Puente.sitioOcupado(x, y, viaje)
-    local mio = delViaje(viaje)
-    return Puente.buscarCoche(function(v) return v ~= mio and IsoUtils.DistanceTo(v:getX(), v:getY(), x, y) < 3 end) ~= nil
-end
-
 return Puente

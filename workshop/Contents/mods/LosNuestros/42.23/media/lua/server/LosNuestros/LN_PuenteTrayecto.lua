@@ -4,22 +4,48 @@
 
 require "LosNuestros/LN_Config"
 require "LosNuestros/LN_PuenteCoches"
+require "LosNuestros/LN_PuenteRuta"
 
 local Puente = LN.Puente
 local function los() return LastOnesStanding end
 
 local TRAMO, HOLGURA = 110, 50 -- Largo de un tramo y cuánto puede apartarse su final para caer en una carretera.
 local CAMBIO = 50              -- A esta distancia del final se pide el siguiente. LOS frena mucho después.
+local CAMBIA_META = 3          -- Moverse más que esto es otra meta.
 local FUERA_DE_VISTA = 80      -- Dónde siguen los que salen sin conducir: LOS los haría aparecer a 45 del jugador.
 local OTRO_PASO_S = 5          -- Lo más que se cuenta entre dos pasos, por si el juego estuvo en pausa.
 
 local function distancia(a, x, y) return IsoUtils.DistanceTo(a.x, a.y, x, y) end
 local function entre(v, a, b) return math.max(a, math.min(b, v)) end
 
+-- El primer punto que cumple vale(px, py), de dentro afuera. Mira uno de cada PASO.
+local PASO = 3
+local function enAnillos(x, y, hasta, vale)
+    for r = 0, hasta, PASO do
+        for dx = -r, r, PASO do
+            for dy = -r, r, (dx == -r or dx == r or r == 0) and PASO or 2 * r do
+                if vale(x + dx, y + dy) then return { x = x + dx, y = y + dy } end
+            end
+        end
+    end
+    return nil
+end
+
+--- La calle o el camino más cercano que se ve desde ahí. nil si está sin cargar.
+function Puente.calleCerca(x, y)
+    if not Puente.tiene("ruta") then return nil end
+    x, y = math.floor(x), math.floor(y)
+    if not getCell():getGridSquare(x, y, 0) then return nil end
+    return enAnillos(x, y, HOLGURA, function(px, py)
+        local sq = getCell():getGridSquare(px, py, 0)
+        return sq ~= nil and los().Roads.isStreet(sq) == true
+    end)
+end
+
 -- El punto de carretera más cercano a (x, y), mirando el mapa y no el terreno cargado.
 local function enCarretera(x, y)
     local zonas = getWorld():getMetaGrid():getZonesIntersecting(math.floor(x - HOLGURA), math.floor(y - HOLGURA), 0, HOLGURA * 2, HOLGURA * 2)
-    local mejor, d
+    local mejor, d, torcidas
     for i = 0, zonas:size() - 1 do
         local z = zonas:get(i)
         if z:getType() == "Nav" and z:isRectangle() then
@@ -29,31 +55,132 @@ local function enCarretera(x, y)
             }
             local e = distancia(p, x, y)
             if e <= HOLGURA and (not d or e < d) then mejor, d = p, e end
+        elseif z:getType() == "Nav" then
+            torcidas = torcidas or {}
+            torcidas[#torcidas + 1] = z
         end
     end
+    -- Las que van en diagonal no son rectángulos: hay que preguntarles punto a punto.
+    local otro = torcidas and enAnillos(math.floor(x), math.floor(y), d and math.min(d, HOLGURA) or HOLGURA, function(px, py)
+        for _, z in ipairs(torcidas) do if z:contains(px, py, 0) then return true end end
+        return false
+    end)
+    if otro and (not d or distancia(otro, x, y) < d) then return otro end
     return mejor
 end
 
 Puente.enCarretera = enCarretera
 
-local function tramo(en, x, y)
+--- ¿Hay ya otro vehículo en ese sitio? Si no está cargado, no se sabe y vale.
+function Puente.sitioOcupado(x, y, viaje)
+    local en = Puente.cocheEn(viaje)
+    return Puente.buscarCoche(function(v)
+        local vx, vy = v:getX(), v:getY()
+        return IsoUtils.DistanceTo(vx, vy, x, y) < 3 and not (en and vx == en.x and vy == en.y)
+    end) ~= nil
+end
+
+-- Guías ---------------------------------------------------------------------------------------
+-- El camino entero, calculado aparte y poco a poco. Sin ella, el final de cada tramo se buscaría en línea recta hacia la
+-- meta y podría caer en otra carretera, con campo por medio. No se guardan con la partida.
+
+local GUIA_MAX = 150000 -- Cuadros que se miran antes de darla por imposible.
+local PERDIDO = 40      -- Más lejos que esto de la guía, se busca otra.
+local OLVIDO_MS = 30000
+local guias = {}
+
+--- La pide si hace falta. Devuelve si ya se puede salir: está lista o no la necesita.
+function Puente.guiar(viaje, x, y)
+    local g = guias[viaje]
+    if not g or distancia(g.meta, x, y) > 10 then
+        local en = Puente.cocheEn(viaje)
+        if not en or distancia(en, x, y) <= HOLGURA or not Puente.tiene("ruta") or not LN.Config.valor("PorCarretera") then return true end
+        g = { meta = { x = x, y = y }, ruta = los().Roads.plan(en.x, en.y, x, y, { guia = true }) }
+        guias[viaje] = g
+    end
+    g.usada = getTimestampMs()
+    return g.ruta == nil
+end
+
+local function pasoGuia(g)
+    local r = g.ruta
+    if not los().Roads.step(r) and r.looked < GUIA_MAX then return end
+    local hecha = r.result or r.narrower
+    g.ruta, g.puntos = nil, hecha and hecha.points or nil
+    LN.info("Guia hasta %d,%d: %s casillas, %d cuadros mirados", g.meta.x, g.meta.y, hecha and tostring(math.floor(hecha.length)) or "sin", r.looked)
+end
+
+--- En cada instante, una como mucho: LOS reparte la búsqueda en trozos de pocos milisegundos.
+function Puente.pasoGuias(ahora)
+    for viaje, g in pairs(guias) do
+        if ahora - g.usada > OLVIDO_MS then
+            guias[viaje] = nil
+            return
+        elseif g.ruta then
+            if not LN.intentar("Guia de la ruta", pasoGuia, g) then g.ruta = nil end
+            return
+        end
+    end
+end
+
+-- El punto de la guía a TRAMO casillas de aquí. Falso si ya queda poco, y nil si no hay guía o se apartó de ella.
+local function porGuia(viaje, en)
+    local g = guias[viaje]
+    local p = g and g.puntos
+    if not p then return nil end
+    local cual, cerca, donde
+    for i = 1, #p - 1 do
+        local a, b = p[i], p[i + 1]
+        local dx, dy = b.x - a.x, b.y - a.y
+        local l2 = dx * dx + dy * dy
+        local t = l2 > 0 and entre(((en.x - a.x) * dx + (en.y - a.y) * dy) / l2, 0, 1) or 0
+        local q = { x = a.x + dx * t, y = a.y + dy * t }
+        local d = distancia(q, en.x, en.y)
+        if not cerca or d < cerca then cual, cerca, donde = i, d, q end
+    end
+    if cerca > PERDIDO then
+        guias[viaje] = nil
+        return nil
+    end
+    local falta, desde, punto = TRAMO, donde, nil
+    for i = cual + 1, #p do
+        local l = distancia(desde, p[i].x, p[i].y)
+        if not punto and l >= falta then punto = { x = math.floor(desde.x + (p[i].x - desde.x) * falta / l), y = math.floor(desde.y + (p[i].y - desde.y) * falta / l) } end
+        falta, desde = falta - l, p[i]
+        if falta < -HOLGURA then return punto end
+    end
+    return false
+end
+
+local function tramo(viaje, en, x, y)
+    local p = porGuia(viaje, en)
+    if p ~= nil then return p or nil end
     local d = distancia(en, x, y)
     if d <= TRAMO + HOLGURA then return nil end
-    return enCarretera(en.x + (x - en.x) / d * TRAMO, en.y + (y - en.y) / d * TRAMO)
+    local t = enCarretera(en.x + (x - en.x) / d * TRAMO, en.y + (y - en.y) / d * TRAMO)
+    if t then t.aOjo = true end
+    return t
 end
 
 --- Conduce hacia un punto, por tramos si queda lejos.
 function Puente.conducir(viaje, x, y)
     local en = Puente.cocheEn(viaje)
-    local t = en and tramo(en, x, y)
-    viaje.tramo = t
+    Puente.guiar(viaje, x, y)
+    local t = en and tramo(viaje, en, x, y)
+    viaje.tramo, viaje.final = t, not t and { x = x, y = y } or nil
     return los().Drive.go(viaje.conductor, t and t.x or x, t and t.y or y) == true
 end
 
---- Pide el tramo siguiente si este se acaba.
+--- Pide el tramo siguiente si este se acaba o si se eligió a ojo y ya hay guía. En el último, solo si cambia la meta.
 function Puente.seguirTramo(viaje, x, y)
-    local en = Puente.cocheEn(viaje)
-    if viaje.tramo and en and distancia(en, viaje.tramo.x, viaje.tramo.y) < CAMBIO then Puente.conducir(viaje, x, y) end
+    local t, lista = viaje.tramo, Puente.guiar(viaje, x, y)
+    local en, f = Puente.cocheEn(viaje), viaje.final
+    if not en then return end
+    if not t then
+        if f and distancia(f, x, y) > CAMBIA_META then Puente.conducir(viaje, x, y) end
+        return
+    end
+    if distancia(en, t.x, t.y) < CAMBIO or (t.aOjo and lista and guias[viaje] and guias[viaje].puntos) then Puente.conducir(viaje, x, y) end
 end
 
 --- ¿Lo vería el jugador desaparecer?

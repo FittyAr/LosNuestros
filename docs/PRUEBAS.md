@@ -353,3 +353,15 @@ Lejos de la base, con un vehículo que funcione y su llave.
 6. Con zombis o un choque en la carretera: los rodea o se rinde y te avisa. Baja del vehículo en marcha: deja de conducir.
 7. Guarda y carga a mitad de camino: el vehículo sigue ahí, sin nada enganchado, y conduces tú.
 8. En Ajustes, «Tu personaje», cambia «Velocidad al conducir solo».
+
+## Siempre por caminos y reparto de tareas (1.48.0)
+
+1. Lejos de la base, con un camino de ripio cerca, «Conducir solo hasta la base»: puede tardar unos segundos en arrancar mientras busca el camino. Sigue la carretera y el ripio, también en las curvas, sin cortar por el pasto.
+2. Deja un vehículo atravesado en el camino: lo rodea pegado a él y vuelve enseguida.
+3. Aparca en mitad del campo y pídeselo: va al camino más cercano por lo más corto.
+4. «Vuelve a la base» a alguien con vehículo: también va por caminos y lo deja en un aparcamiento marcado o en la calle, no en el terreno.
+5. En Ajustes, «Conducir siempre por caminos» desactivado: vuelve a cortar como antes.
+6. Abre «Prioridades» de Enhanced con todo en automático («Auto»): nadie tiene más de dos 1, y Obras tiene un encargado y un apoyo.
+7. Sal con quien lleva Medic: en unos segundos el 1 pasa a otro, y vuelve a su dueño al regresar.
+8. Fija a mano un 1 o un «apagado»: se respeta y los demás se ajustan.
+9. Con «Reparto equilibrado de tareas» desactivado, los números son los de Enhanced.

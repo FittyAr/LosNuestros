@@ -1016,3 +1016,15 @@ option LosNuestros.ConducirKmh
     type = integer, min = 30, max = 90, default = 50,
     page = LosNuestros, translation = LosNuestros_ConducirKmh,
 }
+
+option LosNuestros.RepartoEquilibrado
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_RepartoEquilibrado,
+}
+
+option LosNuestros.PorCarretera
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_PorCarretera,
+}

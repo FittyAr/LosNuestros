@@ -2,6 +2,22 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.48.0 (2026-12-31)
+
+### Añadido
+- **Siempre por caminos.** Tu personaje y tus supervivientes conducen por carretera o por caminos de ripio. Solo salen para rodear un obstáculo, y al salir o al llegar si no hay camino hasta allí. Se puede desactivar en Ajustes.
+- Mientras vas en un vehículo se recuerdan los caminos por los que pasas, aunque no figuren en el mapa, para volver por ellos.
+- **Reparto equilibrado de tareas.** Lo que está en automático se reparte entre todos: cada tarea tiene un encargado, nadie carga con más de dos en primer lugar y quien está fuera no cuenta hasta que vuelve. Lo fijado a mano no se toca. Se puede desactivar en Ajustes.
+
+### Cambiado
+- Quien vuelve a la base deja el vehículo en un aparcamiento marcado o en la calle más cercana, y no en mitad del terreno.
+- Con el reparto equilibrado, a quien se une ya no se le fija un rol: se le tiene en cuenta en el reparto.
+
+### Corregido
+- Al volver conduciendo se cortaba por el pasto teniendo un camino al lado.
+- Los electricistas y soldadores no contaban para la energía, y ser fuerte contaba como saber de madera.
+- Las carreteras en diagonal no se tenían en cuenta al elegir por dónde ir.
+
 ## 1.47.0 (2026-12-31)
 
 ### Añadido

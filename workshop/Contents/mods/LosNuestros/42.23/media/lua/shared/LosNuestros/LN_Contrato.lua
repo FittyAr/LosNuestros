@@ -153,6 +153,8 @@ LN.CONTRATO = {
     platos = { "Cook.step", "Cook.fireGets", "Cook.fetchSkip", "Kitchen.plan", "Kitchen.pour", "Kitchen.release", "Kitchen.sortOut", "Kitchen.action", "Water.findSource", "Storage.containers", "Storage.coldPlaces", "Storage.cooksIn", "Needs.vermin", "Auto.isPoisonousItem", "Skills.addXp", "Scavenge.standingSquare", "Sleep.wants", "Brain.calm", "Auto.getPriority" },
     ocio = { "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Storage.containers", "Storage.placeFor", "Storage.base", "Orders.of", "Auto.isNearBase", "isNight", "Morale.bump", "Morale.of", "Leisure.request", "Records.get" },
     conductor = { "vehicles", "Drive.takeWheel", "Drive.go", "Drive.isDriver", "Drive.endNow", "Drive.driverOf", "Records.get", "Auto.hasBase", "Auto.baseAnchor", "Auto.isNearBase" },
+    ruta = { "Roads.plan", "Roads.step", "Roads.isStreet" },
+    reparto = { "Auto.computeAutoMatrix", "Auto.categoryAllowedFor", "Background.tradeOf", "Ways.mindOf", "Orders.of", "Records.get" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 

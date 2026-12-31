@@ -288,7 +288,10 @@ function J.mods()
         TILES_S = 14, standsOn = function(sq) return sq:isFree() and sq:isOutside() end,
         spotNear = function(x) return J.casilla(x, 0) end, makeCar = function(d, s) d.modelo.x, d.modelo.y, d.modelo.litros, d.modelo.asientos = s:getX(), s:getY(), d.fuel, {} table.insert(J.coches, d.modelo) return d.modelo end,
     }
-    L.Roads = { isStreet = function(sq) return not J.calle or J.calle(sq:getX(), sq:getY()) end }
+    -- Como LOS: apunta lo que ve en cells y open, y dice su coste.
+    L.Roads = { isStreet = function(sq) return not J.calle or J.calle(sq:getX(), sq:getY()) end, plan = function(x1, y1, x2, y2, o) anota("ruta", x2, y2)
+        return { x1 = x1, y1 = y1, x2 = x2, y2 = y2, opts = o or {}, cells = {}, open = {}, costs = {}, cars = {}, sides = {}, guess = {}, looked = 0, view = {} } end,
+        step = function(r) if L.sinGuia then return false end r.result = { points = L.camino and L.camino(r) or { { x = r.x1, y = r.y1 }, { x = r.x2, y = r.y2 } }, length = 1 } return true end }
     L.Records = { get = function(id) return L.fichas[id] end, moved = function(rec) anota("movido", rec.x, rec.y) end, data = function() return L.datos end }
     L.datos = { searched = { player = {} }, searchedPlaces = { player = {} } }
     L.Storage = { typeOf = function(it) return it.clase end, hauling = function() return L.almacen end, anyStore = function() return L.almacen end,
@@ -445,7 +448,7 @@ function J.mods()
         addFor = function(r, n) anota("relacion", r.id, n) end,
         askTruce = function(o) anota("paz", o.id) if L.niegaPaz then return false, L.niegaPaz end o.hostilePlayer = nil return true end,
     }
-    L.Ways = { remember = function(r, k) anota("recuerda", r.id, k) end }
+    L.Ways = { remember = function(r, k) anota("recuerda", r.id, k) end, mindOf = function(r) return r.mente end }
     L.Robbery = { spares = function() end, anyoneToGiveUpTo = function() return J.ciego ~= true end }
     L.Raids = { callOffFor = function(o) anota("cancela", o.id) end }
     L.Surrender = {
@@ -523,6 +526,11 @@ function J.mods()
             if not L.Auto.categoryAllowedFor(L.fichas[id], c) then return false, false end
             return ((m or L.Auto.computeAutoMatrix())[id] or {})[c] or 3, false
         end,
+        CATEGORY_META = { medical = { essential = true, skills = { "Doctor" }, trades = { medic = true }, careful = true }, logistics = { essential = true, careful = true }, cleanup = { essential = true, skills = { "Strength" } },
+            food = { essential = true, skills = { "Cooking" }, trades = { cook = true } }, farming = { essential = true, skills = { "Farming" }, trades = { farmer = true } }, woodwork = { skills = { "Woodwork", "Strength" }, trades = { carpenter = true } },
+            defense = { skills = { "Woodwork" }, trades = { carpenter = true } }, utilities = { essential = true, skills = { "Electricity", "Mechanics" }, trades = { mechanic = true } }, crafts = { skills = { "Tailoring", "Mechanics" }, trades = { tailor = true, mechanic = true } },
+            outdoors = { skills = { "Trapping" }, trades = { trapper = true } }, forage = { skills = { "PlantScavenging" } }, scavenge = { optIn = true }, patrol = { skills = { "Aiming" } } },
+        CATEGORY_JOBS = { defense = { "walls" }, cleanup = { "bodies" }, medical = { "medic" } }, JOBS = { walls = { multi = true }, bodies = { multi = true }, medic = {} },
         computeAutoMatrix = function() return L.matriz or {} end,
         autoAssignAll = function() L.prioridades = {} end,
         clearMemberPriorities = function(id) L.prioridades[tostring(id)] = nil end,

@@ -3,6 +3,8 @@
 require "LosNuestros/LN_Puente"
 require "LosNuestros/LN_Avisos"
 require "LosNuestros/LN_Roles"
+require "LosNuestros/LN_Reparto"
+require "LosNuestros/LN_PuenteBase"
 
 local Puente = LN.Puente
 local function los() return LastOnesStanding end
@@ -36,6 +38,67 @@ local function reparto()
     local ahora = getTimestampMs()
     if not matriz or ahora >= caduca then matriz, caduca = los().Auto.computeAutoMatrix(), ahora + MATRIZ_MS end
     return matriz
+end
+
+local REPARTO_MS = 2000
+local FISICO = { Strength = true, Fitness = true } -- Los tiene todo el mundo: no dicen que alguien sepa hacer algo.
+local SUELTAS = { outdoors = true, patrol = true, forage = true }
+local OFICIOS = { utilities = { electrician = true, welder = true } } -- Enhanced no cuenta estos para la energía.
+
+local function loQueHace(id, rec, cat, meta, fijas)
+    if not los().Auto.categoryAllowedFor(rec, cat) then return nil end
+    local npc, nivel, fuerza = los().Bodies.byId[id], 0, 0
+    for _, nombre in ipairs(meta.skills or {}) do
+        local n = rec.skills and tonumber(rec.skills[nombre]) or 0
+        if npc and Perks[nombre] then n = math.max(n, npc:getPerkLevel(Perks[nombre]) or 0) end
+        if FISICO[nombre] then fuerza = math.max(fuerza, n) else nivel = math.max(nivel, n) end
+    end
+    local suyo = los().Background.tradeOf(rec)
+    local oficio = suyo and ((meta.trades or {})[suyo] or (OFICIOS[cat] or {})[suyo]) == true
+    local mente = meta.careful and los().Ways.mindOf(rec)
+    local cuidado = mente and mente.habits and mente.habits.careful or 0
+    return { nivel = nivel, oficio = oficio, afin = nivel + (oficio and 4 or 0) + fuerza * 0.05 + cuidado * 0.5, fija = fijas and fijas[cat] }
+end
+
+local function repartoPropio()
+    local A, gente, tareas = los().Auto, {}, {}
+    for _, cat in ipairs(A.CATEGORY_ORDER) do
+        local meta, varios = A.CATEGORY_META[cat] or {}, false
+        for _, trabajo in ipairs(A.CATEGORY_JOBS[cat] or {}) do varios = varios or (A.JOBS[trabajo] ~= nil and A.JOBS[trabajo].multi == true) end
+        if not meta.optIn then tareas[#tareas + 1] = { id = cat, esencial = meta.essential == true, varios = varios, suelta = SUELTAS[cat], meta = meta } end
+    end
+    for _, id in ipairs(Puente.miembros()) do
+        local rec = los().Records.get(id)
+        if rec and not rec.lost then
+            local p, fijas = { id = id, esta = Puente.trabajaEnBase(id), hace = {} }, Puente.fijadas(id)
+            for _, t in ipairs(tareas) do p.hace[t.id] = loQueHace(id, rec, t.id, t.meta, fijas) end
+            gente[#gente + 1] = p
+        end
+    end
+    local r = LN.Reparto.hacer(gente, tareas)
+    -- Lo que no puede hacer, y lo que Enhanced solo activa si se pide, va apagado.
+    for _, fila in pairs(r) do
+        for _, cat in ipairs(A.CATEGORY_ORDER) do if fila[cat] == nil then fila[cat] = false end end
+    end
+    return r
+end
+
+--- Lo que Enhanced llama "Auto" pasa a repartirse entre todos. Lo fijado a mano no se toca. Se guarda un momento: lo
+-- pide en cada paso de cada persona.
+function Puente.equilibrarReparto()
+    if not Puente.tiene("reparto") or los().Auto.repartoDeLosNuestros then return end
+    local A, hecho, vence = los().Auto, nil, 0
+    A.repartoDeLosNuestros = true
+    local original = A.computeAutoMatrix
+    A.computeAutoMatrix = function(...)
+        if not LN.Config.valor("RepartoEquilibrado") then return original(...) end
+        local ahora = getTimestampMs()
+        if not hecho or ahora >= vence or ahora < vence - REPARTO_MS then
+            local bien, r = LN.intentar("Reparto de tareas", repartoPropio)
+            hecho, vence = bien and r or original(...), ahora + REPARTO_MS
+        end
+        return hecho
+    end
 end
 
 --- Si puede dedicarse a eso (un menor no hace guardias, por ejemplo).

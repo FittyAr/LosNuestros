@@ -49,7 +49,8 @@ function Comunidad.repasar()
     local fuera = {}
     for clave in pairs(roles()) do if not estan[clave] then fuera[#fuera + 1] = clave end end
     for _, clave in ipairs(fuera) do roles()[clave] = nil end
-    if not LN.Config.valor("RolAutomatico") then return end
+    -- Un rol fija todas las tareas. Con el reparto equilibrado sobra: ya tiene en cuenta a quien llega.
+    if not LN.Config.valor("RolAutomatico") or LN.Config.valor("RepartoEquilibrado") then return end
     for _, id in ipairs(faltan) do
         local c = LN.Puente.capacidades(id)
         if c then

@@ -1,6 +1,6 @@
 -- El coche de una misión. Cerca de ti suben y conducen de verdad; cuando se alejan, el coche se guarda y
 -- viaja como dato hasta que alguien del grupo vuelve a aparecer cerca.
---   viaje = { clave, modelo, nombre, conductor, ids, casa, zona, fase, meta, datos, maletero, remolque, tramo, marcha, reloj }
+--   viaje = { clave, modelo, nombre, conductor, ids, casa, zona, fase, meta, datos, maletero, remolque, tramo, final, calle, marcha, reloj }
 -- Fases: "fuera" (nadie al volante), "subiendo", "conduciendo" y "apie" (ya no se usa el coche).
 
 require "LosNuestros/LN_Config"
@@ -51,6 +51,14 @@ local function dejarRemolque(v, en)
     r.datos.lnMeta = v.datos and LN.copiar(v.datos.lnMeta) or nil
     v.remolque = nil
     LN.Vehiculos.anotar(LN.Puente.claveViaje(r), en.x, en.y)
+end
+
+--- A qué punto conducir: quien vuelve a la base deja el vehículo en un aparcamiento o en la calle, no en mitad del terreno.
+local function destino(s)
+    local v = s.viaje
+    local m = v[v.meta]
+    if s.regreso and v.meta == "casa" then return LN.Lugares.dondeDejarlo(v, m.x, m.y) end
+    return m
 end
 
 -- callado: ya se ha dicho, o no es noticia.
@@ -131,6 +139,8 @@ local function subir(s, meta, ids)
     local r = LN.Puente.quienVa(v, ids)
     if not r then return end
     v.conductor, v.meta, v.fase = r.conductor, meta, "subiendo"
+    local a = destino(s)
+    LN.Puente.guiar(v, a.x, a.y) -- El camino se busca mientras suben.
     s.esperaHasta = getTimestampMs() + LN.Config.valor("EsperaSubir") * 1000
     for _, id in ipairs(r.ids) do
         local p = s.gente[tostring(id)]
@@ -156,7 +166,8 @@ local function subiendo(s)
     end
     v.fase, v.marcha = "conduciendo", nil
     LN.Puente.recogerRemolque(v)
-    LN.Puente.conducir(v, v[v.meta].x, v[v.meta].y)
+    local a = destino(s)
+    LN.Puente.conducir(v, a.x, a.y)
 end
 
 --- Pide el tramo siguiente y, si no se mueven, los da por salidos.
@@ -164,7 +175,8 @@ local function conduciendo(s)
     local v, en = s.viaje, LN.Puente.cocheEn(s.viaje)
     local meta = v[v.meta]
     if not en then return end
-    LN.Puente.seguirTramo(v, meta.x, meta.y)
+    local a = destino(s)
+    LN.Puente.seguirTramo(v, a.x, a.y)
     local m = v.marcha
     if not m or IsoUtils.DistanceTo(m.x, m.y, en.x, en.y) > QUIETO then
         v.marcha = { x = en.x, y = en.y, pasos = 0 }

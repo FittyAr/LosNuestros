@@ -6,7 +6,7 @@ function M.pruebas(P)
     local prueba, igual, llamadas = P.prueba, P.igual, P.llamadas
     local L, v, cola, teclas, ahora, volante, antes, YO
 
-    local function pasa(ms) J.reloj = J.reloj + (ms or 100) LN.Conductor.paso(J.reloj) end
+    local function pasa(ms) J.reloj = J.reloj + (ms or 100) LN.Puente.pasoGuias(J.reloj) LN.Conductor.paso(J.reloj) end
     local function pide(que) return LN.Canal.pedir("conducir", { id = 7, que = que }) end
     local function conductor() for id in pairs(volante) do return id end end
     --- Lo que diría el menú.
@@ -45,7 +45,7 @@ function M.pruebas(P)
         sienta() L.fichas[1].order = { kind = "follow" } L.Bodies.byId[1].getVehicle = function() end pasa() for _ = 1, 4 do pasa() end igual(conductor(), nil, "espera a quien le sigue")
         L.fichas[1].order = { kind = "stay" } pasa() local id = conductor() assert(id) igual(volante[id].o.kmh, 50) igual(L.Bodies.byId[id], J.jugador, "LOS lo encuentra")
         for k in pairs(L.Bodies.byId) do assert(k ~= id, "nadie mas lo ve") end
-        igual(volante[id].x, 1000) igual(pide().conduciendo, true) igual(menu().nombre, LN.T("Conductor_Parar"))
+        igual(volante[id].x, 120, "por tramos") v.x = 80 pasa(2000) igual(volante[id].x, 190) v.x = 170 pasa(2000) igual(volante[id].x, 280) igual(pide().conduciendo, true) igual(menu().nombre, LN.T("Conductor_Parar"))
         v.x = 990 acaba(true, "there") igual(L.Bodies.byId[id], nil) igual(pide(), nil, "ya esta en la base") fin()
     end)
 

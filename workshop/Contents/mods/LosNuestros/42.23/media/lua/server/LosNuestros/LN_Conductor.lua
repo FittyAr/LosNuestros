@@ -12,6 +12,7 @@ LN.Conductor = Conductor
 local PACIENCIA_MS, EMPIEZA_MS = 60000, 1500 -- Lo que puede tardar en subir, y cuándo se mira si dejó de intentarlo.
 local LIMPIOS = 2       -- Pasos sin tocar los mandos antes de cederlos: lo que esté pulsado entonces se quedaría pulsado.
 local CADA_MS = 1000
+local ESPERA_GUIA_MS = 10000 -- Lo más que espera sentado a saber el camino. Si no, sale y lo corrige al saberlo.
 local LLEGA = 30        -- A esta distancia de la meta ya ha llegado.
 local INTENTOS = 3
 local viaje, proximo = nil, 0
@@ -21,12 +22,9 @@ local function decir(clave, bien, ...)
     if bien then HaloTextHelper.addGoodText(yo, texto) else HaloTextHelper.addBadText(yo, texto) end
 end
 
---- Dónde dejarlo: un aparcamiento libre de los marcados, la carretera más cercana o la propia base.
 local function destino(v)
     local b = LN.Puente.puntoBase()
-    if not b then return nil end
-    for _, p in ipairs(LN.Lugares.aparcar()) do if not LN.Puente.sitioOcupado(p.x, p.y, v) then return p end end
-    return LN.Puente.enCarretera(b.x, b.y) or b
+    return b and LN.Lugares.dondeDejarlo(v, b.x, b.y)
 end
 
 --- Lo que enseña el menú: { conduciendo } | { motivo } | {} si puede | nil si no viene a cuento.
@@ -45,6 +43,9 @@ function Conductor.ir(cocheId, jugador)
     if motivo then return { ok = false, motivo = motivo } end
     viaje = LN.Puente.irAlVolante(cocheId, jugador)
     viaje.fase, viaje.desde, viaje.limpio, viaje.intentos = "subiendo", getTimestampMs(), 0, 0
+    -- El camino se busca mientras sube.
+    local m = destino(viaje)
+    if m then LN.Puente.guiar(viaje, m.x, m.y) end
     LN.info("Tu personaje conduce a la base en %s", viaje.modelo)
     return { ok = true }
 end
@@ -93,6 +94,7 @@ local function esperando(v, jugador, ahora)
     if v.intentos == 0 and ahora - v.desde < LN.Config.valor("EsperaSubir") * 1000 and LN.Puente.faltaSubir(v) then return end
     v.meta = destino(v)
     if not v.meta then return Conductor.parar() end
+    if not LN.Puente.guiar(v, v.meta.x, v.meta.y) and ahora - v.desde < ESPERA_GUIA_MS then return end
     v.fase, v.intentos = "conduciendo", v.intentos + 1
     if not LN.Puente.tomarVolante(v, jugador, v.meta.x, v.meta.y, function(ok, motivo) alTerminar(v, ok, motivo) end) then
         viaje = nil
@@ -110,10 +112,8 @@ local function conduciendo(v, jugador, ahora)
     end
     if ahora < proximo then return end
     proximo = ahora + CADA_MS
-    if v.tramo then
-        v.meta = destino(v) or v.meta
-        LN.Puente.seguirTramo(v, v.meta.x, v.meta.y)
-    end
+    v.meta = destino(v) or v.meta
+    LN.Puente.seguirTramo(v, v.meta.x, v.meta.y)
 end
 
 --- En cada instante, solo mientras conduce.

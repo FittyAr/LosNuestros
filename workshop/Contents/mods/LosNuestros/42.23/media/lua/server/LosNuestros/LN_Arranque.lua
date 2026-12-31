@@ -300,6 +300,8 @@ local enMarcha = false
 local function ponerEnMarcha()
     LN.Puente.ruedas(function() return LN.Config.valor("OcultarRuedas") end)
     LN.intentar("Rareza de los objetos", LN.Puente.medirRareza)
+    LN.intentar("Reparto de tareas", LN.Puente.equilibrarReparto)
+    LN.intentar("Ruta por carretera", LN.Puente.preferirCarretera)
     LN.intentar("Roles", LN.Comunidad.empezar)
     LN.intentar("Treguas", LN.Tregua.empezar)
     LN.intentar("Conductas", LN.Conducta.empezar)
@@ -386,6 +388,16 @@ local function ponerEnMarcha()
         Events.OnTick.Add(function() LN.cada("Ocio", LN.Ocio.vigilar) end)
         Events.EveryTenMinutes.Add(function() LN.cada("Rato de ocio", LN.Ocio.repasar, getSpecificPlayer(0)) end)
         Events.OnObjectAboutToBeRemoved.Add(function(o) LN.cada("Retirar la rocola", LN.Ocio.alQuitar, o) end)
+    end
+    if LN.Puente.tiene("ruta") then
+        Events.OnTick.Add(function() LN.cada("Guias de la ruta", LN.Puente.pasoGuias, getTimestampMs()) end)
+        local proximo = 0
+        Events.OnTick.Add(function()
+            local ahora = getTimestampMs()
+            if ahora < proximo then return end
+            proximo = ahora + 200
+            LN.cada("Recordar el camino", LN.Puente.recordarCamino, getSpecificPlayer(0))
+        end)
     end
     if LN.Puente.tiene("conductor") then Events.OnTick.Add(function() LN.cada("Conductor", LN.Conductor.paso, getTimestampMs()) end) end
     Events.OnTick.Add(function() LN.cada("Senal", LN.Puente.vigilarSenal, getSpecificPlayer(0)) end)

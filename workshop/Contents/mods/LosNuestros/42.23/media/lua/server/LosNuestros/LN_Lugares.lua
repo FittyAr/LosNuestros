@@ -63,6 +63,15 @@ local function ponerAparcar(p, solo, mueve)
     return { ok = true }
 end
 
+--- Dónde dejar el vehículo del viaje al volver a la base, en (x, y): un aparcamiento libre de los marcados, la calle más
+-- cercana o, si no hay, ese punto.
+function Lugares.dondeDejarlo(viaje, x, y)
+    for _, p in ipairs(Lugares.aparcar()) do if not LN.Puente.sitioOcupado(p.x, p.y, viaje) then return p end end
+    -- La del mapa no cambia. Los caminos que no figuran en él solo se ven al acercarse.
+    if viaje.calle == nil then viaje.calle = LN.Puente.enCarretera(x, y) or false end
+    return viaje.calle or LN.Puente.calleCerca(x, y) or { x = x, y = y }
+end
+
 -- La mesa de esa casilla o, si no hay, la de al lado: nadie se para encima de una.
 local function mesaEn(p)
     if LN.Puente.hayMesa(p) then return p end

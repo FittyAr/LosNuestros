@@ -70,6 +70,7 @@ J.platos = dofile(aqui .. "/platos.lua")(J)
 J.aprender = dofile(aqui .. "/aprender.lua")(J)
 J.ocio = dofile(aqui .. "/ocio.lua")(J)
 J.conductor = dofile(aqui .. "/conductor.lua")(J)
+J.ruta = dofile(aqui .. "/ruta.lua")(J)
 J.avisos = dofile(aqui .. "/avisos.lua")(J)
 J.mudanza, J.relevo = dofile(aqui .. "/mudanza.lua")(J), dofile(aqui .. "/relevo.lua")(J)
 J.comunidad = dofile(aqui .. "/comunidad.lua")(J)
@@ -81,7 +82,7 @@ for _, m in ipairs({ "Nucleo", "Version", "Estado", "Config", "Canal", "Contrato
 
 local function grupo()
     L = J.mods()
-    J.guardado, SandboxVars.LosNuestros = {}, { ReservasRecomendadas = false, AvisosSobre = 3 } -- Las recomendadas y los avisos tienen su prueba.
+    J.guardado, SandboxVars.LosNuestros = {}, { ReservasRecomendadas = false, AvisosSobre = 3, RepartoEquilibrado = false } -- Las recomendadas, los avisos y el reparto tienen su prueba.
     J.persona(1, "Ana", 3, { trade = "medic" })
     J.persona(2, "Beto", 8, { sangra = true })
     J.persona(3, "Caro", 200, { lejos = true })
@@ -1645,6 +1646,8 @@ prueba("coste con doce personas", function()
         local n = coste(fn) if os.getenv('COSTE') then J.imprimir('COSTE ' .. que .. ' ' .. n .. ' de ' .. maximo) end
         if n > maximo then error(que .. ": " .. n .. " cientos de instrucciones, el limite es " .. maximo) end
     end
+    -- Enhanced lo pide en cada paso de cada persona; se calcula cada dos segundos.
+    LN.Config.fijar("RepartoEquilibrado", true) LN.Puente.equilibrarReparto() limite("reparto de tareas", 330, function() J.reloj = J.reloj + 3000 L.Auto.computeAutoMatrix() end) limite("reparto ya hecho", 2, function() L.Auto.computeAutoMatrix() end) LN.Config.fijar("RepartoEquilibrado", false)
     local function pide(nombre, maximo, d) limite(nombre, maximo, function() LN.Canal.pedir(nombre, d) end) end
     limite("iconos, en cada fotograma", 120, LN.Marcas.dibujar) limite("conducta, en cada pensamiento", 3, function() LN.Conducta.activa(1, { orden = "follow", distancia = 3 }) end)
     -- "ajustes" crece con la lista: lo que se vigila es el coste de cada uno.
