@@ -40,7 +40,7 @@ local function motivo(clave) return LN.UI.FilasComunidad.motivo(clave) end
 
 -- Lo que se pide al servidor para esa casilla.
 local function datos(c, x, y, z, probar)
-    local d = { cual = c.cual, id = c.id, x = x, y = y, z = z, dir = c.dir, probar = probar or nil, lado = c.tipo.gira == "caras" and cara(c) or nil }
+    local d = { cual = c.cual, id = c.id, que = c.id == "libre" and c.que or nil, x = x, y = y, z = z, dir = c.dir, probar = probar or nil, lado = c.tipo.gira == "caras" and cara(c) or nil }
     for k, v in pairs(c.tipo.con or {}) do d[k] = v end
     if c.tipo.zona then d.x2, d.y2 = c.finX or x, c.finY or y end
     return d

@@ -342,5 +342,9 @@
     "Sandbox_LosNuestros_MetasPorObras": "Aprender lo que pidan las obras",
     "Sandbox_LosNuestros_MetasPorObras_tooltip": "Si nadie sabe hacer una obra encargada, la persona que más cerca está de saberlo se pone a aprenderlo.",
     "Sandbox_LosNuestros_ObrasMaximo": "Obras en cola como mucho",
-    "Sandbox_LosNuestros_ObrasMaximo_tooltip": "Cuántas obras se pueden tener encargadas a la vez. Cuando la cola está llena, el panel y el cursor lo dicen."
+    "Sandbox_LosNuestros_ObrasMaximo_tooltip": "Cuántas obras se pueden tener encargadas a la vez. Cuando la cola está llena, el panel y el cursor lo dicen.",
+    "Sandbox_LosNuestros_EncargarDesdeMenu": "Encargar desde el menú de construcción",
+    "Sandbox_LosNuestros_EncargarDesdeMenu_tooltip": "Añade «Encargar a la base» al menú de construcción del juego: sirve para cualquier estructura, aunque no tengas el plano ni los materiales.",
+    "Sandbox_LosNuestros_AprenderPlanos": "Aprender los planos que faltan",
+    "Sandbox_LosNuestros_AprenderPlanos_tooltip": "Si nadie conoce el plano de una obra, quien más sabe del oficio lee la revista que lo enseña. Los que tú conoces los explicas al estar en la base."
 }

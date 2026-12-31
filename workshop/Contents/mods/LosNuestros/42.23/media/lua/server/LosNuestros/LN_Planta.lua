@@ -45,7 +45,7 @@ function Planta.ver(jugador)
             pon({ cual = cual, n = i, nombre = cual == "guardia" and puestos[i].nombre or LN.T("Lugar_Uno_" .. cual, tostring(i)), x = p.x, y = p.y, z = p.z, dir = p.dir })
         end
     end
-    for _, o in ipairs(LN.Obras.sitios()) do pon({ cual = "obra", n = o.n, id = o.id, nombre = LN.T("Obra_" .. o.id), x = o.x, y = o.y, z = o.z }) end
+    for _, o in ipairs(LN.Obras.sitios()) do pon({ cual = "obra", n = o.n, id = o.id, nombre = o.nombre, x = o.x, y = o.y, z = o.z }) end
     for _, z in ipairs(t.muro.zonas) do abarcar(caja, z.x1 - 1, z.y1 - 1, z.x2 + 1, z.y2 + 1) end
     for _, id in ipairs(LN.Puente.miembros()) do
         local en = LN.Puente.dondeEsta(id)

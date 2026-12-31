@@ -2,6 +2,19 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.43.0 (2026-12-30)
+
+### Añadido
+- **Encargar desde el menú de construcción del juego.** Con cualquier estructura elegida, «Encargar a la base» muestra su fantasma y, al colocarlo, la pone en la cola de obras. No hacen falta el plano ni los materiales. El doble clic hace lo mismo cuando no puedes construirla tú.
+- La base lleva los materiales, toma las herramientas que pida la receta y devuelve lo que sobre del soplete, las varillas o el alambre.
+- **Planos.** Si nadie conoce el de una obra, quien más sabe del oficio lee la revista que lo enseña; si no hay, la suman a lo que buscan las salidas. Los que tú conoces los explicas al estar en la base.
+- Estado «falta el plano» en la cola, con la revista que hace falta, y las herramientas de cada obra con lo que hay en el almacén.
+- Dos ajustes en «Obras y mudanza»: encargar desde el menú y aprender los planos que faltan.
+
+### Cambiado
+- Las obras de cuatro caras se pueden orientar hacia las cuatro.
+- Una pared, el suelo y un mueble se pueden encargar en la misma casilla.
+
 ## 1.42.0 (2026-12-30)
 
 ### Corregido

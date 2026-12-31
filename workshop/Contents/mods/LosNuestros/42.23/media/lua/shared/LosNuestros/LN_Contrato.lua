@@ -147,6 +147,7 @@ LN.CONTRATO = {
     conservas = { "Needs.foodProblem", "Needs.trivial", "Needs.vermin", "Needs.allOn", "Needs.openerFor", "Needs.isHungry", "Needs.carries", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Auto.isNearBase" },
     lluvia = { "eachSquare", "Storage.base", "Storage.containers", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Scavenge.weightRoom", "Orders.of", "Auto.hasBase", "Auto.isNearBase", "isNight" },
     practica = { "Skills.addXp", "Skills.level", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Storage.containers", "Orders.of", "Auto.isNearBase", "isNight" },
+    recetas = { "Skills.noteRecipes", "Records.get", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Storage.containers", "Orders.of", "Auto.isNearBase" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 

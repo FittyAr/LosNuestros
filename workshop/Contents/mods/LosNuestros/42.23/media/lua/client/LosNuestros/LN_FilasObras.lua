@@ -12,13 +12,19 @@ local Comun, Buscador = LN.UI.Filas, LN.UI.Buscador
 local Filas = {}
 LN.UI.FilasObras = Filas
 
-local COLOR = { enMarcha = C.radio, espera = C.bien, sinMaterial = C.regular, sinSaber = C.mal, fallo = C.mal, apagadas = C.tenue }
-local GRUPO = { agua = "agua", huerto = "cultivar", almacen = "almacen", dormitorio = "cama", comedor = "servir", mando = "radio", estructura = "tablas", ambientes = "puerta", bases = "base", corrales = "animales" }
+local COLOR = { enMarcha = C.radio, espera = C.bien, sinMaterial = C.regular, sinSaber = C.mal, sinPlano = C.mal, fallo = C.mal, apagadas = C.tenue }
+local GRUPO = { agua = "agua", huerto = "cultivar", almacen = "almacen", dormitorio = "cama", comedor = "servir", mando = "radio", estructura = "tablas", libre = "obras", ambientes = "puerta", bases = "base", corrales = "animales" }
 
 -- { tipo, nombre }: un objeto, o "una radio cualquiera".
 local function material(m)
     local que, textura = Buscador.objeto(m.tipo)
-    return m.nombre and LN.T("Vale_" .. m.nombre) or que, textura
+    return m.nombre and LN.T("Vale_" .. m.nombre) or m.similar and LN.T("Vale_similar", que) or que, textura
+end
+
+-- El dibujo que usa el juego en su menú, para lo que se encarga desde allí.
+local function dibujo(o)
+    local r = o.id == "libre" and SpriteConfigManager.GetObjectInfo(o.que):getRecipe()
+    return r and r:getCraftRecipe():getIconTexture() or nil
 end
 
 local function motivo(clave) return LN.UI.FilasComunidad.motivo(clave) end
@@ -35,11 +41,10 @@ local function llena(cupo) return cupo and cupo.van >= cupo.caben and LN.T("Obra
 -- Con varias iguales, cada una lleva su número: { [n] = nombre }.
 local function nombres(lista)
     local hay, van, t = {}, {}, {}
-    for _, o in ipairs(lista) do hay[o.id] = (hay[o.id] or 0) + 1 end
+    for _, o in ipairs(lista) do hay[o.nombre] = (hay[o.nombre] or 0) + 1 end
     for _, o in ipairs(lista) do
-        van[o.id] = (van[o.id] or 0) + 1
-        local nombre = LN.T("Obra_" .. o.id)
-        t[o.n] = hay[o.id] > 1 and nombre .. " " .. van[o.id] or nombre
+        van[o.nombre] = (van[o.nombre] or 0) + 1
+        t[o.n] = hay[o.nombre] > 1 and o.nombre .. " " .. van[o.nombre] or o.nombre
     end
     return t
 end
@@ -84,7 +89,7 @@ function Filas.seccion(t, datos, h)
     local nombre = nombres(obras.lista)
     for _, o in ipairs(obras.lista) do
         t[#t + 1] = {
-            dibujar = Comun.detalle, parte = 0.5, icono = GRUPO[o.grupo] or "obras", color = COLOR[o.estado], nombre = nombre[o.n], elegida = vista == o,
+            dibujar = Comun.detalle, parte = 0.5, icono = GRUPO[o.grupo] or "obras", textura = dibujo(o), color = COLOR[o.estado], nombre = nombre[o.n], elegida = vista == o,
             detalle = o.son and o.estado == "enMarcha" and LN.T("Plano_Avance_Van", tostring(o.van), tostring(o.son)) or estado(o), ayuda = LN.T("Obra_Estado_" .. o.estado .. "_ayuda"), pulsar = elegir(o.n),
         }
     end
@@ -128,6 +133,13 @@ local function verObra(t, o, lista, h)
         boton("Quitar", "quitar", false, function() dicho(LN.Canal.pedir("quitarobra", { n = o.n }) == true, "Obra_Quitada", "Obra_NoQuitada") end),
     } }
     if o.son then t[#t + 1] = { dibujar = Comun.detalle, icono = "tablas", nombre = LN.T("Plano_Avance"), detalle = LN.T("Plano_Avance_Van", tostring(o.van), tostring(o.son)), ayuda = LN.T("Plano_Avance_ayuda") } end
+    if o.plano then
+        local que = o.plano.revista and Buscador.objeto(o.plano.revista)
+        t[#t + 1] = {
+            dibujar = Comun.detalle, parte = 0.4, icono = "plano", color = o.plano.hay > 0 and C.regular or C.mal, nombre = LN.T("Obra_Plano"),
+            detalle = not que and LN.T("Obra_Plano_Nadie") or LN.T(o.plano.hay > 0 and "Obra_Plano_Hay" or "Obra_Plano_Falta", que), ayuda = LN.T("Obra_Plano_ayuda"),
+        }
+    end
     -- Primero lo que falta en la base, luego lo que hay que llevar y al final lo que ya está.
     local orden = { {}, {}, {} }
     for _, m in ipairs(o.materiales) do table.insert(orden[m.puesto >= m.n and 3 or m.hay >= m.n - m.puesto and 2 or 1], m) end
@@ -139,6 +151,13 @@ local function verObra(t, o, lista, h)
                 detalle = i == 3 and LN.T("Obra_Listo", tostring(m.n)) or LN.T("Obra_Material", tostring(m.puesto), tostring(m.n), tostring(m.hay)), ayuda = LN.T("Obra_Material_ayuda"),
             }
         end
+    end
+    for _, u in ipairs(o.utiles or {}) do
+        local que, textura = material(u)
+        t[#t + 1] = {
+            dibujar = Comun.detalle, parte = 0.4, icono = "objeto", textura = textura, nombre = que, color = u.hay >= u.n and C.texto or C.regular,
+            detalle = u.usos and LN.T("Obra_Usos", tostring(u.usos), tostring(u.hay)) or LN.T("Obra_Util", tostring(u.n), tostring(u.hay)), ayuda = LN.T("Obra_Util_ayuda"),
+        }
     end
 end
 
@@ -178,10 +197,10 @@ end
 
 -- Elegir qué construir -----------------------------------------------------------------------------------------------
 
---- o: { id, que, plano, giros }, como en "obras". Con la cola llena no saca el cursor: lo dice en el panel o sobre el personaje.
+--- o: { id, que, plano, giros, nombre }, como en "obras". Con la cola llena no saca el cursor: lo dice en el panel o sobre el personaje.
 function Filas.marcar(o)
     local lleno = llena(LN.Canal.pedir("cupoobras"))
-    if not lleno then return LN.UI.Marcador.empezar({ cual = "obra", id = o.id, que = o.que, plano = o.plano, giros = o.giros, nombre = LN.T("Obra_" .. o.id) }) end
+    if not lleno then return LN.UI.Marcador.empezar({ cual = "obra", id = o.id, que = o.que, plano = o.plano, giros = o.giros, nombre = o.nombre or LN.T("Obra_" .. o.id) }) end
     local p = LN.Panel and LN.Panel.instancia
     if p and p:getIsVisible() then p:decir(lleno, C.mal) else HaloTextHelper.addBadText(getSpecificPlayer(0), lleno) end
     return false

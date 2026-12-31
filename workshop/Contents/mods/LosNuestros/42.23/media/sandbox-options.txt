@@ -913,3 +913,15 @@ option LosNuestros.ObrasMaximo
     type = integer, min = 5, max = 60, default = 30,
     page = LosNuestros, translation = LosNuestros_ObrasMaximo,
 }
+
+option LosNuestros.EncargarDesdeMenu
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_EncargarDesdeMenu,
+}
+
+option LosNuestros.AprenderPlanos
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AprenderPlanos,
+}

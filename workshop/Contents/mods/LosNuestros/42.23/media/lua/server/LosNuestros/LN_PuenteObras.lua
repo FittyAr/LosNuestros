@@ -34,6 +34,8 @@ local function recetaDe(nombre)
     return recetas[nombre] or nil
 end
 
+Puente.recetaObra = recetaDe
+
 --- { habilidad, id, nivel } que pide el juego, o nil si no existe en esta versión.
 function Puente.requisito(nombre)
     local r = recetaDe(nombre)
@@ -89,11 +91,11 @@ function Puente.devolver(o)
     return true
 end
 
--- LOS siempre construye mirando al oeste; con lado 2, al norte.
+-- LOS siempre construye mirando al oeste; con otro lado se le cambia.
 local function levantar(npc, o, materiales)
     local sq, C, nuevo = getCell():getGridSquare(o.x, o.y, o.z), los().Camps, ISBuildIsoEntity.new
     if not sq then return false, "lejos" end
-    if o.lado == 2 then ISBuildIsoEntity.new = function(clase, quien, info, _, ...) return nuevo(clase, quien, info, 2, ...) end end
+    if (o.lado or 1) > 1 then ISBuildIsoEntity.new = function(clase, quien, info, _, ...) return nuevo(clase, quien, info, o.lado, ...) end end
     local si, por, nunca = false, nil, nil
     LN.intentar("Construir", function() si, por, nunca = C.buildThing(npc, sq, o.que, materiales) end)
     ISBuildIsoEntity.new = nuevo
@@ -121,11 +123,15 @@ local function callar(a) if a.ruido and a.ruido ~= 0 then a.character:stopOrTrig
 local function accion(npc, job)
     if not Construir then
         Construir = ISBaseTimedAction:derive("LNConstruir")
-        function Construir:isValid() return self.character:getInventory():contains(self.job.martillo) end
+        function Construir:isValid() return not self.job.martillo or self.character:getInventory():contains(self.job.martillo) end
         function Construir:start()
-            self:setActionAnim("BuildLow")
+            -- Lo que se encarga desde el menú del juego lleva su propio gesto: soldar, cavar, apilar.
+            local g = self.guion
+            self:setActionAnim(g and g:getActionAnim() or "BuildLow")
+            if g and g:getAnimVarKey() then self:setAnimVariable(g:getAnimVarKey(), g:getAnimVarVal()) end
             self:setOverrideHandModels(self.job.martillo, nil)
-            self.ruido = self.character:playSound("Hammering")
+            local suena = not g and "Hammering" or g:getSound()
+            if suena then self.ruido = self.character:playSound(suena) end
         end
         function Construir:update()
             self.character:faceLocation(self.job.hace.x, self.job.hace.y)
@@ -145,8 +151,10 @@ local function accion(npc, job)
     end
     local a, r = ISBaseTimedAction.new(Construir, npc), recetaDe(job.hace.que)
     a.maxTime, a.stopOnWalk, a.stopOnRun, a.tag, a.job = math.max(150, r and r:getTime() or 200), true, true, "lnObra", job
+    a.guion = job.usa and r and r:getTimedActionScript() or nil
     a.terminar = function(quien, j)
         if j.pieza then j.hecha, j.fallo = Puente.levantar(quien, j.hace, LN.Planos.MATERIALES[j.hace.que])
+        elseif j.usa then j.hecha, j.fallo = Puente.levantar(quien, { clase = "libre", que = j.obra.que, lado = j.obra.lado, x = j.obra.x, y = j.obra.y, z = j.obra.z }, j.obra.materiales)
         else j.hecha, j.fallo = levantar(quien, j.obra, j.obra.materiales) end
     end
     return a
@@ -212,6 +220,32 @@ local function martillar(npc, job, sitio)
     return hacia(npc, job, "traer", b.sq)
 end
 
+-- Los útiles de lo encargado desde el menú del juego, uno a uno, y al sitio.
+local function equipar(npc, job, sitio)
+    local o, inv = job.obra, npc:getInventory()
+    local ficha = Puente.fichaLibre(o.que)
+    if not ficha then return false end
+    job.usa, job.martillo = {}, nil
+    for _, u in ipairs(ficha.utiles) do
+        local vale, van = Puente.valeUtil(o.que, u, npc), 0
+        local lleva = inv:getAllEvalRecurse(vale)
+        for i = 0, lleva:size() - 1 do
+            if van < (u.usos or u[2]) then
+                van = van + Puente.cuentaUtil(u, lleva:get(i))
+                job.usa[#job.usa + 1] = lleva:get(i)
+            end
+        end
+        if van < (u.usos or u[2]) then
+            local b = buscar(npc, vale)
+            if not b then return false end
+            job.trae = { c = b.c, martillo = b.it }
+            return hacia(npc, job, "traer", b.sq)
+        end
+    end
+    job.martillo = job.usa[1]
+    return hacia(npc, job, "construir", sitio, true)
+end
+
 -- En un plano: dejar lo que lleva, levantar una pieza o traer para las próximas. Lo de arriba se hace desde abajo.
 local function prepararPlano(npc, job, sitio)
     local o = job.obra
@@ -236,7 +270,7 @@ end
 --- Lo siguiente: más material, dejarlo en el sitio o, si ya está todo, el martillo y a construir. false si no puede.
 local function preparar(npc, job)
     local o = job.obra
-    local sitio = getCell():getGridSquare((o.en or o).x, (o.en or o).y, o.z)
+    local sitio = Puente.casillaObra((o.en or o).x, (o.en or o).y, o.z)
     if not sitio then return false end
     if o.plano then return prepararPlano(npc, job, sitio) end
     local completa = true
@@ -249,7 +283,7 @@ local function preparar(npc, job)
     end
     if #job.items > 0 then return hacia(npc, job, "sitio", sitio, true) end
     job.hace = o
-    return completa and martillar(npc, job, sitio)
+    return completa and (o.id == "libre" and equipar or martillar)(npc, job, sitio)
 end
 
 local function quiere(c)
@@ -338,11 +372,14 @@ function LLEGA.construir(c, job)
         return acabar(c, job.hecha and ESPERA or ESPERA_FALLO)
     end
     if job.obra.quitada then return acabar(c, ESPERA) end
-    -- Para usarlo tiene que ir suelto, no dentro de una bolsa.
-    local inv, de = c.npc:getInventory(), job.martillo:getContainer()
-    if de and de ~= inv then
-        de:Remove(job.martillo)
-        inv:AddItem(job.martillo)
+    -- Para usarlos tienen que ir sueltos, no dentro de una bolsa.
+    local inv = c.npc:getInventory()
+    for _, it in ipairs(job.usa or { job.martillo }) do
+        local de = it:getContainer()
+        if de and de ~= inv then
+            de:Remove(it)
+            inv:AddItem(it)
+        end
     end
     job.intento = true
     ISTimedActionQueue.add(accion(c.npc, job))

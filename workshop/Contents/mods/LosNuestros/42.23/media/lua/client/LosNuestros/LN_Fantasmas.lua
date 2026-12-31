@@ -106,7 +106,7 @@ local function elegir()
         if p.id and aLaVista(p, planta) then
             t.sitios[#t.sitios + 1] = {
                 icono = "obras", obra = true, hecho = p.hecho, tinte = TINTE[p.estado], x = p.x, y = p.y, z = p.z,
-                nombre = LN.T("Fantasma_" .. p.estado, LN.T("Obra_" .. p.id), tostring(math.floor(p.hecho * 100))),
+                nombre = LN.T("Fantasma_" .. p.estado, p.nombre, tostring(math.floor(p.hecho * 100))),
             }
         end
     end

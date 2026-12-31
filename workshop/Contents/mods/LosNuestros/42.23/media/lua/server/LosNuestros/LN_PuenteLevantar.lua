@@ -98,6 +98,21 @@ local function apoyar(sq, que)
     end
 end
 
+-- Lo que hay en unas casillas: { [objeto] = su dibujo }.
+local function foto(casillas)
+    local t = {}
+    for _, sq in ipairs(casillas) do
+        local cosas = sq:getObjects()
+        for i = 0, cosas:size() - 1 do t[cosas:get(i)] = cosas:get(i):getSpriteName() or "" end
+    end
+    return t
+end
+
+local function cambio(antes, casillas)
+    for o, dibujo in pairs(foto(casillas)) do if antes[o] ~= dibujo then return true end end
+    return false
+end
+
 local function construir(npc, p, materiales)
     local info, inv, dados = SpriteConfigManager.GetObjectInfo(p.que), npc:getInventory(), {}
     local de = ArrayList.new()
@@ -105,6 +120,7 @@ local function construir(npc, p, materiales)
     local b = ISBuildIsoEntity:new(npc, info, p.lado or 1, de, nil)
     los().quietBuild(b, npc)
     b.player = 0
+    b:getFace()
     b:getSprite()
     b:ensureSquaresExist(p.x, p.y, p.z)
     local sq = getCell():getGridSquare(p.x, p.y, p.z)
@@ -116,7 +132,10 @@ local function construir(npc, p, materiales)
     if not b:isValid(sq) then return false, "estorba" end
     -- El juego gasta lo que lleve encima: se le da justo lo que hay en la obra y se retira lo que sobre.
     for _, m in ipairs(materiales) do for _ = 1, m[1] ~= "Base.Hammer" and m[2] or 0 do dados[#dados + 1] = inv:AddItem(m[1]) end end
-    local habia = sq:getObjects():size()
+    local habia, libre = sq:getObjects():size(), p.clase == "libre"
+    local casillas = libre and b:getOccupiedTiles(sq) or {}
+    local antes, llevaba = foto(casillas), {}
+    for i = 0, libre and inv:getItems():size() - 1 or -1 do llevaba[inv:getItems():get(i)] = true end
     LN.intentar("Construir", function()
         local logica = b.buildPanelLogic
         logica:setManualSelectInputs(false)
@@ -127,6 +146,15 @@ local function construir(npc, p, materiales)
         b:onActionComplete()
     end)
     for _, it in ipairs(dados) do if it and inv:contains(it) then inv:Remove(it) end end
+    if libre then
+        -- Lo que quede de la obra, como un cubo vacío, va al almacén.
+        for i = 0, inv:getItems():size() - 1 do
+            local it = inv:getItems():get(i)
+            if not llevaba[it] then it:getModData().LOS_Haul = true end
+        end
+        if cambio(antes, casillas) then return true end
+        return false, "receta"
+    end
     -- El juego no dice si lo puso: se mira.
     if p.clase == "mueble" and sq:getObjects():size() > habia or p.clase ~= "mueble" and Puente.estadoPieza(p) == "hecha" then return true end
     return false, "receta"

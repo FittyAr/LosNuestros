@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.42.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.43.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -138,6 +138,8 @@ buscarlo, con el horario, la salud y la gente que se queda que fijes en «Ajuste
 menos de 60 casillas; lejos vale la última cuenta más lo que hayan traído.
 
 **Obras.** En la página Base, «Obras y mudanza»: a la izquierda la cola, con lo que lleva cada una y cuántas caben (30, ajustable), y a la derecha lo de la elegida. «Añadir una obra» o clic derecho en el suelo: recolectores de lluvia, compostador, gallinero, cajones, camas,
+
+**Desde el menú de construcción del juego.** Con cualquier estructura elegida, «Encargar a la base» muestra su fantasma y, al colocarlo, la pone en la misma cola. No hacen falta el plano ni los materiales. Si nadie conoce el plano, quien más sabe del oficio lee la revista que lo enseña, o la buscan en las salidas; los que tú conoces los explicas al estar en la base. La pintura y el papel pintado no se pueden encargar.
 mesas… Quien sabe hacerlo lleva los materiales del almacén y lo construye; lo que falte lo traen las salidas de la base. El muro
 se traza en el suelo de esquina a esquina, con sus puertas, y desde ahí se empieza y se detiene. Con Knox Dominion, también su mesa de
 radio de mando, con cualquier radio que haya en el almacén.

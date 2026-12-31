@@ -105,7 +105,7 @@ end
 J.objetos = {
     ["Base.Nails"] = { "materials", "Material", "Clavos" }, ["Base.NailsBox"] = { "materials", "Material", "Caja de clavos" }, ["Base.TinnedBeans"] = { "dryfood", "Food", "Frijoles en lata" },
     ["Base.Bandage"] = { "medical", "FirstAid", "Venda" }, ["Base.Hammer"] = { "tools", "Tool", "Martillo" }, ["Base.Bag_Schoolbag"] = { "clothing", "Bag", "Mochila escolar" },
-    ["Base.Cana"] = { "outdoors", "Fishing", "Caña de pescar" }, ["Base.Oculto"] = { "misc", "Hidden", "Clavos ocultos" },
+    ["Base.MetalMag"] = { "books", "Literature", "Revista de metal", { "MetalWallLvl1" } }, ["Base.Cana"] = { "outdoors", "Fishing", "Caña de pescar" }, ["Base.Oculto"] = { "misc", "Hidden", "Clavos ocultos" },
 }
 function J.bolsa(tipo, ...)
     local t = { ... }
@@ -158,7 +158,7 @@ local guion = {
         local t = {}
         for tipo, o in pairs(J.objetos) do t[#t + 1] = {
             getObsolete = function() return false end, isHidden = function() return false end, getDisplayCategory = function() return o[2] end,
-            getFullName = function() return tipo end, getDisplayName = function() return o[3] end, getNormalTexture = function() return { ruta = tipo } end,
+            getFullName = function() return tipo end, isItemType = function(_, x) return x == "libro" and o[4] ~= nil end, getLearnedRecipes = function() return o[4] and J.lista(o[4]) end, getDisplayName = function() return o[3] end, getNormalTexture = function() return { ruta = tipo } end,
         } end
         return J.lista(t)
     end,
@@ -415,7 +415,7 @@ function J.mods()
     ISTimedActionQueue = { getTimedActionQueue = function() return { queue = {} } end, isPlayerDoingAction = function() return true end, clear = function() end, add = function(a) anota(a.que, a.a) if a.hacer then a.hacer() end end }
     LOSStomp = { new = function(_, _, z) return { que = "pisa", a = z } end }
     L.propias = {}
-    L.Behaviours = { waiting = function(br) br.espera = true end, of = function(capa) return capa == "danger" and lista or {} end, add = function(b) if b.name == "lnCarro" then L.propias.carro = b elseif b.name == "lnCarga" then L.propias.carga = b elseif b.name == "lnTrapos" then L.propias.trapos = b elseif b.name == "lnQuemar" then L.propias.quemar = b elseif b.name == "lnObra" then L.propias.obra = b elseif b.name == "lnEquipo" then L.propias.equipo = b elseif b.name == "lnConserva" or b.name == "lnLluvia" or b.name == "lnPractica" then L.propias[b.name] = b else L.propia = b end end }
+    L.Behaviours = { waiting = function(br) br.espera = true end, of = function(capa) return capa == "danger" and lista or {} end, add = function(b) if b.name == "lnCarro" then L.propias.carro = b elseif b.name == "lnCarga" then L.propias.carga = b elseif b.name == "lnTrapos" then L.propias.trapos = b elseif b.name == "lnQuemar" then L.propias.quemar = b elseif b.name == "lnObra" then L.propias.obra = b elseif b.name == "lnEquipo" then L.propias.equipo = b elseif b.name == "lnConserva" or b.name == "lnLluvia" or b.name == "lnPractica" or b.name == "lnReceta" then L.propias[b.name] = b else L.propia = b end end }
     --- Una vuelta del cerebro de id viendo a ve. Devuelve lo que hizo.
     function J.pensar(id, ve, extra)
         J.hizo = {}
@@ -559,7 +559,8 @@ function J.mods()
             r.losAutoPreRally, r.order = { order = r.order }, { kind = "guard", losAutoRally = true }
         end
     end
-    J.comunidad.mods(L) J.almacenes(L)
+    J.comunidad.mods(L)
+    J.libres.mods(L) J.almacenes(L)
     J.mesas(L)
     J.radios(L)
     J.horario.mods(L)

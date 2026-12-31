@@ -10,6 +10,7 @@ require "LosNuestros/LN_Pestana"
 require "LosNuestros/LN_VentanaAvisos"
 require "LosNuestros/LN_Marcas"
 require "LosNuestros/LN_Fantasmas"
+require "LosNuestros/LN_MenuObras"
 require "LosNuestros/LN_Aviso"
 require "LosNuestros/LN_Marcador"
 require "LosNuestros/LN_Camara"
@@ -120,6 +121,7 @@ local function vigilar()
     LN.cada("Ventana de avisos", LN.VentanaAvisos.vigilar, ajustes)
     LN.Marcas.vigilar(ajustes)
     LN.Fantasmas.vigilar(ajustes)
+    LN.MenuObras.vigilar(ajustes)
     LN.Camara.vigilar(ajustes)
     LN.cada("Autonomia", LN.Piloto.vigilar, ajustes)
     local v = LN.VentanaTrato.instancia

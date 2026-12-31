@@ -278,6 +278,7 @@ C.atender("autonomia", function(d, jugador)
     return LN.Autonomia.paso(jugador, d)
 end)
 C.atender("tomas", function() return listaBase() and LN.Puente.tomas() or {} end)
+C.atender("encargable", function(d) return listaBase() and LN.Puente.tiene("obras") and LN.Obras.encargable(d.que) or { ok = false, motivo = "sinBase" } end)
 local enMarcha = false
 local function ponerEnMarcha()
     LN.Puente.ruedas(function() return LN.Config.valor("OcultarRuedas") end)

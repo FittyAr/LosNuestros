@@ -129,7 +129,7 @@ local function porObras()
         for _, id in ipairs(LN.Puente.miembros()) do alguien = alguien or (LN.Puente.metasDe(id)[q.habilidad] or 0) >= q.nivel end
         local id = not alguien and aprendiz(q.habilidad)
         if id and Formacion.fijar(id, q.habilidad, q.nivel) then
-            LN.Puente.anunciar("gente", LN.T("Meta_PorObra", LN.Puente.nombre(id), conocida(q.habilidad).nombre, tostring(q.nivel), LN.T("Obra_" .. q.id)), nil, { va = "pagina", pagina = "comunidad/formacion" })
+            LN.Puente.anunciar("gente", LN.T("Meta_PorObra", LN.Puente.nombre(id), conocida(q.habilidad).nombre, tostring(q.nivel), q.nombre), nil, { va = "pagina", pagina = "comunidad/formacion" })
             return
         end
     end
@@ -138,6 +138,7 @@ end
 --- Cada diez minutos: como mucho una clase, entre dos que estén en la base y en calma.
 function Formacion.repasar(jugador)
     if LN.Puente.tiene("formacion") then porObras() end
+    LN.Obras.explicar(jugador)
     if not LN.Config.valor("Clases") or not jugador or not LN.Puente.tiene("formacion") or not LN.Puente.enBase(jugador, JUNTOS * 2) then return end
     local ahora, dada = getGameTime():getWorldAgeHours(), false
     cadaMeta(function(id, habilidad)

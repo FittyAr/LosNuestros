@@ -291,3 +291,11 @@ Solo en una partida creada con su comienzo.
 2. Pulsa «Primera» en la última: pasa arriba y es la que empiezan si hay materiales.
 3. En Ajustes, baja «Obras en cola como mucho» hasta las que tengas: «Añadir una obra» se apaga y dice por qué, y clic derecho en el suelo también lo dice.
 4. Lleva el cursor sobre una pared: el motivo sale junto al ratón.
+
+## Encargar desde el menú de construcción (1.43.0)
+
+1. Abre el menú de construcción del juego y elige una pared de metal sin saber hacerla: bajo el botón original está «Encargar a la base». Púlsalo: sale el fantasma de la pared, gira con R y queda en la cola al colocarlo.
+2. En «Obras y mudanza» esa obra dice «falta el plano» y qué revista lo enseña. Deja la revista en el almacén: en un rato libre la lee quien más sabe de metalurgia.
+3. Deja materiales, soplete, varillas y martillo: lleva los materiales al sitio, toma las herramientas, construye y devuelve lo que sobra.
+4. Prueba un mueble, un suelo, una valla y una puerta sin marco: la puerta no se deja poner y dice por qué.
+5. Con materiales y plano, el botón original sigue igual: construyes tú.

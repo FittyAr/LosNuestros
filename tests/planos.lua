@@ -7,7 +7,7 @@ local ANCHO = { Wood_Bed = { 2, 1 }, Wood_TableLvl1 = { 2, 1 }, FeedingTroughDou
 local CARAS = { Wood_Bed = { [2] = 1, [3] = 1 }, Wood_TableLvl1 = { [2] = 1, [3] = 1 }, FeedingTroughDouble = { [2] = 1, [3] = 1 }, FeedingTroughSimple = { [2] = 1, [3] = 1 }, ChickenHutch = { [1] = 1 }, Wood_Stairs = { [1] = 1, [2] = 1 }, Wood_Crate_Lvl1 = { [2] = 1 } }
 
 local function info(nombre)
-    local r = { nombre = nombre, getTime = function() return 200 end, getRequiredSkillCount = function() return 1 end, getRequiredSkill = function() return { getPerk = function() return { getName = function() return "Carpinteria" end } end, getLevel = function() return (LastOnesStanding.niveles or {})[nombre] or 1 end } end }
+    local r = { nombre = nombre, needToBeLearn = function() return false end, getTime = function() return 200 end, getRequiredSkillCount = function() return 1 end, getRequiredSkill = function() return { getPerk = function() return { getName = function() return "Carpinteria" end } end, getLevel = function() return (LastOnesStanding.niveles or {})[nombre] or 1 end } end }
     r.nivel = function() return (LastOnesStanding.niveles or {})[nombre] or 1 end
     return { getRecipe = function() return { getCraftRecipe = function() return r end } end, getFace = function(_, n)
         if CARAS[nombre] and not CARAS[nombre][n] then return nil end
