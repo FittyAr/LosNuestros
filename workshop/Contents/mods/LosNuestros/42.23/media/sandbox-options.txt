@@ -943,3 +943,21 @@ option LosNuestros.GeneradorEncender
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_GeneradorEncender,
 }
+
+option LosNuestros.Platos
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_Platos,
+}
+
+option LosNuestros.IngredientesPlato
+{
+    type = integer, min = 2, max = 6, default = 4,
+    page = LosNuestros, translation = LosNuestros_IngredientesPlato,
+}
+
+option LosNuestros.AprenderRecetas
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AprenderRecetas,
+}

@@ -480,7 +480,7 @@ end
 
 function Obras.empezar()
     LN.Puente.vigilarObras(Obras.siguiente, Obras.terminar, Plano)
-    LN.Puente.vigilarRecetas(Obras.planosPara, aprendido)
+    LN.Puente.vigilarRecetas("obras", Obras.planosPara, aprendido)
 end
 
 return Obras

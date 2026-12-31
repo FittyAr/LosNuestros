@@ -7,7 +7,7 @@ local Estado = {}
 LN.Estado = Estado
 
 local ETIQUETA = "LosNuestros"
-Estado.ESQUEMA = 24
+Estado.ESQUEMA = 25
 
 -- Paso N: lleva los datos del esquema N-1 al N.
 Estado.MIGRACIONES = {
@@ -66,6 +66,7 @@ Estado.MIGRACIONES = {
     [22] = function(d) d.equipo = d.equipo or { ropa = {}, llevar = {}, puesto = {} } end, -- ver LN_Equipo
     [23] = function(d) d.diario = d.diario or { gente = {}, muertes = {}, notas = {}, caidos = {} } end, -- ver LN_Diario
     [24] = function(d) d.mudanza = d.mudanza or { bultos = {}, quitar = {}, entregas = {} } end, -- ver LN_Mudanza
+    [25] = function(d) d.despensa.platos, d.despensa.encargos = d.despensa.platos or {}, d.despensa.encargos or {} end, -- [plato] = hora del último, y los que pide el jugador; ver LN_Platos
 }
 
 function Estado.datos()

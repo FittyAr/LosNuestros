@@ -307,3 +307,15 @@ Solo en una partida creada con su comienzo.
 3. Ve al rincón más alejado y a la última planta: lámparas, neveras y radios funcionan.
 4. Apágalo: a los pocos segundos se quedan sin luz los mismos sitios. No lo vuelven a encender.
 5. En Ajustes, «Base», quita «Luz del generador en toda la base»: solo queda la de alrededor.
+
+## Platos completos (1.45.0)
+
+Pon a alguien en tareas de la base con la cocina como lo primero.
+
+1. Con una olla, agua corriente, una cocina con luz y tres verduras o carnes: recoge todo, llena la olla, añade los ingredientes, la cocina y la sirve. En «Base», «Cocina», «Estofado» dice quién lo prepara.
+2. Encarga «Pasta» con una olla, un paquete de pasta, una lata de tomate y un abrelatas: abre la lata, pone la pasta en agua, añade el tomate y la cocina. El abrelatas vuelve al almacén.
+3. Encarga «Tarta» sin que nadie sepa la receta: dice «Nadie sabe la receta» y qué revista la enseña. Guarda la revista: la lee quien mejor cocina, y después hace la masa, la pone en el molde, la rellena y la hornea.
+4. Corta el agua y deja diez botellas llenas: usan algunas y respetan un litro por persona.
+5. Pon una barbacoa dentro de casa: no la usan y la página dice que está bajo techo. Al aire libre, sí.
+6. Mientras cocina, ordénale «Sígueme»: al volver, lo que llevaba encima acaba en el almacén.
+7. En Ajustes, «Comida», apaga «Preparar platos completos»: cocinan como antes.

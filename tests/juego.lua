@@ -571,7 +571,7 @@ function J.mods()
     J.autonomia.mods(L)
     J.provisiones.mods(L)
     J.planos.mods(L)
-    J.generador.mods(L)
+    J.generador.mods(L) J.platos.mods(L)
     J.aprender.mods(L)
     J.llamadas = {}
     return L

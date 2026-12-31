@@ -17,12 +17,15 @@ local ATENDER, OLVIDO_MS = 10, 30000 -- Más lejos o más tiempo sin nadie, se d
 local SERVIR_MS = 1000
 local POTENCIA, MINUTOS = 100, 100 -- Potencia media y tiempo máximo encendido; se apaga al terminar.
 
---- "microondas", "electrica", "lena" (cualquier fuego de leña o carbón), "gas", "singas" o nil si no cocina.
-local function tipoDe(o)
+--- "microondas", "electrica", "lena" (cualquier fuego de leña o carbón), "gas", "singas", "bajoTecho" o nil si no cocina.
+-- bajoTecho: una barbacoa dentro de una habitación; Enhanced la apaga para que no arda la casa.
+local function tipoDe(o, sq)
     local c = o:getContainer()
     if not c then return nil end
     if o.isFireInteractionObject and o:isFireInteractionObject() then
-        if not (o.isPropaneBBQ and o:isPropaneBBQ()) then return "lena" end
+        local gas = o.isPropaneBBQ and o:isPropaneBBQ()
+        if (gas or o.isCharcoalBBQ and o:isCharcoalBBQ()) and not instanceof(o, "IsoFireplace") and sq.getRoom and sq:getRoom() then return "bajoTecho" end
+        if not gas then return "lena" end
         return o:hasFuel() and "gas" or "singas"
     end
     if not instanceof(o, "IsoStove") or not c:isPowered() then return nil end
@@ -30,7 +33,7 @@ local function tipoDe(o)
 end
 
 -- De mejor a peor.
-local ORDEN = { electrica = 5, gas = 4, lena = 3, microondas = 2, singas = 1 }
+local ORDEN = { electrica = 5, gas = 4, lena = 3, microondas = 2, singas = 1, bajoTecho = 0 }
 
 function Puente.cruda(it)
     return instanceof(it, "Food") and it:isCookable() and not it:isCooked() and not it:isBurnt() and not it:isRotten() and not it:isFrozen()
@@ -56,7 +59,7 @@ local function mejor()
         local cosas = sq:getObjects()
         for i = 0, cosas:size() - 1 do
             local o = cosas:get(i)
-            local tipo = tipoDe(o)
+            local tipo = tipoDe(o, sq)
             if instanceof(o, "IsoStove") and o:getContainer() then table.insert(vista.hornos, { obj = o, casilla = sq }) end
             if tipo and (not vista.tipo or ORDEN[tipo] > ORDEN[vista.tipo]) then vista.tipo, vista.obj, vista.casilla = tipo, o, sq end
         end
@@ -64,17 +67,18 @@ local function mejor()
     end)
     return vista
 end
+Puente.mejorCocina = mejor
 
 --- La casilla de una cocina que puede calentar agua ahora, o nil.
 function Puente.fuego()
     if not Puente.tiene("trabajo") or not los().Auto.hasBase() then return nil end
     local v = mejor()
-    if not v or not v.tipo or v.tipo == "singas" or v.tipo == "microondas" then return nil end
+    if not v or not v.tipo or v.tipo == "singas" or v.tipo == "bajoTecho" or v.tipo == "microondas" then return nil end
     if v.tipo == "lena" and not (v.obj:isLit() or v.obj:hasFuel()) then return nil end
     return v.casilla
 end
 
---- Estado ("lista", "sinFuego", "sinGas", "sinCruda" o "microApagado") y tipo de cocina; nil si no se sabe.
+--- Estado ("lista", "sinFuego", "sinGas", "bajoTecho", "sinCruda" o "microApagado") y tipo de cocina; nil si no se sabe.
 function Puente.cocina()
     local L = los()
     if not Puente.tiene("trabajo") or not L.Auto.hasBase() then return nil end
@@ -82,6 +86,7 @@ function Puente.cocina()
     if not v then return nil end
     if not v.tipo then return "sinFuego" end
     if v.tipo == "singas" then return "sinGas", v.tipo end
+    if v.tipo == "bajoTecho" then return "bajoTecho", v.tipo end
     if v.tipo == "microondas" and not (LN.Config.valor("Microondas") and Puente.tiene("microondas")) then return "microApagado", v.tipo end
     local prueba = v.tipo == "microondas" and paraMicroondas or cruda
     for _, e in ipairs(L.Storage.containers()) do
@@ -112,8 +117,11 @@ local function sinMetal(horno)
     return true
 end
 
--- Quién cocina: quien lo tiene como lo primero y, entre esos, quien mejor lo hace.
-function Puente.cocinero()
+--- Si un microondas se puede usar: nada de metal dentro.
+function Puente.microondasVacio(o) return sinMetal(o:getContainer()) end
+
+--- Quién cocina: quien lo tiene como lo primero y, entre esos, quien mejor lo hace. vale(id): a quién se admite.
+function Puente.cocinero(vale)
     local L, elegido, nota = los(), nil, nil
     for _, id in ipairs(Puente.miembros()) do
         local npc, br, rec = L.Bodies.byId[id], L.Brain.state[id], L.Records.get(id)
@@ -121,7 +129,7 @@ function Puente.cocinero()
         local orden = rec and L.Orders.of(rec).kind
         local prioridad = Puente.nivel(id, "food")
         -- Quien está a punto de acostarse dejaría la comida a medias.
-        if npc and br and not npc:isDead() and not br.asleep and not L.Sleep.wants(npc, rec, rec.role) and prioridad > 0 and (orden == "chores" or orden == "cook")
+        if npc and br and not npc:isDead() and not br.asleep and (not vale or vale(id)) and not L.Sleep.wants(npc, rec, rec.role) and prioridad > 0 and (orden == "chores" or orden == "cook")
             and L.Auto.isNearBase(npc:getX(), npc:getY(), 0) and L.Brain.calm(br, getTimestampMs()) then
             local n = npc:getPerkLevel(Perks.Cooking) - prioridad * 20 + (orden == "cook" and 100 or 0)
             if not nota or n > nota then elegido, nota = id, n end

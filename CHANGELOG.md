@@ -2,6 +2,17 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.45.0 (2026-12-30)
+
+- **Platos completos.** Quien cocina prepara estofados, sopas, salteados, asados, pasta, arroz, pizza, tartas, repostería, omelettes, avena, bocadillos y ensaladas con todos sus pasos: recipiente, agua, masa, ingredientes, fuego y mesa. Antes, casi todo era comida suelta calentada.
+- Junta los ingredientes de toda la base: primero lo que va a caducar, variados y con especias. Lo que no caduca solo se usa para llegar al mínimo.
+- Abre latas si faltan ingredientes, y con el agua cortada usa botellas guardadas sin tocar un litro por persona.
+- **Recetas.** Quien mejor cocina lee las revistas de cocina de la base; las que faltan se buscan en las salidas, y las que tú conoces las explicas al estar allí.
+- **Página «Cocina»** en «Base»: cada plato, qué le falta y un botón para encargarlo.
+- Una barbacoa dentro de casa ya no figura como cocina lista: nadie la enciende bajo techo, y ahora se explica.
+- Que no haya revistas de un tema ya no retrasa las de otro.
+- Ajustes nuevos en «Comida»: preparar platos completos, ingredientes por plato y aprender recetas.
+
 ## 1.44.0 (2026-12-30)
 
 ### Corregido

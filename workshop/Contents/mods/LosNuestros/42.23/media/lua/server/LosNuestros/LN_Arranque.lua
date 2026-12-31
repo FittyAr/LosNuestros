@@ -280,6 +280,7 @@ C.atender("autonomia", function(d, jugador)
 end)
 C.atender("tomas", function() return listaBase() and LN.Puente.tomas() or {} end)
 C.atender("encargable", function(d) return listaBase() and LN.Puente.tiene("obras") and LN.Obras.encargable(d.que) or { ok = false, motivo = "sinBase" } end)
+C.atender("encargarplato", function(d) return listaBase() and LN.Platos.encargar(d.id) end)
 local enMarcha = false
 local function ponerEnMarcha()
     LN.Puente.ruedas(function() return LN.Config.valor("OcultarRuedas") end)
@@ -309,6 +310,7 @@ local function ponerEnMarcha()
     LN.intentar("Relevo", LN.Relevo.empezar)
     LN.intentar("Autonomia", LN.Autonomia.empezar)
     LN.intentar("Generador", LN.Generador.empezar)
+    LN.intentar("Platos", LN.Platos.empezar)
     if enMarcha then return end
     enMarcha = true
     Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)
@@ -325,6 +327,11 @@ local function ponerEnMarcha()
     end
     if LN.Puente.hayCarros() then Events.EveryTenMinutes.Add(function() LN.cada("Carros", LN.Carros.repasar) end) end
     if LN.Puente.tiene("refugio") then Events.OnTick.Add(function() LN.cada("Refugio", LN.Refugio.vigilar) end) end
+    -- Antes que el microondas: un plato vale más que calentar piezas sueltas.
+    if LN.Puente.tiene("platos") then
+        Events.OnTick.Add(function() LN.cada("Platos", LN.Platos.vigilar) end)
+        Events.EveryTenMinutes.Add(function() LN.cada("Recetas de cocina", LN.Platos.repasar, getSpecificPlayer(0)) end)
+    end
     if LN.Puente.tiene("microondas") then
         Events.OnTick.Add(function()
             LN.cada("Microondas", LN.Puente.usarMicroondas)

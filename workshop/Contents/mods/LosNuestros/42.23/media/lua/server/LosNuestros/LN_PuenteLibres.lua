@@ -170,9 +170,9 @@ function Puente.tieneOficio(id, que)
     return true
 end
 
---- Quien conoce un plano se lo explica a los demás que estén en la base con esa persona. Devuelve a cuántos.
-function Puente.explicarPlano(que, jugador)
-    local r, n = Puente.recetaObra(que), 0
+--- Quien conoce una receta se la explica a los demás que estén en la base con esa persona. Devuelve a cuántos.
+function Puente.explicarReceta(que, r, jugador)
+    local n = 0
     if not Puente.tiene("recetas") or not r or not r:needToBeLearn() or not jugador:isRecipeActuallyKnown(r) or not Puente.enBase(jugador, 0) then return 0 end
     for _, id in ipairs(Puente.miembros()) do
         local npc = los().Bodies.byId[id]
@@ -186,6 +186,8 @@ function Puente.explicarPlano(que, jugador)
     end
     return n
 end
+
+function Puente.explicarPlano(que, jugador) return Puente.explicarReceta(que, Puente.recetaObra(que), jugador) end
 
 --- La revista que enseña una receta, o nil. Se miran todas una sola vez.
 function Puente.revistaDe(nombre)

@@ -149,6 +149,7 @@ LN.CONTRATO = {
     practica = { "Skills.addXp", "Skills.level", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Storage.containers", "Orders.of", "Auto.isNearBase", "isNight" },
     recetas = { "Skills.noteRecipes", "Records.get", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Storage.containers", "Orders.of", "Auto.isNearBase" },
     generador = { "Base.upkeepStep", "Power.plan", "Power.need", "Storage.base", "Storage.inBase", "Storage.containers", "Storage.looseBoxes", "Storage.trunkPart", "Steps.resting", "Steps.noReach", "Scavenge.standingSquare", "Objectives.walkTo", "Auto.hasBase" },
+    platos = { "Cook.step", "Cook.fireGets", "Cook.fetchSkip", "Kitchen.plan", "Kitchen.pour", "Kitchen.release", "Kitchen.sortOut", "Kitchen.action", "Water.findSource", "Storage.containers", "Storage.coldPlaces", "Storage.cooksIn", "Needs.vermin", "Auto.isPoisonousItem", "Skills.addXp", "Scavenge.standingSquare", "Sleep.wants", "Brain.calm", "Auto.getPriority" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 

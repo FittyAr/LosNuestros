@@ -12,6 +12,7 @@ require "LosNuestros/LN_FilasExistencias"
 require "LosNuestros/LN_FilasObras"
 require "LosNuestros/LN_FilasMudanza"
 require "LosNuestros/LN_FilasHorario"
+require "LosNuestros/LN_FilasCocina"
 
 local C = LN.Tema.COLOR
 local Comun, Busqueda, Comunidad = LN.UI.Filas, LN.UI.FilasBusqueda, LN.UI.FilasComunidad
@@ -103,14 +104,6 @@ function SECCION.trabajo(t, datos, h)
             }
         end
     end
-    if datos.cocina then
-        t[#t + 1] = {
-            dibujar = Comun.detalle, parte = 0.3, icono = "cocinar", color = datos.cocina == "lista" and C.bien or C.regular, nombre = LN.T("Cocina"),
-            detalle = LN.UI.FilasEquipo.cocina(datos), ayuda = LN.T("Cocina_" .. datos.cocina .. "_ayuda"),
-        }
-    end
-    t[#t + 1] = LN.UI.FilasEquipo.comida(datos)
-    LN.UI.FilasEquipo.caducidad(t, datos)
     t[#t + 1] = LN.UI.FilasEquipo.linternas(datos)
 end
 
@@ -209,6 +202,8 @@ function SECCION.fuera(t, datos)
 end
 
 function SECCION.reservas(t, datos, h) LN.UI.FilasExistencias.seccion(t, datos, h) end
+function SECCION.cocina(t, datos, h) LN.UI.FilasCocina.cocina(t, datos, h) end
+function SECCION.platos(t, datos, h) LN.UI.FilasCocina.platos(t, datos, h) end
 function SECCION.horario(t, _, h) LN.UI.FilasHorario.seccion(t, h) end
 function SECCION.obras(t, datos, h) LN.UI.FilasObras.seccion(t, datos, h) end
 function SECCION.obradetalle(t, datos, h) LN.UI.FilasObras.detalle(t, datos, h) end
@@ -219,6 +214,7 @@ function SECCION.avisos(t, datos, h) LN.UI.FilasRadio.avisos(t, datos.avisos, h)
 Filas.SUBS = {
     { id = "estado", icono = "falta", sola = true, { "falta" }, { "fuera" } },
     { id = "gente", icono = "oficio", sola = true, { "trabajo" }, { "horario" } },
+    { id = "cocina", icono = "cocinar", sola = true, { "cocina" }, { "platos" } },
     { id = "reservas", icono = "reserva", sola = true, { "reservas" } },
     { id = "lugares", icono = "zona", sola = true, { "lugares" }, { "coches" } },
     { id = "plano", icono = "plano", sola = true, plano = true },
@@ -227,7 +223,7 @@ Filas.SUBS = {
     { id = "radio", icono = "radio", sola = true, { "radio" }, { "avisos" } },
 }
 local TITULO = {
-    falta = { "falta", "Falta_Titulo" }, fuera = { "explorar", "Salida_Fuera" }, trabajo = { "integrantes", "Trabajo_Titulo" }, horario = { "turnolibre", "Horario_Titulo" },
+    falta = { "falta", "Falta_Titulo" }, fuera = { "explorar", "Salida_Fuera" }, trabajo = { "integrantes", "Trabajo_Titulo" }, horario = { "turnolibre", "Horario_Titulo" }, cocina = { "catcomida", "Comida" }, platos = { "quema", "Plato_AlFuego" },
     lugares = { "zona", "Lugar_Titulo" }, coches = { "maletero", "CocheBase_Titulo" },
     radio = { "radio", "Radio_Titulo" }, avisos = { "aviso", "Avisos_Titulo" },
 }

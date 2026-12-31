@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.44.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.45.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -95,6 +95,8 @@ luces.
   personas que digas. Con «Vuelve a la base», quien esté lejos va en uno cercano que tenga permitido.
 - **Cocina:** sirve una cocina con luz, una hoguera, una estufa, una chimenea o una barbacoa de carbón o de
   gas. Si solo hay un microondas, también, sin meter metal.
+- **Platos:** estofados, sopas, salteados, asados, pasta, arroz, pizza, tartas, bocadillos y ensaladas, con todos sus pasos: recipiente, agua, masa, ingredientes, fuego y mesa. Usan lo que antes caduca. En «Base», «Cocina» se ve qué le falta a cada uno y se puede encargar.
+- **Recetas de cocina:** quien mejor cocina lee las revistas guardadas en la base; las que faltan se buscan en las salidas y las que tú sabes las explicas.
 - **Mesa:** sirven la comida en una mesa cercana a la cocina y comen de ahí; con clic derecho en una mesa eliges cuál.
   Lo que sobra vuelve a la nevera.
 - **Despensa:** con clic derecho en una nevera o un armario eliges dónde guardan la comida hecha. La página avisa de

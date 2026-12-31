@@ -117,6 +117,7 @@ function M.pruebas(P)
     J.planos.pruebas(P)
     J.libres.pruebas(P)
     J.generador.pruebas(P)
+    J.platos.pruebas(P)
 
     prueba("existencias: fabrican lo que falta y buscan lo que no pueden", function()
         P.base() local caja = J.mueble("crate", 41, 60, 99) caja.marca = { types = { medical = true } } J.deposito(L(), { caja }) local l = L()
@@ -349,6 +350,7 @@ function M.escena(p, vista, L)
     elseif vista == "mudanza" then
         LN.Mudanza.ver = function() return { fase = "activa", viajes = 3, enCamino = 1, entregas = 2, faltan = 0, quedan = 1, motivo = "sinCoche", muebles = 38, objetos = 1240, peso = 610, punto = { x = 1, y = 1, z = 0 } } end
         p.abiertas.obras = "mudanza" p:irA("base/obras")
+    elseif vista == "cocina" then J.platos.escena(p)
     elseif vista == "obras" then
         for tipo, nombre in pairs({ ["Base.Plank"] = "Tablón", ["Base.Tarp"] = "Lona", ["Base.Nails"] = "Clavos" }) do J.objetos[tipo] = { "tools", "Material", nombre } end
         LN.Obras.ver = function() return { cupo = { van = 4, caben = 30 }, muro = { activo = true, hecho = 12, total = 60, gente = 1 }, lista = {

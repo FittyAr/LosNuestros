@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dibuja el panel en un PNG con datos de ejemplo, sin abrir el juego (requiere Pillow).
 
-  python3 tools/captura.py salida.png [equipo|ordenes|inventario|base [estado|gente|reservas|lugares|obras|peligro|radio|comida]|busqueda [anadir|fuera]|ajustes [medidor|panel|gente|base…]|rol|hostil|tregua|calma|radio|mios|pestana|existencias|elegir|comunidad|formacion|vecinos|conjuntos|diario|mudanza|relevo|obras|construir|marcar [guardia|muro|obra…]|avisos [barra]|fantasmas|camara]
+  python3 tools/captura.py salida.png [equipo|ordenes|inventario|base [estado|gente|cocina|reservas|lugares|obras|peligro|radio|comida]|busqueda [anadir|fuera]|ajustes [medidor|panel|gente|base…]|rol|hostil|tregua|calma|radio|mios|pestana|existencias|elegir|comunidad|formacion|vecinos|conjuntos|diario|mudanza|relevo|obras|construir|marcar [guardia|muro|obra…]|avisos [barra]|fantasmas|camara]
 
 Es una aproximación: sirve para revisar la composición, no la letra ni las texturas de NeatUI.
 """

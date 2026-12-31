@@ -66,6 +66,7 @@ J.provisiones = dofile(aqui .. "/provisiones.lua")(J)
 J.planos = dofile(aqui .. "/planos.lua")(J)
 J.libres = dofile(aqui .. "/libres.lua")(J)
 J.generador = dofile(aqui .. "/generador.lua")(J)
+J.platos = dofile(aqui .. "/platos.lua")(J)
 J.aprender = dofile(aqui .. "/aprender.lua")(J)
 J.avisos = dofile(aqui .. "/avisos.lua")(J)
 J.mudanza, J.relevo = dofile(aqui .. "/mudanza.lua")(J), dofile(aqui .. "/relevo.lua")(J)
@@ -689,7 +690,7 @@ prueba("asignar a la base y turnos", function()
 end)
 
 prueba("reservas: cuenta, elige y no repite", function()
-    base("Base.TinnedBeans", "Base.TinnedBeans", "Base.Hammer", "Base.Oculto")
+    base("Base.TinnedBeans", "Base.TinnedBeans", "Base.Hammer", "Base.Oculto") LN.Config.fijar("Platos", false) -- Que no pidan una olla.
     for _, id in ipairs({ 1, 2, 4 }) do L.fichas[id].order = { kind = "chores" } LN.Base.asignar(id, true) end
     igual(LN.Canal.pedir("reserva", { id = "comida", cantidad = 10 }), true) igual(LN.Canal.pedir("reserva", { id = "herramientas", cantidad = 1 }), true)
     igual(LN.Canal.pedir("reserva", { id = "nada", cantidad = 1 }), false) igual(LN.Canal.pedir("reserva", { id = "comida", cantidad = -1 }), false)

@@ -23,6 +23,7 @@ local TEMAS = {
     { id = "trato", sub = "gente", icono = "encuentro", frases = 4, tecla = "encuentro" },
     { id = "busqueda", sub = "fuera", icono = "buscar", frases = 5 },
     { id = "base", sub = "base", icono = "base", frases = 14, tecla = "vista" },
+    { id = "cocina", sub = "base", icono = "cocinar", frases = 5 },
     { id = "comunidad", sub = "gente", icono = "comunidad", frases = 6 },
     { id = "mudanza", sub = "base", icono = "mudanza", frases = 5 },
     { id = "relevo", sub = "gente", icono = "relevo", frases = 3 },

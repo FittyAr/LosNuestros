@@ -1,5 +1,5 @@
 -- Adaptador, parte de leer revistas: en un rato libre, quien necesita una receta toma del almacén la revista que la enseña,
--- la lee con la acción del juego y la devuelve. Qué receta necesita cada persona lo dice quien llama a vigilarRecetas.
+-- la lee con la acción del juego y la devuelve. Qué necesita cada persona lo dicen las fuentes: las obras y la cocina.
 
 require "TimedActions/ISReadABook"
 require "LosNuestros/LN_PuenteLibres"
@@ -12,7 +12,7 @@ local function los() return LastOnesStanding end
 local PESO = 0.415                          -- Por debajo de cualquier trabajo, como la práctica.
 local ESPERA, ESPERA_FALLO = 45000, 600000  -- Milisegundos entre intentos.
 
-local elegir, alAcabar = function() return nil end, function() end
+local fuentes, ORDEN = {}, { "obras", "cocina" }
 
 -- La primera receta buscada que enseña ese objeto y esa persona no conoce.
 local function ensena(it, npc, buscadas)
@@ -29,15 +29,20 @@ local function quiere(c)
     if c.cur or c.now < (br.lnRecetaEn or 0) or not Puente.esNuestro(c.id) or L.Orders.of(c.rec).kind ~= "chores" or c.npc:getVehicle() then return nil end
     br.lnRecetaEn = c.now + ESPERA
     if br.asleep or not L.Auto.isNearBase(c.npc:getX(), c.npc:getY(), 0) or c.npc:hasTrait(CharacterTrait.ILLITERATE) or c.npc:tooDarkToRead() then return nil end
-    local buscadas = elegir(c.id)
-    local de = buscadas and Tareas.buscar(c.npc, function(it) return ensena(it, c.npc, buscadas) ~= nil end)
-    local job = {}
-    if not de or not Tareas.hacia(c.npc, job, "traer", de.sq) then
-        br.lnRecetaEn = c.now + (buscadas and ESPERA_FALLO or ESPERA)
-        return nil
+    -- Cada fuente descansa por su lado: que no haya revistas de cocina no retrasa el plano de una obra.
+    br.lnRecetaSin = br.lnRecetaSin or {}
+    for _, nombre in ipairs(ORDEN) do
+        local f = fuentes[nombre]
+        local buscadas = f and c.now >= (br.lnRecetaSin[nombre] or 0) and f.cual(c.id) or nil
+        local de = buscadas and Tareas.buscar(c.npc, function(it) return ensena(it, c.npc, buscadas) ~= nil end)
+        local job = {}
+        if de and Tareas.hacia(c.npc, job, "traer", de.sq) then
+            job.c, job.it, job.que, job.fin, br.lnReceta = de.c, de.it, ensena(de.it, c.npc, buscadas), f.fin, job
+            return PESO
+        end
+        if buscadas then br.lnRecetaSin[nombre] = c.now + ESPERA_FALLO end
     end
-    job.c, job.it, job.que, br.lnReceta = de.c, de.it, ensena(de.it, c.npc, buscadas), job
-    return PESO
+    return nil
 end
 
 local function acabar(c, espera)
@@ -54,7 +59,7 @@ local function trabajar(c)
     if job.tomado then
         if not c.npc:getKnownRecipes():contains(job.que) then return acabar(c, ESPERA_FALLO) end
         los().Skills.noteRecipes(c.npc, c.rec)
-        alAcabar(c.id, job.que, job.it:getDisplayName())
+        job.fin(c.id, job.que, job.it:getDisplayName())
         return acabar(c, ESPERA)
     end
     local r = Tareas.andar(c, job, "lnReceta", "to read a magazine")
@@ -67,9 +72,9 @@ local function trabajar(c)
     return true
 end
 
---- cual(id) da { [receta] = true } o nil; fin(id, receta, revista), cuando la aprende.
-function Puente.vigilarRecetas(cual, fin)
-    elegir, alAcabar = cual, fin
+--- nombre: "obras" o "cocina". cual(id) da { [receta] = true } o nil; fin(id, receta, revista), cuando la aprende.
+function Puente.vigilarRecetas(nombre, cual, fin)
+    fuentes[nombre] = { cual = cual, fin = fin }
     if not Puente.tiene("recetas") then return end
     Tareas.registrar({ nombre = "lnReceta", quiere = quiere, trabajar = trabajar, soltar = function(c) acabar(c, ESPERA_FALLO) end })
 end

@@ -355,5 +355,11 @@
     "Sandbox_LosNuestros_GeneradorGasolina_option2": "De toda la base",
     "Sandbox_LosNuestros_GeneradorGasolina_option3": "Y maleteros",
     "Sandbox_LosNuestros_GeneradorEncender": "Encender el generador al llenarlo",
-    "Sandbox_LosNuestros_GeneradorEncender_tooltip": "Si se paró por falta de gasolina, lo vuelve a encender cualquiera de la base. Conectarlo y repararlo sigue pidiendo saber de electricidad."
+    "Sandbox_LosNuestros_GeneradorEncender_tooltip": "Si se paró por falta de gasolina, lo vuelve a encender cualquiera de la base. Conectarlo y repararlo sigue pidiendo saber de electricidad.",
+    "Sandbox_LosNuestros_Platos": "Preparar platos completos",
+    "Sandbox_LosNuestros_Platos_tooltip": "Quien cocina junta los ingredientes de toda la base, sigue los pasos de la receta y usa ollas, sartenes o la fuente del horno. Apagado, solo cocina lo que decida Last Ones Standing.",
+    "Sandbox_LosNuestros_IngredientesPlato": "Ingredientes por plato",
+    "Sandbox_LosNuestros_IngredientesPlato_tooltip": "Cuántos ponen como mucho en cada plato, sin contar las especias. Más ingredientes alimentan más, pero gastan antes la despensa. Lo que no caduca solo se usa para llegar al mínimo.",
+    "Sandbox_LosNuestros_AprenderRecetas": "Aprender recetas de cocina",
+    "Sandbox_LosNuestros_AprenderRecetas_tooltip": "Quien mejor cocina lee las revistas de cocina que haya en la base, y tú explicas las recetas que conoces. Las revistas que faltan se piden en las salidas si «Buscar los libros que hagan falta» está activo."
 }
