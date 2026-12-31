@@ -2,6 +2,14 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.47.0 (2026-12-31)
+
+### Añadido
+- **Conducir solo hasta la base.** Clic derecho en un vehículo y tu personaje va hasta él, sube, espera a quienes te siguen y conduce hasta un aparcamiento marcado o la carretera más cercana a la base.
+- Cualquier tecla de conducir te devuelve el control al momento. También puedes pararlo con clic derecho.
+- Si no puede, la opción dice por qué: sin llave, sin gasolina para llegar, con otro vehículo enganchado, volcado u ocupado.
+- Ajuste «Velocidad al conducir solo», en «Tu personaje».
+
 ## 1.46.0 (2026-12-31)
 
 ### Añadido

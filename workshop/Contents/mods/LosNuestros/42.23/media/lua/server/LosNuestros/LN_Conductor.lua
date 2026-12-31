@@ -1,0 +1,134 @@
+-- Tu personaje conduce solo hasta la base. Se pide con clic derecho en el vehículo: va hasta él, sube, espera a quienes te
+-- siguen y arranca. Cualquier mando del vehículo te lo devuelve al momento. No se guarda: al cargar la partida conduces tú.
+--   viaje = { conductor, clave, modelo, nombre, cocheId, fase, desde, limpio, intentos, meta, tramo }
+-- Fases: "subiendo", "esperando" (a los pasajeros y a que sueltes las teclas) y "conduciendo".
+
+require "LosNuestros/LN_PuenteConductor"
+require "LosNuestros/LN_Lugares"
+
+local Conductor = {}
+LN.Conductor = Conductor
+
+local PACIENCIA_MS, EMPIEZA_MS = 60000, 1500 -- Lo que puede tardar en subir, y cuándo se mira si dejó de intentarlo.
+local LIMPIOS = 2       -- Pasos sin tocar los mandos antes de cederlos: lo que esté pulsado entonces se quedaría pulsado.
+local CADA_MS = 1000
+local LLEGA = 30        -- A esta distancia de la meta ya ha llegado.
+local INTENTOS = 3
+local viaje, proximo = nil, 0
+
+local function decir(clave, bien, ...)
+    local texto, yo = LN.T(clave, ...), getSpecificPlayer(0)
+    if bien then HaloTextHelper.addGoodText(yo, texto) else HaloTextHelper.addBadText(yo, texto) end
+end
+
+--- Dónde dejarlo: un aparcamiento libre de los marcados, la carretera más cercana o la propia base.
+local function destino(v)
+    local b = LN.Puente.puntoBase()
+    if not b then return nil end
+    for _, p in ipairs(LN.Lugares.aparcar()) do if not LN.Puente.sitioOcupado(p.x, p.y, v) then return p end end
+    return LN.Puente.enCarretera(b.x, b.y) or b
+end
+
+--- Lo que enseña el menú: { conduciendo } | { motivo } | {} si puede | nil si no viene a cuento.
+function Conductor.menu(cocheId, jugador)
+    if viaje then return viaje.cocheId == cocheId and { conduciendo = true } or nil end
+    local v, b = LN.Puente.cochePorId(cocheId), LN.Puente.puntoBase()
+    if not v or not b or LN.Puente.juntoABase(v.x, v.y) then return nil end
+    return { motivo = LN.Puente.impideConducir(cocheId, jugador, b.x, b.y) }
+end
+
+function Conductor.ir(cocheId, jugador)
+    Conductor.parar()
+    local b = LN.Puente.puntoBase()
+    if not b then return { ok = false, motivo = "sinBase" } end
+    local motivo = LN.Puente.impideConducir(cocheId, jugador, b.x, b.y)
+    if motivo then return { ok = false, motivo = motivo } end
+    viaje = LN.Puente.irAlVolante(cocheId, jugador)
+    viaje.fase, viaje.desde, viaje.limpio, viaje.intentos = "subiendo", getTimestampMs(), 0, 0
+    LN.info("Tu personaje conduce a la base en %s", viaje.modelo)
+    return { ok = true }
+end
+
+--- Devuelve si estaba conduciendo o a punto.
+function Conductor.parar()
+    if not viaje then return false end
+    viaje = nil
+    LN.Puente.soltarVolante()
+    return true
+end
+
+local function alTerminar(v, ok, motivo)
+    if viaje ~= v then return end
+    LN.info("Fin de tu trayecto: %s", tostring(motivo))
+    local en, m = LN.Puente.cocheEn(v), v.meta
+    if en and (IsoUtils.DistanceTo(en.x, en.y, m.x, m.y) <= LLEGA or LN.Puente.juntoABase(en.x, en.y)) then
+        viaje = nil
+        return decir("Conductor_Llega", true)
+    end
+    -- Acabó un tramo antes de pedir el siguiente.
+    if ok and v.intentos < INTENTOS then
+        v.fase, v.limpio, v.desde = "esperando", 0, getTimestampMs()
+        return
+    end
+    viaje = nil
+    decir("Conductor_NoSigue", false)
+end
+
+local function subiendo(v, jugador, ahora)
+    if LN.Puente.yaAlVolante(v, jugador) then
+        v.fase, v.desde = "esperando", ahora
+        return
+    end
+    local pasa = ahora - v.desde
+    if pasa > PACIENCIA_MS or (pasa > EMPIEZA_MS and not LN.Puente.haciendoAlgo(jugador)) then
+        viaje = nil
+        decir("Conductor_NoSube", false)
+    end
+end
+
+local function esperando(v, jugador, ahora)
+    if not LN.Puente.yaAlVolante(v, jugador) then return Conductor.parar() end
+    v.limpio = LN.Puente.mandosPulsados(jugador) and 0 or v.limpio + 1
+    if v.limpio < LIMPIOS or LN.Puente.haciendoAlgo(jugador) then return end
+    if v.intentos == 0 and ahora - v.desde < LN.Config.valor("EsperaSubir") * 1000 and LN.Puente.faltaSubir(v) then return end
+    v.meta = destino(v)
+    if not v.meta then return Conductor.parar() end
+    v.fase, v.intentos = "conduciendo", v.intentos + 1
+    if not LN.Puente.tomarVolante(v, jugador, v.meta.x, v.meta.y, function(ok, motivo) alTerminar(v, ok, motivo) end) then
+        viaje = nil
+        return decir("Conductor_NoSigue", false)
+    end
+    if v.intentos == 1 then decir("Conductor_Sale", true) end
+end
+
+local function conduciendo(v, jugador, ahora)
+    local porque = LN.Puente.debeSoltar(v, jugador)
+    if porque then
+        Conductor.parar()
+        if not jugador:isDead() then decir(porque == "tuyo" and "Conductor_Tuyo" or "Conductor_SinGasolina", porque == "tuyo") end
+        return
+    end
+    if ahora < proximo then return end
+    proximo = ahora + CADA_MS
+    if v.tramo then
+        v.meta = destino(v) or v.meta
+        LN.Puente.seguirTramo(v, v.meta.x, v.meta.y)
+    end
+end
+
+--- En cada instante, solo mientras conduce.
+function Conductor.paso(ahora)
+    if not viaje then return end
+    local jugador = getSpecificPlayer(0)
+    if not jugador then return end
+    if viaje.fase == "conduciendo" then return conduciendo(viaje, jugador, ahora) end
+    if jugador:isDead() then return Conductor.parar() end
+    if viaje.fase == "subiendo" then subiendo(viaje, jugador, ahora) else esperando(viaje, jugador, ahora) end
+end
+
+function Conductor.empezar()
+    viaje, proximo = nil, 0
+    LN.Puente.soltarVolante()
+end
+
+return Conductor

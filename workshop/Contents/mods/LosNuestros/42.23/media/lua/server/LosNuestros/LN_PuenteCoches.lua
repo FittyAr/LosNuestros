@@ -154,14 +154,17 @@ local function repartir(v, ids, jugador, solo)
     return { conductor = conductor, ids = van, conTuLlave = como == "tuya" }
 end
 
+local function llega(v, x, y, veces)
+    return gasolina(v) >= Puente.consumo(IsoUtils.DistanceTo(v:getX(), v:getY(), x, y)) * veces + 1
+end
+
+-- Lo que LN_PuenteConductor mira del vehículo.
+Puente.deCoche = { arranca = arranca, gasolina = gasolina, plazas = plazas, llega = llega }
+
 function Puente.repartir(cocheId, ids, jugador)
     local v = buscar(function(x) return x:getId() == cocheId end)
     if not v then return nil, "sinCoche" end
     return repartir(v, ids, jugador)
-end
-
-local function llega(v, x, y, veces)
-    return gasolina(v) >= Puente.consumo(IsoUtils.DistanceTo(v:getX(), v:getY(), x, y)) * veces + 1
 end
 
 local function viajeEn(v, r, x, y, jugador)

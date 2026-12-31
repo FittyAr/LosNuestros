@@ -32,10 +32,31 @@ end
 
 local function casilla(sub, texto, d, si) sub:setOptionChecked(sub:addOption(texto, d, marcar), si) end
 
+local function conducir(d)
+    local r = LN.Canal.pedir("conducir", d)
+    if d.que == "ir" and not (r and r.ok) then decir(LN.UI.FilasComunidad.motivo(r and r.motivo or "rechazada"), true) end
+end
+
+--- Tu personaje lo lleva hasta la base. A la vista, sin submenú.
+local function conductor(menu, v)
+    local que = LN.Canal.pedir("conducir", { id = v:getId() })
+    if not que then return end
+    if que.conduciendo then return menu:addOption(LN.T("Conductor_Parar"), { que = "parar" }, conducir) end
+    local o, ayuda = menu:addOption(LN.T("Conductor_Ir"), { que = "ir", id = v:getId() }, conducir), ISWorldObjectContextMenu.addToolTip()
+    ayuda.description = que.motivo and LN.UI.FilasComunidad.motivo(que.motivo) or LN.T("Conductor_Ayuda")
+    o.toolTip, o.notAvailable = ayuda, que.motivo ~= nil
+end
+
 function Menu.llenar(jugador, menu, _, prueba)
     if prueba or jugador ~= 0 then return end
     local v = vehiculo(jugador)
-    local que = v and LN.Canal.pedir("vehiculo", { id = v:getId() })
+    if not v then return end
+    Menu.delGrupo(menu, v)
+    conductor(menu, v)
+end
+
+function Menu.delGrupo(menu, v)
+    local que = LN.Canal.pedir("vehiculo", { id = v:getId() })
     if not que then return end
     local sub = ISContextMenu:getNew(menu)
     menu:addSubMenu(menu:addOption(LN.T("Vehiculo_Menu", LN.T("Vehiculo_Es_" .. (que.uso or "nadie")))), sub)

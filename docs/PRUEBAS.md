@@ -340,3 +340,16 @@ Pon la rocola y una recreativa dentro de la base, con corriente, y espera unos s
 8. Con zombis cerca y volumen alto, se acercan. En Ajustes, «Ánimo», «La música atrae zombis» lo quita.
 9. Deja a tu personaje aburrido sin tocar nada: pone la rocola o juega.
 10. Con Knox Dominion, pasa un día de juego con territorios: el registro ya no debe mostrar «getOptionByName … is null» con `FW_Rewards.lua`.
+
+## Conducir solo hasta la base (1.47.0)
+
+Lejos de la base, con un vehículo que funcione y su llave.
+
+1. Clic derecho en él, «Conducir solo hasta la base»: tu personaje va, sube, arranca y conduce. Los que te siguen y están cerca suben antes, si hay sitio.
+2. A mitad de camino pulsa una tecla de conducir: dice «Conduces tú» y el vehículo responde al momento, sin acelerar ni frenar por su cuenta.
+3. Vuelve a pedírselo desde dentro (clic derecho en cualquier parte) y elige «Dejar de conducir solo».
+4. Déjalo llegar: aparca cerca de un aparcamiento marcado o en la carretera junto a la base, y apaga el motor. Tu personaje se queda dentro.
+5. Sin llave, sin batería, con poca gasolina o con algo enganchado: la opción sale apagada y dice por qué.
+6. Con zombis o un choque en la carretera: los rodea o se rinde y te avisa. Baja del vehículo en marcha: deja de conducir.
+7. Guarda y carga a mitad de camino: el vehículo sigue ahí, sin nada enganchado, y conduces tú.
+8. En Ajustes, «Tu personaje», cambia «Velocidad al conducir solo».

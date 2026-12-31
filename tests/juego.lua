@@ -198,7 +198,10 @@ local nucleo = { getKey = function(_, k) return k == "girar" and 19 or 0 end, is
 function getCore() return nucleo end
 local letras = { getFontHeight = function(_, f) return f == 2 and 24 or 18 end, MeasureStringX = function(_, _, s) return #s * 8 end }
 function getTextManager() return letras end
+ISWorldObjectContextMenu = ISWorldObjectContextMenu or { addToolTip = function() return {} end }
+CharacterTrait = CharacterTrait or {}
 J.jugador = {
+    getJoypadBind = function() return -1 end, getPerkLevel = function() return 0 end, hasTrait = function() return false end,
     getDescriptor = function() return { getForename = function() return "Yo" end, getSurname = function() return "Mismo" end } end,
     getVehicle = function() end,
     getInventory = function() return J.misCosas end,

@@ -5,7 +5,7 @@ local M = {}
 function M.mods()
     J.teclas, J.camara = {}, { x = 0, y = 0 }
     for i, k in ipairs({ "KEY_LEFT", "KEY_RIGHT", "KEY_UP", "KEY_DOWN", "KEY_HOME", "KEY_PRIOR", "KEY_NEXT" }) do Keyboard[k] = 200 + i end
-    for _, k in ipairs({ "FORWARD", "BACKWARD", "LEFT", "RIGHT", "RUN" }) do KeybindId[k] = k end
+    for _, k in ipairs({ "FORWARD", "BACKWARD", "LEFT", "RIGHT", "RUN", "BRAKE" }) do KeybindId[k] = k end
     isKeyDown = function(k) assert(k, "tecla nula") return J.teclas[k] == true end
     isMouseButtonDown = function(n) return J.central == true and n == 2 end
     isGamePaused = function() return J.pausa == true end

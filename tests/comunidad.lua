@@ -307,6 +307,7 @@ function M.pruebas(P)
     end)
     J.aprender.pruebas(P)
     J.ocio.pruebas(P)
+    J.conductor.pruebas(P)
 end
 
 --- Escenas para tools/captura.py. Devuelve si la vista era suya.

@@ -1010,3 +1010,9 @@ option MultiplierConfig.FWReputation
     type = double, min = 0, max = 1000, default = 1,
     page = Character, translation = LosNuestros_MultReputacion,
 }
+
+option LosNuestros.ConducirKmh
+{
+    type = integer, min = 30, max = 90, default = 50,
+    page = LosNuestros, translation = LosNuestros_ConducirKmh,
+}

@@ -2196,5 +2196,18 @@
     "IGUI_LosNuestros_Guia_ocio_5": "Lo que le gusta a cada uno está en «Comunidad», «Ocio». Ahí cambias también tus gustos.",
     "IGUI_LosNuestros_Categoria_ocio": "Ocio",
     "IGUI_LosNuestros_CategoriaAyuda_ocio": "CD de música y vídeos, para la rocola y la tele.",
-    "IGUI_LosNuestros_Sub_comunidad_ocio": "Ocio"
+    "IGUI_LosNuestros_Sub_comunidad_ocio": "Ocio",
+    "IGUI_LosNuestros_Conductor_Ir": "Conducir solo hasta la base",
+    "IGUI_LosNuestros_Conductor_Parar": "Dejar de conducir solo",
+    "IGUI_LosNuestros_Conductor_Ayuda": "Tu personaje sube, espera a quienes te siguen y conduce hasta la base. Para tomar el control, pulsa cualquier tecla de conducir.",
+    "IGUI_LosNuestros_Conductor_Sale": "Vamos a la base",
+    "IGUI_LosNuestros_Conductor_Llega": "Ya estamos en la base",
+    "IGUI_LosNuestros_Conductor_Tuyo": "Conduces tú",
+    "IGUI_LosNuestros_Conductor_NoSigue": "No puede seguir conduciendo solo: toma el volante",
+    "IGUI_LosNuestros_Conductor_NoSube": "No pudo llegar al volante",
+    "IGUI_LosNuestros_Conductor_SinGasolina": "Sin gasolina",
+    "IGUI_LosNuestros_Motivo_enOtroCoche": "Estás en otro vehículo",
+    "IGUI_LosNuestros_Motivo_cocheLejosTuyo": "Estás demasiado lejos del vehículo",
+    "IGUI_LosNuestros_Motivo_volcado": "Está volcado: enderézalo primero",
+    "IGUI_LosNuestros_Motivo_sinLlaveTuya": "No tienes la llave ni sabes puentearlo"
 }

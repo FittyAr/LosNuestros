@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.46.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.47.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -91,6 +91,8 @@ luces.
   fondo, el ancho, cuántos se ven, cuándo se quitan y si además salen sobre tu personaje. Los repetidos se agrupan.
   Los marcados con una flecha se pueden atender: pasa por encima y sale su botón, que señala el sitio, abre la página o da la orden.
 - **Vehículos:** vacían el maletero de todo lo aparcado en la base, salvo el que desmarques.
+- **Conducir solo hasta la base:** clic derecho en un vehículo y tu personaje sube, espera a quienes te siguen y conduce hasta
+  un aparcamiento marcado o la carretera más cercana. Cualquier tecla de conducir te devuelve el control.
 - **De quién es cada vehículo:** clic derecho en él, o en «Misiones», y elige: del grupo, solo tuyo o de las
   personas que digas. Con «Vuelve a la base», quien esté lejos va en uno cercano que tenga permitido.
 - **Cocina:** sirve una cocina con luz, una hoguera, una estufa, una chimenea o una barbacoa de carbón o de

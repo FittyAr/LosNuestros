@@ -377,5 +377,7 @@
     "Sandbox_LosNuestros_AutonomiaOcio": "Distraerse",
     "Sandbox_LosNuestros_AutonomiaOcio_tooltip": "Si está aburrido o triste, pone la rocola o juega una partida.",
     "Sandbox_LosNuestros_MultReputacion": "Reputación (Knox Dominion)",
-    "Sandbox_LosNuestros_MultReputacion_tooltip": "Multiplicador de la experiencia de Reputación. Knox Dominion no trae esta opción y el juego la necesita."
+    "Sandbox_LosNuestros_MultReputacion_tooltip": "Multiplicador de la experiencia de Reputación. Knox Dominion no trae esta opción y el juego la necesita.",
+    "Sandbox_LosNuestros_ConducirKmh": "Velocidad al conducir solo (km/h)",
+    "Sandbox_LosNuestros_ConducirKmh_tooltip": "A qué velocidad va tu personaje cuando le pides que conduzca hasta la base. En las curvas y fuera de la carretera va más despacio."
 }

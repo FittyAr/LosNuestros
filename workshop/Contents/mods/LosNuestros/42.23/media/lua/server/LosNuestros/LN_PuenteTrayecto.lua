@@ -34,6 +34,8 @@ local function enCarretera(x, y)
     return mejor
 end
 
+Puente.enCarretera = enCarretera
+
 local function tramo(en, x, y)
     local d = distancia(en, x, y)
     if d <= TRAMO + HOLGURA then return nil end

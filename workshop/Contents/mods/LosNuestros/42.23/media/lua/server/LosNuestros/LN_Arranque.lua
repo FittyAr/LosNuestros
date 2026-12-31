@@ -12,6 +12,7 @@ require "LosNuestros/LN_Carros"
 require "LosNuestros/LN_Almacen"
 require "LosNuestros/LN_PuenteInventario"
 require "LosNuestros/LN_Radio"
+require "LosNuestros/LN_Conductor"
 require "LosNuestros/LN_Ocio"
 require "LosNuestros/LN_Generador"
 require "LosNuestros/LN_Autonomia"
@@ -287,6 +288,14 @@ C.atender("muebleocio", function(d, jugador) return listo() and jugador and LN.O
 C.atender("usarocio", function(d, jugador) return listo() and jugador ~= nil and LN.Ocio.usar(jugador, d) end)
 C.atender("gustoocio", function(d) return listo() and LN.Ocio.cambiarGusto(d.que) end)
 
+-- Tu personaje al volante. d.id: el vehículo; d.que: "ir", "parar" o nada para saber qué se puede.
+C.atender("conducir", function(d, jugador)
+    if not listo() or not jugador or not LN.Puente.tiene("conductor") then return nil end
+    if d.que == "parar" then return LN.Conductor.parar() end
+    if d.que == "ir" then return LN.Conductor.ir(d.id, jugador) end
+    return LN.Conductor.menu(d.id, jugador)
+end)
+
 local enMarcha = false
 local function ponerEnMarcha()
     LN.Puente.ruedas(function() return LN.Config.valor("OcultarRuedas") end)
@@ -318,6 +327,7 @@ local function ponerEnMarcha()
     LN.intentar("Generador", LN.Generador.empezar)
     LN.intentar("Platos", LN.Platos.empezar)
     LN.intentar("Ocio", LN.Ocio.empezar)
+    LN.intentar("Conductor", LN.Conductor.empezar)
     if enMarcha then return end
     enMarcha = true
     Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)
@@ -377,6 +387,7 @@ local function ponerEnMarcha()
         Events.EveryTenMinutes.Add(function() LN.cada("Rato de ocio", LN.Ocio.repasar, getSpecificPlayer(0)) end)
         Events.OnObjectAboutToBeRemoved.Add(function(o) LN.cada("Retirar la rocola", LN.Ocio.alQuitar, o) end)
     end
+    if LN.Puente.tiene("conductor") then Events.OnTick.Add(function() LN.cada("Conductor", LN.Conductor.paso, getTimestampMs()) end) end
     Events.OnTick.Add(function() LN.cada("Senal", LN.Puente.vigilarSenal, getSpecificPlayer(0)) end)
     if LN.Puente.tiene("salidas") then Events.OnTick.Add(function() LN.cada("Salidas", LN.Salidas.paso, getTimestampMs()) end) end
 end

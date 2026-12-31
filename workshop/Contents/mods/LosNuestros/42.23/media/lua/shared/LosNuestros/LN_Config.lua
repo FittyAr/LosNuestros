@@ -174,6 +174,7 @@ Config.LISTA = {
     { id = "AutonomiaVideos", tipo = "boolean", defecto = true, icono = "video", grupo = "Autonomia" },
     { id = "AutonomiaLeer", tipo = "boolean", defecto = true, icono = "catlibros", grupo = "Autonomia" },
     { id = "AutonomiaOcio", tipo = "boolean", defecto = true, icono = "maquina", grupo = "Autonomia" },
+    { id = "ConducirKmh", tipo = "integer", min = 30, max = 90, paso = 10, defecto = 50, icono = "velocidad", grupo = "Autonomia" },
     { id = "Medidor", tipo = "boolean", defecto = false, icono = "velocidad", grupo = "Depuracion" },
     { id = "RegistroDetallado", tipo = "boolean", defecto = false, icono = "informe", grupo = "Depuracion" },
     { id = "ErroresEnAvisos", tipo = "boolean", defecto = false, icono = "informe", grupo = "Depuracion" },
