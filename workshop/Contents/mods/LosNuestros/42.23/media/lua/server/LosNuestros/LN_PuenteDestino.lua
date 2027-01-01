@@ -2,11 +2,13 @@
 -- con su ruta dibujada, pero para ti.
 
 require "LosNuestros/LN_PuenteConductor"
+require "LosNuestros/LN_Red"
 
 local Puente = LN.Puente
 local function los() return LastOnesStanding end
 
 local CAPA = "lnConducir"
+local LEJOS = 300 -- Como en LN_PuenteTrayecto.
 local CERCA = 25 -- Un clic a menos de esto de un camino es ese camino.
 
 --- El camino junto a ese punto, o el mismo punto si no hay ninguno cerca o ya se ve que es calle.
@@ -16,6 +18,23 @@ function Puente.alCamino(x, y)
     local p = sq and Puente.calleCerca(x, y) or Puente.enCarretera(x, y)
     if p and IsoUtils.DistanceTo(p.x, p.y, x, y) <= CERCA then return { x = p.x, y = p.y } end
     return { x = x, y = y }
+end
+
+-- La ruta que se enseña: de lejos, por la red de carreteras, que sale al momento.
+local RED_MS = 6
+local function pedirRuta(capa, c)
+    local x, y = capa.car:getX(), capa.car:getY()
+    capa.job, capa.red, capa.way = nil, nil, nil
+    if IsoUtils.DistanceTo(x, y, c.x, c.y) > LEJOS then capa.red = LN.Red.plan(x, y, c.x, c.y, Puente.celdasCaras and Puente.celdasCaras())
+    else capa.job = los().Roads.plan(x, y, c.x + 0.5, c.y + 0.5, { own = capa.car }) end
+end
+
+local function buscarRuta(capa)
+    local b = capa.red
+    if not LN.Red.paso(b, RED_MS) then return end
+    capa.red = nil
+    if b.puntos then capa.way = { points = b.puntos, length = b.largo, openCells = math.floor(b.sinMarcar / los().Roads.CELL) }
+    else capa.job = los().Roads.plan(capa.car:getX(), capa.car:getY(), capa.spot.x + 0.5, capa.spot.y + 0.5, { own = capa.car }) end
 end
 
 local function prepararCapa()
@@ -40,14 +59,12 @@ local function prepararCapa()
         local antes = self.spot
         LOSDrivePick.onMouseUp(self, x, y)
         local s = self.spot
-        if s ~= antes then self.motivo = nil end
+        if s ~= antes then self.motivo, self.red = nil, nil end
         if not s or s == antes or self.warn or not self.car then return true end
         LN.intentar("Destino en el mapa", function()
             local c = Puente.alCamino(s.x, s.y)
-            if c.x ~= s.x or c.y ~= s.y then
-                self.spot = c
-                self.job = los().Roads.plan(self.car:getX(), self.car:getY(), c.x + 0.5, c.y + 0.5, { own = self.car })
-            end
+            self.spot = c
+            pedirRuta(self, c)
             local motivo = self.pendiente.impide(c.x, c.y)
             if motivo then
                 self.motivo = LN.T("Motivo_" .. motivo)
@@ -58,6 +75,8 @@ local function prepararCapa()
         return true
     end
     function Capa:prerender()
+        if self.red and not self.spot then self.red = nil end -- Lo quitó con clic derecho.
+        if self.red then LN.cada("Ruta en el mapa", buscarRuta, self) end
         local buscaba = self.job ~= nil
         LOSDrivePick.prerender(self)
         -- Al acabar de buscar, LOS escribe su aviso encima.

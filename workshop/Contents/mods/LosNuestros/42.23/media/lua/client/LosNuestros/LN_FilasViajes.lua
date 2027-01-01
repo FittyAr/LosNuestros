@@ -40,6 +40,7 @@ function Filas.viajes(h)
                 dibujar = Comun.detalle, hondo = true, icono = "cultivar", nombre = LN.T("Viajes_Campo"), detalle = LN.T("Viajes_Casillas", tostring(v.campo)), ayuda = LN.T("Viajes_Campo_ayuda"),
                 colorDetalle = v.campo > v.casillas * 0.1 and C.regular or C.bien,
             }
+            if v.porque then t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Conductor_Fin", LN.T("Conductor_Fin_" .. v.porque)) } end
             for _, s in ipairs(v.sucesos or {}) do
                 local q = LN.Mapa.SUCESO[s.que]
                 t[#t + 1] = {

@@ -5,6 +5,7 @@
 require "LosNuestros/LN_Config"
 require "LosNuestros/LN_PuenteCoches"
 require "LosNuestros/LN_PuenteRuta"
+require "LosNuestros/LN_Red"
 
 local Puente = LN.Puente
 local function los() return LastOnesStanding end
@@ -83,8 +84,14 @@ end
 -- Guías ---------------------------------------------------------------------------------------
 -- El camino entero, calculado aparte y poco a poco. Sin ella, el final de cada tramo se buscaría en línea recta hacia la
 -- meta y podría caer en otra carretera, con campo por medio. No se guardan con la partida.
+-- De lejos se busca por la red de carreteras (LN_Red), que tarda milisegundos. De cerca, o si la red no llega, cuadro a
+-- cuadro con LOS, que también conoce los caminos que no figuran en el mapa pero tarda minutos en los viajes largos.
+--   guia = { meta, red, ruta, puntos, porRed, usada }   red y ruta: lo que aún se está buscando.
 
+local LEJOS = 300       -- Desde esta distancia, por la red.
 local GUIA_MAX = 150000 -- Cuadros que se miran antes de darla por imposible.
+local RED_MS = 4
+local AJUSTE = 30       -- Lo que puede moverse el final de un tramo para caer en la carretera.
 local PERDIDO = 40      -- Más lejos que esto de la guía, se busca otra.
 local OLVIDO_MS = 30000
 local guias = {}
@@ -94,15 +101,27 @@ function Puente.guiar(viaje, x, y)
     local g = guias[viaje]
     if not g or distancia(g.meta, x, y) > 10 then
         local en = Puente.cocheEn(viaje)
-        if not en or distancia(en, x, y) <= HOLGURA or not Puente.tiene("ruta") or not LN.Config.valor("PorCarretera") then return true end
-        g = { meta = { x = x, y = y }, ruta = los().Roads.plan(en.x, en.y, x, y, { guia = true }) }
+        if not en or distancia(en, x, y) <= HOLGURA or not Puente.tiene("ruta") then return true end
+        local lejos = distancia(en, x, y) > LEJOS
+        if not lejos and not LN.Config.valor("PorCarretera") then return true end
+        g = { meta = { x = x, y = y }, desde = { x = en.x, y = en.y } }
+        if lejos then g.red = LN.Red.plan(en.x, en.y, x, y, Puente.celdasCaras and Puente.celdasCaras()) else g.ruta = los().Roads.plan(en.x, en.y, x, y, { guia = true }) end
         guias[viaje] = g
     end
     g.usada = getTimestampMs()
-    return g.ruta == nil
+    return g.ruta == nil and g.red == nil
+end
+
+local function pasoRed(g)
+    local b = g.red
+    if not LN.Red.paso(b, RED_MS) then return end
+    g.red, g.puntos, g.porRed = nil, b.puntos, b.puntos ~= nil
+    LN.info("Guia hasta %d,%d por la red: %s casillas, %d carreteras miradas", g.meta.x, g.meta.y, b.largo and tostring(math.floor(b.largo)) or "sin", b.miradas)
+    if not b.puntos and LN.Config.valor("PorCarretera") then g.ruta = los().Roads.plan(g.desde.x, g.desde.y, g.meta.x, g.meta.y, { guia = true }) end
 end
 
 local function pasoGuia(g)
+    if g.red then return pasoRed(g) end
     local r = g.ruta
     if not los().Roads.step(r) and r.looked < GUIA_MAX then return end
     local hecha = r.result or r.narrower
@@ -116,8 +135,8 @@ function Puente.pasoGuias(ahora)
         if ahora - g.usada > OLVIDO_MS then
             guias[viaje] = nil
             return
-        elseif g.ruta then
-            if not LN.intentar("Guia de la ruta", pasoGuia, g) then g.ruta = nil end
+        elseif g.ruta or g.red then
+            if not LN.intentar("Guia de la ruta", pasoGuia, g) then g.ruta, g.red = nil, nil end
             return
         end
     end
@@ -147,7 +166,11 @@ local function porGuia(viaje, en)
         local l = distancia(desde, p[i].x, p[i].y)
         if not punto and l >= falta then punto = { x = math.floor(desde.x + (p[i].x - desde.x) * falta / l), y = math.floor(desde.y + (p[i].y - desde.y) * falta / l) } end
         falta, desde = falta - l, p[i]
-        if falta < -HOLGURA then return punto end
+        if falta < -HOLGURA then
+            -- Entre dos puntos de la red la carretera puede hacer una curva.
+            local q = g.porRed and enCarretera(punto.x, punto.y)
+            return q and distancia(q, punto.x, punto.y) <= AJUSTE and q or punto
+        end
     end
     return false
 end
@@ -162,11 +185,23 @@ local function tramo(viaje, en, x, y)
     return t
 end
 
---- Conduce hacia un punto, por tramos si queda lejos.
+--- ¿Acabó de buscar y no hay camino? Entonces LOS iría a ciegas, si es que arranca.
+function Puente.sinCamino(viaje, x, y)
+    local en, g = Puente.cocheEn(viaje), guias[viaje]
+    return en ~= nil and g ~= nil and not (g.red or g.ruta or g.puntos) and distancia(en, x, y) > LEJOS and LN.Config.valor("PorCarretera")
+end
+
+--- Conduce hacia un punto, por tramos si queda lejos. Falso si aún se busca el camino: pedirle a LOS un viaje largo de una
+-- vez deja el vehículo parado más de un minuto mientras lo calcula. seguirTramo lo pide en cuanto se sepa.
 function Puente.conducir(viaje, x, y)
     local en = Puente.cocheEn(viaje)
-    Puente.guiar(viaje, x, y)
-    local t = en and tramo(viaje, en, x, y)
+    local lista, t = Puente.guiar(viaje, x, y), en and tramo(viaje, en, x, y)
+    local g = guias[viaje]
+    -- Por la red son unos instantes: no merece la pena salir a ojo. Si busca LOS, sí, mientras haya una carretera cerca.
+    if en and ((g and g.red) or (not t and not (g and lista))) and distancia(en, x, y) > LEJOS and LN.Config.valor("PorCarretera") then
+        viaje.tramo, viaje.final = nil, nil
+        return false
+    end
     viaje.tramo, viaje.final = t, not t and { x = x, y = y } or nil
     return los().Drive.go(viaje.conductor, t and t.x or x, t and t.y or y) == true
 end
@@ -177,7 +212,7 @@ function Puente.seguirTramo(viaje, x, y)
     local en, f = Puente.cocheEn(viaje), viaje.final
     if not en then return end
     if not t then
-        if f and distancia(f, x, y) > CAMBIA_META then Puente.conducir(viaje, x, y) end
+        if (f and distancia(f, x, y) > CAMBIA_META) or (not f and lista) then Puente.conducir(viaje, x, y) end
         return
     end
     if distancia(en, t.x, t.y) < CAMBIO or (t.aOjo and lista and guias[viaje] and guias[viaje].puntos) then Puente.conducir(viaje, x, y) end

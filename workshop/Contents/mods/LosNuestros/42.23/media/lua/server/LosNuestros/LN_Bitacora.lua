@@ -1,6 +1,6 @@
 -- Registro de viajes: por dónde fue cada vehículo, dónde se atascó, dónde paró y cómo acabó. Sirve para saber por qué un
 -- viaje salió mal. Solo ve los viajes que ocurren cerca de ti: lejos, LOS no conduce de verdad. Se puede apagar.
---   datos = { numero, lista = { { n, nombre, coche, fecha, minutos, casillas, campo, como, sucesos = { { que, x, y } }, puntos = { x1, y1, x2, y2... } } } }
+--   datos = { numero, lista = { { n, nombre, coche, fecha, minutos, casillas, campo, como, porque, sucesos = { { que, x, y } }, puntos = { x1, y1, x2, y2... } } } }
 
 require "LosNuestros/LN_Estado"
 require "LosNuestros/LN_Config"
@@ -64,6 +64,7 @@ end
 
 local function seguir(v, m, ahora)
     local d, pasa = distancia(v.x, v.y, m.x, m.y), ahora - v.visto
+    v.porque = nil -- Siguió.
     v.casillas, v.x, v.y, v.visto, v.meta, v.sigue = v.casillas + d, m.x, m.y, ahora, m.meta or v.meta, m.sigue
     if m.campo then
         v.campo, v.seguido = v.campo + d, (v.seguido or 0) + d
@@ -100,16 +101,27 @@ end
 
 local function cerrar(v)
     abiertos[v.id] = nil
-    if v.casillas < CORTO or not LN.Config.valor("RegistroViajes") then return end
+    if (v.casillas < CORTO and not v.porque) or not LN.Config.valor("RegistroViajes") then return end
     local d = datos()
     d.numero = d.numero + 1
     local e = {
         n = d.numero, nombre = v.nombre, coche = v.coche, fecha = v.fecha, minutos = math.floor((hora() - v.desde) * 60), casillas = math.floor(v.casillas), campo = math.floor(v.campo),
-        como = comoAcabo(v), sucesos = v.sucesos, puntos = v.puntos,
+        como = comoAcabo(v), porque = v.porque, sucesos = v.sucesos, puntos = v.puntos,
     }
     table.insert(d.lista, 1, e)
     while #d.lista > GUARDA do table.remove(d.lista) end
     LN.info("Viaje %d de %s en %s: %d casillas, %d por el campo, %d atascos, %d paradas, %s", e.n, e.nombre, e.coche, e.casillas, e.campo, cuenta(e, "atasco"), cuenta(e, "parada"), e.como)
+end
+
+--- Tu personaje dejó de conducir sin que lo pidieras, o ni siquiera salió. viaje: el de LN_Conductor. porque: Conductor_Fin_*.
+function Bitacora.fallo(viaje, porque)
+    LN.info("Tu personaje deja de conducir: %s", porque)
+    local en = LN.Puente.cocheEn(viaje)
+    if not en or not LN.Config.valor("RegistroViajes") then return end
+    local id, ahora = viaje.conductor, getTimestampMs()
+    local v = abiertos[id] or abrir({ id = id, clave = viaje.clave, coche = viaje.nombre, x = en.x, y = en.y }, ahora)
+    v.porque, abiertos[id] = porque, v
+    suceso(v, "fallo", en.x, en.y)
 end
 
 --- En cada instante; mira una vez por segundo. Los atascos hacen falta también para las notas del mapa.
@@ -132,7 +144,7 @@ end
 
 local function resumen(v, n, entero)
     return {
-        n = n, nombre = v.nombre, coche = v.coche, fecha = v.fecha, minutos = v.minutos or math.floor((hora() - v.desde) * 60), casillas = math.floor(v.casillas), campo = math.floor(v.campo), como = v.como,
+        n = n, nombre = v.nombre, coche = v.coche, fecha = v.fecha, minutos = v.minutos or math.floor((hora() - v.desde) * 60), casillas = math.floor(v.casillas), campo = math.floor(v.campo), como = v.como, porque = v.porque,
         atascos = cuenta(v, "atasco"), paradas = cuenta(v, "parada"), sucesos = entero and v.sucesos or nil, puntos = entero and v.puntos or nil,
     }
 end

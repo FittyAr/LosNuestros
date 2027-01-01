@@ -47,14 +47,45 @@ function M.pruebas(P)
     prueba("ruta: los tramos salen de la guia y no en linea recta", function()
         local L = mundo() local v = J.coche(7, 0) J.coches = { v } local ido = {} L.Drive = { go = function(_, x, y) ido = { x, y } return true end }
         -- Hay que dar un rodeo: primero al sur y luego al este.
-        L.camino = function() return { { x = 0, y = 0 }, { x = 0, y = 300 }, { x = 400, y = 300 } } end
+        L.camino = function() return { { x = 0, y = 0 }, { x = 0, y = 300 }, { x = 400, y = 300 } } end L.sinCamino = nil
         local function busca() for _ = 1, 5 do LN.Puente.pasoGuias(J.reloj) end end -- Las de otras pruebas van delante.
         local viaje = { clave = v:getKeyId(), modelo = v:getScriptName(), conductor = 1 }
-        igual(LN.Puente.guiar(viaje, 400, 300), false) LN.Puente.conducir(viaje, 400, 300) assert(not viaje.tramo or viaje.tramo.aOjo, "todavia no la hay")
+        igual(LN.Puente.guiar(viaje, 400, 300), false) igual(LN.Puente.conducir(viaje, 400, 300), false, "todavia no la hay: no sale a ciegas") igual(ido[1], nil)
         busca() igual(LN.Puente.guiar(viaje, 400, 300), true) LN.Puente.conducir(viaje, 400, 300) igual(ido[1], 0) igual(ido[2], 110)
         v.getY = function() return 20 end LN.Puente.seguirTramo(viaje, 400, 300) igual(ido[2], 110, "aun falta") v.getY = function() return 80 end LN.Puente.seguirTramo(viaje, 400, 300) igual(ido[2], 190) v.getY = function() return 250 end LN.Puente.conducir(viaje, 400, 300) igual(ido[1], 60, "dobla la esquina") igual(ido[2], 300)
         v.x, v.getY = 330, function() return 300 end LN.Puente.conducir(viaje, 400, 300) igual(viaje.tramo, nil) igual(ido[1], 400) ido = {} LN.Puente.seguirTramo(viaje, 401, 300) igual(ido[1], nil) LN.Puente.seguirTramo(viaje, 420, 300) igual(ido[1], 420, "cambio la meta")
         v.x, v.getY = 200, function() return 0 end LN.Puente.conducir(viaje, 400, 300) busca() LN.Puente.conducir(viaje, 400, 300) igual(LN.Puente.guiar(viaje, 400, 300), false, "perdido: pide otra") J.reloj = J.reloj + 60000 busca() J.coches = {} fin()
+    end)
+
+    -- Busca hasta acabar. Devuelve la búsqueda.
+    local function porRed(x1, y1, x2, y2, caras) local b = LN.Red.plan(x1, y1, x2, y2, caras) for _ = 1, 200 do if LN.Red.paso(b, 1000) then return b end end error("no acaba") end
+    local function pasa(b, x, y, r) for i = 2, #b.puntos do local p, q = b.puntos[i - 1], b.puntos[i] for k = 0, 20 do if IsoUtils.DistanceTo(p.x + (q.x - p.x) * k / 20, p.y + (q.y - p.y) * k / 20, x, y) <= r then return true end end end return false end
+
+    prueba("red: por carreteras que se tocan, aunque sea mas largo", function()
+        -- Un cuadrado de calles: por arriba es mas corto, y dentro solo hay campo. La otra punta no toca nada.
+        mundo() J.vias = { { 0, 0, 8, 2000 }, { 0, 2000, 3000, 8 }, { 3000, 0, 8, 2008 }, { 0, -8, 1500, 8 }, { 1500, -8, 1508, 8 } }
+        local b = porRed(4, 1000, 3004, 1000) igual(#b.puntos >= 4, true) igual(b.largo < 5200, true) igual(b.largo > 4900, true, "no corta por el campo") igual(b.sinMarcar, 0) igual(b.miradas <= 10, true)
+        local arriba = pasa(b, 1500, -4, 60) local caras = {} for cx = 400, 600 do for cy = -3, 3 do caras[cx * K + cy], caras[cx * K + cy + 668] = arriba and 500 or nil, not arriba and 500 or nil end end
+        b = porRed(4, 1000, 3004, 1000, caras) igual(pasa(b, 1500, arriba and 2004 or -4, 60), true, "evita lo anotado en el mapa")
+        b = porRed(40, 1000, 3004, 1000) igual(b.puntos[1].x, 40) igual(b.puntos[2].x <= 8, true, "sale a la calle mas cercana") igual(porRed(1500, 1000, 3004, 1000).puntos, nil, "lejos de todo no hay camino") J.vias = nil fin()
+    end)
+
+    prueba("red: los huecos del mapa, de ida y de vuelta", function()
+        -- La de la derecha sigue a 500 casillas, pero va de norte a sur: desde ella no se ve la otra.
+        mundo() J.vias = { { 0, 0, 1000, 8 }, { 1500, -2000, 8, 4000 } }
+        local ida, vuelta = porRed(10, 4, 1504, 1500), porRed(1504, 1500, 10, 4) igual(ida.sinMarcar >= 490 and ida.sinMarcar <= 510, true) igual(vuelta.sinMarcar, ida.sinMarcar) igual(vuelta.puntos[1].y, 1500, "en su orden") igual(vuelta.puntos[#vuelta.puntos].x, 10)
+        J.vias = { { 0, 0, 1000, 8 }, { 2500, -2000, 8, 4000 } } igual(porRed(10, 4, 2504, 1500).puntos, nil, "demasiado lejos") J.vias = nil fin()
+    end)
+
+    prueba("red: un viaje largo sale enseguida", function()
+        local L = mundo() L.sinGuia = true -- LOS no acabaría nunca.
+        local v = J.coche(7, 4) J.coches = { v } local ido = {} L.Drive = { go = function(_, x, y) ido = { x, y } return true end }
+        J.vias = { { 0, 0, 8, 4000 }, { 0, 4000, 3000, 8 } } local viaje = { clave = v:getKeyId(), modelo = v:getScriptName(), conductor = 1 }
+        igual(LN.Puente.conducir(viaje, 2900, 4004), false) for _ = 1, 40 do LN.Puente.pasoGuias(J.reloj) end igual(LN.Puente.sinCamino(viaje, 2900, 4004), false)
+        LN.Puente.seguirTramo(viaje, 2900, 4004) igual(ido[2] >= 100 and ido[2] <= 120, true, "arranca al saberlo") igual(ido[1] <= 8, true)
+        v.getY = function() return 3950 end LN.Puente.conducir(viaje, 2900, 4004) igual(ido[1] > 40, true, "dobla la esquina") igual(ido[2] >= 4000, true)
+        J.vias = nil L.sinGuia, L.sinCamino = nil, true local otro = { clave = viaje.clave, modelo = viaje.modelo, conductor = 1 } LN.Puente.guiar(otro, 2900, 4004) for _ = 1, 40 do LN.Puente.pasoGuias(J.reloj) end igual(LN.Puente.sinCamino(otro, 2900, 4004), true)
+        L.sinCamino = nil J.reloj = J.reloj + 60000 for _ = 1, 40 do LN.Puente.pasoGuias(J.reloj) end J.coches = {} fin()
     end)
 
     prueba("ruta: donde dejar el vehiculo", function()

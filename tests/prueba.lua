@@ -599,7 +599,8 @@ end)
 -- Búsqueda ---------------------------------------------------------------------------
 
 local function empezar() grupo() LN.Puente.revisarContrato() LN.Salidas.empezar() end
-local function paso(ms) J.reloj = J.reloj + (ms or 2500) LN.Salidas.paso(J.reloj) end
+local function guias() for _ = 1, 40 do LN.Puente.pasoGuias(J.reloj) end end -- Las de otras pruebas van delante.
+local function paso(ms) J.reloj = J.reloj + (ms or 2500) guias() LN.Salidas.paso(J.reloj) end
 local function poner(clave, n) return LN.Canal.pedir("pedir", { clave = clave, cantidad = n }) end
 
 prueba("lista de busqueda", function()
@@ -1292,7 +1293,7 @@ end)
 -- Coches ------------------------------------------------------------------------------
 
 local function enCoche(ids, datos)
-    empezar() LN.Misiones.empezar() L.mapa = true
+    empezar() LN.Misiones.empezar() L.mapa, L.sinCamino = true, true
     local v = J.coche(7, 10, datos)
     igual(LN.Canal.pedir("coche", { sentido = 1 }), true)
     dar("mision", ids) L.capa.rect = ZONA J.llamadas = {} L.capa:onSend()
@@ -1348,7 +1349,7 @@ prueba("coche: el conductor muere y otro lo trae", function()
 end)
 
 prueba("coche: si no hay manera, a pie", function()
-    local v, s = enCoche({ 1, 2 }) paso() J.sentar(1, v, 0) paso(60000) igual(#llamadas("conduce"), 1, "no espera mas") igual(L.fichas[2].order.kind, "expedition") igual(L.Convoy.rideFor(2), nil)
+    local v, s = enCoche({ 1, 2 }) paso() J.sentar(1, v, 0) paso() for _ = 1, 3 do paso(20000) end igual(#llamadas("conduce"), 1, "no espera mas") igual(L.fichas[2].order.kind, "expedition") igual(L.Convoy.rideFor(2), nil)
     LN.Config.fijar("SalirSinConducir", false) J.finTrayecto(1, false, "gave up") paso() igual(s.viaje.fase, "apie") igual(L.fichas[1].order.kind, "expedition") paso() paso() igual(#llamadas("volante"), 1)
     igual(#J.coches, 1)
     v, s = enCoche({ 1 }) L.niega = nil paso() L.volantes[1] = nil paso() paso() igual(s.viaje.fase, "subiendo", "tras cargar la partida vuelve a subir")
@@ -1364,11 +1365,11 @@ end)
 -- De quién es cada vehículo y volver en él --------------------------------------------
 
 local function lejos()
-    empezar() LN.Misiones.empezar() L.base, J.apuntado = true, nil
+    empezar() LN.Misiones.empezar() L.base, J.apuntado, L.sinCamino = true, nil, true
     L.Auto.baseAnchor = function() return { x = 1000, y = 0, z = 0 } end
     L.Auto.isNearBase = function(x) return x > 980 end
 end
-local function regreso(ms) J.reloj = J.reloj + (ms or 2500) LN.Regresos.paso(J.reloj) LN.Viajes.reponer() end
+local function regreso(ms) J.reloj = J.reloj + (ms or 2500) guias() LN.Regresos.paso(J.reloj) LN.Viajes.reponer() end
 local function marca(id, uso, ids) return LN.Canal.pedir("marcarvehiculo", { clave = LN.Puente.cochePorId(id).clave, uso = uso, ids = ids }) end
 local function de(id) for _, v in ipairs(LN.Canal.pedir("misiones").vehiculos) do if v.clave == "100" .. id .. ":Base.Van" then return v end end end
 
@@ -1655,6 +1656,9 @@ prueba("coste con doce personas", function()
     J.zombis = {} for i = 1, 300 do J.zombis[i] = { isDead = function() return false end, getX = function() return i % 60 end, getY = function() return i % 45 end, getSquare = function() return { isCanSee = function() return true end } end } end
     L.canSee, L.notOneOfTheDead = L.canSee or function() return true end, L.notOneOfTheDead or function() return false end
     LN.Notas.paso(J.jugador, J.reloj) limite("notas, en cada instante", 1, function() LN.Notas.paso(J.jugador, J.reloj) end) limite("notas, una vuelta con 300 zombis", 900, function() for _ = 1, 4 do J.reloj = J.reloj + 800 LN.Notas.paso(J.jugador, J.reloj) end end)
+    -- Una red de 20 por 20 calles: lo que cuesta cruzarla entera, que en el juego se reparte entre muchos instantes.
+    J.vias = {} for i = 0, 19 do J.vias[#J.vias + 1] = { i * 300, 0, 8, 5708 } J.vias[#J.vias + 1] = { 0, i * 300, 5708, 8 } end
+    local function cruza() local b = LN.Red.plan(4, 4, 5704, 5704) while not LN.Red.paso(b, 1000) do end assert(b.puntos) end limite("camino por la red, entero", 550, cruza) J.vias = nil
     LN.Puente.vigilarConvoy(J.reloj) limite("convoy, en cada instante", 1, function() LN.Puente.vigilarConvoy(J.reloj) end) limite("convoy, dos veces por segundo", 15, function() J.reloj = J.reloj + 600 LN.Puente.vigilarConvoy(J.reloj) end) J.zombis = nil LN.Estado.datos().mapa.notas = {}
     -- "ajustes" crece con la lista: lo que se vigila es el coste de cada uno.
     pide("estados", 190) pide("resumen", 45) pide("ajustes", math.ceil(#LN.Config.LISTA * 0.7)) pide("panel", 445, { ids = todos, secciones = { mover = true } })

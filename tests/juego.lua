@@ -171,7 +171,8 @@ function getWorld() return { getMetaGrid = function() return { getZonesIntersect
     local t = {}
     for _, v in ipairs(J.vias or {}) do
         if v[1] < x + w and v[1] + v[3] > x and v[2] < y + h and v[2] + v[4] > y then
-            t[#t + 1] = { getType = function() return "Nav" end, isRectangle = function() return true end, getX = function() return v[1] end, getY = function() return v[2] end, getWidth = function() return v[3] end, getHeight = function() return v[4] end }
+            v.zona = v.zona or { getType = function() return "Nav" end, isRectangle = function() return true end, getX = function() return v[1] end, getY = function() return v[2] end, getWidth = function() return v[3] end, getHeight = function() return v[4] end }
+            t[#t + 1] = v.zona
         end
     end
     return J.lista(t)
@@ -290,9 +291,9 @@ function J.mods()
         spotNear = function(x) return J.casilla(x, 0) end, makeCar = function(d, s) d.modelo.x, d.modelo.y, d.modelo.litros, d.modelo.asientos = s:getX(), s:getY(), d.fuel, {} table.insert(J.coches, d.modelo) return d.modelo end,
     }
     -- Como LOS: apunta lo que ve en cells y open, y dice su coste.
-    L.Roads = { isStreet = function(sq) return not J.calle or J.calle(sq:getX(), sq:getY()) end, plan = function(x1, y1, x2, y2, o) anota("ruta", x2, y2)
+    L.Roads = { CELL = 3, isStreet = function(sq) return not J.calle or J.calle(sq:getX(), sq:getY()) end, plan = function(x1, y1, x2, y2, o) anota("ruta", x2, y2)
         return { x1 = x1, y1 = y1, x2 = x2, y2 = y2, opts = o or {}, cells = {}, open = {}, costs = {}, cars = {}, sides = {}, guess = {}, looked = 0, view = {} } end,
-        step = function(r) if L.sinGuia then return false end r.result = { points = L.camino and L.camino(r) or { { x = r.x1, y = r.y1 }, { x = r.x2, y = r.y2 } }, length = 1 } return true end }
+        step = function(r) if L.sinGuia then return false end if L.sinCamino then return true end r.result = { points = L.camino and L.camino(r) or { { x = r.x1, y = r.y1 }, { x = r.x2, y = r.y2 } }, length = 1 } return true end }
     L.Records = { get = function(id) return L.fichas[id] end, moved = function(rec) anota("movido", rec.x, rec.y) end, data = function() return L.datos end }
     L.datos = { searched = { player = {} }, searchedPlaces = { player = {} } }
     L.Storage = { typeOf = function(it) return it.clase end, hauling = function() return L.almacen end, anyStore = function() return L.almacen end,

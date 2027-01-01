@@ -356,7 +356,7 @@ Lejos de la base, con un vehículo que funcione y su llave.
 
 ## Siempre por caminos y reparto de tareas (1.48.0)
 
-1. Lejos de la base, con un camino de ripio cerca, «Conducir solo hasta la base»: puede tardar unos segundos en arrancar mientras busca el camino. Sigue la carretera y el ripio, también en las curvas, sin cortar por el pasto.
+1. Lejos de la base, con un camino de ripio cerca, «Conducir solo hasta la base»: arranca a los pocos segundos. Sigue la carretera y el ripio, también en las curvas, sin cortar por el pasto.
 2. Deja un vehículo atravesado en el camino: lo rodea pegado a él y vuelve enseguida.
 3. Aparca en mitad del campo y pídeselo: va al camino más cercano por lo más corto.
 4. «Vuelve a la base» a alguien con vehículo: también va por caminos y lo deja en un aparcamiento marcado o en la calle, no en el terreno.
@@ -397,3 +397,13 @@ Grupo:
 
 17. «Comunidad», «Formación»: «Lo que le falta al grupo» coincide con las habilidades de tu gente. «Que aprenda» le pone la meta.
 18. En «Equipo», pasa el ratón por los números: al pie dice por qué. En uno fijado a mano, «Lo fijaste tú».
+
+## Conducir solo: viajes largos (1.49.1)
+
+1. A miles de casillas de la base, «Conducir solo hasta la base»: sale en cuanto están todos sentados, sin tener que mover antes el vehículo.
+2. Pídelo con una tecla de conducir pulsada, o mientras tu personaje hace otra cosa: dice qué está esperando y sale al terminar.
+3. Con alguien que te sigue y aún no subió: dice a quién espera.
+4. Tapa el camino por completo con vehículos: lo intenta tres veces y luego dice que no consigue pasar, sobre el personaje y en los avisos.
+5. En «Misiones», «Viajes», ese viaje dice por qué dejó de conducir.
+6. «Conducir solo a un punto del mapa», muy lejos: la ruta sale al momento.
+7. Desde Riverside el juego no tiene carreteras marcadas: dice que no conoce un camino y pide acercarse a una carretera.

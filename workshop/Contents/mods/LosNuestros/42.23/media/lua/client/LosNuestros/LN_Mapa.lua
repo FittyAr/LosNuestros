@@ -23,7 +23,7 @@ Mapa.NOTA = {
     atasco = { icono = "atasco", color = C.regular }, corte = { icono = "corte", color = C.regular }, caido = { icono = "caidos", color = C.tenue },
 }
 Mapa.SUCESO = {
-    atasco = { icono = "atasco", color = C.mal }, parada = { icono = "hora", color = C.regular }, campo = { icono = "cultivar", color = C.regular }, perdido = { icono = "perdido", color = C.mal },
+    atasco = { icono = "atasco", color = C.mal }, parada = { icono = "hora", color = C.regular }, campo = { icono = "cultivar", color = C.regular }, perdido = { icono = "perdido", color = C.mal }, fallo = { icono = "volante", color = C.mal },
 }
 
 local function leer()

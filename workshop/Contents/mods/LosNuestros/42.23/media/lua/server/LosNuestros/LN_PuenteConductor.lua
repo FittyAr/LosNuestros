@@ -68,16 +68,16 @@ end
 
 function Puente.haciendoAlgo(jugador) return ISTimedActionQueue.getTimedActionQueue(jugador).queue[1] ~= nil end
 
---- ¿Falta por subir alguien que te sigue y para quien hay sitio?
+--- Quién falta por subir de los que te siguen, si hay sitio: su nombre, o nil.
 function Puente.faltaSubir(viaje)
     local v, L = delViaje(viaje), los()
-    if not v or Puente.deCoche.plazas(v) == 0 then return false end
+    if not v or Puente.deCoche.plazas(v) == 0 then return nil end
     for _, id in ipairs(Puente.miembros()) do
         local npc, rec = L.Bodies.byId[id], L.Records.get(id)
         if npc and rec and rec.order and rec.order.kind == "follow" and not npc:isDead() and not npc:getVehicle()
-            and IsoUtils.DistanceTo(npc:getX(), npc:getY(), v:getX(), v:getY()) <= PASAJEROS then return true end
+            and IsoUtils.DistanceTo(npc:getX(), npc:getY(), v:getX(), v:getY()) <= PASAJEROS then return Puente.nombre(id) end
     end
-    return false
+    return nil
 end
 
 local TECLAS = { "FORWARD", "BACKWARD", "LEFT", "RIGHT", "BRAKE" }
@@ -114,6 +114,21 @@ end
 function Puente.soltarVolante()
     if Puente.tiene("conductor") and los().Drive.isDriver(YO) then los().Drive.endNow(YO, "the player takes the wheel") end
     prestado[YO] = nil
+end
+
+--- ¿Está LOS buscando por dónde ir, con el vehículo parado?
+function Puente.buscaPaso()
+    local d = los().Drive.get(YO)
+    return d ~= nil and d.phase == "plan"
+end
+
+-- Con qué palabras acaba LOS un trayecto.
+local PARO = { ["gave up"] = "atascado", ["the car has rolled"] = "volcado", ["it is no longer at the wheel"] = "bajaste", ["the car is gone"] = "sinCoche" }
+--- Por qué paró, para decirlo: la clave de un texto Conductor_Fin_*.
+function Puente.porqueParo(motivo)
+    motivo = tostring(motivo)
+    if string.find(motivo, "it won't start", 1, true) then return "noArranca" end
+    return PARO[motivo] or "otro"
 end
 
 --- Por qué hay que parar ahora: "tuyo" (lo quieres tú), "sinGasolinaCamino" o nil.

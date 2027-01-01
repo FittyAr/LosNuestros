@@ -156,6 +156,8 @@ end
 local function subiendo(s)
     local v, faltan = s.viaje, {}
     for _, p in pairs(s.gente) do if p.viajando and not LN.Puente.sentado(v, p.id) then faltan[#faltan + 1] = p end end
+    local a = destino(s)
+    LN.Puente.guiar(v, a.x, a.y) -- Una guía que nadie pide se olvida.
     if #faltan > 0 and getTimestampMs() < (s.esperaHasta or 0) then return end
     if not LN.Puente.sentado(v, v.conductor) then return end -- LOS se rinde solo si no llega al volante.
     for _, p in ipairs(faltan) do
@@ -166,7 +168,6 @@ local function subiendo(s)
     end
     v.fase, v.marcha = "conduciendo", nil
     LN.Puente.recogerRemolque(v)
-    local a = destino(s)
     LN.Puente.conducir(v, a.x, a.y)
 end
 

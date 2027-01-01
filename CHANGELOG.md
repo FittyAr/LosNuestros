@@ -2,6 +2,24 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.49.1 (2027-01-01)
+
+### Corregido
+
+- **Conducir solo no arrancaba, o se detenía a mitad, en los viajes largos.** El camino se buscaba cuadro a cuadro. En un viaje de 6000 casillas la búsqueda se cortaba antes de acabar y el vehículo se quedaba quieto sin decir nada. Ahora el camino se busca por la red de carreteras del mapa y sale casi al instante. Vale también para los supervivientes que vuelven en vehículo.
+- Si el vehículo se queda parado, vuelve a empezar solo, hasta tres veces desde la última vez que avanzó.
+- Elegir un destino lejano en el mapa enseña la ruta al momento.
+
+### Añadido
+
+- Tu personaje dice qué está esperando para salir: que sueltes los mandos, que termine lo que hace, que suba alguien o que encuentre el camino.
+- Cuando deja de conducir dice por qué, en un aviso y en «Viajes».
+- Si no conoce un camino, lo dice en lugar de salir a ciegas. Al mapa del juego le faltan carreteras en algunas zonas, como Riverside.
+
+### Compatibilidad
+
+- Revisado Last Ones Standing: Enhanced del 1 de enero. Sin cambios necesarios.
+
 ## 1.49.0 (2026-12-31)
 
 ### Añadido
