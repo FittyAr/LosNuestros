@@ -312,6 +312,7 @@ function M.pruebas(P)
     J.viajes.pruebas(P)
     J.orden.pruebas(P)
     J.desguace.pruebas(P)
+    J.turnos.pruebas(P)
 end
 
 --- Escenas para tools/captura.py. Devuelve si la vista era suya.

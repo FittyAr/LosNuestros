@@ -5,6 +5,8 @@
 
 require "LosNuestros/LN_PuenteRefugio"
 require "LosNuestros/LN_PuenteCombate"
+require "LosNuestros/LN_PuenteRonda"
+require "LosNuestros/LN_PuenteDespensa"
 
 local Puente = LN.Puente
 local function los() return LastOnesStanding end
@@ -105,13 +107,10 @@ end
 
 --- Linternas con carga en el almacén.
 function Puente.linternasGuardadas()
-    local n = 0
-    for _, e in ipairs(los().Storage.containers()) do
-        local cosas = e.c:getItems()
-        for i = 0, cosas:size() - 1 do if sirve(cosas:get(i)) then n = n + 1 end end
-    end
-    return n
+    local f = Puente.despensa(getSpecificPlayer(0))
+    return f and f.linternas or 0
 end
+Puente.contarTambien("linternas", sirve)
 
 --- Pone o quita "linternas" en lo que el grupo busca cuando sale.
 function Puente.pedirLinternas(si)
@@ -252,7 +251,6 @@ end
 -- Zonas a oscuras ---------------------------------------------------------------------------
 
 local LADO, MITAD, CASI_TODA, MIRAR_MS = 8, 4, 0.8, 30000
-local zonas, proximaZona = nil, 0
 
 --- De noche, si hay luz en una casilla. nil de día o si no está cargada.
 function Puente.iluminado(p)
@@ -261,42 +259,46 @@ function Puente.iluminado(p)
     return clara(sq, getSpecificPlayer(0))
 end
 
---- De noche, qué parte de la base está a oscuras: { oscuras, total, lugar }. Se cuenta por cuadros de ocho
--- casillas. lugar: el centro del más cercano al jugador.
+-- Se cuenta por cuadros de ocho casillas.
+Puente.ronda("oscuras", {
+    cada = MIRAR_MS, quiere = function(pedida, ahora) return Puente.esNoche() and ahora - pedida < MIRAR_MS end,
+    empezar = function() return { j = getSpecificPlayer(0), cuadros = {} } end,
+    mirar = function(v, sq)
+        if not v.j or not sq:isFree(false) then return end
+        local cx, cy, z = math.floor(sq:getX() / LADO), math.floor(sq:getY() / LADO), sq:getZ()
+        local k = (cx * 65536 + cy) * 128 + z
+        local q = v.cuadros[k]
+        if not q then
+            q = { x = cx * LADO + MITAD, y = cy * LADO + MITAD, z = z, n = 0, oscuras = 0 }
+            v.cuadros[k] = q
+        end
+        q.n = q.n + 1
+        if not clara(sq, v.j) then q.oscuras = q.oscuras + 1 end
+    end,
+    acabar = function(v)
+        local t = { total = 0, lista = {} }
+        for _, q in pairs(v.cuadros) do
+            -- Un cuadro con pocas casillas libres es un borde o un armario: no dice nada.
+            if q.n >= LADO then
+                t.total = t.total + 1
+                if q.oscuras >= q.n * CASI_TODA then t.lista[#t.lista + 1] = q end
+            end
+        end
+        return t
+    end,
+})
+
+--- De noche, qué parte de la base está a oscuras: { oscuras, total, lugar }. lugar: el centro del cuadro más cercano.
 function Puente.zonasOscuras(jugador)
-    local L, ahora = los(), getTimestampMs()
-    if not Puente.tiene("zonas") or not Puente.esNoche() or not L.Auto.hasBase() then return nil end
-    if ahora < proximaZona then return zonas end
-    proximaZona, zonas = ahora + MIRAR_MS, nil
-    local cuadros = {}
-    L.eachSquare(L.Storage.base().parts, function(sq)
-        if sq:isFree(false) then
-            local cx, cy, z = math.floor(sq:getX() / LADO), math.floor(sq:getY() / LADO), sq:getZ()
-            local k = cx .. "," .. cy .. "," .. z
-            local q = cuadros[k]
-            if not q then
-                q = { x = cx * LADO + MITAD, y = cy * LADO + MITAD, z = z, n = 0, oscuras = 0 }
-                cuadros[k] = q
-            end
-            q.n = q.n + 1
-            if not clara(sq, jugador) then q.oscuras = q.oscuras + 1 end
-        end
-        return false
-    end)
-    local t, mejor = { oscuras = 0, total = 0 }, nil
-    for _, q in pairs(cuadros) do
-        -- Un cuadro con pocas casillas libres es un borde o un armario: no dice nada.
-        if q.n >= LADO then
-            t.total = t.total + 1
-            if q.oscuras >= q.n * CASI_TODA then
-                t.oscuras = t.oscuras + 1
-                local d = IsoUtils.DistanceTo(jugador:getX(), jugador:getY(), q.x, q.y)
-                if not mejor or d < mejor then mejor, t.lugar = d, { x = q.x, y = q.y, z = q.z, distancia = math.floor(d + 0.5) } end
-            end
-        end
+    if not Puente.tiene("zonas") or not Puente.esNoche() then return nil end
+    local v, mejor = Puente.deRonda("oscuras"), nil
+    if not v or v.total == 0 then return nil end
+    local t = { oscuras = #v.lista, total = v.total }
+    for _, q in ipairs(v.lista) do
+        local d = IsoUtils.DistanceTo(jugador:getX(), jugador:getY(), q.x, q.y)
+        if not mejor or d < mejor then mejor, t.lugar = d, { x = q.x, y = q.y, z = q.z, distancia = math.floor(d + 0.5) } end
     end
-    zonas = t.total > 0 and t or nil
-    return zonas
+    return t
 end
 
 -- Ir a donde hay luz ------------------------------------------------------------------------

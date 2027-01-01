@@ -6,11 +6,12 @@
 
 require "LosNuestros/LN_PuenteTrabajo"
 require "LosNuestros/LN_PuenteDespensa"
+require "LosNuestros/LN_PuenteRonda"
 
 local Puente = LN.Puente
 local function los() return LastOnesStanding end
 
-local MIRAR_MS = 30000   -- Mirar toda la base cuesta: se hace pocas veces.
+local MIRAR_MS = 30000
 local CADA_MS = 5000
 local PIEZAS = 4
 local ATENDER, OLVIDO_MS = 10, 30000 -- Más lejos o más tiempo sin nadie, se da por abandonada.
@@ -46,27 +47,23 @@ local function metal(it) return it:getMetalValue() > 0 or it:hasTag(ItemTag.HAS_
 -- Una olla o una lata en el microondas acaban en incendio.
 local function paraMicroondas(it) return cruda(it) and not metal(it) end
 
-local vista, proxima = nil, 0
-
---- { tipo, obj, casilla, hornos } de la mejor cocina de la base, o nil si no está cargada. tipo nil: no hay
--- ninguna. hornos: todas las cocinas y microondas, funcionen o no.
-local function mejor()
-    local L, ahora = los(), getTimestampMs()
-    if ahora < proxima then return vista end
-    proxima, vista = ahora + MIRAR_MS, nil
-    L.eachSquare(L.Storage.base().parts, function(sq)
-        vista = vista or { hornos = {} }
-        local cosas = sq:getObjects()
-        for i = 0, cosas:size() - 1 do
-            local o = cosas:get(i)
+-- { tipo, obj, casilla, hornos } de la mejor cocina de la base. tipo nil: no hay ninguna. hornos: todas las cocinas y
+-- microondas, funcionen o no.
+Puente.ronda("cocina", {
+    cada = MIRAR_MS,
+    empezar = function() return { hornos = {} } end,
+    mirar = function(v, sq, cosas)
+        for _, o in ipairs(cosas) do
             local tipo = tipoDe(o, sq)
-            if instanceof(o, "IsoStove") and o:getContainer() then table.insert(vista.hornos, { obj = o, casilla = sq }) end
-            if tipo and (not vista.tipo or ORDEN[tipo] > ORDEN[vista.tipo]) then vista.tipo, vista.obj, vista.casilla = tipo, o, sq end
+            if instanceof(o, "IsoStove") and o:getContainer() then v.hornos[#v.hornos + 1] = { obj = o, casilla = sq } end
+            if tipo and (not v.tipo or ORDEN[tipo] > ORDEN[v.tipo]) then v.tipo, v.obj, v.casilla = tipo, o, sq end
         end
-        return false
-    end)
-    return vista
-end
+    end,
+    acabar = function(v, casillas) return casillas > 0 and v or nil end,
+})
+
+--- La mejor cocina, o nil si la base no está cargada o aún no se miró.
+local function mejor() return Puente.deRonda("cocina") end
 Puente.mejorCocina = mejor
 
 --- La casilla de una cocina que puede calentar agua ahora, o nil.
@@ -88,6 +85,9 @@ function Puente.cocina()
     if v.tipo == "singas" then return "sinGas", v.tipo end
     if v.tipo == "bajoTecho" then return "bajoTecho", v.tipo end
     if v.tipo == "microondas" and not (LN.Config.valor("Microondas") and Puente.tiene("microondas")) then return "microApagado", v.tipo end
+    -- Si en la última cuenta no quedaba nada crudo, no hace falta abrirlo todo.
+    local f = Puente.despensa(getSpecificPlayer(0))
+    if f and not f.comida.cruda then return "sinCruda", v.tipo end
     local prueba = v.tipo == "microondas" and paraMicroondas or cruda
     for _, e in ipairs(L.Storage.containers()) do
         if e.c ~= v.obj:getContainer() and e.c:getFirstEvalRecurse(prueba) then return "lista", v.tipo end

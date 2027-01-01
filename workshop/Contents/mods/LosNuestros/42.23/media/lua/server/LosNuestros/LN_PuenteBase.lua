@@ -35,22 +35,8 @@ function Puente.existencias(jugador)
     local L = los()
     local ancla = L.Auto.hasBase() and L.Auto.baseAnchor()
     if not ancla or IsoUtils.DistanceTo(jugador:getX(), jugador:getY(), ancla.x, ancla.y) > LEJOS then return nil end
-    local t, de = {}, {}
-    local n = L.Storage.eachStore(function(c)
-        local cosas = c:getItems()
-        for i = 0, cosas:size() - 1 do
-            local it = cosas:get(i)
-            if not (instanceof(it, "Food") and it:isRotten()) then
-                local tipo = it:getFullType()
-                if de[tipo] == nil then
-                    local cat = LN.Categorias.buscar(Puente.queEs(tipo))
-                    de[tipo] = cat and cat.id or false
-                end
-                if de[tipo] then t[de[tipo]] = (t[de[tipo]] or 0) + 1 end
-            end
-        end
-    end)
-    return n > 0 and t or nil
+    local f = Puente.despensa(jugador)
+    return f and f.muebles > 0 and LN.copiar(f.categorias) or nil
 end
 
 return Puente

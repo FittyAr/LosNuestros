@@ -84,11 +84,12 @@ local function basura(todas)
     return LN.Puente.contador(valor("BotellasMinimo"), valor("DesecharResto") and { ropa = valor("TopeRopa"), armas = valor("TopeArmas"), trapos = valor("TopeTrapos") } or nil, todas)
 end
 
+-- Devuelve el paso que los marca.
 local function cubos()
     if not valor("BasuraSola") then return end
     local d = datos()
     if not d.basura then d.basura = LN.Puente.ponerBasura() end
-    if LN.Puente.marcarCubos(d.cubos) > 0 then avisar("cubos", LN.T("Almacen_Cubos")) end
+    return LN.Puente.marcarCubos(d.cubos, function(n) if n > 0 then avisar("cubos", LN.T("Almacen_Cubos")) end end)
 end
 
 -- Camas ----------------------------------------------------------------------------------------------
@@ -139,7 +140,7 @@ local function preparar(cuantos, jugador)
     end
     local puede = LN.Puente.tiene("almacen") and LN.Puente.hayBase()
     r.pasos = {
-        conciliar, cubos,
+        conciliar, despues(cubos),
         function() todas = puede and LN.Puente.cajasBase() or {} end,
         despues(function() return LN.Puente.tiene("basura") and puede and basura(todas) end),
         despues(function() return puede and LN.Puente.revisor(f, todas) end),

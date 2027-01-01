@@ -2,6 +2,7 @@
 -- Se hace por trozos, uno en cada llamada, para que abrir el plano no dé un tirón.
 
 require "LosNuestros/LN_Puente"
+require "LosNuestros/LN_PuenteRonda"
 
 local Puente = LN.Puente
 
@@ -110,27 +111,22 @@ end
 
 -- Lavabos, duchas, lavadoras y demás que un recolector puede alimentar desde el piso de arriba.
 local TOMAS_MS = 20000
-local tomas, tomasEn = {}, 0
-
---- { { x, y, z, nombre, conectada } }: lo que se puede conectar dentro de la base.
-function Puente.tomas()
-    if getTimestampMs() < tomasEn then return tomas end
-    tomas, tomasEn = {}, getTimestampMs() + TOMAS_MS
-    local L = LastOnesStanding
-    local b = L.Storage.base()
-    L.eachSquare(b and b.parts or {}, function(sq)
-        local objs = sq:getObjects()
-        for i = 0, objs:size() - 1 do
-            local o = objs:get(i)
+Puente.ronda("tomas", {
+    cada = TOMAS_MS, quiere = Puente.pedidaHace(TOMAS_MS * 3),
+    empezar = function() return {} end,
+    mirar = function(v, sq, cosas)
+        for _, o in ipairs(cosas) do
             local p = o:getProperties()
             if p and (p:has(IsoFlagType.waterPiped) or o:hasModData() and o:getModData().canBeWaterPiped == true) then
-                tomas[#tomas + 1] = { x = sq:getX(), y = sq:getY(), z = sq:getZ(), nombre = Puente.nombreMueble(o), conectada = o:getUsesExternalWaterSource() == true }
+                v[#v + 1] = { x = sq:getX(), y = sq:getY(), z = sq:getZ(), nombre = Puente.nombreMueble(o), conectada = o:getUsesExternalWaterSource() == true }
             end
         end
-        return false
-    end)
-    return tomas
-end
+    end,
+    acabar = function(v) return v end,
+})
+
+--- { { x, y, z, nombre, conectada } }: lo que se puede conectar dentro de la base. Vacía hasta que se mira.
+function Puente.tomas() return Puente.deRonda("tomas") or {} end
 
 --- Cuántas tomas alcanza un recolector puesto ahí: la de debajo y las ocho de alrededor. También sus nombres.
 function Puente.alcanza(x, y, z)

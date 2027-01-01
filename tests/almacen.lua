@@ -67,7 +67,7 @@ function J.deposito(L, muebles, principales)
     end
     L.eachSquare = function(_, f) for _, o in ipairs(muebles) do
         local sq = J.casilla(o.x, o.y)
-        sq.getObjects = function() return J.lista({ o }) end
+        sq.getObjects = function() local t = { o } for _, x in ipairs(J.objetosEn and J.objetosEn(o.x, o.y) or {}) do t[#t + 1] = x end return J.lista(t) end
         f(sq)
     end end
     J.objetosDe = function(x, y) local t = {} for _, o in ipairs(muebles) do if o.x == x and o.y == y then t[#t + 1] = o end end return t end

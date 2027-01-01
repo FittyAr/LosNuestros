@@ -1,6 +1,7 @@
 -- La base: quién vive en ella, cuánto debe haber como mínimo de cada cosa y quién sale a buscarlo.
 -- El trabajo diario lo reparten LOS y Enhanced; aquí se decide quién se queda y cuándo se sale.
 
+require "LosNuestros/LN_Canal"
 require "LosNuestros/LN_Estado"
 require "LosNuestros/LN_Salidas"
 require "LosNuestros/LN_Comunidad"
@@ -267,6 +268,18 @@ local PARTE = {
     radio = function(t, jugador) t.radio, t.avisos = LN.Radio.ver(jugador), LN.Avisos.ver() end,
 }
 
+-- Por qué no sale nadie: repasa todo lo que falta. La página se rehace dos veces por segundo; esto, cada pocos segundos.
+local MOTIVO_MS = 3000
+local visto = { hasta = 0 }
+local function porQueNo(jugador)
+    local ahora = getTimestampMs()
+    if ahora >= visto.hasta or visto.cambios ~= LN.Canal.cambios then
+        local _, motivo = Base.elegir(jugador)
+        visto = { hasta = ahora + MOTIVO_MS, cambios = LN.Canal.cambios, motivo = motivo or "saldran" }
+    end
+    return visto.motivo
+end
+
 --- Lo que muestra la página de la base. parte: la subpestaña; sin ella, todo.
 function Base.ver(jugador, parte)
     contar(jugador)
@@ -275,8 +288,7 @@ function Base.ver(jugador, parte)
     for _, s in ipairs(LN.Salidas.abiertas()) do t.salidas[#t.salidas + 1] = LN.Salidas.ver(s) end
     for id, fn in pairs(PARTE) do if parte == nil or parte == id then fn(t, jugador) end end
     if parte == nil or parte == "estado" or parte == "reservas" then
-        local _, motivo = Base.elegir(jugador)
-        t.motivo = motivo or "saldran"
+        t.motivo = porQueNo(jugador)
     end
     return t
 end

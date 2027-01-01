@@ -5,6 +5,7 @@
 require "LosNuestros/LN_Paquetes"
 require "LosNuestros/LN_PuenteDespensa"
 require "LosNuestros/LN_PuenteTareas"
+require "LosNuestros/LN_PuenteRonda"
 
 local Puente, Paquetes = LN.Puente, LN.Paquetes
 local Tareas = Puente.Tareas
@@ -12,9 +13,9 @@ local function los() return LastOnesStanding end
 
 local PESO = 0.54                              -- Un poco antes que las obras, que usan lo que se saca.
 local ESPERA, ESPERA_FALLO = 45000, 300000     -- Milisegundos entre intentos de una persona.
-local REPASO_MS = 60000                        -- Descanso entre una vuelta a la base y la siguiente.
+local REPASO_MS = 60000                        -- Entre una vuelta a la base y la siguiente.
 local DESCANSO_MS = 600000                     -- Lo que tarda en volver a mirarse un tipo ya sacado: da tiempo a guardarlo.
-local POR_PASO = 20                            -- Casillas del suelo que se miran cada vez.
+local POR_PASO = 2                             -- Milisegundos por fotograma mirando muebles.
 local HONDO = 2                                -- Bolsas dentro de bolsas.
 
 local urgencia, cuantos = {}, {}
@@ -23,7 +24,7 @@ for i, c in ipairs(Paquetes.SACAR) do urgencia[c[1]], cuantos[c[1]] = i, c[2] en
 -- Lo que hay ----------------------------------------------------------------------------------------------
 
 -- { sueltos = { [tipo] = true }, bolsas = { { c, sq, tipos } }, cajas = { { it, c, sq, tipo } } }
-local foto, vuelta, proxima = nil, nil, 0
+local foto, vuelta = nil, nil
 local descansa = {} -- [tipo] = hasta cuándo no se vuelve a sacar.
 
 local function reservado(it)
@@ -63,46 +64,34 @@ local function mirarMueble(f, e)
     end
 end
 
--- En el suelo solo se abren cajas y bolsas de las que no se llevan puestas: una mochila suelta suele ser de alguien.
-local function mirarSuelo(f, sq)
-    local cosas = sq:getWorldObjects()
-    for i = 0, cosas and cosas:size() - 1 or -1 do
-        local it = cosas:get(i):getItem()
-        if it and instanceof(it, "InventoryContainer") and not reservado(it) and (it:canBeEquipped() == nil or it:canBeEquipped() == "") then mirarBolsa(f, it, sq, 1) end
-    end
-end
+local function activo() return LN.Config.valor("SacarDeBolsas") and los().Auto.hasBase() end
 
---- Mira los muebles y el suelo de la base por partes: unos pocos cada vez.
+-- En el suelo solo se abren cajas y bolsas de las que no se llevan puestas: una mochila suelta suele ser de alguien.
+Puente.ronda("bultos", {
+    cada = REPASO_MS, quiere = activo,
+    empezar = function() return { f = { sueltos = {}, bolsas = {}, cajas = {} } } end,
+    mirar = function(v, sq, cosas)
+        for _, o in ipairs(cosas) do
+            local it = instanceof(o, "IsoWorldInventoryObject") and o:getItem()
+            if it and instanceof(it, "InventoryContainer") and not reservado(it) and (it:canBeEquipped() == nil or it:canBeEquipped() == "") then mirarBolsa(v.f, it, sq, 1) end
+        end
+    end,
+    acabar = function(v)
+        vuelta = v
+        return v
+    end,
+})
+
+--- Después del suelo, los muebles: unos pocos cada vez.
 function Puente.mirarPaquetes(ahora)
     if not vuelta then
-        if ahora < proxima then return end
-        proxima = ahora + REPASO_MS
-        if not LN.Config.valor("SacarDeBolsas") or not los().Auto.hasBase() then
-            foto = nil
-            return
-        end
-        local v, b = { f = { sueltos = {}, bolsas = {}, cajas = {} }, suelo = {}, i = 0 }, los().Storage.base()
-        v.muebles = Puente.recorrerCajas(Puente.contenedoresBase(), function(e) mirarMueble(v.f, e) end, function() end)
-        los().eachSquare(b and b.parts or {}, function(sq)
-            v.suelo[#v.suelo + 1] = sq
-            return false
-        end)
-        vuelta = v
+        if activo() then Puente.deRonda("bultos") else foto = nil end
         return
     end
     local v = vuelta
-    if not v.hechos then
-        v.hechos = v.muebles(ahora + 1)
-        return
-    end
-    for _ = 1, POR_PASO do
-        v.i = v.i + 1
-        if not v.suelo[v.i] then
-            foto, vuelta = v.f, nil
-            return
-        end
-        mirarSuelo(v.f, v.suelo[v.i])
-    end
+    vuelta = nil
+    v.muebles = v.muebles or Puente.recorrerCajas(Puente.contenedoresBase(), function(e) mirarMueble(v.f, e) end, function() foto = v.f end)
+    if not v.muebles(ahora + POR_PASO) then vuelta = v end
 end
 
 local function libre(tipo, ahora) return not foto.sueltos[tipo] and (descansa[tipo] or 0) <= ahora end
@@ -234,6 +223,7 @@ local function trabajar(c)
 end
 
 function Puente.vigilarPaquetes()
+    Puente.volverAMirar("bultos")
     if not Puente.tiene("paquetes") then return end
     Tareas.registrar({ nombre = "lnPaquete", quiere = quiere, trabajar = trabajar, soltar = function(c)
         local job = c.br.lnPaquete

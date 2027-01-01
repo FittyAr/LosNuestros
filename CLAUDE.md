@@ -310,6 +310,21 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Ajustes.** `LN_Config.lua`, `sandbox-options.txt` y `Sandbox.json` declaran lo mismo. Prioridad:
   partida, sandbox, valor por defecto.
 
+### Tirones: qué corre y cuándo
+
+Un tirón es un fotograma largo, y el contador de FPS no lo enseña. Lo que el mod hace solo se reparte:
+
+- **`LN_Turnos`** es el único que se engancha a `EveryTenMinutes`. Un repaso nuevo se registra con `LN.Turnos.repaso(nombre, fn)` y pasa en su
+  fotograma, de uno en uno. Lo que corre seguido va con `LN.Turnos.seguido(nombre, fn, cada)`: comparte tres milisegundos por fotograma con los
+  demás. Solo va directo a `OnTick` lo que se ve moverse o responde al jugador (conducir, guías, treguas).
+- **Mirar las casillas de la base**: nunca con `eachSquare` propio. Se registra con `Puente.ronda(id, …)` (`LN_PuenteRonda`), que hace una sola
+  pasada, fila a fila, para todas las partes, y se lee con `Puente.deRonda(id)`. Da `nil` hasta que se mira: quien pregunta lo trata como «aún no
+  se sabe», no como «no hay». Para una pasada suelta, `Puente.recorrerBase` da un paso como los de `Puente.recorrerCajas`.
+- **Mirar lo guardado**: `Puente.despensa(jugador)` da la última cuenta, que se hace de fondo; `Puente.contarTambien(nombre, fn)` añade algo que
+  contar. Abrir todos los contenedores en el momento son unas décimas de segundo en una base hecha. Lejos de la base vale la última cuenta.
+- En las pruebas no hay fotogramas, así que al preguntar se mira en el momento; `tests/turnos.lua` prueba el reparto.
+- El ajuste **Medidor** apunta cada tirón con lo que corrió en él («Tiron de 120 ms: …»): es lo primero que hay que mirar si el juego se detiene.
+
 ## Trampas del juego
 
 - **Nada que no sea ASCII en un literal `.lua`**: el compilador del juego lo daña. Los textos van en
@@ -414,6 +429,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.49.2 | Encargar obras desde la ventana de Neat Building |
 | 1.50.0 | Formación rehecha: se elige quién aprende y hasta qué nivel |
 | 1.51.0 | Interfaz rediseñada, orden de las obras, desguace de elevadores y autos, y uso de lo guardado en bolsas y cajas |
+| 1.52.0 | Sin tirones: repasos por turnos, una sola ronda por la base y recuentos de fondo |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

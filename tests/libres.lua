@@ -113,7 +113,7 @@ function M.pruebas(P)
         J.leeMal = true hace("lnReceta") J.leeMal = nil igual(revista:getModData().LOS_Haul, true, "sin leerla, la devuelve") npc:getInventory():Remove(revista) caja.c:AddItem(revista)
         hace("lnReceta") igual(npc.recetas.MetalWallLvl1, true) igual(l.fichas[2].recipes.MetalWallLvl1, true, "queda guardado") igual(ver().plano, nil) igual(ver().estado, "sinMaterial") npc:getInventory():Remove(revista)
         for _, m in ipairs({ { "Base.SheetMetal", 2 }, { "Base.ScrapMetal", 1 } }) do for _ = 1, m[2] do caja.c:AddItem(J.cosa(m[1], "materials", 1)) end end igual(hace(), 0, "sin soplete no") igual(#caja.c.t, 0, "los materiales ya estan en el sitio") igual(ver().estado, "sinMaterial")
-        local function soplete(n) local it = J.cosa("Base.BlowTorch", "tools", 1, { es = "DrainableComboItem", usosQ = n }) it.getCurrentUses = function() return it.usosQ end return it end
+        local function soplete(n) local it = J.cosa("Base.BlowTorch", "tools", 1, { es = "DrainableComboItem", canBeActivated = function() return false end, usosQ = n }) it.getCurrentUses = function() return it.usosQ end return it end
         local s1, s2 = soplete(3), soplete(9) caja.c:AddItem(s1) caja.c:AddItem(s2) caja.c:AddItem(J.cosa("Base.BallPeenHammer", "tools", 1)) igual(ver().estado, "espera")
         J.recetaNo = true igual(hace(), 0) igual(ver().fallo, "receta") J.recetaNo = nil igual(LN.Canal.pedir("insistirobra", { n = ver().n }), true)
         igual(hace(), 1) igual(J.obras[1].lado, 2) igual(J.obras[1].x, 9) assert(J.obras[1].llevaba:find("BlowTorch.*BlowTorch"), "junta los usos de dos: " .. J.obras[1].llevaba) assert(J.obras[1].llevaba:find("SheetMetal Base.SheetMetal")) igual(ver(), nil)

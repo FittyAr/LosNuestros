@@ -20,7 +20,7 @@ function J.walkie(d)
 end
 
 function J.pila(carga)
-    return { es = "DrainableComboItem", getFullType = function() return "Base.Battery" end, getCurrentUsesFloat = function() return carga end, getUnequippedWeight = function() return 0.1 end, canBeActivated = function() return false end }
+    return { es = "DrainableComboItem", canBeActivated = function() return false end, getFullType = function() return "Base.Battery" end, getCurrentUsesFloat = function() return carga end, getUnequippedWeight = function() return 0.1 end, canBeActivated = function() return false end }
 end
 
 --- Un aparato puesto en el mundo.

@@ -8,6 +8,7 @@ local Canal = {}
 LN.Canal = Canal
 
 local servicios, lecturas = {}, {}
+Canal.cambios = 0 -- Sube con cada pedido que puede cambiar algo: lo recordado para una página deja de valer.
 
 local function simple(v)
     local t = type(v)
@@ -35,6 +36,7 @@ function Canal.pedir(nombre, datos)
         LN.unaVez("canal" .. nombre, "Pedido %s con datos que no son simples", nombre)
         return nil
     end
+    if not lecturas[nombre] then Canal.cambios = Canal.cambios + 1 end
     local proteger = lecturas[nombre] and LN.cada or LN.intentar
     local ok, r = proteger("Pedido " .. nombre, fn, LN.copiar(datos) or {}, getSpecificPlayer(0))
     if not ok then return nil end

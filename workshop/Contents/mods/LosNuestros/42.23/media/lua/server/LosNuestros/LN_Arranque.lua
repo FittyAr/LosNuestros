@@ -12,6 +12,8 @@ require "LosNuestros/LN_Carros"
 require "LosNuestros/LN_Almacen"
 require "LosNuestros/LN_PuenteInventario"
 require "LosNuestros/LN_Radio"
+require "LosNuestros/LN_Turnos"
+require "LosNuestros/LN_PuenteRonda"
 require "LosNuestros/LN_PuenteDesguace"
 require "LosNuestros/LN_PuentePaquetes"
 require "LosNuestros/LN_PuenteConvoy"
@@ -333,6 +335,8 @@ end)
 local enMarcha = false
 local function ponerEnMarcha()
     LN.Puente.ruedas(function() return LN.Config.valor("OcultarRuedas") end)
+    LN.Puente.olvidarRonda()
+    LN.Puente.olvidarDespensa()
     LN.intentar("Rareza de los objetos", LN.Puente.medirRareza)
     LN.intentar("Reparto de tareas", LN.Puente.equilibrarReparto)
     LN.intentar("Ruta por carretera", LN.Puente.preferirCarretera)
@@ -369,84 +373,82 @@ local function ponerEnMarcha()
     LN.intentar("Bolsas y cajas", LN.Puente.vigilarPaquetes)
     if enMarcha then return end
     enMarcha = true
-    Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)
-    Events.EveryTenMinutes.Add(function() LN.cada("Asistente", LN.Asistente.repasar) end)
-    if listaBase() then Events.EveryTenMinutes.Add(function() LN.cada("Reservas", LN.Base.repasar, getSpecificPlayer(0)) end) end
-    Events.EveryTenMinutes.Add(function() LN.cada("Agotados", LN.Vigilancia.avisarAgotados, getSpecificPlayer(0)) end)
-    Events.OnTick.Add(function() LN.cada("Treguas", LN.Tregua.paso, getSpecificPlayer(0), getTimestampMs()) end)
-    Events.EveryTenMinutes.Add(function() LN.cada("Almacen", LN.Almacen.repasar, getSpecificPlayer(0)) end)
-    Events.OnTick.Add(function() LN.cada("Repaso del almacen", LN.Almacen.avanzar) end)
-    if LN.Puente.tiene("accesos") then Events.EveryTenMinutes.Add(function() LN.cada("Accesos", LN.Accesos.repasar) end) end
-    if LN.Puente.tiene("pedidos") then Events.EveryTenMinutes.Add(function() LN.cada("Pedidos", LN.Pedidos.repasar, getSpecificPlayer(0)) end) end
-    if LN.Puente.tiene("radios") then Events.EveryTenMinutes.Add(function() LN.cada("Radio", LN.Radio.repasar, getSpecificPlayer(0)) end)
+    local function yo() return getSpecificPlayer(0) end
+    local function si(parte, fn) if LN.Puente.tiene(parte) then fn() end end
+    local R, S = LN.Turnos.repaso, LN.Turnos.seguido
+
+    -- En cada fotograma: lo que se mueve o responde al momento.
+    Events.OnTick.Add(function() LN.cada("Treguas", LN.Tregua.paso, yo(), getTimestampMs()) end)
+    si("ruta", function() Events.OnTick.Add(function() LN.cada("Guias de la ruta", LN.Puente.pasoGuias, getTimestampMs()) end) end)
+    si("conductor", function() Events.OnTick.Add(function() LN.cada("Conductor", LN.Conductor.paso, getTimestampMs()) end) end)
+
+    -- Cada diez minutos del juego, de uno en uno (LN_Turnos).
+    Events.EveryTenMinutes.Add(LN.Turnos.encolar)
+    Events.OnTick.Add(function() LN.Turnos.paso(getTimestampMs()) end)
+    R("Repasar roles", LN.Comunidad.repasar)
+    R("Asistente", LN.Asistente.repasar)
+    if listaBase() then
+        R("Reservas", function() LN.Base.repasar(yo()) end)
+        R("Existencias", function() LN.Existencias.repasar(yo()) end)
+        R("Clases", function() LN.Formacion.repasar(yo()) end)
+    end
+    R("Agotados", function() LN.Vigilancia.avisarAgotados(yo()) end)
+    R("Almacen", function() LN.Almacen.repasar(yo()) end)
+    si("accesos", function() R("Accesos", LN.Accesos.repasar) end)
+    si("pedidos", function() R("Pedidos", function() LN.Pedidos.repasar(yo()) end) end)
+    si("radios", function()
+        R("Radio", function() LN.Radio.repasar(yo()) end)
         Events.OnObjectAboutToBeRemoved.Add(function(o) LN.cada("Desenchufar", LN.Puente.desenchufar, o) end)
-    end
-    if LN.Puente.hayCarros() then Events.EveryTenMinutes.Add(function() LN.cada("Carros", LN.Carros.repasar) end) end
-    if LN.Puente.tiene("refugio") then Events.OnTick.Add(function() LN.cada("Refugio", LN.Refugio.vigilar) end) end
-    -- Antes que el microondas: un plato vale más que calentar piezas sueltas.
-    if LN.Puente.tiene("platos") then
-        Events.OnTick.Add(function() LN.cada("Platos", LN.Platos.vigilar) end)
-        Events.EveryTenMinutes.Add(function() LN.cada("Recetas de cocina", LN.Platos.repasar, getSpecificPlayer(0)) end)
-    end
-    if LN.Puente.tiene("microondas") then
-        Events.OnTick.Add(function()
-            LN.cada("Microondas", LN.Puente.usarMicroondas)
-            LN.cada("Comida olvidada", LN.Puente.recogerOlvidado, getSpecificPlayer(0))
-            LN.cada("Comida servida", LN.Puente.vigilarServir, LN.Base.servida)
-        end)
-    end
-    if LN.Puente.tiene("linternas") then
-        Events.OnTick.Add(function() LN.cada("Luz", LN.Luz.vigilar) end)
-        Events.EveryTenMinutes.Add(function() LN.cada("Pilas", LN.Luz.gastar) end)
-    end
-    if LN.Puente.tiene("paquetes") then Events.OnTick.Add(function() LN.cada("Bolsas y cajas", LN.Puente.mirarPaquetes, getTimestampMs()) end) end
-    if LN.Puente.tiene("congelar") then Events.OnTick.Add(function() LN.cada("Congelar", LN.Puente.congelarSobrante) end) end
-    if LN.Puente.tiene("guardias") then Events.OnTick.Add(function() LN.cada("Guardias", LN.Guardia.vigilar) end) end
-    if LN.Puente.hayAftermath() then Events.OnTick.Add(function() LN.cada("Suciedad", LN.Puente.buscarSuciedad, getTimestampMs()) end) end
-    if LN.Puente.tiene("coches") then
-        Events.OnTick.Add(function() LN.cada("Regresos", LN.Regresos.paso, getTimestampMs()) end)
-        Events.EveryTenMinutes.Add(function()
-            LN.cada("Vehiculos", LN.Vehiculos.repasar)
-            LN.cada("Cerraduras", LN.Vehiculos.abrir)
-        end)
-        if LN.Puente.tiene("aparcar") then Events.OnTick.Add(function() LN.cada("Aparcados", LN.Puente.enderezarRecientes, getTimestampMs()) end) end
-    end
-    if listaBase() then Events.EveryTenMinutes.Add(function() LN.cada("Existencias", LN.Existencias.repasar, getSpecificPlayer(0)) end) end
-    if listaBase() then Events.EveryTenMinutes.Add(function() LN.cada("Clases", LN.Formacion.repasar, getSpecificPlayer(0)) end) end
-    Events.EveryTenMinutes.Add(function() LN.cada("Animo", LN.Animo.repasar, getSpecificPlayer(0)) end)
-    Events.EveryTenMinutes.Add(function() LN.cada("Diplomacia", LN.Diplomacia.repasar, getSpecificPlayer(0)) end)
-    Events.OnTick.Add(function() LN.cada("Equipo", LN.Equipo.vigilar) end)
-    Events.EveryTenMinutes.Add(function() LN.cada("Diario", LN.Diario.repasar) end)
-    Events.EveryTenMinutes.Add(function() LN.cada("Mudanza", LN.Mudanza.repasar, getSpecificPlayer(0)) end)
-    Events.OnTick.Add(function() LN.cada("Cuenta y descarga de la mudanza", LN.Mudanza.avanzar) end)
-    Events.OnCreatePlayer.Add(function(n, jugador) if n == 0 then LN.intentar("Relevo", LN.Relevo.alNacer, jugador) LN.intentar("Autonomia", LN.Autonomia.empezar) end end)
-    Events.OnTick.Add(function() LN.cada("Pasar el relevo", LN.Relevo.avanzar) end)
-    if LN.Puente.tiene("generador") then Events.OnTick.Add(function() LN.cada("Generador", LN.Generador.vigilar) end) end
-    if LN.Puente.tiene("ocio") then
-        Events.OnTick.Add(function() LN.cada("Ocio", LN.Ocio.vigilar) end)
-        Events.EveryTenMinutes.Add(function() LN.cada("Rato de ocio", LN.Ocio.repasar, getSpecificPlayer(0)) end)
+    end)
+    if LN.Puente.hayCarros() then R("Carros", LN.Carros.repasar) end
+    si("platos", function() R("Recetas de cocina", function() LN.Platos.repasar(yo()) end) end)
+    si("linternas", function() R("Pilas", LN.Luz.gastar) end)
+    si("coches", function()
+        R("Vehiculos", LN.Vehiculos.repasar)
+        R("Cerraduras", LN.Vehiculos.abrir)
+    end)
+    R("Animo", function() LN.Animo.repasar(yo()) end)
+    R("Diplomacia", function() LN.Diplomacia.repasar(yo()) end)
+    R("Diario", LN.Diario.repasar)
+    R("Mudanza", function() LN.Mudanza.repasar(yo()) end)
+    si("ocio", function()
+        R("Rato de ocio", function() LN.Ocio.repasar(yo()) end)
         Events.OnObjectAboutToBeRemoved.Add(function(o) LN.cada("Retirar la rocola", LN.Ocio.alQuitar, o) end)
-    end
-    if LN.Puente.tiene("ruta") then
-        Events.OnTick.Add(function() LN.cada("Guias de la ruta", LN.Puente.pasoGuias, getTimestampMs()) end)
-        local proximo = 0
-        Events.OnTick.Add(function()
-            local ahora = getTimestampMs()
-            if ahora < proximo then return end
-            proximo = ahora + 200
-            LN.cada("Recordar el camino", LN.Puente.recordarCamino, getSpecificPlayer(0))
-        end)
-    end
-    if LN.Puente.tiene("conductor") then Events.OnTick.Add(function() LN.cada("Conductor", LN.Conductor.paso, getTimestampMs()) end) end
-    if LN.Puente.tiene("notas") then
-        Events.OnTick.Add(function() LN.cada("Notas del mapa", LN.Notas.paso, getSpecificPlayer(0), getTimestampMs()) end)
-        Events.EveryTenMinutes.Add(function() LN.cada("Repaso de las notas", LN.Notas.repasar, getSpecificPlayer(0)) end)
-    end
-    if LN.Puente.tiene("bitacora") then Events.OnTick.Add(function() LN.cada("Registro de viajes", LN.Bitacora.paso, getTimestampMs()) end) end
-    if LN.Puente.tiene("convoy") then Events.OnTick.Add(function() LN.cada("Convoy", LN.Puente.vigilarConvoy, getTimestampMs()) end) end
-    if LN.Puente.tiene("formacion") then Events.EveryTenMinutes.Add(function() LN.cada("Carencias", LN.Formacion.avisarCarencias) end) end
-    Events.OnTick.Add(function() LN.cada("Senal", LN.Puente.vigilarSenal, getSpecificPlayer(0)) end)
-    if LN.Puente.tiene("salidas") then Events.OnTick.Add(function() LN.cada("Salidas", LN.Salidas.paso, getTimestampMs()) end) end
+    end)
+    si("notas", function() R("Repaso de las notas", function() LN.Notas.repasar(yo()) end) end)
+    si("formacion", function() R("Carencias", LN.Formacion.avisarCarencias) end)
+
+    -- Seguido, pero compartiendo el tiempo de cada fotograma. Sin número, son trabajos por trozos: en cuanto les toque.
+    S("Ronda de la base", LN.Puente.rondar)
+    si("despensa", function() S("Cuenta de lo guardado", LN.Puente.contarDeFondo) end)
+    S("Repaso del almacen", LN.Almacen.avanzar)
+    S("Cuenta y descarga de la mudanza", LN.Mudanza.avanzar)
+    si("paquetes", function() S("Bolsas y cajas", LN.Puente.mirarPaquetes) end)
+    si("congelar", function() S("Congelar", LN.Puente.congelarSobrante) end)
+    if LN.Puente.hayAftermath() then S("Suciedad", LN.Puente.buscarSuciedad) end
+    si("generador", function() S("Generador", LN.Generador.vigilar) end)
+    -- Antes que el microondas: un plato vale más que calentar piezas sueltas.
+    si("platos", function() S("Platos", LN.Platos.vigilar) end)
+    si("microondas", function()
+        S("Microondas", LN.Puente.usarMicroondas, 500)
+        S("Comida olvidada", function() LN.Puente.recogerOlvidado(yo()) end, 500)
+        S("Comida servida", function() LN.Puente.vigilarServir(LN.Base.servida) end, 200)
+    end)
+    si("refugio", function() S("Refugio", LN.Refugio.vigilar, 200) end)
+    si("linternas", function() S("Luz", LN.Luz.vigilar, 200) end)
+    si("guardias", function() S("Guardias", LN.Guardia.vigilar, 200) end)
+    si("salidas", function() S("Salidas", LN.Salidas.paso, 200) end)
+    si("coches", function() S("Regresos", LN.Regresos.paso, 200) end)
+    si("aparcar", function() S("Aparcados", LN.Puente.enderezarRecientes, 200) end)
+    S("Equipo", LN.Equipo.vigilar, 200)
+    S("Pasar el relevo", LN.Relevo.avanzar)
+    Events.OnCreatePlayer.Add(function(n, jugador) if n == 0 then LN.intentar("Relevo", LN.Relevo.alNacer, jugador) LN.intentar("Autonomia", LN.Autonomia.empezar) end end)
+    si("ocio", function() S("Ocio", LN.Ocio.vigilar, 200) end)
+    si("ruta", function() S("Recordar el camino", function() LN.Puente.recordarCamino(yo()) end, 200) end)
+    si("notas", function() S("Notas del mapa", function(ahora) LN.Notas.paso(yo(), ahora) end, 100) end)
+    si("bitacora", function() S("Registro de viajes", LN.Bitacora.paso, 200) end)
+    si("convoy", function() S("Convoy", LN.Puente.vigilarConvoy, 100) end)
+    S("Senal", function() LN.Puente.vigilarSenal(yo()) end, 200)
 end
 
 -- Antes de que Enhanced registre sus tareas, que es en OnGameStart.

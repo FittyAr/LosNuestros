@@ -2,6 +2,7 @@
 -- la radio que lleva cada persona: aquí, quien está en la base usa también la emisora que haya en ella.
 
 require "LosNuestros/LN_PuenteKnox"
+require "LosNuestros/LN_PuenteRonda"
 
 local Puente = LN.Puente
 local function los() return LastOnesStanding end
@@ -77,27 +78,31 @@ function Puente.desenchufar(o)
     o:getModData().lnEnchufada = nil
 end
 
---- Busca una emisora de dos vías en la base cargada: la que funciona o, si no, la primera.
--- Devuelve { x, y, z, alcance, canal, lista, corriente } o false si no hay.
-function Puente.buscarEmisora()
-    local L, hallada = los(), false
-    L.eachSquare(L.Storage.base().parts, function(sq)
-        local cosas = sq:getObjects()
-        for i = 0, cosas:size() - 1 do
-            local o = cosas:get(i)
+-- Las emisoras de dos vías de la base cargada: la que funciona o, si no, la primera.
+Puente.ronda("emisora", {
+    cada = 60000, quiere = function() return Puente.enBase(getSpecificPlayer(0), 40) end,
+    empezar = function() return {} end,
+    mirar = function(v, sq, cosas)
+        for _, o in ipairs(cosas) do
             local dd = instanceof(o, "IsoWaveSignal") and o:getDeviceData()
-            if dd and dd:getIsTwoWay() and not (hallada and hallada.lista) then
+            if dd and dd:getIsTwoWay() and not (v.hay and v.hay.lista) then
                 enchufar(o, sq, dd)
                 local corriente = conCorriente(dd)
                 local lista = corriente and dd:getIsTurnedOn()
-                if lista or not hallada then
-                    hallada = { x = sq:getX(), y = sq:getY(), z = sq:getZ(), alcance = dd:getTransmitRange(), canal = dd:getChannel(), lista = lista, corriente = corriente }
+                if lista or not v.hay then
+                    v.hay = { x = sq:getX(), y = sq:getY(), z = sq:getZ(), alcance = dd:getTransmitRange(), canal = dd:getChannel(), lista = lista, corriente = corriente }
                 end
             end
         end
-        return hallada and hallada.lista or false
-    end)
-    return hallada
+    end,
+    acabar = function(v) return v end,
+})
+
+--- { x, y, z, alcance, canal, lista, corriente }, false si no hay ninguna o nil si aún no se sabe.
+function Puente.buscarEmisora()
+    local v = Puente.deRonda("emisora")
+    if not v then return nil end
+    return v.hay or false
 end
 
 -- La emisora que puede usar: la de la base o una mesa de mando de Knox Dominion. Quien está en ella la pone en
@@ -253,7 +258,9 @@ function Puente.encenderEmisora()
         local dd = instanceof(o, "IsoWaveSignal") and o:getDeviceData()
         if dd and dd:getIsTwoWay() and conCorriente(dd) then
             dd:setIsTurnedOn(true)
-            return dd:getIsTurnedOn() == true
+            e.corriente, e.lista = true, dd:getIsTurnedOn() == true
+            Puente.volverAMirar("emisora")
+            return e.lista
         end
     end
     return false

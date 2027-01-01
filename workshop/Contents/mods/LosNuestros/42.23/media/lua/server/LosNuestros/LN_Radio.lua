@@ -17,7 +17,10 @@ local function emisora() return datos().emisora end
 
 --- Cada diez minutos del juego: mira la emisora y mantiene las radios que ya llevan.
 function Radio.repasar(jugador)
-    if jugador and LN.Puente.hayBase() and LN.Puente.enBase(jugador, CERCA) then datos().emisora = LN.Puente.buscarEmisora() or nil end
+    if jugador and LN.Puente.hayBase() and LN.Puente.enBase(jugador, CERCA) then
+        local e = LN.Puente.buscarEmisora()
+        if e ~= nil then datos().emisora = e or nil end
+    end
     if not LN.Config.valor("RadioSola") then return end
     for _, id in ipairs(LN.Puente.miembros()) do
         if LN.Puente.radioSinPila(id) then LN.Puente.pilaDeRadio(id) else LN.Puente.encenderRadio(id) end
@@ -65,6 +68,9 @@ function Radio.hacer(que, id, jugador)
     return si, LN.T("Radio_" .. que .. (si and "_si" or "_no"))
 end
 
-function Radio.empezar() LN.Puente.vigilarRadio(emisora) end
+function Radio.empezar()
+    LN.Puente.volverAMirar("emisora")
+    LN.Puente.vigilarRadio(emisora)
+end
 
 return Radio

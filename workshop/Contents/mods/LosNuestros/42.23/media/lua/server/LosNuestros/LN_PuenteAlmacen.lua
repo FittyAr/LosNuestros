@@ -5,6 +5,7 @@
 require "LosNuestros/LN_Config"
 require "LosNuestros/LN_Puente"
 require "LosNuestros/LN_PuenteMedidor"
+require "LosNuestros/LN_PuenteRonda"
 
 local Puente = LN.Puente
 local function los() return LastOnesStanding end
@@ -512,14 +513,13 @@ function Puente.ponerBasura()
 end
 
 --- Marca para basura los cubos de la base que nadie marcó. ya: { [clave] = true } de los que se marcaron alguna vez.
-function Puente.marcarCubos(ya)
-    if not Puente.tiene("basura") then return 0 end
-    local L, n = los(), 0
-    local St, base = L.Storage, L.Storage.base()
-    L.eachSquare(base and base.parts or {}, function(sq)
-        local cosas, puestos = sq:getObjects(), nil
-        for i = 0, cosas:size() - 1 do
-            local o = cosas:get(i)
+-- alAcabar(cuántos). Devuelve un paso, como los de Puente.recorrerCajas.
+function Puente.marcarCubos(ya, alAcabar)
+    if not Puente.tiene("basura") then return function() return true end end
+    local St, n = los().Storage, 0
+    return Puente.recorrerBase(function(sq, cosas)
+        local puestos = nil
+        for _, o in ipairs(cosas) do
             for k = 0, o:getContainerCount() - 1 do
                 puestos = puestos or {}
                 puestos[k] = (puestos[k] or 0) + 1
@@ -534,9 +534,7 @@ function Puente.marcarCubos(ya)
                 end
             end
         end
-        return false
-    end)
-    return n
+    end, function() alAcabar(n) end)
 end
 
 local TRAPO = { ["Base.RippedSheets"] = true, ["Base.RippedSheetsDirty"] = true }

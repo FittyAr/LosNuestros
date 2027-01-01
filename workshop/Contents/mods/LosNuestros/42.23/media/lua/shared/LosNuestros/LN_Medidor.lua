@@ -11,11 +11,15 @@ local INFORME_MS = 60000
 local PAUSA_MS = 10000 -- Más entre dos fotogramas es una carga o una pausa: no cuenta.
 local LENTO_MS = 100
 local CAROS = 6        -- Funciones que se nombran en cada informe.
+local TIRON_MS = 70    -- Un fotograma así se nota como un tirón si los demás van bien: se apunta qué corrió en él.
+local TIRONES = 20     -- Los que se apuntan por minuto.
+local PESA_MS = 4      -- Lo que tarda menos no explica un tirón.
 
 local c, dentro = nil, 0
 local ultimo, informe = nil, nil
+local marco = {}       -- Lo que pesó en el fotograma en curso: { { que, ms } }.
 
-local function vaciar(ahora) c = { desde = ahora, n = 0, total = 0, peor = 0, lentos = 0, partes = {}, caros = {} } end
+local function vaciar(ahora) c = { desde = ahora, n = 0, total = 0, peor = 0, lentos = 0, partes = {}, caros = {}, tirones = 0 } end
 
 --- Antes de ejecutar algo: devuelve lo que hay que darle a salir. Lo que se mida dentro no se cuenta dos veces.
 function Medidor.entrar()
@@ -32,6 +36,7 @@ function Medidor.salir(parte, que, desde, antes)
     if not c or propio <= 0 then return end
     c.partes[parte] = (c.partes[parte] or 0) + propio
     c.caros[que] = (c.caros[que] or 0) + propio
+    if propio >= PESA_MS then marco[#marco + 1] = { que = que, ms = propio } end
     if parte == "nuestro" and propio >= LENTO_MS then LN.medida("Lento: %s, %d ms", que, propio) end
 end
 
@@ -61,6 +66,19 @@ local function informar()
     return r
 end
 
+-- Un fotograma largo: lo nuestro, lo de LOS y lo de Enhanced que corrió en él. Si no suma, fue del juego o de otro mod.
+local function tiron(tardo)
+    c.tirones = c.tirones + 1
+    if c.tirones > TIRONES then return end
+    local t, suma = {}, 0
+    table.sort(marco, function(a, b) return a.ms > b.ms end)
+    for i, x in ipairs(marco) do
+        suma = suma + x.ms
+        if i <= CAROS then t[i] = x.que .. " " .. x.ms end
+    end
+    LN.medida("Tiron de %d ms: %s. Del juego y otros mods: %d ms", tardo, #t > 0 and table.concat(t, ", ") or "nada nuestro ni de LOS", math.max(0, tardo - suma))
+end
+
 local function cuadro()
     local ahora = getTimestampMs()
     dentro = 0 -- Si algo falló a medias, la cuenta empieza de nuevo.
@@ -70,7 +88,9 @@ local function cuadro()
     if tardo > 0 and tardo < PAUSA_MS and not isGamePaused() then
         c.n, c.total, c.peor = c.n + 1, c.total + tardo, math.max(c.peor, tardo)
         if tardo >= LENTO_MS then c.lentos = c.lentos + 1 end
+        if tardo >= TIRON_MS and tardo * c.n >= c.total * 2 then tiron(tardo) end
     end
+    if #marco > 0 then marco = {} end
     if c.total >= INFORME_MS then
         informe = informar()
         vaciar(ahora)

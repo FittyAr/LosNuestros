@@ -51,6 +51,13 @@ pide(all(re.search(rf"(?m)^{k}=.+", ficha) for k in ("version", "title", "tags",
 pide(len(texto_ficha.encode()) < 7900, "workshop.txt: Steam admite 8000 bytes de descripción")
 pide(all(texto_ficha.count(f"[{t}]") == texto_ficha.count(f"[/{t}]") for t in ("h1", "h2", "b", "list")), "workshop.txt: etiqueta sin cerrar")
 
+# Asignar sin «local» crea una variable global que ven todos los mods: casi siempre es un resto de otra versión del código.
+if shutil.which("luac5.1"):
+    for f in L.LUA.rglob("*.lua"):
+        lista = subprocess.run(["luac5.1", "-l", "-p", str(f)], capture_output=True, text=True).stdout
+        for v in set(re.findall(r"SETGLOBAL.*; (\w+)", lista)) - {"LN"}:
+            pide(False, f"{f.name}: asigna la variable global {v}")
+
 # Textos
 textos = {}
 for f in (L.TR / "ES").glob("*.json"):

@@ -4,18 +4,18 @@
 
 require "LosNuestros/LN_Config"
 require "LosNuestros/LN_Puente"
+require "LosNuestros/LN_PuenteRonda"
 
 local Puente = LN.Puente
 local function los() return LastOnesStanding end
 
-local REPASO_MS = 60000      -- Descanso entre una vuelta a la base y la siguiente.
+local REPASO_MS = 60000      -- Entre una vuelta a la base y la siguiente.
 local POR_PASO = 12          -- Casillas que se miran cada vez: una base grande lleva unos segundos.
 local MUCHA = 12             -- Montones con los que la tarea llega a su máxima urgencia.
 local APARTADO_MS = 90000
 local INACCESIBLE_MS = 450000
 
 local montones, vuelta = {}, nil -- montones[clave] = casilla desde la que se limpia lo de alrededor.
-local proxima = 0
 local apartados, inaccesibles = {}, {}
 
 local avisado = false
@@ -42,26 +42,22 @@ local function claveDe(sq) return sq:getX() .. "," .. sq:getY() .. "," .. sq:get
 
 -- Buscar ----------------------------------------------------------------------------------
 
-local function empezarVuelta()
-    local L, lista = los(), {}
-    local b = L.Storage.base()
-    L.eachSquare(b and b.parts or {}, function(sq)
-        lista[#lista + 1] = sq
-        return false
-    end)
-    return { lista = lista, i = 0, vistos = {}, montones = {} }
-end
+-- Preguntar a Aftermath por una casilla cuesta más que mirarla: la ronda da la lista y se le pregunta aparte, poco a poco.
+Puente.ronda("suciedad", {
+    cada = REPASO_MS, quiere = function() return activo() end,
+    empezar = function() return { lista = {}, i = 0, vistos = {}, montones = {} } end,
+    mirar = function(v, sq) v.lista[#v.lista + 1] = sq end,
+    acabar = function(v)
+        vuelta = v
+        return v
+    end,
+})
 
 --- Mira unas pocas casillas de la base cada vez.
-function Puente.buscarSuciedad(ahora)
+function Puente.buscarSuciedad()
     if not vuelta then
-        if ahora < proxima then return end
-        proxima = ahora + REPASO_MS
-        if not activo() or not los().Auto.hasBase() then
-            montones = {}
-            return
-        end
-        vuelta = empezarVuelta()
+        if not activo() or not los().Auto.hasBase() then montones = {} else Puente.deRonda("suciedad") end
+        return
     end
     local T, v = tidy(), vuelta
     for _ = 1, POR_PASO do
@@ -172,7 +168,8 @@ local FALTAN = { "bleach", "scrubber" }
 local sinMaterial = false
 
 function Puente.vigilarSuciedad()
-    montones, vuelta, proxima, apartados, inaccesibles, sinMaterial = {}, nil, 0, {}, {}, false
+    montones, vuelta, apartados, inaccesibles, sinMaterial = {}, nil, {}, {}, false
+    Puente.volverAMirar("suciedad")
     if not Puente.hayAftermath() then return end
     local L = los()
     local C, J = L.Clean, L.Auto.Jobs

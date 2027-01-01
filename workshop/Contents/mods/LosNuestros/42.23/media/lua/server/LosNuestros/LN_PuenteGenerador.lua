@@ -60,15 +60,17 @@ local function maleteros()
     return t
 end
 
+-- Abre todos los muebles: un paso como los de Puente.recorrerCajas, que deja el total en v.litros.
 local function contarLitros(v)
-    local St, modo, n = los().Storage, LN.Config.valor("GeneradorGasolina"), 0
-    for _, e in ipairs(St.containers()) do n = n + litrosEn(e.c) end
+    local St, modo, n, visto, sitios = los().Storage, LN.Config.valor("GeneradorGasolina"), 0, {}, {}
+    local function pon(lista) for _, e in ipairs(lista) do if not visto[e.c] then visto[e.c] = true sitios[#sitios + 1] = e end end end
+    pon(St.containers())
     if modo >= SUELO then
         for _, b in ipairs(v.bidones) do n = n + b.wo:getFluidContainer():getAmount() end
-        for _, e in ipairs(St.looseBoxes()) do n = n + litrosEn(e.c) end
+        pon(St.looseBoxes())
     end
-    if modo >= MALETEROS then for _, e in ipairs(maleteros()) do n = n + litrosEn(e.c) end end
-    return math.floor(n * 10 + 0.5) / 10
+    if modo >= MALETEROS then pon(maleteros()) end
+    return Puente.recorrerCajas(sitios, function(e) n = n + litrosEn(e.c) end, function() v.litros = math.floor(n * 10 + 0.5) / 10 end)
 end
 
 --- Recorre la base unas pocas casillas cada vez. Devuelve lo último que vio: { generadores, aparatos, bidones, parcial, litros, vez }.
@@ -81,7 +83,9 @@ function Puente.mirarGenerador(ahora)
     for _ = 1, COLUMNAS do
         local p = v.partes[v.n]
         if not p then
-            v.vez, v.litros = ahora, contarLitros(v)
+            v.contar = v.contar or contarLitros(v)
+            if not v.contar(ahora + 2) then return vista end
+            v.vez, v.contar = ahora, nil
             vista, vuelta, proxima = v, nil, ahora + (v.parcial and REPASO_PARCIAL_MS or REPASO_MS)
             return vista
         end

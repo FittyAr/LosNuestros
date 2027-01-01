@@ -8,6 +8,8 @@ local Puente = LN.Puente
 local function los() return LastOnesStanding end
 
 local CONTAR_MS, CONGELAR_MS = 3000, 60000
+local MIRANDO_MS, TRANQUILO_MS = 10000, 60000 -- Entre cuentas con alguien mirando la página, y sin nadie.
+local POR_FOTOGRAMA, VIVA_MS, CERCA = 2, 1000, 40
 local BOLSAS = 2          -- Mochilas dentro de mochilas que se miran.
 local LOTE, HOLGURA = 4, 3 -- Alimentos por viaje, y cuántos de más hacen falta para que valga la pena.
 local FRIO = { fridge = true, freezer = true }
@@ -52,8 +54,15 @@ end
 
 -- Cuenta --------------------------------------------------------------------------------------
 
+-- Mirar todo lo guardado son unas décimas de segundo: en el juego se cuenta por trozos, siempre de fondo, y quien pregunta
+-- recibe la última cuenta. Lejos de la base vale la última: a medio cargar parecería que falta todo.
 local foto, proxima = nil, 0
+local haciendo, latido, pedida = nil, nil, 0
 function Puente.recontar() proxima = 0 end
+
+local tambien = {}
+--- Cuenta también los objetos que cumplan fn: salen como f[nombre].
+function Puente.contarTambien(nombre, fn) tambien[#tambien + 1] = { nombre = nombre, fn = fn } end
 
 local function apuntar(de, clave, e, d, cuantos)
     local a = de[clave]
@@ -68,17 +77,41 @@ local function apuntar(de, clave, e, d, cuantos)
     if not a.d or d < a.d then a.d, a.cerca = d, e end
 end
 
+local categoria = {}
+local function categoriaDe(tipo)
+    if categoria[tipo] == nil then
+        local c = LN.Categorias.buscar(Puente.queEs(tipo))
+        categoria[tipo] = c and c.clave or false
+    end
+    return categoria[tipo]
+end
+
+--- El id de la categoría de un objeto, o nil.
+function Puente.categoriaDe(tipo)
+    local clave = categoriaDe(tipo)
+    return clave and LN.Categorias.de(clave).id or nil
+end
+
+-- Lo que se cuenta solo de lo que está a la vista, sin abrir bolsas.
+local function sumar(f, it, tipo)
+    local cual = Puente.categoriaDe(tipo)
+    if cual and not (instanceof(it, "Food") and it:isRotten()) then f.categorias[cual] = (f.categorias[cual] or 0) + 1 end
+    for _, x in ipairs(tambien) do if x.fn(it) then f[x.nombre] = f[x.nombre] + 1 end end
+end
+
 local function mirar(f, e, cosas, d, avisar, hondo)
     for i = 0, cosas:size() - 1 do
         local it = cosas:get(i)
         local tipo = it:getFullType()
         local p = LN.Paquetes.LISTA[tipo]
+        if hondo == 0 then sumar(f, it, tipo) end
         apuntar(f.tipos, tipo, e, d)
         if p then apuntar(f.cerrados, p.da, e, d, p.n) end
         if instanceof(it, "Food") then
             if it:isRotten() then apuntar(f.comida, "podrida", e, d)
             elseif not it:isBurnt() then
                 if it:isCooked() then apuntar(f.comida, "hecha", e, d) end
+                if Puente.cruda(it) then f.comida.cruda = f.comida.cruda or { n = 1, lleno = e, mas = 1 } end
                 local dias = avisar > 0 and Puente.diasDeComida(it, e.c)
                 if dias and dias <= avisar then apuntar(f.comida, "pronto", e, d) end
             end
@@ -92,19 +125,60 @@ function Puente.contarDespensa(jugador)
         foto = nil
         return true
     end end
-    local f, avisar = { tipos = {}, cerrados = {}, comida = {} }, LN.Config.valor("CaducaDias")
-    return Puente.recorrerCajas(contenedores(), function(e)
+    local f, avisar = { tipos = {}, cerrados = {}, comida = {}, categorias = {}, muebles = 0 }, LN.Config.valor("CaducaDias")
+    for _, x in ipairs(tambien) do f[x.nombre] = 0 end
+    local visto, otros = {}, {}
+    local todos = contenedores()
+    for _, e in ipairs(todos) do visto[e.c] = true end
+    -- Los maleteros y montones que el grupo usa de almacén cuentan para las reservas, pero no hay un mueble al que mandar a nadie.
+    f.muebles = los().Storage.eachStore(function(c) if not visto[c] then otros[#otros + 1] = c end end)
+    for _, c in ipairs(otros) do todos[#todos + 1] = { suelto = c } end
+    return Puente.recorrerCajas(todos, function(e)
+        if e.suelto then
+            local cosas = e.suelto:getItems()
+            for i = 0, cosas:size() - 1 do sumar(f, cosas:get(i), cosas:get(i):getFullType()) end
+            return
+        end
         mirar(f, e, e.c:getItems(), IsoUtils.DistanceTo(jugador:getX(), jugador:getY(), e.sq:getX(), e.sq:getY()), avisar, 0)
     end, function() foto, proxima = f, getTimestampMs() + CONTAR_MS end)
 end
 
+local function viva(ahora) return latido ~= nil and foto ~= nil and (math.abs(ahora - latido) < VIVA_MS or isGamePaused()) end
+
 local function mirarTodo(jugador)
     local ahora = getTimestampMs()
-    if foto and ahora < proxima then return foto end
+    pedida = ahora
+    if foto and (ahora < proxima or viva(ahora)) then return foto end
     proxima, foto = ahora + CONTAR_MS, nil
     Puente.contarDespensa(jugador)()
     return foto
 end
+
+--- La última cuenta: { tipos, cerrados, comida, categorias, muebles, … }, o nil sin base.
+function Puente.despensa(jugador) return jugador and mirarTodo(jugador) or nil end
+
+--- En cada fotograma: un trozo de la cuenta, si toca.
+function Puente.contarDeFondo(ahora)
+    latido = ahora
+    if not haciendo then
+        if ahora < proxima and proxima - ahora <= TRANQUILO_MS then
+            -- Alguien abrió la página: no hay que esperar al minuto.
+            if ahora - pedida < VIVA_MS and proxima - ahora > MIRANDO_MS then proxima = ahora + MIRANDO_MS end
+            return
+        end
+        proxima = ahora + TRANQUILO_MS
+        local jugador = getSpecificPlayer(0)
+        if not los().Auto.hasBase() then foto = nil return end
+        if not jugador or not Puente.enBase(jugador, CERCA) then return end
+        haciendo = Puente.contarDespensa(jugador)
+    end
+    local h = haciendo
+    haciendo = nil -- Si falla, se empieza otra.
+    if h(ahora + POR_FOTOGRAMA) then proxima = ahora + TRANQUILO_MS else haciendo = h end
+end
+
+--- Al empezar una partida o al cambiar de base.
+function Puente.olvidarDespensa() foto, haciendo, proxima = nil, nil, 0 end
 
 --- La comida de la base: { total, lugar, pronto, podrida }. lugar: donde hay más comida hecha o, si no
 -- queda, donde irá la próxima. pronto y podrida: { total, lugar } o nil.
@@ -121,21 +195,6 @@ function Puente.comidaHecha(jugador)
     if mesa then t.total, t.lugar = t.total + mesa.total, mesa.lugar end
     t.pronto, t.podrida = resumen(f.comida.pronto), resumen(f.comida.podrida)
     return t
-end
-
-local categoria = {}
-local function categoriaDe(tipo)
-    if categoria[tipo] == nil then
-        local c = LN.Categorias.buscar(Puente.queEs(tipo))
-        categoria[tipo] = c and c.clave or false
-    end
-    return categoria[tipo]
-end
-
---- El id de la categoría de un objeto, o nil.
-function Puente.categoriaDe(tipo)
-    local clave = categoriaDe(tipo)
-    return clave and LN.Categorias.de(clave).id or nil
 end
 
 --- Cuánto hay de cada clave ("t:Base.Nails", "c:comida") y el contenedor más cercano que lo tiene.
@@ -207,40 +266,57 @@ end
 
 local function congelable(it) return Puente.cruda(it) and it:canBeFrozen() and not los().Cook.fetchSkip(it) end
 
-local turno = 0
---- Manda a alguien a congelar la comida cruda que pase de lo que se deja a mano. Devuelve su id.
-function Puente.congelarSobrante()
-    local L, ahora, dejar = los(), getTimestampMs(), LN.Config.valor("CrudaFuera")
-    if ahora < turno or dejar == 0 or not Puente.tiene("congelar") or not L.Auto.hasBase() then return nil end
-    turno = ahora + CONGELAR_MS
-    local hielo, sobra = nil, {}
-    for _, e in ipairs(L.Storage.coldPlaces()) do if e.c:getType() == "freezer" and e.c:isPowered() then hielo = hielo or e end end
-    if not hielo then return nil end
-    for _, e in ipairs(contenedores()) do
-        local cosas = e.c:getType() ~= "freezer" and e.c:getItems()
-        for i = 0, cosas and cosas:size() - 1 or -1 do
-            local it = cosas:get(i)
-            if congelable(it) then sobra[#sobra + 1] = { it = it, e = e, dias = Puente.diasDeComida(it, e.c) or 1000 } end
-        end
-    end
+local turno, buscando = 0, nil
+
+-- Con todo mirado: el viaje de quien cocina.
+local function mandarACongelar(hielo, sobra, dejar)
     if #sobra < dejar + HOLGURA then return nil end
-    local id = Puente.cocinero()
+    local L, id = los(), Puente.cocinero()
     if not id then return nil end
     -- Primero lo que antes se estropea, y de un solo contenedor por viaje.
     table.sort(sobra, function(a, b) return a.dias < b.dias end)
     local de, items = sobra[1].e, {}
     for _, s in ipairs(sobra) do
-        if s.e == de and #items < math.min(LOTE, #sobra - dejar) and hielo.c:hasRoomFor(L.Bodies.byId[id], s.it) then items[#items + 1] = s.it end
+        if s.e == de and s.e.c:contains(s.it) and #items < math.min(LOTE, #sobra - dejar) and hielo.c:hasRoomFor(L.Bodies.byId[id], s.it) then items[#items + 1] = s.it end
     end
     if #items == 0 then return nil end
     local br = L.Brain.state[id]
     br.cookIdleUntil = nil
     br.cookJob = {
         stage = "gather", kind = "stove", gets = { { obj = de.obj, c = de.c, sq = de.sq, items = items } }, items = items,
-        thaw = { obj = hielo.obj, c = hielo.c, sq = hielo.sq }, at = ahora, tries = 0,
+        thaw = { obj = hielo.obj, c = hielo.c, sq = hielo.sq }, at = getTimestampMs(), tries = 0,
     }
     LN.info("Despensa: %s lleva %d alimentos al congelador", tostring(id), #items)
     return id
+end
+
+--- Manda a alguien a congelar la comida cruda que pase de lo que se deja a mano. Lo busca por trozos. Devuelve su id.
+function Puente.congelarSobrante()
+    local L, ahora = los(), getTimestampMs()
+    if buscando then
+        local b = buscando
+        buscando = nil
+        if not b(ahora + POR_FOTOGRAMA) then buscando = b end
+        return nil
+    end
+    local dejar = LN.Config.valor("CrudaFuera")
+    if ahora < turno or dejar == 0 or not Puente.tiene("congelar") or not L.Auto.hasBase() then return nil end
+    turno = ahora + CONGELAR_MS
+    local hielo, sobra, sitios = nil, {}, {}
+    for _, e in ipairs(L.Storage.coldPlaces()) do if e.c:getType() == "freezer" and e.c:isPowered() then hielo = hielo or e end end
+    if not hielo then return nil end
+    for _, e in ipairs(contenedores()) do if e.c:getType() ~= "freezer" then sitios[#sitios + 1] = e end end
+    local id = nil
+    local paso = Puente.recorrerCajas(sitios, function(e)
+        local cosas = e.c:getItems()
+        for i = 0, cosas:size() - 1 do
+            local it = cosas:get(i)
+            if congelable(it) then sobra[#sobra + 1] = { it = it, e = e, dias = Puente.diasDeComida(it, e.c) or 1000 } end
+        end
+    end, function() id = mandarACongelar(hielo, sobra, dejar) end)
+    if paso(ahora + POR_FOTOGRAMA) then return id end
+    buscando = paso
+    return nil
 end
 
 return Puente

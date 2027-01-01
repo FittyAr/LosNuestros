@@ -66,7 +66,7 @@ function M.pruebas(P)
         caja.c:AddItem(J.cosa("Base.Nails", "tools", 0.1)) igual(hace(), 0, "con uno suelto no hace falta") caja.c:Remove(caja.c.t[#caja.c.t]) b.favorito = true igual(hace(), 0, "una bolsa favorita no se toca") b.favorito = nil
         LN.Config.fijar("SacarDeBolsas", false) igual(hace(), 0) LN.Config.fijar("SacarDeBolsas", true) igual(hace(), 5)
         -- En el suelo, solo las que no se llevan puestas.
-        caja.c:Remove(b) local suelta, suya = bolsa(nil, clavos(2)), bolsa({ canBeEquipped = function() return "Back" end }, clavos(2)) local cosas = { suya } J.objetosEn = function(x, y) if x ~= 3 or y ~= 0 then return {} end local s = {} for i, it in ipairs(cosas) do s[i] = { getItem = function() return it end } end return s end
+        caja.c:Remove(b) local suelta, suya = bolsa(nil, clavos(2)), bolsa({ canBeEquipped = function() return "Back" end }, clavos(2)) local cosas = { suya } J.objetosEn = function(x, y) if x ~= 3 or y ~= 0 then return {} end local s = {} for i, it in ipairs(cosas) do s[i] = { es = "IsoWorldInventoryObject", getItem = function() return it end } end return s end
         igual(hace(), 0, "una mochila suelta es de alguien") cosas = { suelta } igual(hace(), 2) J.objetosEn = nil P.fueraBase()
     end)
 

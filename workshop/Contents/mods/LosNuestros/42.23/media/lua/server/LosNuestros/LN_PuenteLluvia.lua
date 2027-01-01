@@ -6,6 +6,7 @@ require "TimedActions/ISBaseTimedAction"
 require "LosNuestros/LN_PuenteCamas"
 require "LosNuestros/LN_PuenteCocina"
 require "LosNuestros/LN_PuenteTareas"
+require "LosNuestros/LN_PuenteRonda"
 
 local Puente = LN.Puente
 local Tareas = Puente.Tareas
@@ -29,19 +30,14 @@ local function deAgua(fc) return fc:isPureFluid(Fluid.Water) or fc:isPureFluid(F
 
 -- Lo que hay al aire libre --------------------------------------------------------------------------
 
-local vista, proxima = nil, 0
-
--- { fuera = { { wo, fc, sq } }, colector, libres = { sq } } de la base cargada.
-local function mirar()
-    local ahora = getTimestampMs()
-    if vista and ahora < proxima then return vista end
-    proxima = ahora + MIRAR_MS
-    local L, v = los(), { fuera = {}, colector = false, libres = {} }
-    L.eachSquare(L.Storage.base().parts, function(sq)
-        if not sq:isOutside() then return false end
-        local cosas, vacia = sq:getObjects(), true
-        for i = 0, cosas:size() - 1 do
-            local o = cosas:get(i)
+-- { fuera = { { wo, fc, sq } }, colector, libres = { sq } } de la base cargada. Solo si alguien lo necesita.
+Puente.ronda("lluvia", {
+    cada = MIRAR_MS, quiere = Puente.pedidaHace(MIRAR_MS * 3),
+    empezar = function() return { fuera = {}, colector = false, libres = {} } end,
+    mirar = function(v, sq, cosas)
+        if not sq:isOutside() then return end
+        local vacia = true
+        for _, o in ipairs(cosas) do
             if instanceof(o, "IsoWorldInventoryObject") then
                 vacia = false
                 local fc = o:getFluidContainer()
@@ -49,18 +45,20 @@ local function mirar()
             elseif instanceof(o, "IsoThumpable") and o:getFluidCapacity() > 0 then v.colector = true end
         end
         if vacia and #v.libres < 40 and sq:isFree(false) and sq:getFloor() then v.libres[#v.libres + 1] = sq end
-        return false
-    end)
-    vista = v
-    return v
-end
+    end,
+    acabar = function(v) return v end,
+})
+local NADA = { fuera = {}, colector = false, libres = {} }
+local function mirar() return Puente.deRonda("lluvia") or NADA end
 
 --- { litros, recipientes, colector, hierve }: el agua de lluvia que espera fuera. nil sin base cargada.
 function Puente.aguaDeLluvia()
     if not Puente.tiene("lluvia") or not los().Auto.hasBase() then return nil end
-    local v, n = mirar(), 0
-    for _, f in ipairs(v.fuera) do n = n + f.fc:getAmount() end
-    return { litros = math.floor(n * 10 + 0.5) / 10, recipientes = #v.fuera, colector = v.colector, hierve = Puente.fuego() ~= nil }
+    local v, n = Puente.deRonda("lluvia"), 0
+    if not v then return nil end
+    local siguen = 0
+    for _, f in ipairs(v.fuera) do if f.wo:getSquare() == f.sq then n, siguen = n + f.fc:getAmount(), siguen + 1 end end
+    return { litros = math.floor(n * 10 + 0.5) / 10, recipientes = siguen, colector = v.colector, hierve = Puente.fuego() ~= nil }
 end
 
 local function sinGrifo() return Puente.diasDeAgua() == 0 end
@@ -243,7 +241,7 @@ function LLEGA.llenar(c, job)
         if not f.wo:getSquare() then return end
         if job.entero then
             job.items[1] = levantar(c.npc, f)
-            proxima = 0
+            Puente.volverAMirar("lluvia")
             return
         end
         for _, it in ipairs(job.items) do
@@ -286,7 +284,7 @@ function LLEGA.poner(c, job)
         -- La marca evita que quien ordena la base lo vuelva a guardar.
         it:getModData().LOS_Placed = claveDe(job.libre)
         job.libre:AddWorldInventoryItem(it, 0.5, 0.5, 0)
-        proxima = 0
+        Puente.volverAMirar("lluvia")
     end
     return acabar(c, ESPERA)
 end
@@ -302,7 +300,7 @@ local function trabajar(c)
 end
 
 function Puente.vigilarLluvia()
-    vista, proxima = nil, 0
+    Puente.volverAMirar("lluvia")
     if not Puente.tiene("lluvia") then return end
     Tareas.registrar({ nombre = "lnLluvia", quiere = quiere, trabajar = trabajar, soltar = function(c) acabar(c, ESPERA_FALLO) end })
 end

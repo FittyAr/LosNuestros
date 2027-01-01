@@ -75,6 +75,7 @@ J.viajes = dofile(aqui .. "/viajes.lua")(J)
 J.avisos = dofile(aqui .. "/avisos.lua")(J)
 J.orden = dofile(aqui .. "/orden.lua")(J)
 J.desguace = dofile(aqui .. "/desguace.lua")(J)
+J.cargar = dofile J.turnos = dofile(aqui .. "/turnos.lua")(J)
 J.mudanza, J.relevo = dofile(aqui .. "/mudanza.lua")(J), dofile(aqui .. "/relevo.lua")(J)
 J.comunidad = dofile(aqui .. "/comunidad.lua")(J)
 local L = J.mods()
@@ -693,7 +694,7 @@ local function base(...)
 end
 local function repasar() J.reloj = J.reloj + 11000 J.llamadas = {} LN.Base.repasar(J.jugador) end
 local function fueraBase() J.hora = nil J.jugador.getX, J.jugador.getY = function() return 0 end, function() return 0 end end
-local function motivo() return LN.Canal.pedir("base").motivo end
+local function motivo() J.reloj = J.reloj + 3001 return LN.Canal.pedir("base").motivo end
 
 prueba("asignar a la base y turnos", function()
     base("Base.Hammer")
@@ -1797,7 +1798,7 @@ prueba("radio: la emisora de la base y la mesa de Knox", function()
     base() LN.Radio.empezar() local mia = J.walkie({ canal = 90000, pila = 1, alcance = 5000 }) J.conRadio(mia)
     local aparato = J.emisora({ enchufe = true, luz = true, apagado = true, canal = 70000, alcance = 7500 }) L.objetos = { ["6,6"] = { J.emisora({ unaVia = true }), aparato } }
     L.eachSquare = function(_, f) for x = 0, 10 do for y = 0, 10 do if f(J.casilla(x, y)) then return end end end end
-    local function e() LN.Radio.repasar(J.jugador) return LN.Canal.pedir("vistazo").radio.emisora end
+    local function e() LN.Puente.volverAMirar("emisora") LN.Radio.repasar(J.jugador) return LN.Canal.pedir("vistazo").radio.emisora end
     local v = e() igual(v.hay, true) igual(v.lista, false) igual(v.corriente, true) igual(L.Radio.companionRadio(1), nil)
     aparato.d.apagado = false igual(e().lista, true) local r = L.Radio.companionRadio(1) igual(r.channel, 90000, "en tu canal") igual(r.range, 7500) igual(L.Radio.companionRadio(3), nil, "fuera de la base no")
     L.canal = 80000 igual(L.Radio.companionRadio(1).channel, 80000, "o en el del grupo") L.canal = nil L.fichas[1].role = "survivor" igual(L.Radio.companionRadio(1), nil, "los ajenos no") L.fichas[1].role = "companion"

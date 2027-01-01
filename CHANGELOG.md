@@ -2,6 +2,19 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.52.0 (2027-01-01)
+
+### Corregido
+
+- **Tirones.** Cada diez minutos del juego corrían unos veinte repasos en el mismo fotograma, y varias partes recorrían toda la base de una vez cada 20, 30 o 60 segundos: la cocina, las tomas de agua, la emisora, la lluvia, los bultos del suelo. Ahora esperan en fila, de uno en uno, y la base se mira en una sola pasada para todos, repartida entre fotogramas.
+- Abrir la página «Base» detenía el juego cerca de medio segundo: contaba todo lo guardado en ese momento. Ahora se cuenta de fondo y la página enseña la última cuenta. Lo mismo vale para las reservas, las existencias, las obras, las linternas, la gasolina y la comida que se congela.
+- Al alejarte de la base ya no parece que falte todo: vale la última cuenta.
+- La gasolina de las cajas sin configurar se contaba dos veces.
+
+### Añadido
+
+- El medidor (Ajustes → Sistema, apagado de fábrica) apunta en el registro cada tirón con lo que corría en ese instante: lo de este mod, lo de Last Ones Standing y lo de Enhanced.
+
 ## 1.51.0 (2027-01-01)
 
 ### Añadido
