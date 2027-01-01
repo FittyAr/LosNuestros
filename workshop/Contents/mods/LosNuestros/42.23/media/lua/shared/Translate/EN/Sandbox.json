@@ -405,5 +405,9 @@
     "Sandbox_LosNuestros_AvisarCarencias": "Avisar de lo que nadie sabe hacer",
     "Sandbox_LosNuestros_AvisarCarencias_tooltip": "Un aviso, como mucho al día, si nadie del grupo sabe curar, cocinar, cultivar o trabajar la madera y nadie lo está aprendiendo. La lista completa está en Comunidad, Formación.",
     "Sandbox_LosNuestros_SacarDeBolsas": "Usar lo que hay en bolsas y cajas",
-    "Sandbox_LosNuestros_SacarDeBolsas_tooltip": "Cuando de algo útil no queda nada suelto en los muebles, alguien de la base saca un puñado de la bolsa o la caja de cosecha donde lo haya, o abre una caja de clavos, tornillos, tiritas o anzuelos. Lo demás se queda guardado. Los favoritos, lo privado y las mochilas que estén en el suelo no se tocan."
+    "Sandbox_LosNuestros_SacarDeBolsas_tooltip": "Cuando de algo útil no queda nada suelto en los muebles, alguien de la base saca un puñado de la bolsa o la caja de cosecha donde lo haya, o abre una caja de clavos, tornillos, tiritas o anzuelos. Lo demás se queda guardado. Los favoritos, lo privado y las mochilas que estén en el suelo no se tocan.",
+    "Sandbox_LosNuestros_CuidarHuerta": "Pedir lo que necesita la huerta",
+    "Sandbox_LosNuestros_CuidarHuerta_tooltip": "Busca fertilizante en las salidas cuando hay plantas jóvenes sin abonar, y avisa si cultivas cereal y falta el secadero o el molino.",
+    "Sandbox_LosNuestros_EjercicioLibre": "Ejercicio en los ratos libres",
+    "Sandbox_LosNuestros_EjercicioLibre_tooltip": "Apagado, solo hace ejercicio quien lo tiene en su horario. Encendido, cualquiera puede ponerse a entrenar cuando no tiene nada que hacer."
 }

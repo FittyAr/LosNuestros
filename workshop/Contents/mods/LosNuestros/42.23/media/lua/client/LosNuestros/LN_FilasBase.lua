@@ -23,7 +23,7 @@ LN.UI.FilasBase = Filas
 local ESTADO = {
     trabaja = { "oficio", C.bien }, alDia = { "relajarse", C.bien }, defiende = { "conductadefender", C.bien }, guardia = { "puesto", C.bien }, duerme = { "duerme", C.radio },
     necesidades = { "hambre", C.regular }, sinMaterial = { "aviso", C.regular }, sinAlmacen = { "aviso", C.mal }, sinTareas = { "aviso", C.mal },
-    ocio = { "relajarse", C.radio }, ejercicio = { "salud", C.bien },
+    ocio = { "relajarse", C.radio }, ejercicio = { "ejercicio", C.bien },
     alarma = { "alerta", C.mal }, contigo = { "seguir", C.radio }, otra = { "mover", C.tenue },
 }
 local PENDIENTE = { alarma = true, contigo = true, otra = true }
@@ -31,7 +31,7 @@ local PENDIENTE = { alarma = true, contigo = true, otra = true }
 local SECCION = {}
 
 -- Lo que falta: icono de cada línea. Las que tienen solución la aplican con un clic; el resto dice qué hacer.
-local FALTA = { agua = "agua", camas = "sincama", camaslibres = "cama", sitio = "almacen", cubo = "basura", cubolleno = "basura", fuera = "ordenar", cura = "catmedicina", curapedida = "catmedicina", compost = "podrida", hervir = "agua", lluvia = "agua", abrelatas = "catcomida", gasolina = "gasolina" }
+local FALTA = { agua = "agua", camas = "sincama", camaslibres = "cama", sitio = "almacen", cubo = "basura", cubolleno = "basura", fuera = "ordenar", cura = "catmedicina", curapedida = "catmedicina", compost = "podrida", hervir = "agua", lluvia = "agua", abrelatas = "catcomida", gasolina = "gasolina", abono = "cultivar", secadero = "obras", molino = "obras" }
 
 local function estadoGenerador(g, toda)
     if g.encendido then return toda and "toda" or "encendido", C.bien end
@@ -39,6 +39,13 @@ local function estadoGenerador(g, toda)
     if g.techo then return "techo", C.regular end
     if not g.conectado then return "suelto", C.tenue end
     return g.parte == 0 and "vacio" or "apagado", C.regular
+end
+
+-- Encarga una estructura del menú del juego: el sitio se señala sobre el escenario.
+local function construir(que, h)
+    local e = LN.Canal.pedir("encargable", { que = que })
+    if not e or not e.ok then return h.decir(LN.T("Motivo_" .. (e and e.motivo or "noDisponible")), C.mal) end
+    LN.UI.Marcador.empezar({ cual = "obra", id = e.id, que = e.que, giros = e.giros, nombre = e.nombre })
 end
 
 function SECCION.falta(t, datos, h)
@@ -49,8 +56,8 @@ function SECCION.falta(t, datos, h)
             boton = LN.T("Falta_acceso_boton"), ayuda = LN.T("Acceso_" .. x.causa .. "_ayuda") .. (x.espera and " " .. LN.T("Acceso_Descansa", tostring(x.espera)) or ""), pulsar = function() Comun.senalar(x.lugar) end,
         } or {
             dibujar = Comun.detalle, parte = 0.68, icono = FALTA[x.id], color = x.nivel == "mal" and C.mal or C.regular, nombre = LN.T("Falta_" .. x.id, x.dato or ""),
-            boton = LN.T((x.puede or x.id == "curapedida") and "Falta_" .. x.id .. "_boton" or "Falta_Como"), ayuda = x.causa and LN.T("Quema_" .. x.causa) or LN.T("Falta_" .. x.id .. "_ayuda", x.quienes or ""),
-            pulsar = x.id == "curapedida" and function() h.irA("busqueda") end or function() Comun.pedirYDecir("resolver", { id = x.id, cual = x.cual }, h) end,
+            boton = LN.T(x.construir and "Falta_Construir" or (x.puede or x.id == "curapedida") and "Falta_" .. x.id .. "_boton" or "Falta_Como"), ayuda = x.causa and LN.T("Quema_" .. x.causa) or LN.T("Falta_" .. x.id .. "_ayuda", x.quienes or ""),
+            pulsar = x.construir and function() construir(x.construir, h) end or x.id == "curapedida" and function() h.irA("busqueda") end or function() Comun.pedirYDecir("resolver", { id = x.id, cual = x.cual }, h) end,
         }
     end
     if #o.faltas == 0 then t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T(o.mirado and "Falta_Nada" or "Falta_SinMirar") } end
@@ -205,6 +212,7 @@ function SECCION.reservas(t, datos, h) LN.UI.FilasExistencias.seccion(t, datos, 
 function SECCION.cocina(t, datos, h) LN.UI.FilasCocina.cocina(t, datos, h) end
 function SECCION.platos(t, datos, h) LN.UI.FilasCocina.platos(t, datos, h) end
 function SECCION.horario(t, _, h) LN.UI.FilasHorario.seccion(t, h) end
+function SECCION.ejercicio(t, _, h) LN.UI.FilasHorario.ejercicio(t, h) end
 function SECCION.obras(t, datos, h) LN.UI.FilasObras.seccion(t, datos, h) end
 function SECCION.obradetalle(t, datos, h) LN.UI.FilasObras.detalle(t, datos, h) end
 function SECCION.radio(t, datos, h) if datos.radio then LN.UI.FilasRadio.radio(t, datos.radio, h) end end
@@ -213,7 +221,7 @@ function SECCION.avisos(t, datos, h) LN.UI.FilasRadio.avisos(t, datos.avisos, h)
 -- Subpestañas: qué secciones lleva cada columna. icono y título, solo donde hay más de una.
 Filas.SUBS = {
     { id = "estado", icono = "falta", sola = true, { "falta" }, { "fuera" } },
-    { id = "gente", icono = "integrantes", sola = true, { "trabajo" }, { "horario" } },
+    { id = "gente", icono = "integrantes", sola = true, { "trabajo", "ejercicio" }, { "horario" } },
     { id = "cocina", icono = "cocinar", sola = true, { "cocina" }, { "platos" } },
     { id = "reservas", icono = "reserva", sola = true, { "reservas" } },
     { id = "lugares", icono = "zona", sola = true, { "lugares" }, { "coches" } },
@@ -223,7 +231,7 @@ Filas.SUBS = {
     { id = "radio", icono = "radio", sola = true, { "radio" }, { "avisos" } },
 }
 local TITULO = {
-    falta = { "falta", "Falta_Titulo" }, fuera = { "explorar", "Salida_Fuera" }, trabajo = { "integrantes", "Trabajo_Titulo" }, horario = { "turnolibre", "Horario_Titulo" }, cocina = { "catcomida", "Comida" }, platos = { "quema", "Plato_AlFuego" },
+    falta = { "falta", "Falta_Titulo" }, fuera = { "explorar", "Salida_Fuera" }, trabajo = { "integrantes", "Trabajo_Titulo" }, horario = { "turnolibre", "Horario_Titulo" }, ejercicio = { "ejercicio", "Ejercicio" }, cocina = { "catcomida", "Comida" }, platos = { "quema", "Plato_AlFuego" },
     lugares = { "zona", "Lugar_Titulo" }, coches = { "maletero", "CocheBase_Titulo" },
     radio = { "radio", "Radio_Titulo" }, avisos = { "aviso", "Avisos_Titulo" },
 }

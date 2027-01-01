@@ -58,7 +58,7 @@ ItemTag = { HAS_METAL = 1, CLEAR_ASHES = 2 }
 Perks = setmetatable({}, { __index = function(_, k) return k end })
 function ZombRand(n) return math.min(n - 1, J.azar or 0) end
 function instanceof(o, que) if o and o.es then return o.es == que end return o ~= nil and o ~= false and que ~= "Food" and que ~= "InventoryContainer" and que ~= "IsoStove" and que ~= "IsoZombie" and que ~= "DrainableComboItem" and (que ~= "HandWeapon" or not o.clase or o.clase == "melee") end
-function getGameTime() return { getWorldAgeHours = function() return J.hora or 100 end, getHour = function() return (J.hora or 100) % 24 end, getDayPlusOne = function() return 9 end, getMonth = function() return 7 end, getTrueMultiplier = function() return 1 end } end
+function getGameTime() return { getWorldAgeHours = function() return J.hora or 100 end, getHour = function() return (J.hora or 100) % 24 end, getDayPlusOne = function() return 9 end, getMonth = function() return 7 end, getYear = function() return 1993 end, getDay = function() return 8 end, getTrueMultiplier = function() return 1 end } end
 function getCell() return { setDrag = function(_, c) J.cursor = c end, getDrag = function() return J.cursor end, getZombieList = function() return J.lista(J.zombis or {}) end, getGridSquare = function(_, x, y) return math.abs(x) <= 70 and J.casilla(x, y) or nil end } end
 function isHelicopterActive() return J.helicoptero == true end
 --- J.tapadas(x, y): si está bajo techo; J.muertos["x,y"]: cuerpos en esa casilla.
@@ -583,6 +583,7 @@ function J.mods()
     J.mesas(L)
     J.radios(L)
     J.horario.mods(L)
+    J.huerta.mods(L)
     J.marcador.mods(L)
     J.asistente.mods(L)
     J.fantasma.mods(L)

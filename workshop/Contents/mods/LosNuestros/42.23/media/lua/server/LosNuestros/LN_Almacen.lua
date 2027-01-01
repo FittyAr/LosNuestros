@@ -232,6 +232,10 @@ function Almacen.faltas()
         t[#t].causa = f.quema
     end
     if (f.podrida or 0) > 0 and valor("UsarPodrida") and LN.Puente.hayCompost() == false then pon("compost", "regular", f.podrida) end
+    for _, x in ipairs(LN.Huerta.falta()) do
+        pon(x.id, "regular", x.dato)
+        t[#t].construir = x.construir
+    end
     if (f.fuera or 0) > 0 then pon("fuera", "regular", f.fuera, true) end
     return t
 end

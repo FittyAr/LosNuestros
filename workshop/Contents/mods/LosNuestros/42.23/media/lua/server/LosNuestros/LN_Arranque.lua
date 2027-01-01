@@ -12,6 +12,8 @@ require "LosNuestros/LN_Carros"
 require "LosNuestros/LN_Almacen"
 require "LosNuestros/LN_PuenteInventario"
 require "LosNuestros/LN_Radio"
+require "LosNuestros/LN_Huerta"
+require "LosNuestros/LN_Ejercicio"
 require "LosNuestros/LN_Turnos"
 require "LosNuestros/LN_PuenteRonda"
 require "LosNuestros/LN_PuenteDesguace"
@@ -266,16 +268,17 @@ C.atender("mudanza", function(d, jugador)
 end)
 C.atender("relevo", function(_, jugador) return listo() and LN.Relevo.ver(jugador) or nil end, true)
 C.atender("relevar", function(d, jugador) return listo() and LN.Relevo.elegir(d.id, jugador) or { ok = false, motivo = "noDisponible" } end)
--- Sin id, todos. d: { id, cadena } o { id, preajuste }; sin ninguno solo consulta.
+-- Sin id, todos. d: { id, cadena }, { id, preajuste } o { id, dias } (los de ejercicio); sin ninguno solo consulta.
 C.atender("horario", function(d)
     if not listo() or not LN.Puente.tiene("horario") then return nil end
-    local t = { hora = getGameTime():getHour(), gente = {} }
+    local t = { hora = getGameTime():getHour(), hoy = LN.Puente.diaSemana(), gente = {} }
     for _, id in ipairs(LN.Puente.miembros()) do
         if d.id == nil or d.id == id then
-            if d.cadena then LN.Puente.fijarHorario(id, d.cadena) elseif d.preajuste then LN.Puente.preajustarHorario(id, d.preajuste) end
+            if d.cadena then LN.Puente.fijarHorario(id, d.cadena) elseif d.preajuste then LN.Puente.preajustarHorario(id, d.preajuste)
+            elseif d.dias then LN.Ejercicio.poner(id, d.dias) end
         end
         local cadena, propio = LN.Puente.horario(id)
-        t.gente[#t.gente + 1] = { id = id, nombre = LN.Puente.nombre(id), cadena = cadena, propio = propio }
+        t.gente[#t.gente + 1] = { id = id, nombre = LN.Puente.nombre(id), cadena = cadena, propio = propio, dias = LN.Puente.tiene("ejercicio") and LN.Ejercicio.dias(id) or nil }
     end
     return t
 end)
@@ -371,6 +374,8 @@ local function ponerEnMarcha()
     LN.intentar("Notas del mapa", LN.Notas.empezar)
     LN.intentar("Registro de viajes", LN.Bitacora.empezar)
     LN.intentar("Bolsas y cajas", LN.Puente.vigilarPaquetes)
+    LN.intentar("Huerta", LN.Huerta.empezar)
+    LN.intentar("Ejercicio", LN.Ejercicio.empezar)
     if enMarcha then return end
     enMarcha = true
     local function yo() return getSpecificPlayer(0) end
@@ -407,6 +412,7 @@ local function ponerEnMarcha()
         R("Vehiculos", LN.Vehiculos.repasar)
         R("Cerraduras", LN.Vehiculos.abrir)
     end)
+    si("huerta", function() R("Huerta", function() LN.Huerta.repasar(yo()) end) end)
     R("Animo", function() LN.Animo.repasar(yo()) end)
     R("Diplomacia", function() LN.Diplomacia.repasar(yo()) end)
     R("Diario", LN.Diario.repasar)

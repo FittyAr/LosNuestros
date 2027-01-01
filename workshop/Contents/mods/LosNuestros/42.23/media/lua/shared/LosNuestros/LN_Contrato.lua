@@ -160,6 +160,8 @@ LN.CONTRATO = {
     destino = { "MapPick.open", "MapPick.can", "Roads.plan", "Roads.isStreet" },
     convoy = { "Drive.get", "Convoy.ask", "Convoy.park", "Convoy.any", "Orders.of", "Records.get" },
     paquetes = { "handcraft", "eachSquare", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Scavenge.weightRoom", "Storage.base", "Storage.containers", "Storage.coldPlaces", "Orders.of", "Auto.hasBase", "Auto.isNearBase" },
+    ejercicio = { "Workout.weight", "Workout.able", "Auto.Schedule.canExerciseNow", "Auto.Schedule.getHourBlock" },
+    huerta = { "Farm.plots", "Farm.plotReport", "Farm.careOn", "Auto.hasBase" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 

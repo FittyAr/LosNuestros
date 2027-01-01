@@ -97,7 +97,7 @@ function Base.faltas()
         local falta = debe - (d.existencias[c.id] or 0) - (viene[c.id] or 0)
         if falta > 0 then t[#t + 1] = { clave = c.clave, cantidad = math.min(falta, CADA_VEZ), parte = falta / debe } end
     end
-    for _, otros in ipairs({ LN.Existencias.faltan(), LN.Formacion.faltan(), LN.Obras.faltan(), LN.Platos.faltan() }) do
+    for _, otros in ipairs({ LN.Existencias.faltan(), LN.Formacion.faltan(), LN.Obras.faltan(), LN.Platos.faltan(), LN.Huerta.faltan() }) do
         for _, p in ipairs(otros) do
             local falta = p.cantidad - (trae[p.clave] or 0)
             if falta > 0 then t[#t + 1] = { clave = p.clave, cantidad = math.min(falta, CADA_VEZ), parte = p.parte } end
@@ -253,6 +253,7 @@ local PARTE = {
     cocina = function(t, jugador)
         t.cocina, t.fuego = LN.Puente.cocina()
         t.comida, t.platos = LN.Puente.comidaHecha(jugador), LN.Platos.ver()
+        t.huerta = LN.Huerta.ver()
     end,
     reservas = function(t, jugador)
         local d, somos = datos(), gente()

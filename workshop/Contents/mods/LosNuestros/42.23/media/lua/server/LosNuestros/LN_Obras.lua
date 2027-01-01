@@ -175,6 +175,12 @@ function Obras.mover(n, antes)
     return true
 end
 
+--- Si esa estructura está en la cola.
+function Obras.pedida(que)
+    for _, o in ipairs(datos().lista) do if o.que == que then return true end end
+    return false
+end
+
 function Obras.sitios()
     local t = {}
     for i, o in ipairs(datos().lista) do t[i] = { n = o.n, id = o.id, x = (o.en or o).x, y = (o.en or o).y, z = o.z, nombre = Obras.nombre(o) } end

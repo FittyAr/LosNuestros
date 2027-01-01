@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.52.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.53.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -126,6 +126,7 @@ luces.
 - **Órdenes sin distancia:** dentro de los límites de la base te oyen todos, estén donde estén. Fuera, por voz o por radio.
 - **Emisora:** una radio de aficionado o militar encendida en la base da contacto con quien esté en ella y repite la señal de los walkies de su
   mismo canal, sin límite de distancia. Donde hay corriente funciona sin pila.
+- **Ejercicio:** nadie entrena si no se lo pides. Se encienden los días de la semana de cada persona y su horario gana una hora de deporte.
 - **Horario:** qué hace cada persona a cada hora, en la misma tabla que Enhanced. En sus horas de sueño, ocio o
   ejercicio no se le encarga nada, y quien tiene horas de guardia es la primera opción para los puestos.
 - **Generador:** con el de la base encendido hay luz en toda la base, no solo a su alrededor. Lo llenan con cualquier bidón del almacén, del suelo o de una caja sin marcar (los maleteros, si lo activas) y lo vuelven a encender si se paró por falta de gasolina. «Qué falta» dice cuánto le queda.

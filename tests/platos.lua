@@ -299,6 +299,7 @@ function M.escena(p)
         for i, fam in ipairs(LN.PlatosLista.LISTA) do local e = d[fam.id] t.lista[i] = { id = fam.id, tipo = fam.da[1], fuego = fam.fuego == true, estado = e[1], quien = e.quien, falta = e.falta, encargado = e.encargado == true, hace = e.hace } end
         return t
     end
+    LN.Huerta.ver = function() return { parcelas = 2, plantas = 84, sinAbonar = 12, abono = 0 } end
     p:irA("base/cocina")
 end
 

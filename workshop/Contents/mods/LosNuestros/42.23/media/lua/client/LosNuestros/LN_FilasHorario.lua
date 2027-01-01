@@ -11,13 +11,14 @@ LN.UI.FilasHorario = Filas
 
 local BLOQUES = {
     { letra = "a", icono = "turnolibre", color = C.apagado }, { letra = "w", icono = "oficio", color = C.bien }, { letra = "r", icono = "relajarse", color = C.regular },
-    { letra = "e", icono = "salud", color = C.mal }, { letra = "s", icono = "duerme", color = C.radio }, { letra = "g", icono = "puesto", color = C.texto },
+    { letra = "e", icono = "ejercicio", color = C.mal }, { letra = "s", icono = "duerme", color = C.radio }, { letra = "g", icono = "puesto", color = C.texto },
 }
-local PREAJUSTES = { { letra = "default", icono = "quitar" }, { letra = "day", icono = "turnodia" }, { letra = "pt", icono = "salud" }, { letra = "night", icono = "turnonoche" }, { letra = "watch", icono = "puesto" } }
+local PREAJUSTES = { { letra = "default", icono = "quitar" }, { letra = "day", icono = "turnodia" }, { letra = "pt", icono = "ejercicio" }, { letra = "night", icono = "turnonoche" }, { letra = "watch", icono = "puesto" } }
 local COLOR = {}
 for _, b in ipairs(BLOQUES) do COLOR[b.letra] = b.color end
 
 local pincel, ultima = "w", nil
+local DIA = {}
 local PARTE = 0.3 -- Ancho del nombre; el resto son las horas.
 
 local function zona(ancho)
@@ -72,6 +73,54 @@ local function tira(lista, elegida, ayuda, alPulsar)
     end
     d.pulsar = function(_, x, ancho) alPulsar(lista[math.max(1, math.min(#lista, math.floor((x - (d.desde or 0)) / ((ancho - (d.desde or 0)) / #lista)) + 1))]) end
     return d
+end
+
+-- Los días de ejercicio de una persona: siete casillas que se encienden y se apagan.
+local function semana(f, d, encima)
+    local x, y = Comun.base(f, d, encima)
+    local desde = math.floor(f.width * PARTE)
+    local lado = (f.width - desde - Tema.margen) / 7
+    Tema.texto(f, d.nombre, x, y, desde - x - Tema.margen, C.texto)
+    local sobre = encima and math.floor((getMouseX() - f:getAbsoluteX() - desde) / lado) + 1
+    for i = 1, 7 do
+        local si, izq = string.sub(d.dias, i, i) == "1", desde + (i - 1) * lado
+        Tema.panel(f, Tema.TEX.tarjeta, izq, 2, lado - 3, f.height - 4, si and C.elegida or i == sobre and C.encima or C.tarjeta, 1)
+        if si then f:drawRect(izq + 4, f.height - 5, lado - 11, 2, 1, C.bien.r, C.bien.g, C.bien.b) end
+        Tema.texto(f, DIA[i], izq + 6, (f.height - Tema.FH) / 2, lado - 12, i == d.hoy and C.acento or si and C.texto or C.tenue)
+    end
+end
+
+--- El día que hay en esa posición de la fila, o nil.
+function Filas.diaEn(x, ancho)
+    local desde = math.floor(ancho * PARTE)
+    local i = math.floor((x - desde) / ((ancho - desde - Tema.margen) / 7)) + 1
+    return i >= 1 and i <= 7 and i or nil
+end
+
+local PLANES = { { letra = "0000000", icono = "quitar" }, { letra = "1010100", icono = "ejercicio" }, { letra = "1111100", icono = "ejercicio" }, { letra = "1111111", icono = "ejercicio" } }
+--- Los días de ejercicio de cada persona. h: { decir, actualizar }.
+function Filas.ejercicio(t, h)
+    local r = LN.Canal.pedir("horario", {})
+    if not r or not r.gente[1] or not r.gente[1].dias then t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Motivo_noDisponible") } return end
+    t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Ejercicio_Explica") }
+    for i = 1, 7 do DIA[i] = LN.T("Ejercicio_Dia" .. i) end
+    for _, p in ipairs(r.gente) do
+        t[#t + 1] = {
+            dibujar = semana, icono = "integrantes", nombre = p.nombre, dias = p.dias, hoy = r.hoy, ayuda = LN.T("Ejercicio_Fila_ayuda"),
+            pulsar = function(d, x, ancho)
+                local i = Filas.diaEn(x, ancho)
+                if not i then return end
+                local otro = string.sub(d.dias, i, i) == "1" and "0" or "1"
+                LN.Canal.pedir("horario", { id = p.id, dias = string.sub(d.dias, 1, i - 1) .. otro .. string.sub(d.dias, i + 1) })
+                h.actualizar()
+            end,
+        }
+    end
+    t[#t + 1] = tira(PLANES, nil, "Ejercicio_Todos_ayuda", function(q)
+        LN.Canal.pedir("horario", { dias = q.letra })
+        h.decir(LN.T("Ejercicio_Aplicado", LN.T("Horario_" .. q.letra)), C.bien)
+        h.actualizar()
+    end)
 end
 
 --- h: { decir, actualizar }.

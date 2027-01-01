@@ -436,3 +436,11 @@ Con Neat Building activo y en la base:
 7. Abre el panel y pulsa Esc: se cierra sin que salga el menú del juego. Con el cursor en el buscador, el primer Esc también lo cierra. La pestaña, los avisos y el botón siguen en la pantalla.
 8. Todas nuestras opciones del clic derecho, en el suelo, el mapa, los vehículos y la rocola, tienen su icono.
 9. Toma un carro ligero (bolsa de ruedas, carrito de jardín) y mantén la tecla de interactuar: lo suelta. Pide a alguien que lleve uno: lo lleva con las dos manos y no lo deja y toma sin parar.
+
+## Huerta y ejercicio (1.53.0)
+
+1. Con una parcela sembrada de cereal y sin secadero ni molino, «Base», «Qué falta» lo dice. «Elegir sitio» saca el fantasma del secadero; al ponerlo, el aviso desaparece.
+2. Con plantas recién sembradas y sin abono guardado sale «Plantas sin abonar». Deja un saco de compost o de fertilizante en un contenedor del almacén: el aviso se va y alguien abona.
+3. «Cocina» enseña la fila «Huerta» con las plantas y lo que falta por abonar.
+4. «Gente», «Ejercicio»: todos salen apagados y nadie entrena por su cuenta. Enciende hoy para alguien: su horario gana una hora de deporte y, al llegar, entrena. Apaga ese día: a esa hora trabaja.
+5. Con el secadero y el molino hechos, quien cocina seca el cereal, lo trilla y lo muele.

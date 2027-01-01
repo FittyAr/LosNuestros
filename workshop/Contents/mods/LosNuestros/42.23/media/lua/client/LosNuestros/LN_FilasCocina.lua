@@ -32,6 +32,18 @@ local function platos(t, datos, fuego, h)
     for _, p in ipairs(datos.platos.lista) do if p.fuego == fuego then plato(t, p, datos.platos.activo, h) end end
 end
 
+-- Lo que da y lo que pide la huerta. La cosecha entra en los platos como cualquier otro ingrediente.
+local function huerta(t, v)
+    if not v then return end
+    local estado, color = "bien", C.bien
+    if v.cereal and v.mirado and not (v.secadero and v.molino) then estado, color = "cereal", C.regular
+    elseif v.sinAbonar > 0 then estado, color = v.abono > 0 and "abonando" or "sinabono", v.abono > 0 and C.radio or C.regular end
+    t[#t + 1] = {
+        dibujar = Comun.detalle, parte = 0.3, icono = "cultivar", color = color, nombre = LN.T("Huerta"),
+        detalle = LN.T("Huerta_" .. estado, tostring(v.plantas), tostring(v.sinAbonar)), ayuda = LN.T("Huerta_ayuda", tostring(v.parcelas), tostring(v.abono)),
+    }
+end
+
 --- La primera columna: cocina, comida y lo que se come frío.
 function Filas.cocina(t, datos, h)
     if datos.cocina then
@@ -42,6 +54,7 @@ function Filas.cocina(t, datos, h)
     end
     t[#t + 1] = Equipo.comida(datos)
     Equipo.caducidad(t, datos)
+    huerta(t, datos.huerta)
     if datos.platos and not datos.platos.activo then t[#t + 1] = { dibujar = Comun.nota, icono = "aviso", nombre = LN.T("Plato_Apagado") } end
     if datos.platos then t[#t + 1] = { dibujar = Comun.titulo, icono = "servir", nombre = LN.T("Plato_Frios") } end
     platos(t, datos, false, h)

@@ -46,4 +46,48 @@ function Puente.turno(id)
     return segunHorario(id) or Puente.tiene("turnos") and los().Auto.Squad.getShift(los().Records.get(id)) or "any"
 end
 
+-- Ejercicio ---------------------------------------------------------------------------------------
+
+local MESES = { 0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4 }
+--- El día de la semana del calendario del juego: 1, lunes, a 7, domingo.
+function Puente.diaSemana()
+    local t = getGameTime()
+    local a, m, d = t:getYear(), t:getMonth() + 1, t:getDay() + 1
+    if m < 3 then a = a - 1 end
+    local n = (a + math.floor(a / 4) - math.floor(a / 100) + math.floor(a / 400) + MESES[m] + d) % 7 -- 0, domingo.
+    return n == 0 and 7 or n
+end
+
+-- LOS y Enhanced proponen ejercicio en cualquier rato libre. libre(): si se permite; si no, solo lo hace quien lo tiene en su
+-- horario o a quien se lo pides. toca(id): si hoy vale su hora de deporte.
+function Puente.vigilarEjercicio(libre, toca)
+    if not Puente.tiene("ejercicio") then return end
+    local W, S = los().Workout, los().Auto.Schedule
+    if W.lnEjercicio then return end
+    W.lnEjercicio = true
+    local peso, puede, ahora, bloque = W.weight, W.able, S.canExerciseNow, S.getHourBlock
+    local porHorario = false
+    W.weight = function(...) return libre() and peso(...) or 0 end
+    -- Las pesas de Enhanced preguntan por aquí. También el horario y el propio ejercicio ya empezado: a esos se les contesta.
+    W.able = function(npc, rec, ...)
+        if not porHorario and not libre() then
+            local br = rec and los().Brain.state[rec.id]
+            if not (br and (br.leisureAsk or br.leisure and br.leisure.kind == "workout")) then return false, "not in the plan" end
+        end
+        return puede(npc, rec, ...)
+    end
+    S.canExerciseNow = function(...)
+        porHorario = true
+        local ok, si, por = pcall(ahora, ...)
+        porHorario = false
+        if not ok then return false, "unavailable" end
+        return si, por
+    end
+    S.getHourBlock = function(rec, hora)
+        local b = bloque(rec, hora)
+        if b == "e" and rec.id ~= nil and not toca(rec.id) then return "a" end
+        return b
+    end
+end
+
 return Puente

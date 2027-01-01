@@ -2,6 +2,17 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.53.0 (2027-01-01)
+
+### Añadido
+
+- **Huerta.** La página «Cocina» dice cuántas plantas hay, cuántas siguen sin abonar y si hay con qué. «Qué falta» avisa de lo que impide aprovecharla y lo resuelve: sin abono, lo buscan en las salidas; si cultivas trigo, centeno o cebada, pide el secadero y el molino de mano, sin los que el grano se guarda y nadie lo puede comer. «Elegir sitio» los encarga a la base.
+- **Ejercicio por días.** En «Base», «Gente», cada persona tiene sus días de la semana. Al encender uno se añade a su horario una hora de deporte al levantarse, que se puede mover; los demás días esa hora queda libre. También hay planes para todo el grupo.
+
+### Corregido
+
+- Los supervivientes se ponían a entrenar por su cuenta en los ratos libres y llegaban cansados a las tareas. Ahora solo entrena quien lo tiene en su plan o a quien se lo pides. Se puede volver a lo de antes en «Ajustes», Formación.
+
 ## 1.52.0 (2027-01-01)
 
 ### Corregido

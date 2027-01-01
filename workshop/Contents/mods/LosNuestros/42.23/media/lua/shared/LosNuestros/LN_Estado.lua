@@ -7,7 +7,7 @@ local Estado = {}
 LN.Estado = Estado
 
 local ETIQUETA = "LosNuestros"
-Estado.ESQUEMA = 27
+Estado.ESQUEMA = 28
 
 -- Paso N: lleva los datos del esquema N-1 al N.
 Estado.MIGRACIONES = {
@@ -72,6 +72,7 @@ Estado.MIGRACIONES = {
         d.bitacora = d.bitacora or { numero = 0, lista = {} } -- ver LN_Bitacora
         d.mapa = d.mapa or { numero = 0, notas = {}, ocultas = {} } -- ver LN_Notas
     end, -- viajes y notas del mapa
+    [28] = function(d) d.ejercicio = d.ejercicio or {} end, -- días de ejercicio de cada persona; ver LN_Ejercicio
 }
 
 function Estado.datos()
