@@ -434,6 +434,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.52.0 | Sin tirones: repasos por turnos, una sola ronda por la base y recuentos de fondo |
 | 1.53.0 | Huerta: abono, secadero y molino; ejercicio por días, apagado por defecto |
 | 1.54.0 | Mudanza con asistente, caja por caja y relevo automático |
+| 1.54.1 | El Medidor nombra la conducta que causa cada tirón |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

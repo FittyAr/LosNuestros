@@ -2,6 +2,22 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.54.1 (2027-01-01)
+
+### Añadido
+
+- **El Medidor dice qué conducta causa cada tirón.** Antes todo lo que piensan los supervivientes salía como un solo bloque («Brain.tick»); ahora se nombra cada conducta de Last Ones Standing («Hacer» y «Pensar»), lo que se gasta en recorrer los almacenes y las dos partes de la luz. Como antes, apagado no mide nada.
+- El peor fotograma del minuto se apunta siempre, aunque ya haya muchos tirones apuntados.
+
+### Corregido
+
+- **Error al leer el nombre de una bolsa** usada como almacén: el juego falla si se le pide, y cortaba el repaso de las reservas y el de las existencias.
+- Buscar la suciedad de Aftermath ya no pasa de un par de milisegundos por fotograma: tomaba hasta 33 de una vez.
+
+### Compatibilidad
+
+- **Classic Bows** escribía tres líneas de depuración por cada objeto que el juego comparaba con un carcaj, cientos en un fotograma. Responde lo mismo, pero sin escribir.
+
 ## 1.54.0 (2027-01-01)
 
 ### Añadido

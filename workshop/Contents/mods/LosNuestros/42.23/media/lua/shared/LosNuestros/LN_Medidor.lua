@@ -19,7 +19,7 @@ local c, dentro = nil, 0
 local ultimo, informe = nil, nil
 local marco = {}       -- Lo que pesó en el fotograma en curso: { { que, ms } }.
 
-local function vaciar(ahora) c = { desde = ahora, n = 0, total = 0, peor = 0, lentos = 0, partes = {}, caros = {}, tirones = 0 } end
+local function vaciar(ahora) c = { desde = ahora, n = 0, total = 0, peor = 0, lentos = 0, partes = {}, caros = {}, tirones = 0, mayor = 0 } end
 
 --- Antes de ejecutar algo: devuelve lo que hay que darle a salir. Lo que se mida dentro no se cuenta dos veces.
 function Medidor.entrar()
@@ -69,7 +69,8 @@ end
 -- Un fotograma largo: lo nuestro, lo de LOS y lo de Enhanced que corrió en él. Si no suma, fue del juego o de otro mod.
 local function tiron(tardo)
     c.tirones = c.tirones + 1
-    if c.tirones > TIRONES then return end
+    if c.tirones > TIRONES and tardo <= c.mayor then return end -- El peor del minuto se apunta siempre.
+    c.mayor = math.max(c.mayor, tardo)
     local t, suma = {}, 0
     table.sort(marco, function(a, b) return a.ms > b.ms end)
     for i, x in ipairs(marco) do

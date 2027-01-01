@@ -50,6 +50,20 @@ function M.pruebas(P)
         LN.intentar("Lo pesado", function() J.reloj = J.reloj + 60 end) J.reloj = J.reloj + 40 cuadro() igual(#J.registro, n + 1) assert(string.find(J.registro[#J.registro], "Tiron de 100 ms: Lo pesado 60. Del juego y otros mods: 40 ms", 1, true), J.registro[#J.registro])
         J.reloj = J.reloj + 16 cuadro() igual(#J.registro, n + 1) LN.Config.fijar("Medidor", false)
     end)
+
+    prueba("turnos: el medidor nombra la conducta y apunta siempre el peor", function()
+        P.grupo() local B, run = L().Behaviours, function() J.reloj = J.reloj + 50 return true end local b = { name = "pesada", layer = "life", run = run } local de = B.of B.of = function(capa) return capa == "life" and { b } or {} end
+        LN.Config.fijar("Medidor", true) local cuadro = J.eventos.OnTick[#J.eventos.OnTick] cuadro() for _ = 1, 400 do J.reloj = J.reloj + 16 cuadro() end
+        local function tiron(mas) b.run({}) J.reloj = J.reloj + mas cuadro() return J.registro[#J.registro] end
+        assert(string.find(tiron(40), "Tiron de 90 ms: Hacer pesada 50.", 1, true), J.registro[#J.registro]) for _ = 1, 25 do tiron(40) end
+        local n = #J.registro tiron(40) igual(#J.registro, n, "ya hay muchos") tiron(300) igual(#J.registro, n + 1, "el peor no se pierde")
+        LN.Config.fijar("Medidor", false) igual(b.run, run, "apagado vuelve a ser la suya") B.of = de
+    end)
+
+    prueba("turnos: el carcaj responde lo mismo sin escribir", function()
+        local antes, escrito = print, 0 _G.print = function() escrito = escrito + 1 end local f = LN.Silencio.envolver(function(c, it) print("uno") if not it then error("roto", 0) end return it == 2 end)
+        igual(f(1, 2), true) igual(f(1, 3), false) igual(pcall(f, 1), false) print("dos") local n = escrito _G.print = antes igual(n, 1, "solo lo que no es suyo")
+    end)
 end
 
 return M

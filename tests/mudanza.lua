@@ -17,7 +17,7 @@ end
 local function objetoDe(nombre, sq)
     local md, cajas = {}, {}
     if MUEBLES[nombre].cabe then
-        local c = J.bolsa(nombre)
+        local c = J.bolsa(nombre) c.getParent = function() return o or {} end
         c.getItemWithID = function(_, id) for _, it in ipairs(c.t) do if it.id == id then return it end end end
         c.setCustomName = function(_, n) c.titulo = n end
         cajas[1] = c

@@ -2255,7 +2255,7 @@ if arg[5] then
         L.fichas[2].shift = "night" LN.Base.fijarReserva("comida", 20) LN.Base.fijarReserva("medicina", 2) LN.Base.fijarReserva("herramientas", 2)
         J.coche(7, 10).maletero = { 1, 2, 3 } L.ocio[2] = "Needs food/water/rest first" L.fichas[2].order.auto = true J.reloj = J.reloj + 31000
         L.cocinas = { { es = "IsoStove", isMicrowave = function() return false end, getContainer = function() return { isPowered = function() return true end } end } }
-        local nevera = J.bolsa("fridge") nevera.getCustomName = function() return "Nevera" end
+        local nevera = J.bolsa("fridge") nevera.titulo = "Nevera"
         for _ = 1, 3 do nevera:AddItem(J.comida("Base.Guiso", { cocido = true, edad = _ == 1 and 9.8 or 1 })) end
         L.Storage.containers = function() return { { c = nevera, sq = J.casilla(35, 60) } } end
         J.reloj = J.reloj + 31000 L.Bodies.byId[1]:getInventory():AddItem(J.linterna(1)) LN.Luz.empezar() LN.Luz.vigilar()

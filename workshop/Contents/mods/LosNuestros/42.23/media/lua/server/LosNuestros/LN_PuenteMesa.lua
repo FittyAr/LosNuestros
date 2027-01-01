@@ -169,13 +169,14 @@ local function plato(m)
         hasRoomFor = function() return m.sq:getWorldObjects():size() < PLATOS end,
         AddItem = function(_, it) poner(m, it) end,
         contains = function(_, it) return it:getWorldItem() ~= nil and it:getModData().LOS_Placed == claveDe(m.sq) end,
+        getParent = function() return m.sq end, -- Sin él no se le pregunta el nombre.
         getCustomName = function() return LN.T("Mesa_Nombre") end,
         getType = function() return "table" end,
         casilla = m.sq,
     }
 end
 
--- Coge algo servido y le quita las marcas.
+-- Toma algo servido y le quita las marcas.
 local function recoger(npc, s)
     if not los().Take.fromFloor(npc, s.wo) then return false end
     local md = s.it:getModData()

@@ -10,7 +10,7 @@ local Puente = LN.Puente
 local function los() return LastOnesStanding end
 
 local REPASO_MS = 60000      -- Entre una vuelta a la base y la siguiente.
-local POR_PASO = 12          -- Casillas que se miran cada vez: una base grande lleva unos segundos.
+local POR_PASO, PASO_MS = 12, 2 -- Casillas que se miran cada vez, y milisegundos: una base grande lleva unos segundos.
 local MUCHA = 12             -- Montones con los que la tarea llega a su máxima urgencia.
 local APARTADO_MS = 90000
 local INACCESIBLE_MS = 450000
@@ -59,8 +59,9 @@ function Puente.buscarSuciedad()
         if not activo() or not los().Auto.hasBase() then montones = {} else Puente.deRonda("suciedad") end
         return
     end
-    local T, v = tidy(), vuelta
-    for _ = 1, POR_PASO do
+    local T, v, hasta = tidy(), vuelta, getTimestampMs() + PASO_MS
+    for n = 1, POR_PASO do
+        if n > 1 and getTimestampMs() >= hasta then return end
         v.i = v.i + 1
         local sq = v.lista[v.i]
         if not sq then

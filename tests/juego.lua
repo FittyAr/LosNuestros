@@ -113,8 +113,8 @@ J.objetos = {
 function J.bolsa(tipo, ...)
     local t = { ... }
     local b
-    b = { t = t, getParent = function() end, AddItem = function(_, it) t[#t + 1] = it it.caja = b end, getItems = function() return J.lista(t) end, getType = function() return tipo or "none" end, getCapacityWeight = function() return #t end,
-        getCustomName = function() return b.titulo end, hasRoomFor = function() return b.llena ~= true end, isPowered = function() return true end,
+    b = { t = t, getParent = function() return b.titulo and {} or nil end, AddItem = function(_, it) t[#t + 1] = it it.caja = b end, getItems = function() return J.lista(t) end, getType = function() return tipo or "none" end, getCapacityWeight = function() return #t end,
+        getCustomName = function() if not b:getParent() then error("sin objeto detras, como en el juego") end return b.titulo end, hasRoomFor = function() return b.llena ~= true end, isPowered = function() return true end,
         Remove = function(_, it) for i, x in ipairs(t) do if x == it then table.remove(t, i) return end end end,
         containsEvalRecurse = function(_, f) return b:getFirstEvalRecurse(f) ~= nil end, getBestEvalRecurse = function(_, f) return b:getFirstEvalRecurse(f) end,
         containsRecursive = function(_, it) return b:contains(it) end,
@@ -303,7 +303,7 @@ function J.mods()
         eachStore = function(f) if L.guardado then f(L.guardado) return 1 end return 0 end }
     L.partes, L.marcados, L.ocio, L.ajustes = { { x1 = 0, y1 = 0, x2 = 20, y2 = 20 } }, {}, {}, { autoRoomLights = true, autoLightsOff = true }
     L.Storage.base = function() return L.base and { parts = L.partes } or nil end
-    L.Storage.containers = function() return L.crudos and { { sq = J.casilla(3, 0), c = { getItems = function() return J.lista(L.crudos) end, getType = function() return "fridge" end, getCustomName = function() end, getFirstEvalRecurse = function(_, f) for _, it in ipairs(L.crudos) do if f(it) then return it end end end } } } or {} end
+    L.Storage.containers = function() return L.crudos and { { sq = J.casilla(3, 0), c = { getItems = function() return J.lista(L.crudos) end, getType = function() return "fridge" end, getParent = function() end, getCustomName = function() error("sin objeto detras, como en el juego") end, getFirstEvalRecurse = function(_, f) for _, it in ipairs(L.crudos) do if f(it) then return it end end end } } } or {} end
     L.Storage.trunkPart = function(v) return v:getPartById("TruckBed") end
     L.Storage.isCar = function(v) return L.marcados[v:getId()] == true end
     L.Storage.cars = function() local t = {} for id in pairs(L.marcados) do t[#t + 1] = { id = 500 + id } end return t end

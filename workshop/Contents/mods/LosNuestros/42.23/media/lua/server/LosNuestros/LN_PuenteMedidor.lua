@@ -9,6 +9,9 @@ local Puente = LN.Puente
 -- Lo que LOS llama en cada fotograma. "Brain" incluye lo que Enhanced añade a cada persona.
 local LLAMADAS = { { "Brain", "tick" }, { "Bodies", "update" }, { "Live", "tick" }, { "Bodies", "captureSome" }, { "Records", "sweep" } }
 local VENTANAS = { "LOSStoragePlan", "LOSGroupWindow", "LOSStatusPanel", "LOSTradeWindow", "LOSCraftWindow", "LOSRadioWindow", "LOSMainPick" }
+-- Lo que recorre todo lo guardado: cuenta aparte de la conducta que lo pide.
+local ALMACEN = { "containers", "looseBoxes", "coldPlaces", "eachStore", "resupplySource", "placeFor", "targetFor" }
+local CAPAS = { "reflex", "danger", "life", "idle" }
 local cambiadas = {}
 
 local function cambiar(de, nombre, que)
@@ -31,6 +34,14 @@ function Puente.medirOtros(si)
     for nombre, parte in pairs(L) do
         if type(parte) == "table" and nombre ~= "Bodies" then cambiar(rawget(parte, "update") and parte, "update", tostring(nombre) .. ".update") end
     end
+    -- El cerebro, conducta por conducta: "Hacer" es ponerse a ello y "Pensar", decidir si toca.
+    for _, capa in ipairs(CAPAS) do
+        for _, b in ipairs(L.Behaviours.of(capa)) do
+            cambiar(b, "run", "Hacer " .. b.name)
+            cambiar(b, "wants", "Pensar " .. b.name)
+        end
+    end
+    for _, f in ipairs(ALMACEN) do cambiar(L.Storage, f, "Almacen." .. f) end
     for _, v in ipairs(VENTANAS) do
         for _, f in ipairs({ "prerender", "render" }) do cambiar(rawget(_G, v), f, v .. ":" .. f) end
     end

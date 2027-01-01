@@ -1,6 +1,7 @@
 -- La noche: que lleven linterna, que a oscuras no lo vean todo y que no salgan a pelear donde no se ve.
 
 require "LosNuestros/LN_Config"
+require "LosNuestros/LN_Medidor"
 require "LosNuestros/LN_Refugio"
 require "LosNuestros/LN_PuenteLuz"
 require "LosNuestros/LN_PuenteTrabajo"
@@ -45,6 +46,8 @@ local function contar()
     t.guardadas = LN.Puente.linternasGuardadas()
     return t
 end
+
+prudencia, contar = LN.Medidor.envolver("nuestro", "Luz: prudencia", prudencia), LN.Medidor.envolver("nuestro", "Luz: contar", contar)
 
 function Luz.vigilar()
     local ahora = getTimestampMs()

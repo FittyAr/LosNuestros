@@ -17,9 +17,9 @@ local FRIO = { fridge = true, freezer = true }
 local PUDRE, NEVERA = { 1.7, 1.4, 1, 0.7, 0.4 }, { 0.4, 0.3, 0.2, 0.1, 0.03, 0 }
 local NO_CADUCA = 1000000
 
---- El nombre que se lee al abrir el contenedor.
+--- El nombre que se lee al abrir el contenedor. Una bolsa no tiene objeto detrás y el juego falla al pedirle su nombre propio.
 function Puente.nombreContenedor(c)
-    return c:getCustomName() or getTextOrNull("IGUI_ContainerTitle_" .. c:getType()) or c:getType()
+    return c:getParent() and c:getCustomName() or getTextOrNull("IGUI_ContainerTitle_" .. c:getType()) or c:getType()
 end
 
 local function lugar(e, jugador, n)
