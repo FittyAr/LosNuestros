@@ -2,6 +2,7 @@
 -- contenedor se deja la cocinada y congelar la cruda que sobra.
 
 require "LosNuestros/LN_PuenteTrabajo"
+require "LosNuestros/LN_Paquetes"
 
 local Puente = LN.Puente
 local function los() return LastOnesStanding end
@@ -54,13 +55,13 @@ end
 local foto, proxima = nil, 0
 function Puente.recontar() proxima = 0 end
 
-local function apuntar(de, clave, e, d)
+local function apuntar(de, clave, e, d, cuantos)
     local a = de[clave]
     if not a then
         a = { n = 0, mas = 0, en = {} }
         de[clave] = a
     end
-    a.n = a.n + 1
+    a.n = a.n + (cuantos or 1)
     local n = (a.en[e] or 0) + 1
     a.en[e] = n
     if n > a.mas then a.mas, a.lleno = n, e end
@@ -70,7 +71,10 @@ end
 local function mirar(f, e, cosas, d, avisar, hondo)
     for i = 0, cosas:size() - 1 do
         local it = cosas:get(i)
-        apuntar(f.tipos, it:getFullType(), e, d)
+        local tipo = it:getFullType()
+        local p = LN.Paquetes.LISTA[tipo]
+        apuntar(f.tipos, tipo, e, d)
+        if p then apuntar(f.cerrados, p.da, e, d, p.n) end
         if instanceof(it, "Food") then
             if it:isRotten() then apuntar(f.comida, "podrida", e, d)
             elseif not it:isBurnt() then
@@ -88,7 +92,7 @@ function Puente.contarDespensa(jugador)
         foto = nil
         return true
     end end
-    local f, avisar = { tipos = {}, comida = {} }, LN.Config.valor("CaducaDias")
+    local f, avisar = { tipos = {}, cerrados = {}, comida = {} }, LN.Config.valor("CaducaDias")
     return Puente.recorrerCajas(contenedores(), function(e)
         mirar(f, e, e.c:getItems(), IsoUtils.DistanceTo(jugador:getX(), jugador:getY(), e.sq:getX(), e.sq:getY()), avisar, 0)
     end, function() foto, proxima = f, getTimestampMs() + CONTAR_MS end)
@@ -135,7 +139,8 @@ function Puente.categoriaDe(tipo)
 end
 
 --- Cuánto hay de cada clave ("t:Base.Nails", "c:comida") y el contenedor más cercano que lo tiene.
--- Solo salen las que hay: { [clave] = lugar }.
+-- Solo salen las que hay: { [clave] = lugar }. De un objeto se cuenta también lo que está en cajas cerradas: su lugar trae
+-- en sueltos lo que se puede usar ya.
 function Puente.guardados(claves, jugador)
     local f, t = mirarTodo(jugador), {}
     if not f then return t end
@@ -153,8 +158,11 @@ function Puente.guardados(claves, jugador)
     end
     for _, clave in ipairs(claves) do
         local tipo = LN.Categorias.objetoDe(clave)
-        local a = tipo and f.tipos[tipo] or f.grupos[clave]
-        if a then t[clave] = lugar(a.cerca, jugador, a.n) end
+        local a, b = tipo and f.tipos[tipo] or f.grupos[clave], tipo and f.cerrados[tipo]
+        if a or b then
+            t[clave] = lugar((a or b).cerca, jugador, (a and a.n or 0) + (b and b.n or 0))
+            t[clave].sueltos = a and a.n or 0
+        end
     end
     return t
 end

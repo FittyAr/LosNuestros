@@ -25,7 +25,7 @@ end
 
 --- r: respuesta de "inventario". h: { abrir(), ficha(), volver() }.
 function Filas.crear(r, h)
-    local t = { { dibujar = Comun.accion, icono = "anterior", nombre = LN.T("Inventario_Volver"), ayuda = LN.T("Inventario_Volver"), pulsar = h.volver } }
+    local t = { { dibujar = Comun.volver, nombre = LN.T("Inventario_Volver"), ayuda = LN.T("Inventario_Volver"), pulsar = h.volver } }
     if not r then
         t[2] = { dibujar = Comun.nota, nombre = LN.T("Motivo_noDisponible") }
         return t

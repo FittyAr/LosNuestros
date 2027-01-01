@@ -213,7 +213,7 @@ function SECCION.avisos(t, datos, h) LN.UI.FilasRadio.avisos(t, datos.avisos, h)
 -- Subpestañas: qué secciones lleva cada columna. icono y título, solo donde hay más de una.
 Filas.SUBS = {
     { id = "estado", icono = "falta", sola = true, { "falta" }, { "fuera" } },
-    { id = "gente", icono = "oficio", sola = true, { "trabajo" }, { "horario" } },
+    { id = "gente", icono = "integrantes", sola = true, { "trabajo" }, { "horario" } },
     { id = "cocina", icono = "cocinar", sola = true, { "cocina" }, { "platos" } },
     { id = "reservas", icono = "reserva", sola = true, { "reservas" } },
     { id = "lugares", icono = "zona", sola = true, { "lugares" }, { "coches" } },

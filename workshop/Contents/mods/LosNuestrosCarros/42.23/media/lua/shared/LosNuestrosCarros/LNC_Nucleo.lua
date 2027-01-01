@@ -10,13 +10,13 @@ require "TimedActions/ISUnifiedCartTake"
 require "TimedActions/ISUnifiedCartDrop"
 
 LNC = LNC or {}
-LNC.VERSION = "1.0.0"
+LNC.VERSION = "1.0.1"
 
 -- Lo que se usa de Unified Carts. tools/ln.py contrato comprueba que sigue existiendo.
 LNC.CONTRATO = {
     "UnifiedCarts.isCart", "UnifiedCarts.getCartData", "UnifiedCarts.canHandle", "UnifiedCarts.supportsMode", "UnifiedCarts.applyCapacity",
     "UnifiedCarts.updateModel", "UnifiedCarts.floorObject", "UnifiedCarts.CartMove.toHands", "UnifiedCarts.CartMove.putDown",
-    "UnifiedCarts.Speed.modifierFor", "UnifiedCarts.Speed.share", "UnifiedCarts.Client.worldTake", "UnifiedCarts.Client.dropHeldCart",
+    "UnifiedCarts.heldCart", "UnifiedCarts.isLight", "UnifiedCarts.Speed.modifierFor", "UnifiedCarts.Speed.share", "UnifiedCarts.Client.worldTake", "UnifiedCarts.Client.dropHeldCart",
 }
 local CLIENTE = "UnifiedCarts.Client."
 local rotas = nil
@@ -66,10 +66,12 @@ end
 
 function LNC.esCarro(item) return item ~= nil and UnifiedCarts.isCart(item) == true end
 
---- El carro que alguien lleva en ambas manos, o nil.
-function LNC.enManos(chr)
-    local it = chr:getPrimaryHandItem()
-    return it ~= nil and it == chr:getSecondaryHandItem() and LNC.esCarro(it) and it or nil
+--- El carro que alguien lleva, en ambas manos o, si es ligero, solo en la izquierda. nil: ninguno.
+function LNC.enManos(chr) return UnifiedCarts.heldCart(chr) end
+
+-- Tirar con una mano lo dibuja Unified Carts solo para los jugadores: un superviviente lo lleva siempre con las dos.
+local function conLasDos(chr, si)
+    if UnifiedCarts.bothHands then UnifiedCarts.bothHands[chr] = si end
 end
 
 -- Los que tienen un uso propio (camilla, silla, soldadura, combustible, manguera) no sirven para cargar cosas.
@@ -119,10 +121,11 @@ function LNC.alcanza(chr, objeto)
     return sq ~= nil and ISUnifiedCartTake.withinReach(chr, sq) == true
 end
 
---- Del suelo a las manos, delante del cuerpo si ese carro lo permite. Devuelve el carro si lo lleva.
+--- Del suelo a las manos de un superviviente, delante del cuerpo si ese carro lo permite. Devuelve el carro si lo lleva.
 function LNC.tomar(chr, objeto)
     if not LNC.listo() or not LNC.libre(objeto) or not UnifiedCarts.canHandle(chr) then return nil end
     local it = objeto:getItem()
+    conLasDos(chr, true)
     UnifiedCarts.CartMove.toHands(chr, objeto, UnifiedCarts.supportsMode(it, "push") and "push" or nil)
     return LNC.enManos(chr)
 end
@@ -130,7 +133,9 @@ end
 --- Deja en el suelo el carro que lleva, en las manos o en el inventario, con lo que tenga dentro.
 function LNC.soltar(chr, carro)
     carro = carro or LNC.enManos(chr)
-    return carro ~= nil and UnifiedCarts.CartMove.putDown(chr, carro) == true
+    if carro == nil or UnifiedCarts.CartMove.putDown(chr, carro) ~= true then return false end
+    conLasDos(chr, nil)
+    return true
 end
 
 --- Vuelve a dibujarlo según lo lleno que esté y corrige su capacidad.

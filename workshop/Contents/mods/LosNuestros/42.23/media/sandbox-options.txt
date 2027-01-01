@@ -1088,3 +1088,9 @@ option LosNuestros.AvisarCarencias
     type = boolean, default = true,
     page = LosNuestros, translation = LosNuestros_AvisarCarencias,
 }
+
+option LosNuestros.SacarDeBolsas
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_SacarDeBolsas,
+}

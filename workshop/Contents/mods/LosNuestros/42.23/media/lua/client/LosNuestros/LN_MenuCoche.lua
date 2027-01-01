@@ -2,7 +2,10 @@
 
 require "LosNuestros/LN_Canal"
 require "LosNuestros/LN_FilasComunidad"
+require "LosNuestros/LN_Menu"
+require "LosNuestros/LN_MenuDesguace"
 
+local Comun = LN.UI.Menu
 local Menu = {}
 LN.UI.MenuCoche = Menu
 
@@ -30,30 +33,24 @@ local function volver(d)
     decir(LN.T("RolNota_" .. (r.nota or "enVehiculo")), r.nota ~= nil and r.nota ~= "enVehiculo")
 end
 
-local function casilla(sub, texto, d, si) sub:setOptionChecked(sub:addOption(texto, d, marcar), si) end
-
 local function conducir(d)
     local r = LN.Canal.pedir("conducir", d)
     if d.que ~= "parar" and not (r and r.ok) then decir(LN.UI.FilasComunidad.motivo(r and r.motivo or "rechazada"), true) end
 end
 
-local function opcion(menu, texto, d, fn, ayuda, motivo)
-    local o, globo = menu:addOption(LN.T(texto), d, fn), ISWorldObjectContextMenu.addToolTip()
-    globo.description = motivo and LN.UI.FilasComunidad.motivo(motivo) or LN.T(ayuda)
-    o.toolTip, o.notAvailable = globo, motivo ~= nil
-end
+local function opcion(menu, icono, texto, d, fn, ayuda, motivo) Comun.conAyuda(menu, icono, LN.T(texto), d, fn, LN.T(ayuda), motivo) end
 
 --- Tu personaje lo lleva hasta la base o a donde digas. A la vista, sin submenú.
 local function conductor(menu, v)
     local que, id = LN.Canal.pedir("conducir", { id = v:getId() }), v:getId()
     if not que then return end
     if que.conduciendo then
-        menu:addOption(LN.T("Conductor_Parar"), { que = "parar" }, conducir)
-        if que.mapa then opcion(menu, "Conductor_Cambiar", { que = "elegir", id = id }, conducir, "Conductor_Elegir_ayuda") end
+        Comun.opcion(menu, "alto", LN.T("Conductor_Parar"), { que = "parar" }, conducir)
+        if que.mapa then opcion(menu, "senal", "Conductor_Cambiar", { que = "elegir", id = id }, conducir, "Conductor_Elegir_ayuda") end
         return
     end
-    if que.base then opcion(menu, "Conductor_Ir", { que = "ir", id = id }, conducir, "Conductor_Ayuda", que.motivo) end
-    if que.mapa then opcion(menu, "Conductor_Elegir", { que = "elegir", id = id }, conducir, "Conductor_Elegir_ayuda", que.motivoMapa) end
+    if que.base then opcion(menu, "volante", "Conductor_Ir", { que = "ir", id = id }, conducir, "Conductor_Ayuda", que.motivo) end
+    if que.mapa then opcion(menu, "mision", "Conductor_Elegir", { que = "elegir", id = id }, conducir, "Conductor_Elegir_ayuda", que.motivoMapa) end
 end
 
 local function mandar(d) if LN.Canal.pedir("convoy", d) then decir(LN.T("Convoy_" .. d.que .. "_hecho")) end end
@@ -63,8 +60,8 @@ local function convoy(menu, v)
     local id = v:getId()
     local que = LN.Canal.pedir("convoy", { id = id })
     if not que then return end
-    if que.pueden > 0 then opcion(menu, "Convoy_venir", { que = "venir", id = id }, mandar, "Convoy_venir_ayuda") end
-    if que.van then opcion(menu, "Convoy_parar", { que = "parar", id = id }, mandar, "Convoy_parar_ayuda") end
+    if que.pueden > 0 then opcion(menu, "convoy", "Convoy_venir", { que = "venir", id = id }, mandar, "Convoy_venir_ayuda") end
+    if que.van then opcion(menu, "alto", "Convoy_parar", { que = "parar", id = id }, mandar, "Convoy_parar_ayuda") end
 end
 
 function Menu.llenar(jugador, menu, _, prueba)
@@ -74,30 +71,30 @@ function Menu.llenar(jugador, menu, _, prueba)
     Menu.delGrupo(menu, v)
     conductor(menu, v)
     convoy(menu, v)
+    LN.UI.MenuDesguace.coche(menu, v)
 end
 
 function Menu.delGrupo(menu, v)
     local que = LN.Canal.pedir("vehiculo", { id = v:getId() })
     if not que then return end
-    local sub = ISContextMenu:getNew(menu)
-    menu:addSubMenu(menu:addOption(LN.T("Vehiculo_Menu", LN.T("Vehiculo_Es_" .. (que.uso or "nadie")))), sub)
-    if que.volcado then sub:addOption(LN.T("Vehiculo_Enderezar"), { id = v:getId() }, enderezar) end
-    casilla(sub, LN.T("Vehiculo_Poner_grupo"), { clave = que.clave, uso = que.uso ~= "grupo" and "grupo" or nil }, que.uso == "grupo")
-    casilla(sub, LN.T("Vehiculo_Poner_mio"), { clave = que.clave, uso = que.uso ~= "mio" and "mio" or nil }, que.uso == "mio")
+    local sub = Comun.sub(menu, "llave", LN.T("Vehiculo_Menu", LN.T("Vehiculo_Es_" .. (que.uso or "nadie"))))
+    if que.volcado then Comun.opcion(sub, "refresco", LN.T("Vehiculo_Enderezar"), { id = v:getId() }, enderezar) end
+    Comun.casilla(sub, LN.T("Vehiculo_Poner_grupo"), { clave = que.clave, uso = que.uso ~= "grupo" and "grupo" or nil }, marcar, que.uso == "grupo")
+    Comun.casilla(sub, LN.T("Vehiculo_Poner_mio"), { clave = que.clave, uso = que.uso ~= "mio" and "mio" or nil }, marcar, que.uso == "mio")
     local vuelven = {}
     for _, p in ipairs(que.gente) do
-        casilla(sub, LN.T("Vehiculo_Poner_persona", p.nombre), { clave = que.clave, persona = p.id }, p.puede)
+        Comun.casilla(sub, LN.T("Vehiculo_Poner_persona", p.nombre), { clave = que.clave, persona = p.id }, marcar, p.puede)
         if p.volveria and not p.impide then vuelven[#vuelven + 1] = p end
     end
     for _, p in ipairs(que.gente) do
-        if p.impide then sub:addOption(LN.T("Vehiculo_NoVuelve", p.nombre, LN.UI.FilasComunidad.motivo(p.impide))).notAvailable = true end
+        if p.impide then Comun.opcion(sub, "aviso", LN.T("Vehiculo_NoVuelve", p.nombre, LN.UI.FilasComunidad.motivo(p.impide))).notAvailable = true end
     end
     if #vuelven > 1 then
         local ids = {}
         for _, p in ipairs(vuelven) do ids[#ids + 1] = p.id end
-        sub:addOption(LN.T("Vehiculo_VolverTodos", tostring(#ids)), { coche = v:getId(), ids = ids }, volver)
+        Comun.opcion(sub, "grupo", LN.T("Vehiculo_VolverTodos", tostring(#ids)), { coche = v:getId(), ids = ids }, volver)
     end
-    for _, p in ipairs(vuelven) do sub:addOption(LN.T("Vehiculo_Volver", p.nombre), { coche = v:getId(), ids = { p.id } }, volver) end
+    for _, p in ipairs(vuelven) do Comun.opcion(sub, "volver", LN.T("Vehiculo_Volver", p.nombre), { coche = v:getId(), ids = { p.id } }, volver) end
 end
 
 Events.OnFillWorldObjectContextMenu.Add(function(...) LN.intentar("Menu del vehiculo", Menu.llenar, ...) end)

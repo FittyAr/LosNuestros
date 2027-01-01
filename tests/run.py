@@ -62,6 +62,8 @@ for f in (L.TR / "ES").glob("*.json"):
 REGIONAL = re.compile(r"\b(coge[rs]?|vosotros|vuestr[oa]s?|vos|ordenador|tenés|podés)\b", re.I)
 for k, v in textos.items():
     pide(v.strip() and "\ufffd" not in v and not REGIONAL.search(v), f"texto por revisar: {k} = {v!r}")
+    # El juego formatea los textos con huecos: un porcentaje suelto escribe una excepción en su registro.
+    pide(not re.search(r"%\d", v) or not re.search(r"%(?![\d%])", v.replace("%%", "")), f"texto con un % suelto, escribe %%: {k} = {v!r}")
 
 # Código
 lua = {f: lee(f) for f in sorted(L.LUA.rglob("*.lua"))}
@@ -76,6 +78,8 @@ for f, s in lua.items():
     # La interfaz solo habla por LN.Canal: es lo que permitiría un multijugador.
     if "client" in f.parts:
         pide(not re.search(r"LastOnesStanding|FactionWar|LN\.(Puente|Ordenes|Estado|Comunidad|Tregua|Encuentros|Salidas|Busqueda|Base|Misiones|Viajes)\b|ModData|LN\.Config\.(fijar|restablecer)", codigo), f"{f.name}: la interfaz toca la lógica directamente")
+        # Todo lo que añadimos a los menús lleva icono: LN_Menu.lua se lo pone.
+        pide(f.name == "LN_Menu.lua" or ":addOption(" not in codigo, f"{f.name}: opción de menú sin icono; usa LN.UI.Menu.opcion")
     elif not f.name.startswith("LN_Puente") and f.name not in ("LN_Dependencias.lua", "LN_Contrato.lua"):
         pide(not re.search("LastOnesStanding|FactionWar", codigo), f"{f.name}: solo LN_Puente*.lua puede tocar los mods base")
 

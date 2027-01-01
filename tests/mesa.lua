@@ -26,6 +26,7 @@ function J.casilla(x, y)
         o.getProperties, o.hasWater, o.getSurfaceOffsetNoTable = o.getProperties or function() end, o.hasWater or function() return false end, o.getSurfaceOffsetNoTable or function() return 0 end
         o.getContainer = o.getContainer or function() end
         o.getContainerCount = o.getContainerCount or function() return 0 end
+        o.getAttachedAnimSprite, o.getSpriteName = o.getAttachedAnimSprite or function() end, o.getSpriteName or function() end
     end
     sq.getRoom = function() if J.casa then return J.casa(x, y) and "sala" or nil end return J.cuarto and J.cuarto(x) or "sala" end
     if J.enSuelo[k] then sq.getWorldObjects = function() return J.lista(J.enSuelo[k]) end end

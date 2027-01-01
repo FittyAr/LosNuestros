@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.50.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.51.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -18,8 +18,8 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 | [NeatUI Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3508537032) | 1.0.12 | Obligatorio |
 | [Last Ones Standing](https://steamcommunity.com/sharedfiles/filedetails/?id=3830310103) | 1.5 | Obligatorio |
 | [Last Ones Standing: Enhanced](https://steamcommunity.com/sharedfiles/filedetails/?id=3861069662) | 1.13.0 | Obligatorio |
-| [Unified Carts](https://steamcommunity.com/sharedfiles/filedetails/?id=3841311674) | 0.87.1 | Obligatorio |
-| Los Nuestros: carros | 1.0.0 | Obligatorio; se instala junto a este |
+| [Unified Carts](https://steamcommunity.com/sharedfiles/filedetails/?id=3841311674) | 0.95.2 | Obligatorio |
+| Los Nuestros: carros | 1.0.1 | Obligatorio; se instala junto a este |
 | [Knox Dominion](https://steamcommunity.com/sharedfiles/filedetails/?id=3861883568) | 3.8 | Opcional |
 | [Aftermath](https://steamcommunity.com/sharedfiles/filedetails/?id=3861471562) | 1.33.0 | Opcional: recogen la basura que deja |
 
@@ -155,12 +155,18 @@ El turno de cada persona se elige en sus órdenes o en el horario. Cuando falte 
 buscarlo, con el horario, la salud y la gente que se queda que fijes en «Ajustes». Lo guardado se cuenta cuando estás a
 menos de 60 casillas; lejos vale la última cuenta más lo que hayan traído.
 
-**Obras.** En la página Base, «Obras y mudanza»: a la izquierda la cola, con lo que lleva cada una y cuántas caben (30, ajustable), y a la derecha lo de la elegida. «Añadir una obra» o clic derecho en el suelo: recolectores de lluvia, compostador, gallinero, cajones, camas,
-
-**Desde el menú de construcción del juego.** Con cualquier estructura elegida, «Encargar a la base» muestra su fantasma y, al colocarlo, la pone en la misma cola. No hacen falta el plano ni los materiales. Si nadie conoce el plano, quien más sabe del oficio lee la revista que lo enseña, o la buscan en las salidas; los que tú conoces los explicas al estar en la base. La pintura y el papel pintado no se pueden encargar.
+**Obras.** En la página Base, «Obras»: a la izquierda la cola, con lo que lleva cada una y cuántas caben (30, ajustable), y a la derecha lo de la elegida. «Añadir una obra» o clic derecho en el suelo: recolectores de lluvia, compostador, gallinero, cajones, camas,
 mesas… Quien sabe hacerlo lleva los materiales del almacén y lo construye; lo que falte lo traen las salidas de la base. El muro
 se traza en el suelo de esquina a esquina, con sus puertas, y desde ahí se empieza y se detiene. Con Knox Dominion, también su mesa de
 radio de mando, con cualquier radio que haya en el almacén.
+
+La cola se hace de arriba abajo. Cambia el orden con las flechas de cada fila o arrastrándola. El muro de la base también está en la lista, al final si no lo mueves.
+
+**Desde el menú de construcción del juego.** Con cualquier estructura elegida, «Encargar a la base» muestra su fantasma y, al colocarlo, la pone en la misma cola. No hacen falta el plano ni los materiales. Si nadie conoce el plano, quien más sabe del oficio lee la revista que lo enseña, o la buscan en las salidas; los que tú conoces los explicas al estar en la base. La pintura y el papel pintado no se pueden encargar.
+
+**Bolsas y cajas.** Lo guardado dentro de una bolsa o una caja también cuenta. Si de algo no queda nada suelto en los muebles, alguien saca un puñado de la bolsa o de la caja de cosecha, o abre una caja de clavos, tornillos, vendas o anzuelos. Los favoritos y lo privado no se tocan. Se apaga en los ajustes, «Usar lo que hay en bolsas y cajas».
+
+**Desguace.** Clic derecho en un elevador de taller o en un auto sin quemar, con máscara de soldar y soplete, para cortarlo y sacar metal, como con los autos quemados. Pide confirmación: se pierden las piezas que tenga puestas, y lo que lleve dentro cae al suelo. Un auto marcado como del grupo no se puede cortar.
 
 **Aprender.** En «Comunidad», «Formación», abres una habilidad y eliges quién la aprende y hasta qué nivel, con la escala de diez cuadros. Leen el libro que ayuda, reciben una clase al día de quien
 sabe más y ensayan dos veces al día con material que sobre: tablas, trapos, chatarra o electrónica. Si una obra pide algo que nadie sabe, la persona

@@ -134,7 +134,7 @@ local function lista(t, datos, h)
     end
     if #datos.lista > 1 then
         t[#t + 1] = {
-            dibujar = Comun.detalle, icono = "quitar", nombre = LN.T("Busqueda_Vaciar"), detalle = "", ayuda = LN.T("Busqueda_Vaciar_ayuda"),
+            dibujar = Comun.accion, mal = true, icono = "quitar", nombre = LN.T("Busqueda_Vaciar"), ayuda = LN.T("Busqueda_Vaciar_ayuda"),
             pulsar = function()
                 LN.Canal.pedir("vaciarlista")
                 h.actualizar()
@@ -177,7 +177,7 @@ function Filas.crear(datos, sub, estado, texto, motivo, h)
         return t, informe
     end
     t[1] = {
-        dibujar = Comun.accion, icono = "buscarlista", nombre = LN.T("Orden_buscarlista"), apagada = not estado.ok,
+        dibujar = Comun.accion, principal = true, icono = "buscarlista", nombre = LN.T("Orden_buscarlista"), apagada = not estado.ok,
         detalle = not estado.ok and motivo(estado.motivo) or nil, ayuda = LN.T("Ayuda_buscarlista"),
         pulsar = function() h.ordenar("buscarlista", estado) end,
     }

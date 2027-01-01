@@ -73,6 +73,8 @@ J.conductor = dofile(aqui .. "/conductor.lua")(J)
 J.ruta = dofile(aqui .. "/ruta.lua")(J)
 J.viajes = dofile(aqui .. "/viajes.lua")(J)
 J.avisos = dofile(aqui .. "/avisos.lua")(J)
+J.orden = dofile(aqui .. "/orden.lua")(J)
+J.desguace = dofile(aqui .. "/desguace.lua")(J)
 J.mudanza, J.relevo = dofile(aqui .. "/mudanza.lua")(J), dofile(aqui .. "/relevo.lua")(J)
 J.comunidad = dofile(aqui .. "/comunidad.lua")(J)
 local L = J.mods()
@@ -1635,6 +1637,15 @@ prueba("carros: la tecla, el freno y el ruido", function()
     local x = 0 j.getX = function() return x end j.mano, j.otra = it, it local function anda(paso) J.llamadas = {} for _ = 1, 3 do J.reloj = J.reloj + 600 x = x + paso J.emitir("OnPlayerUpdate", j) R.alMover(j) end return llamadas("ruido") end
     anda(0) igual(#anda(0), 0, "quieto no suena") local r = anda(0.8) igual(#r, 3) igual(r[1][2], 2) igual(llamadas("suena")[1][2], "LNC_Rodar") r = anda(2) igual(r[2][2], 15, "corriendo, por la velocidad") igual(llamadas("suena")[1][2], "LNC_Traquetear") j.mano = nil igual(#anda(2), 0)
     j.otra, j.getX, j.getPrimaryHandItem = nil, function() return 0 end, function() return J.arma end
+end)
+
+prueba("carros: los ligeros, con una mano el jugador y con las dos los demás", function()
+    grupo() J.conManos(J.jugador) local j, npc = J.jugador, J.conManos(LastOnesStanding.Bodies.byId[1]) j.isSneaking = function() return false end
+    local o, it = J.carro(1, 0, "UC.Bolsa") UnifiedCarts.Client.worldTake(j, o) igual(j:getPrimaryHandItem(), nil, "la derecha queda libre") igual(LNC.enManos(j), it)
+    -- En una mano el juego cuenta la mitad: p = (1 - m) * (2 + lleno) / 2.
+    LNC.Rodar.instalar() J.tierra, J.freno = true, 0.9 igual(math.floor((1 - UnifiedCarts.Speed.modifierFor(it, j)) * 100 + 0.5), 40) J.tierra, J.freno = nil, nil
+    LNC.Tecla.usar(j) igual(LNC.enManos(j), nil, "la tecla lo suelta") o = J.suelo[#J.suelo]
+    igual(LNC.tomar(npc, o), it) igual(npc:getPrimaryHandItem(), it, "con las dos") igual(LNC.soltar(npc), true) igual(UnifiedCarts.bothHands[npc], nil)
 end)
 
 prueba("coste con doce personas", function()

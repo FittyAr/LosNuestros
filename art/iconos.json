@@ -85,5 +85,9 @@
 
     "ocio": "music", "rocola": "music_box", "maquina": "gamepad_variant", "cine": "movie", "disco": "disc", "volumen": "volume_medium", "callar": "music_off",
 
-    "nota": "map_marker_alert", "viajes": "routes", "atasco": "car_brake_alert", "corte": "boom_gate", "convoy": "car_multiple", "volante": "steering"
+    "nota": "map_marker_alert", "viajes": "routes", "atasco": "car_brake_alert", "corte": "boom_gate", "convoy": "car_multiple", "volante": "steering",
+
+    "arrastrar": "drag_horizontal_variant",
+
+    "desguace": "circular_saw"
 }

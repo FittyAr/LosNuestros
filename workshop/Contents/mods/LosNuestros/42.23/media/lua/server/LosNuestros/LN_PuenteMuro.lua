@@ -29,6 +29,44 @@ function Puente.llevarMuro(que)
     return true
 end
 
+-- Su sitio en la cola de obras ------------------------------------------------------------------------------
+-- Cada uno de la base pregunta a LOS si puede trabajar en el muro (Walls.mayWork). Ahí se le dice que no mientras tenga
+-- delante una obra que pueda hacer. Quien ya está con un tramo lo termina.
+
+local RATO_MS = 8000        -- Lo que vale cada respuesta: LOS pregunta en cada paso.
+local FALLO_MS = 30000      -- Más espera que esta tras una obra es que no pudo con ella.
+local DIA, NOCHE = 7, 20    -- Fuera de estas horas nadie trabaja en el muro.
+local puede, nuestra = nil, nil
+
+local function enElMuro(br) return br.wallJob ~= nil or br.wallBuilding ~= nil or br.wallAction ~= nil end
+
+--- cuando(id): si esa persona tiene algo antes que el muro.
+function Puente.ordenarMuro(cuando)
+    if not Puente.tiene("muro") or not Puente.tiene("obras") or muro().mayWork == nuestra then return end
+    puede = muro().mayWork
+    nuestra = function(id, ...)
+        if not puede(id, ...) then return false end
+        local L, ahora = LastOnesStanding, getTimestampMs()
+        local br, rec = L.Brain.state[id], L.Records.get(id)
+        if not br or not rec or enElMuro(br) or L.Orders.of(rec).kind ~= "chores" or (br.lnObraEn or 0) > ahora + FALLO_MS or L.isNight() then return true end
+        local r = br.lnMuro
+        if not r or ahora >= r.hasta or ahora < r.hasta - RATO_MS then
+            r = { hasta = ahora + RATO_MS, antes = cuando(id) == true }
+            br.lnMuro = r
+        end
+        return not r.antes
+    end
+    muro().mayWork = nuestra
+end
+
+--- Si el muro está en marcha y esa persona puede trabajar en él ahora.
+function Puente.muroEspera(id)
+    local w = puede and muro().get()
+    if not w or not w.on or w.paused or not puede(id) then return false end
+    local br, h, ahora = LastOnesStanding.Brain.state[id], getGameTime():getHour(), getTimestampMs()
+    return br ~= nil and ahora >= (br.wallIdleUntil or 0) and h >= DIA and h < NOCHE and (Puente.nivel(id, "defense")) > 0 and muro().need(ahora) > 0
+end
+
 --- Por qué ese rectángulo no vale, o nil.
 function Puente.malaZona(d)
     local ancho, alto, tope = math.abs(d.x2 - d.x) + 1, math.abs(d.y2 - d.y) + 1, LastOnesStanding.Storage.BASE_MAX or LADO

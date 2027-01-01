@@ -1,4 +1,4 @@
--- Obras: la cola a la izquierda y, a la derecha, lo de la fila elegida (una obra, el muro o la mudanza). También la página
+-- Obras: la cola, que se ordena, a la izquierda y, a la derecha, lo de la fila elegida (una obra, el muro o la mudanza). También la página
 -- para elegir qué construir, con los grupos a la izquierda y lo de cada uno a la derecha.
 
 require "LosNuestros/LN_Filas"
@@ -66,6 +66,28 @@ local function estadoMuro(m)
     return m.parado and LN.T("Obra_Muro_Parado", hecho) or hecho, m.activo and not m.parado and C.radio or C.tenue
 end
 
+-- El orden: cola es la lista de números de obra con "muro" en su sitio. Cada fila sube, baja o se arrastra.
+local function ordenable(d, cola, i, h)
+    local function mover(n, antes)
+        LN.Canal.pedir("moverobra", { n = n, antes = antes })
+        h.actualizar()
+    end
+    d.arrastra = cola[i]
+    d.soltar = function(n, sobre, detras)
+        local resto = {}
+        for _, x in ipairs(cola) do if x ~= n then resto[#resto + 1] = x end end
+        for k, x in ipairs(resto) do if x == sobre then return mover(n, detras and resto[k + 1] or not detras and x or nil) end end
+    end
+    d.orden = { subir = i > 1, bajar = i < #cola, ayuda = d.ayuda, ayudas = { subir = LN.T("Obra_Subir_ayuda"), bajar = LN.T("Obra_Bajar_ayuda"), agarre = LN.T("Obra_Arrastrar_ayuda") } }
+    local ver = d.pulsar
+    d.pulsar = function(_, x, ancho)
+        local parte = Comun.parteOrden(d, x, ancho)
+        if not parte or parte == "agarre" then return ver() end
+        if d.orden[parte] then mover(cola[i], parte == "subir" and cola[i - 1] or parte == "bajar" and cola[i + 2] or nil) end
+    end
+    return d
+end
+
 --- datos: "base" con la parte obras. h: { abiertas, irA, decir, actualizar, avanzado }.
 function Filas.seccion(t, datos, h)
     local obras = datos.obras
@@ -83,22 +105,32 @@ function Filas.seccion(t, datos, h)
     local lleno = llena(obras.cupo)
     t[#t + 1] = titulo("obras", LN.T("Existencia_Nombre", LN.T("Obra_Titulo"), cuantas(obras.cupo)))
     t[#t + 1] = {
-        dibujar = Comun.accion, icono = "mas", nombre = LN.T("Obra_Anadir"), detalle = lleno and LN.T("Obra_ColaLlena") or nil, apagada = lleno ~= nil, ayuda = lleno or LN.T("Obra_Anadir_ayuda"),
+        dibujar = Comun.accion, principal = true, icono = "mas", nombre = LN.T("Obra_Anadir"), detalle = lleno and LN.T("Obra_ColaLlena") or nil, apagada = lleno ~= nil, ayuda = lleno or LN.T("Obra_Anadir_ayuda"),
         pulsar = function() if lleno then h.decir(lleno, C.mal) else h.irA("obras") end end,
     }
-    local nombre = nombres(obras.lista)
+    local nombre, cola = nombres(obras.lista), {}
+    for _, o in ipairs(obras.lista) do cola[#cola + 1] = o.n end
+    if obras.muro then table.insert(cola, obras.delante + 1, "muro") end
+    local puestas = 0
+    local function poner(fila)
+        puestas = puestas + 1
+        t[#t + 1] = ordenable(fila, cola, puestas, h)
+    end
+    local function ponerMuro()
+        if cola[puestas + 1] ~= "muro" then return end
+        local texto, color = estadoMuro(obras.muro)
+        poner({ dibujar = Comun.detalle, parte = 0.5, icono = "tapiar", color = color, nombre = LN.T("Obra_Muro"), detalle = texto, elegida = vista == "muro", ayuda = LN.T("Obra_Muro_ayuda"), pulsar = elegir("muro") })
+    end
     for _, o in ipairs(obras.lista) do
-        t[#t + 1] = {
+        ponerMuro()
+        poner({
             dibujar = Comun.detalle, parte = 0.5, icono = GRUPO[o.grupo] or "obras", textura = dibujo(o), color = COLOR[o.estado], nombre = nombre[o.n], elegida = vista == o,
             detalle = o.son and o.estado == "enMarcha" and LN.T("Plano_Avance_Van", tostring(o.van), tostring(o.son)) or estado(o), ayuda = LN.T("Obra_Estado_" .. o.estado .. "_ayuda"), pulsar = elegir(o.n),
-        }
+        })
     end
+    ponerMuro()
     if #obras.lista == 0 then t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Obra_Ninguna") } end
     t[#t + 1] = titulo("base", LN.T("Obra_Otras"))
-    if obras.muro then
-        local texto, color = estadoMuro(obras.muro)
-        t[#t + 1] = { dibujar = Comun.detalle, parte = 0.5, icono = "tapiar", color = color, nombre = LN.T("Obra_Muro"), detalle = texto, elegida = vista == "muro", ayuda = LN.T("Obra_Muro_ayuda"), pulsar = elegir("muro") }
-    end
     local m = datos.mudanza
     t[#t + 1] = {
         dibujar = Comun.detalle, parte = 0.5, icono = "mudanza", color = m and m.fase and C.radio or C.tenue, nombre = LN.T("Mudanza_Titulo"), elegida = vista == "mudanza",
@@ -114,7 +146,7 @@ local function verObra(t, o, lista, h)
         h.decir(LN.T(ok and si or no, nombre), ok and C.bien or C.mal)
         h.actualizar()
     end
-    local function boton(id, icono, apagada, fn, ayuda) return { icono = icono, nombre = LN.T("Obra_" .. id), ayuda = LN.T(ayuda or "Obra_" .. id .. "_ayuda"), apagada = apagada, pulsar = fn } end
+    local function boton(id, icono, apagada, fn, ayuda) return { icono = icono, mal = id == "Quitar", nombre = LN.T("Obra_" .. id), ayuda = LN.T(ayuda or "Obra_" .. id .. "_ayuda"), apagada = apagada, pulsar = fn } end
     t[#t + 1] = titulo(GRUPO[o.grupo] or "obras", nombre)
     t[#t + 1] = {
         dibujar = Comun.detalle, parte = 0.4, icono = o.estado == "fallo" and "aviso" or "obras", color = COLOR[o.estado], nombre = LN.T("Obra_Muro_Estado"), detalle = estado(o), ayuda = LN.T("Obra_Estado_" .. o.estado .. "_ayuda"),
@@ -128,7 +160,6 @@ local function verObra(t, o, lista, h)
     local fijo = o.son ~= nil and o.van > 0
     t[#t + 1] = { dibujar = Comun.botones, pulsar = Comun.pulsarBotones, botones = {
         boton("Senalar", "senal", false, function() Comun.senalar({ x = o.x, y = o.y, z = o.z, nombre = nombre }) end),
-        boton("Primera", "subir", lista[1] == o, function() dicho(LN.Canal.pedir("primeraobra", { n = o.n }) == true, "Obra_YaPrimera", "Obra_NoQuitada") end),
         boton("Girar", "rueda", fijo, function() dicho(LN.Canal.pedir("girarobra", { n = o.n }) == true, "Obra_Girada", "Plano_NoGira") end, fijo and "Plano_YaEmpezado" or nil),
         boton("Quitar", "quitar", false, function() dicho(LN.Canal.pedir("quitarobra", { n = o.n }) == true, "Obra_Quitada", "Obra_NoQuitada") end),
     } }
@@ -247,7 +278,7 @@ end
 function Filas.elegir(lista, h)
     local cupo = LN.Canal.pedir("cupoobras")
     local lleno = llena(cupo)
-    local t, otra = { { dibujar = Comun.accion, icono = "volver", nombre = LN.T("Obra_Volver"), detalle = cupo and cuantas(cupo) or nil, ayuda = LN.T("Obra_Volver_ayuda"), pulsar = h.volver } }, {}
+    local t, otra = { { dibujar = Comun.volver, nombre = LN.T("Obra_Volver"), detalle = cupo and cuantas(cupo) or nil, ayuda = LN.T("Obra_Volver_ayuda"), pulsar = h.volver } }, {}
     if lleno then t[#t + 1] = { dibujar = Comun.nota, icono = "aviso", color = C.mal, nombre = lleno } end
     local grupos, visto = Filas.grupos(lista), nil
     for _, g in ipairs(grupos) do if g.id == h.abiertas.catalogogrupo then visto = g end end

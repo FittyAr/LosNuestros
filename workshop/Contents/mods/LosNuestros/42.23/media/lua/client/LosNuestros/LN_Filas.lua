@@ -11,12 +11,14 @@ LN.UI.Filas = Filas
 
 --- Coloca las filas en árbol, para ver de un vistazo qué hay dentro de qué. Tras una cabecera van en el primer
 -- nivel; las que llevan d.hondo, dentro de la última que no lo lleva. La llama el panel con todas las páginas.
-function Filas.agrupar(t)
+-- ancho: el de la lista; con él, una nota larga ocupa las filas que le hagan falta.
+function Filas.agrupar(t, ancho)
     local dentro = false
     for _, d in ipairs(t) do
         if d.dibujar == Filas.seccion or d.dibujar == Filas.titulo then d.nivel, dentro = 0, true
         else d.nivel = dentro and (d.hondo and 2 or 1) or 0 end
     end
+    if ancho then t = Filas.repartirNotas(t, ancho) end
     -- De abajo arriba: si más abajo queda otra del mismo nivel, la línea sigue.
     local uno, dos = false, false
     for i = #t, 1, -1 do
@@ -29,6 +31,22 @@ function Filas.agrupar(t)
     return t
 end
 
+-- Dos líneas por fila: las notas que no caben siguen en otra.
+function Filas.repartirNotas(t, ancho)
+    local todas = {}
+    for _, d in ipairs(t) do
+        todas[#todas + 1] = d
+        if d.dibujar == Filas.nota then
+            local lineas = Tema.partir(d.nombre, ancho - d.nivel * Tema.sangria - Tema.margen * 4 - (d.icono and Tema.icono or 0))
+            d.lineas = { lineas[1], lineas[2] }
+            for i = 3, #lineas, 2 do
+                todas[#todas + 1] = { dibujar = Filas.nota, nombre = d.nombre, lineas = { lineas[i], lineas[i + 1] }, conIcono = d.icono ~= nil, continua = true, hondo = d.hondo, nivel = d.nivel, ayuda = d.ayuda, pulsar = d.pulsar }
+            end
+        end
+    end
+    return todas
+end
+
 local GROSOR, CODO = 2, 6
 
 --- Dibuja la rama que une la fila con su grupo y devuelve cuánto se sangra.
@@ -36,9 +54,13 @@ function Filas.sangrar(f, d)
     local nivel = d.nivel or 0
     if nivel == 0 then return 0 end
     local c, alto, h = C.acento, f.height, Tema.hueco
-    local function trazo(x, y, w, l) f:drawRect(x, y, w, l, 0.45, c.r, c.g, c.b) end
+    local function trazo(x, y, w, l) f:drawRect(x, y, w, l, 0.3, c.r, c.g, c.b) end
     if nivel == 2 and d.sigueUno then trazo(Tema.margen, -h, GROSOR, alto + h) end
     local x, medio = Tema.margen + (nivel - 1) * Tema.sangria, math.floor(alto / 2)
+    if d.continua then -- Sigue la nota de arriba: la rama pasa de largo.
+        if d.sigue then trazo(x, -h, GROSOR, alto + h) end
+        return nivel * Tema.sangria
+    end
     trazo(x, -h, GROSOR, (d.sigue and alto or medio - CODO) + h)
     -- Codo redondeado.
     trazo(x + 1, medio - CODO, GROSOR, 3)
@@ -48,11 +70,13 @@ function Filas.sangrar(f, d)
     return nivel * Tema.sangria
 end
 
---- Fondo e icono de una fila. Devuelve dónde empieza el texto.
+--- Fondo e icono de una fila. Devuelve dónde empieza el texto. Lo que se puede pulsar va en tarjeta; lo que solo informa, con
+-- una línea debajo.
 function Filas.base(f, d, encima)
     local s, lado = Filas.sangrar(f, d), Tema.icono
     local m = s + Tema.margen
-    Tema.panel(f, Tema.TEX.tarjeta, s, 0, f.width - s, f.height, (d.elegida or encima and d.pulsar and not d.apagada) and C.encima or C.tarjeta, 0.95)
+    if d.pulsar or d.elegida then Tema.panel(f, Tema.TEX.tarjeta, s, 0, f.width - s, f.height, (d.elegida or encima and not d.apagada) and C.encima or C.tarjeta, 0.95)
+    else f:drawRect(m, f.height - 1, f.width - m - Tema.margen, 1, 1, C.tarjeta.r, C.tarjeta.g, C.tarjeta.b) end
     if d.elegida then f:drawRect(s, 3, 3, f.height - 6, 1, C.acento.r, C.acento.g, C.acento.b) end
     if d.textura then f:drawTextureScaled(d.textura, m, math.floor((f.height - lado) / 2), lado, lado, 1, 1, 1, 1)
     else Tema.dibujarIcono(f, d.icono, m, (f.height - lado) / 2, lado, d.apagada and C.apagado or d.color or C.tenue) end
@@ -69,7 +93,9 @@ end
 function Filas.titulo(f, d)
     local y = f.height - Tema.FH - 4
     Tema.dibujarIcono(f, d.icono, Tema.margen, y - (Tema.icono - Tema.FH) / 2, Tema.icono, C.acento)
-    Tema.texto(f, d.nombre, Tema.margen * 2 + Tema.icono, y, f.width - Tema.icono - Tema.margen * 3, C.acento)
+    local x, a = Tema.margen * 2 + Tema.icono, C.acento
+    x = x + Tema.texto(f, d.nombre, x, y, f.width - Tema.icono - Tema.margen * 3, a) + Tema.margen
+    if x < f.width then f:drawRect(x, math.floor(y + Tema.FH / 2), f.width - x - Tema.margen, 1, 0.35, a.r, a.g, a.b) end
 end
 
 --- Cabecera que se abre y se cierra. Más oscura que sus filas, con una franja y separada del grupo anterior.
@@ -87,13 +113,17 @@ function Filas.seccion(f, d, encima)
 end
 
 --- Texto suelto, sin tarjeta.
-function Filas.nota(f, d)
+function Filas.nota(f, d, encima)
+    if encima and d.pulsar then Tema.panel(f, Tema.TEX.tarjeta, 0, 0, f.width, f.height, C.tarjeta, 1) end
     local x = Filas.sangrar(f, d) + Tema.margen * 2
     if d.icono then
         Tema.dibujarIcono(f, d.icono, x - Tema.margen, (f.height - Tema.icono) / 2, Tema.icono, d.color or C.tenue)
         x = x + Tema.icono
-    end
-    Tema.parrafo(f, d.nombre, x, math.min(2, (f.height - Tema.FH * 2) / 2), f.width - x - Tema.margen * 2, C.tenue, 2)
+    elseif d.conIcono then x = x + Tema.icono end
+    if not d.lineas then return Tema.parrafo(f, d.nombre, x, 0, f.width - x - Tema.margen * 2, C.tenue, 2) end
+    local alto = math.min(Tema.FH, math.floor(f.height / #d.lineas))
+    local y = (f.height - alto * (d.continua and 2 or #d.lineas)) / 2
+    for i, s in ipairs(d.lineas) do f:drawText(s, x, math.floor(y + (i - 1) * alto), C.tenue.r, C.tenue.g, C.tenue.b, 1, UIFont.Small) end
 end
 
 -- Zona con lo que ya hay guardado, a la izquierda de la casilla; la comparten el dibujo y el clic.
@@ -131,7 +161,7 @@ end
 
 -- Zona del valor, compartida por el dibujo y el clic.
 local function zonaValor(ancho)
-    local w = math.floor(ancho * 0.42)
+    local w = math.floor(math.min(ancho * 0.42, Tema.FH * 9))
     return ancho - w - Tema.margen, w
 end
 
@@ -168,17 +198,54 @@ function Filas.enBoton(d, x, ancho)
     return d.boton ~= nil and x >= zonaBoton(d.boton, ancho)
 end
 
---- Nombre a la izquierda y detalle a la derecha. d.boton: texto de un botón al final.
+-- Subir, bajar y el agarre para arrastrar, al final de una fila que se ordena.
+local ORDEN = { { "subir", "subir" }, { "bajar", "bajar" }, { "agarre", "arrastrar" } }
+local function zonaOrden(ancho)
+    local paso = Tema.iconoMini + Tema.margen * 2
+    return ancho - paso * #ORDEN - Tema.margen, paso
+end
+
+--- Qué se pulsó en una fila que se ordena: "subir", "bajar", "agarre" o nil.
+function Filas.parteOrden(d, x, ancho)
+    local ox, paso = zonaOrden(ancho)
+    local o = d.orden and x >= ox and ORDEN[math.floor((x - ox) / paso) + 1]
+    return o and o[1] or nil
+end
+
+local function dibujarOrden(f, d, encima)
+    local ox, paso = zonaOrden(f.width)
+    local parte = encima and Filas.parteOrden(d, getMouseX() - f:getAbsoluteX(), f.width)
+    for i, o in ipairs(ORDEN) do
+        local puede = o[1] == "agarre" or d.orden[o[1]]
+        Tema.dibujarIcono(f, o[2], ox + (i - 1) * paso + Tema.margen, (f.height - Tema.iconoMini) / 2, Tema.iconoMini, parte == o[1] and puede and C.acento or C.tenue, puede and 1 or 0.3)
+    end
+    d.ayuda = parte and d.orden.ayudas[parte] or d.orden.ayuda
+    return ox
+end
+
+-- Cuánto ocupa el nombre: si no cabe con el detalle, se reparten el sitio según d.parte. Se mide una vez por ancho.
+local function anchoNombre(d, queda)
+    if d.queda == queda then return d.anchoNombre end
+    local tm = getTextManager()
+    local suyo, otro = tm:MeasureStringX(UIFont.Small, d.nombre), tm:MeasureStringX(UIFont.Small, d.detalle or "")
+    local hueco = otro > 0 and Tema.margen * 3 or Tema.margen
+    d.queda, d.anchoNombre = queda, suyo + otro + hueco <= queda and suyo + 1 or math.max(queda * (d.parte or 0.6), queda - otro - hueco)
+    return d.anchoNombre
+end
+
+--- Nombre a la izquierda y detalle a la derecha. d.boton: texto de un botón al final. d.orden: { subir, bajar, ayuda, ayudas },
+-- en las que se ordenan.
 function Filas.detalle(f, d, encima)
     local x, y = Filas.base(f, d, encima)
     local fin = f.width
     if d.boton then
         local bx, bw = zonaBoton(d.boton, f.width)
-        Tema.panel(f, Tema.TEX.tarjeta, bx, 3, bw, f.height - 6, encima and getMouseX() - f:getAbsoluteX() >= bx and C.encima or C.elegida, 1)
+        Tema.boton(f, bx, 3, bw, f.height - 6, d, encima and getMouseX() - f:getAbsoluteX() >= bx)
         Tema.texto(f, d.boton, bx + Tema.margen * 1.5, y, bw - Tema.margen * 2, C.texto)
         fin = bx
     end
-    local w = Tema.texto(f, d.nombre, x, y, (fin - x) * (d.parte or 0.6), d.apagada and C.apagado or d.colorNombre or C.texto)
+    if d.orden then fin = dibujarOrden(f, d, encima) end
+    local w = Tema.texto(f, d.nombre, x, y, anchoNombre(d, fin - x), d.apagada and C.apagado or d.colorNombre or C.texto)
     Tema.textoDerecha(f, d.detalle or "", fin - Tema.margen, y, fin - x - w - Tema.margen * 3, d.colorDetalle or d.color or C.tenue)
 end
 
@@ -235,15 +302,25 @@ function Filas.padre(f, d, encima)
     Tema.textoDerecha(f, d.detalle, f.width - Tema.margen * 2 - lado, y, f.width - x - w - lado - Tema.margen * 4, d.colorDetalle or C.tenue)
 end
 
---- Botón que ocupa toda la fila.
+--- Botón que ocupa toda la fila, sin pasar de lo que mide una columna. d.principal: lo que más se hace en esa página, uno
+-- como mucho. d.mal: quita o borra algo.
 function Filas.accion(f, d, encima)
-    local viva = not d.apagada
     local s = Filas.sangrar(f, d)
-    Tema.panel(f, Tema.TEX.tarjeta, s, 0, f.width - s, f.height, viva and (encima and C.encima or C.elegida) or C.tarjeta, 1)
-    local x = s + Tema.margen * 2 + Tema.icono
-    Tema.dibujarIcono(f, d.icono, s + Tema.margen, (f.height - Tema.icono) / 2, Tema.icono, viva and C.acento or C.apagado)
-    local w = Tema.texto(f, d.nombre, x, (f.height - Tema.FH) / 2, f.width - x - Tema.margen, viva and C.texto or C.apagado)
-    if d.detalle then Tema.textoDerecha(f, d.detalle, f.width - Tema.margen, (f.height - Tema.FH) / 2, f.width - x - w - Tema.margen * 2, viva and C.regular or C.apagado) end
+    local w, h = math.min(f.width - s, Tema.FH * 28), math.min(f.height, Tema.filaOrden)
+    local arriba, x = math.floor((f.height - h) / 2), s + Tema.margen * 2 + Tema.icono
+    local icono, texto = Tema.boton(f, s, arriba, w, h, d, encima)
+    Tema.dibujarIcono(f, d.icono, s + Tema.margen, (f.height - Tema.icono) / 2, Tema.icono, icono)
+    local van = Tema.texto(f, d.nombre, x, (f.height - Tema.FH) / 2, s + w - x - Tema.margen, texto)
+    if d.detalle then Tema.textoDerecha(f, d.detalle, s + w - Tema.margen, (f.height - Tema.FH) / 2, s + w - x - van - Tema.margen * 2, d.apagada and C.apagado or C.regular) end
+end
+
+--- Vuelve a la página de la que se vino: un enlace, no una acción.
+function Filas.volver(f, d, encima)
+    local color = encima and C.texto or C.acento
+    Tema.dibujarIcono(f, "anterior", Tema.margen, (f.height - Tema.icono) / 2, Tema.icono, color)
+    local x = Tema.margen * 2 + Tema.icono
+    local w = Tema.texto(f, d.nombre, x, (f.height - Tema.FH) / 2, f.width - x - Tema.margen, color)
+    if d.detalle then Tema.textoDerecha(f, d.detalle, f.width - Tema.margen, (f.height - Tema.FH) / 2, f.width - x - w - Tema.margen * 2, C.tenue) end
 end
 
 -- Dónde empieza cada uno de los botones de una fila y lo que mide.
@@ -259,13 +336,13 @@ function Filas.botones(f, d, encima)
     local raton = encima and getMouseX() - f:getAbsoluteX() or -1
     d.ayuda = nil
     for i, b in ipairs(d.botones) do
-        local x, viva = s + (i - 1) * w, not b.apagada
+        local x = s + (i - 1) * w
         local bajo = raton >= x and raton < x + w
         if bajo then d.ayuda = b.ayuda end
-        Tema.panel(f, Tema.TEX.tarjeta, x, 0, w - Tema.hueco, f.height, viva and (bajo and C.encima or C.elegida) or C.tarjeta, 1)
-        Tema.dibujarIcono(f, b.icono, x + Tema.margen, (f.height - Tema.icono) / 2, Tema.icono, viva and C.acento or C.apagado)
+        local icono, texto = Tema.boton(f, x, 0, w - Tema.hueco, f.height, b, bajo)
+        Tema.dibujarIcono(f, b.icono, x + Tema.margen, (f.height - Tema.icono) / 2, Tema.icono, icono)
         local tx = Tema.margen * 1.5 + Tema.icono
-        Tema.texto(f, b.nombre, x + tx, (f.height - Tema.FH) / 2, w - Tema.hueco - tx - 2, viva and C.texto or C.apagado)
+        Tema.texto(f, b.nombre, x + tx, (f.height - Tema.FH) / 2, w - Tema.hueco - tx - 2, texto)
     end
 end
 
@@ -276,9 +353,9 @@ function Filas.pulsarBotones(d, x, ancho)
 end
 
 --- Añade un botón que envía un pedido y repinta. Textos: clave y clave_ayuda.
-function Filas.boton(t, icono, clave, pedido, alCambiar, detalle)
+function Filas.boton(t, icono, clave, pedido, alCambiar, detalle, principal)
     t[#t + 1] = {
-        dibujar = Filas.accion, icono = icono, nombre = LN.T(clave), ayuda = LN.T(clave .. "_ayuda"), detalle = detalle,
+        dibujar = Filas.accion, principal = principal, icono = icono, nombre = LN.T(clave), ayuda = LN.T(clave .. "_ayuda"), detalle = detalle,
         pulsar = function()
             LN.Canal.pedir(pedido)
             alCambiar()

@@ -4,11 +4,15 @@
 require "LosNuestros/LN_Canal"
 require "LosNuestros/LN_FilasComunidad"
 require "LosNuestros/LN_FilasObras"
+require "LosNuestros/LN_Menu"
+require "LosNuestros/LN_MenuDesguace"
 
 local Menu = {}
 LN.UI.MenuSuelo = Menu
 
+local Comun = LN.UI.Menu
 local LUGARES = { "servir", "quema", "refugio", "guardia", "aparcar" }
+local ICONO = { guardia = "puesto" } -- Los demás se llaman como el lugar.
 
 local function decir(texto) HaloTextHelper.addGoodText(getSpecificPlayer(0), texto) end
 
@@ -42,27 +46,25 @@ function Menu.llenar(jugador, menu, objetos, prueba)
     if prueba or jugador ~= 0 or not objetos[1] then return end
     local sq = casilla(objetos)
     if not sq then return end
+    LN.UI.MenuDesguace.elevador(menu, sq)
     local x, y, z = sq:getX(), sq:getY(), sq:getZ()
     local que = LN.Canal.pedir("menulugar", { x = x, y = y, z = z })
     if not que then return end
-    local sub = ISContextMenu:getNew(menu)
-    menu:addSubMenu(menu:addOption(LN.T("Panel_Titulo")), sub)
+    local sub = Comun.sub(menu, "integrantes", LN.T("Panel_Titulo"))
     for _, c in ipairs(que.despensas) do
-        sub:addOption(LN.T(c.si and "Despensa_Quitar" or "Despensa_Poner", c.nombre), { x = x, y = y, z = z, n = c.n, c = c.c, si = not c.si }, despensa)
+        Comun.opcion(sub, c.si and "quitar" or "catcomida", LN.T(c.si and "Despensa_Quitar" or "Despensa_Poner", c.nombre), { x = x, y = y, z = z, n = c.n, c = c.c, si = not c.si }, despensa)
     end
     for _, cual in ipairs(LUGARES) do
         local n = que[cual]
-        if n then sub:addOption(LN.T("Lugar_Quitar_" .. cual), { cual = cual, n = n ~= true and n or nil }, quitar)
-        elseif cual ~= "servir" or que.mesa then sub:addOption(LN.T("Lugar_Poner_" .. cual), { cual = cual, x = x, y = y, z = z }, elegir) end
+        if n then Comun.opcion(sub, "quitar", LN.T("Lugar_Quitar_" .. cual), { cual = cual, n = n ~= true and n or nil }, quitar)
+        elseif cual ~= "servir" or que.mesa then Comun.opcion(sub, ICONO[cual] or cual, LN.T("Lugar_Poner_" .. cual), { cual = cual, x = x, y = y, z = z }, elegir) end
     end
     local obras = LN.Canal.pedir("obras") or {}
     if #obras == 0 then return end
-    local otro = ISContextMenu:getNew(sub)
-    sub:addSubMenu(sub:addOption(LN.T("Obra_Construir")), otro)
+    local otro = Comun.sub(sub, "obras", LN.T("Obra_Construir"))
     for _, g in ipairs(LN.UI.FilasObras.grupos(obras)) do
-        local de = ISContextMenu:getNew(otro)
-        otro:addSubMenu(otro:addOption(g.nombre), de)
-        for _, o in ipairs(g.lista) do de:addOption(LN.T("Obra_" .. o.id), o, construir) end
+        local de = Comun.sub(otro, g.icono, g.nombre)
+        for _, o in ipairs(g.lista) do Comun.opcion(de, g.icono, LN.T("Obra_" .. o.id), o, construir) end
     end
 end
 

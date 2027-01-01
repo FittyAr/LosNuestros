@@ -28,6 +28,7 @@ Tema.COLOR = {
     encima = { r = 0.24, g = 0.26, b = 0.22 },
     cabecera = { r = 0.05, g = 0.06, b = 0.05 },
     elegida = { r = 0.25, g = 0.34, b = 0.19 },
+    borde = { r = 0.30, g = 0.37, b = 0.25 },
 }
 
 function Tema.medir()
@@ -104,6 +105,36 @@ function Tema.parrafo(ui, s, x, y, ancho, color, lineas)
         end
     end
     if linea ~= "" then Tema.texto(ui, linea, x, y + (n - 1) * Tema.FH, ancho, color) end
+end
+
+--- Las líneas en las que cabe el texto.
+function Tema.partir(s, ancho)
+    local tm, t, linea = getTextManager(), {}, nil
+    for palabra in string.gmatch(s, "%S+") do
+        local larga = linea and linea .. " " .. palabra or palabra
+        if linea and tm:MeasureStringX(UIFont.Small, larga) > ancho then
+            t[#t + 1], linea = linea, palabra
+        else linea = larga end
+    end
+    t[#t + 1] = linea
+    return t
+end
+
+--- El cuerpo de un botón. Uno solo por página va relleno (principal); los demás, con contorno. Devuelve los colores del
+-- icono y del texto.
+function Tema.boton(ui, x, y, w, h, o, encima)
+    local C, T = Tema.COLOR, Tema.TEX.tarjeta
+    if o.apagada then
+        Tema.panel(ui, T, x, y, w, h, C.tarjeta, 0.5)
+        return C.apagado, C.apagado
+    end
+    if encima then Tema.panel(ui, T, x, y, w, h, C.encima, 1)
+    elseif o.principal then Tema.panel(ui, T, x, y, w, h, C.elegida, 1)
+    else
+        Tema.panel(ui, T, x, y, w, h, C.borde, 1)
+        Tema.panel(ui, T, x + 1, y + 1, w - 2, h - 2, C.hundido, 1)
+    end
+    return o.mal and C.mal or C.acento, C.texto
 end
 
 --- Verde, amarillo o rojo para un valor de 0 (mal) a 1 (bien).

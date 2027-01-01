@@ -55,7 +55,7 @@ function Filas.viajes(h)
         end
     end
     t[#t + 1] = {
-        dibujar = Comun.accion, icono = "quitar", nombre = LN.T("Viajes_Vaciar"), ayuda = LN.T("Viajes_Vaciar_ayuda"),
+        dibujar = Comun.accion, mal = true, icono = "quitar", nombre = LN.T("Viajes_Vaciar"), ayuda = LN.T("Viajes_Vaciar_ayuda"),
         pulsar = function()
             LN.Canal.pedir("vaciarviajes")
             h.actualizar()

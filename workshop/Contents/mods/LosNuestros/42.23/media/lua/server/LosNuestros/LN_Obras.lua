@@ -1,5 +1,5 @@
 -- Obras de la base: qué se quiere construir, dónde, lo que falta y quién puede hacerlo. El trabajo está en LN_PuenteObras.
---   datos = { n, lista = { { n, id, que, x, y, z, lado, materiales, puesto = { [tipo] = cuántos }, pausa, fallo } } }
+--   datos = { n, muro, lista = { { n, id, que, x, y, z, lado, materiales, puesto = { [tipo] = cuántos }, pausa, fallo } } }
 -- Lo que se encarga desde el menú de construcción del juego y no está en LISTA lleva id = "libre" (LN_PuenteLibres).
 -- Un plano es una obra de muchas piezas, con plano = true y sin que: lo que tiene de más está en LN_ObrasPlano.
 
@@ -141,12 +141,37 @@ function Obras.pedir(d, jugador)
     return { ok = true, cupo = Obras.cupo() }
 end
 
---- La pone la primera de la cola: es la que antes se mira al repartir el trabajo.
-function Obras.primero(n)
-    local o, i = buscar(n)
-    if not o then return false end
+-- El muro va en la misma cola aunque lo construya LOS: datos().muro es cuántas obras tiene delante; sin él, es lo último.
+local function delanteDelMuro() return math.min(datos().muro or math.huge, #datos().lista) end
+
+local function sacar(i)
+    if datos().muro and i <= datos().muro then datos().muro = datos().muro - 1 end
     table.remove(datos().lista, i)
-    table.insert(datos().lista, 1, o)
+end
+
+--- Cambia el orden de la cola: pone n delante de antes, o al final sin antes. Cada uno es el número de una obra o "muro".
+function Obras.mover(n, antes)
+    local cola, por, de, a = {}, {}, nil, nil
+    for i, o in ipairs(datos().lista) do
+        if i == delanteDelMuro() + 1 then cola[#cola + 1] = "muro" end
+        cola[#cola + 1], por[o.n] = o.n, o
+    end
+    if delanteDelMuro() == #datos().lista then cola[#cola + 1] = "muro" end
+    for i, x in ipairs(cola) do if x == n then de = i end end
+    if not de or n == antes then return false end
+    table.remove(cola, de)
+    for i, x in ipairs(cola) do if x == antes then a = i end end
+    if antes ~= nil and not a then return false end
+    table.insert(cola, a or #cola + 1, n)
+    local lista, van = datos().lista, 0
+    for _, x in ipairs(cola) do
+        if x == "muro" then datos().muro = van
+        else
+            van = van + 1
+            lista[van] = por[x]
+        end
+    end
+    if datos().muro == #lista then datos().muro = nil end
     return true
 end
 
@@ -175,7 +200,7 @@ function Obras.quitar(n)
     local o, i = buscar(n)
     if not o or not LN.Puente.devolver(o) then return false end
     o.quitada = true
-    table.remove(datos().lista, i)
+    sacar(i)
     return true
 end
 
@@ -229,10 +254,13 @@ local function faltaDe(o, f)
     end
 end
 
--- Cuántos hay guardados de un material, de cualquiera de los tipos que valen.
-local function hayDe(m, hay)
+-- Cuántos hay guardados de un material, de cualquiera de los tipos que valen. sueltos: sin contar las cajas cerradas.
+local function hayDe(m, hay, sueltos)
     local n = 0
-    for _, tipo in ipairs(m.vale or { m[1] }) do n = n + (hay["t:" .. tipo] and hay["t:" .. tipo].n or 0) end
+    for _, tipo in ipairs(m.vale or { m[1] }) do
+        local g = hay["t:" .. tipo]
+        n = n + (g and (sueltos and g.sueltos or g.n) or 0)
+    end
     return n
 end
 
@@ -254,7 +282,7 @@ end
 
 local function hayAlgo(o, hay)
     local algo, completa = false, true
-    faltaDe(o, function(tipo, _, m) if tipo ~= "Base.Hammer" then completa, algo = false, algo or hayDe(m, hay) > 0 end end)
+    faltaDe(o, function(tipo, _, m) if tipo ~= "Base.Hammer" then completa, algo = false, algo or hayDe(m, hay, true) > 0 end end)
     return algo or completa
 end
 
@@ -267,12 +295,13 @@ local function puedeSeguir(o, id, hay)
     if #LN.Puente.trabajosDe(o.n) >= LN.Config.valor("PersonasPlano") then return false end
     local i, faltan, fin = Plano.paso(o, id)
     if fin then Obras.terminar(o, id, fin == "hecho", o.motivo) end
-    for _, m in ipairs(faltan or {}) do if hayDe(m, hay()) > 0 then return true end end
+    for _, m in ipairs(faltan or {}) do if hayDe(m, hay(), true) > 0 then return true end end
     return i ~= nil
 end
 
---- La primera obra de la lista en la que puede avanzar esa persona.
-function Obras.siguiente(id)
+--- La primera obra de la lista en la que puede avanzar esa persona. Si antes toca el muro y puede trabajar en él, ninguna.
+-- hasta: mira solo las primeras.
+function Obras.siguiente(id, hasta)
     if not LN.Config.valor("Obras") or #datos().lista == 0 or LN.Puente.esMenorPara(id, "chores") then return nil end
     local visto = nil
     local function hay()
@@ -282,7 +311,9 @@ function Obras.siguiente(id)
     -- Una copia: al mirarlo, un plano puede darse por terminado y salir de la lista.
     local lista = {}
     for i, o in ipairs(datos().lista) do lista[i] = o end
-    for _, o in ipairs(lista) do
+    local muro = hasta or delanteDelMuro()
+    for i, o in ipairs(lista) do
+        if i == muro + 1 and (hasta or LN.Puente.muroEspera(id)) then return nil end
         if (o.pausa or 0) <= hora() then
             if o.plano then
                 if puedeSeguir(o, id, hay) then return o end
@@ -301,7 +332,7 @@ function Obras.terminar(obra, id, hecha, fallo, pieza)
         return
     end
     if hecha then
-        table.remove(datos().lista, i)
+        sacar(i)
         if o.plano then
             o.quitada = true
             LN.Puente.devolver(o)
@@ -424,7 +455,7 @@ end
 --- Lo pendiente, para la página de la base.
 function Obras.ver(jugador)
     if not LN.Puente.tiene("obras") then return nil end
-    local t, hay = { lista = {}, muro = LN.Puente.muro(), cupo = Obras.cupo() }, enAlmacen(datos().lista, jugador)
+    local t, hay = { lista = {}, muro = LN.Puente.muro(), cupo = Obras.cupo(), delante = delanteDelMuro() }, enAlmacen(datos().lista, jugador)
     for i, o in ipairs(datos().lista) do
         local e = { n = o.n, id = o.id, nombre = Obras.nombre(o), que = o.que, grupo = (fila(o) or {}).grupo, x = (o.en or o).x, y = (o.en or o).y, z = o.z, fallo = o.fallo, materiales = {} }
         local que, piden = o.que, o
@@ -481,6 +512,8 @@ end
 
 function Obras.empezar()
     LN.Puente.vigilarObras(Obras.siguiente, Obras.terminar, Plano)
+    -- Al muro no va quien tenga antes en la cola una obra en la que pueda avanzar.
+    LN.Puente.ordenarMuro(function(id) return delanteDelMuro() > 0 and Obras.siguiente(id, delanteDelMuro()) ~= nil end)
     LN.Puente.vigilarRecetas("obras", Obras.planosPara, aprendido)
 end
 

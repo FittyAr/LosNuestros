@@ -19,7 +19,7 @@ function M.pruebas(P)
         P.base() P.fueraBase() L = P.L() L.base = true cola, teclas, volante, J.coches = {}, {}, {}, {} v = J.coche(7, 10, datos) J.apuntado = v
         antes = { cola = ISTimedActionQueue, menu = ISVehicleMenu, tecla = isKeyDown, drive = L.Drive, j = {}, mundo = getWorld, ancla = L.Auto.baseAnchor, cerca = L.Auto.isNearBase }
         for k, f in pairs({ getVehicle = function() return J.enCoche end,
-            getInventory = function() return { haveThisKeyId = function() return J.conLlave end } end }) do antes.j[k] = J.jugador[k] or false J.jugador[k] = f end
+            getInventory = function() return { getBestEvalRecurse = function() end, containsEvalRecurse = function() return false end, haveThisKeyId = function() return J.conLlave end } end }) do antes.j[k] = J.jugador[k] or false J.jugador[k] = f end
         ISTimedActionQueue = { getTimedActionQueue = function() return { queue = cola } end, clear = function() cola = {} end, add = function() end }
         ISVehicleMenu = { onEnter = function(_, c, a) cola = { { Type = "ISEnterVehicle" } } J.sube = { c, a } end, onSwitchSeat = function(_, a) cola = { {} } J.cambia = a end }
         isKeyDown = function(k) return teclas[k] == true end

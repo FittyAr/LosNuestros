@@ -279,8 +279,8 @@ function M.pruebas(P)
         local silla for _, x in ipairs(LN.Canal.pedir("obras")) do if x.id == "silla" then silla = x end end J.cursor = nil igual(LN.UI.FilasObras.marcar(silla), false) igual(J.cursor, nil)
         local d, dicho, ido = LN.Canal.pedir("base", { parte = "obras" }), nil, nil igual(d.obras.cupo.van, 12) assert(LN.Canal.esSimple(d)) local h = { abiertas = {}, decir = function(x) dicho = x end, irA = function(x) ido = x end, actualizar = function() end } local t = {} LN.UI.FilasObras.seccion(t, d, h) igual(t[2].apagada, true) t[2].pulsar() assert(dicho:find("12 de 12"), dicho) igual(ido, nil) igual(t[4].nombre, "Silla 2")
         LN.Config.fijar("ObrasMaximo", 15) t = {} LN.UI.FilasObras.seccion(t, LN.Canal.pedir("base", { parte = "obras" }), h) t[2].pulsar() igual(ido, "obras") igual(LN.Canal.pedir("obra", { id = "silla", x = 20, y = 9, z = 0 }).ok, true)
-        -- La elegida se ve a la derecha y se puede poner la primera.
-        local lista = LN.Estado.datos().obras.lista local ultima = lista[13].n t = {} LN.UI.FilasObras.seccion(t, LN.Canal.pedir("base", { parte = "obras" }), h) t[15].pulsar() d = LN.Canal.pedir("base", { parte = "obras" }) t = {} LN.UI.FilasObras.detalle(t, d, h) igual(t[1].nombre, "Silla 13") igual(#t[3].botones, 4) t[3].pulsar(t[3], 130, 400) igual(lista[1].n, ultima) igual(LN.Canal.pedir("primeraobra", { n = 999 }), false)
+        -- La elegida se ve a la derecha.
+        local lista = LN.Estado.datos().obras.lista local ultima = lista[13].n t = {} LN.UI.FilasObras.seccion(t, LN.Canal.pedir("base", { parte = "obras" }), h) t[15].pulsar(t[15], 5, 400) d = LN.Canal.pedir("base", { parte = "obras" }) t = {} LN.UI.FilasObras.detalle(t, d, h) igual(t[1].nombre, "Silla 13") igual(#t[3].botones, 3)
         for _, que in ipairs({ "muro", "mudanza" }) do h.abiertas.obras = que t = {} LN.UI.FilasObras.detalle(t, d, h) assert(#t > 1, que) end LN.Estado.datos().obras.lista = {} t = {} h.abiertas.obras = 5 LN.UI.FilasObras.detalle(t, LN.Canal.pedir("base", { parte = "obras" }), h) igual(t[1].nombre, "Muro de la base", "sin obras se ve el muro")
         l.elMuro = nil igual(LN.Canal.pedir("base").obras.muro.activo, false) igual(LN.Canal.pedir("muro", { que = "parar" }), false) l.elMuro = { on = true, gates = {}, own = { { x1 = 1, y1 = 1, x2 = 4, y2 = 4 } } } local m = LN.Canal.pedir("base").obras.muro igual(m.hecho, 12) igual(m.total, 60) igual(LN.Canal.pedir("muro", { que = "parar" }), true) igual(LN.Canal.pedir("base").obras.muro.parado, true) l.elMuro = nil
         P.fueraBase()
@@ -310,6 +310,8 @@ function M.pruebas(P)
     J.conductor.pruebas(P)
     J.ruta.pruebas(P)
     J.viajes.pruebas(P)
+    J.orden.pruebas(P)
+    J.desguace.pruebas(P)
 end
 
 --- Escenas para tools/captura.py. Devuelve si la vista era suya.
@@ -363,9 +365,9 @@ function M.escena(p, vista, L)
     elseif vista == "cocina" then J.platos.escena(p)
     elseif vista == "obras" then
         for tipo, nombre in pairs({ ["Base.Plank"] = "Tablón", ["Base.Tarp"] = "Lona", ["Base.Nails"] = "Clavos" }) do J.objetos[tipo] = { "tools", "Material", nombre } end
-        LN.Obras.ver = function() return { cupo = { van = 4, caben = 30 }, muro = { activo = true, hecho = 12, total = 60, gente = 1 }, lista = {
-            { n = 1, id = "recolector", grupo = "agua", x = 9, y = 0, z = 0, estado = "sinMaterial", habilidad = "Carpintería", nivel = 3, materiales = { { tipo = "Base.Plank", n = 4, puesto = 4, hay = 0 }, { tipo = "Base.Nails", n = 4, puesto = 0, hay = 60 }, { tipo = "Base.Tarp", n = 1, puesto = 0, hay = 0 } } },
-            { n = 2, id = "basechica", grupo = "bases", x = 9, y = 2, z = 0, estado = "enMarcha", quien = "Ana Perez, Luis Gil", van = 34, son = 212, materiales = { { tipo = "Base.Plank", n = 310, puesto = 12, hay = 80 } } }, { n = 3, id = "cama", grupo = "dormitorio", x = 9, y = 4, z = 0, estado = "sinSaber", habilidad = "Carpintería", nivel = 4, materiales = {} }, { n = 4, id = "silla", grupo = "comedor", x = 1, y = 1, z = 0, estado = "fallo", fallo = "estorba", materiales = {} },
+        LN.Obras.ver = function() return { delante = 2, cupo = { van = 4, caben = 30 }, muro = { activo = true, hecho = 12, total = 60, gente = 1 }, lista = {
+            { n = 1, nombre = "Recolector de lluvia", id = "recolector", grupo = "agua", x = 9, y = 0, z = 0, estado = "sinMaterial", habilidad = "Carpintería", nivel = 3, materiales = { { tipo = "Base.Plank", n = 4, puesto = 4, hay = 0 }, { tipo = "Base.Nails", n = 4, puesto = 0, hay = 60 }, { tipo = "Base.Tarp", n = 1, puesto = 0, hay = 0 } } },
+            { n = 2, nombre = "Casa pequeña", id = "basechica", grupo = "bases", x = 9, y = 2, z = 0, estado = "enMarcha", quien = "Ana Perez, Luis Gil", van = 34, son = 212, materiales = { { tipo = "Base.Plank", n = 310, puesto = 12, hay = 80 } } }, { n = 3, nombre = "Cama", id = "cama", grupo = "dormitorio", x = 9, y = 4, z = 0, estado = "sinSaber", habilidad = "Carpintería", nivel = 4, materiales = {} }, { n = 4, nombre = "Silla", id = "silla", grupo = "comedor", x = 1, y = 1, z = 0, estado = "fallo", fallo = "estorba", materiales = {} },
         } } end
         p:irA("base/obras")
     elseif vista == "construir" then

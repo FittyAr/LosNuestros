@@ -17,15 +17,60 @@ function Fila:render()
     local encima = self.lista:isMouseOver() and self:isMouseOver()
     -- Primero se dibuja: hay filas cuya ayuda depende de qué parte está bajo el cursor.
     self.dato.dibujar(self, self.dato, encima)
+    local a = self.lista.arrastre
+    if a and self.dato.arrastra then self:marcarArrastre(a) end
     if encima and self.lista.alPasar then self.lista.alPasar(self.dato) end
 end
 
+-- Arrastrar para ordenar ---------------------------------------------------------------------
+-- dato.arrastra: lo que identifica a la fila. dato.soltar(cual, sobre, detras): dónde se ha dejado. Solo entre filas que lo llevan.
+local UMBRAL = 6
+
+function Fila:marcarArrastre(a)
+    local C, cual = Tema.COLOR.acento, self.dato.arrastra
+    if cual == a.cual then self:drawRect(0, 0, self.width, self.height, 0.45, 0, 0, 0)
+    elseif cual == a.sobre then self:drawRect(0, a.detras and self.height or -Tema.hueco, self.width, Tema.hueco, 1, C.r, C.g, C.b) end
+end
+
+function Fila:arrastrar()
+    local l, d, y = self.lista, self.dato, getMouseY()
+    if not self.pulsada or not (l.arrastre or d and d.arrastra) then return end
+    if not l.arrastre then
+        if math.abs(y - self.desdeY) < UMBRAL then return end
+        l.arrastre = { cual = d.arrastra, soltar = d.soltar }
+    end
+    l.arrastre.sobre = nil
+    for _, f in ipairs(l.itemPool) do
+        local arriba = f:getAbsoluteY()
+        if f.dato and f.dato.arrastra and f:getIsVisible() and y >= arriba and y < arriba + f.height + Tema.hueco then
+            l.arrastre.sobre, l.arrastre.detras = f.dato.arrastra, y >= arriba + f.height / 2
+        end
+    end
+end
+
+-- Devuelve si se estaba arrastrando.
+function Fila:dejar()
+    local a = self.pulsada and self.lista.arrastre
+    self.pulsada = false
+    if not a then return false end
+    self.lista.arrastre = nil
+    if a.sobre ~= nil and a.sobre ~= a.cual then LN.intentar("Ordenar", a.soltar, a.cual, a.sobre, a.detras) end
+    return true
+end
+
+function Fila:onMouseMove() self:arrastrar() end
+function Fila:onMouseMoveOutside() self:arrastrar() end
+
 function Fila:onMouseDown()
-    self.pulsada = true
+    self.pulsada, self.desdeY = true, getMouseY()
     return true
 end
 
 function Fila:onMouseUp(x)
+    if self.lista.arrastre then
+        self:dejar()
+        return true
+    end
     if self.pulsada and self.dato and self.dato.pulsar then
         LN.intentar("Pulsar una fila", self.dato.pulsar, self.dato, x, self.width)
     end
@@ -33,7 +78,7 @@ function Fila:onMouseUp(x)
     return true
 end
 
-function Fila:onMouseUpOutside() self.pulsada = false end
+function Fila:onMouseUpOutside() self:dejar() end
 
 -- dato.pulsarDerecho(dato, x, ancho), en las filas que lo usan.
 function Fila:onRightMouseUp(x)

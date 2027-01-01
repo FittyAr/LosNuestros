@@ -55,7 +55,7 @@ function Filas.crear(d, elegido, h)
     for i, p in ipairs(PASOS) do
         local hecho = p.hecho(d) == true
         t[#t + 1] = {
-            dibujar = Comun.detalle, parte = 0.6, icono = hecho and "marcada" or "sinmarcar", color = hecho and C.bien or C.tenue, colorNombre = p == abierto and C.acento or nil,
+            dibujar = Comun.detalle, parte = 0.6, icono = hecho and "marcada" or "sinmarcar", color = hecho and C.bien or C.tenue, elegida = p == abierto,
             nombre = LN.T("Asistente_Paso", tostring(i), LN.T("Asistente_" .. p.id)), detalle = hecho and LN.T("Asistente_Hecho") or p.estado and p.estado(d) or LN.T("Asistente_Pendiente"),
             ayuda = LN.T("Asistente_" .. p.id .. "_1"), pulsar = function() h.elegir(p.id) end,
         }
@@ -85,6 +85,7 @@ function Filas.crear(d, elegido, h)
         end)
     end
     if BOTONES[abierto.id] then BOTONES[abierto.id](otra, h) end
+    for _, f in ipairs(otra) do if f.dibujar == Comun.accion then f.principal = true break end end
     return t, otra
 end
 

@@ -193,7 +193,11 @@ function Panel:createChildren()
     self.buscador:instantiate()
     self.buscador:setPlaceholderText(LN.T("Busqueda_Escribe"))
     self.buscador:setClearButton(true)
+    -- Mientras se escribe, las teclas son del cuadro. Al pulsar Esc se suelta y, al levantar el dedo, se cierra el panel: si se
+    -- cerrara ya, el juego abriría su menú.
+    self.buscador.onOtherKey = function(_, tecla) if tecla == Keyboard.KEY_ESCAPE then self:soltarTeclado() end end
     self:addChild(self.buscador)
+    LN.conEsc(self, Panel.cerrar)
     local function alPasar(dato)
         self.ayuda, self.globo = dato and dato.ayuda or nil, dato and dato.globo or nil
         self.ayudaHasta = getTimestampMs() + 250
@@ -237,7 +241,7 @@ function Panel:acomodar()
     local alto = self.pieY - self.cuerpoY - m
     local sola = self:aSolas()
     -- Dos columnas iguales, o la gente y sus órdenes.
-    self.izquierda = math.floor((w - m * 3) * (self:conPlano() and 0.36 or sola and 0.5 or 0.48))
+    self.izquierda = self.ancha and w - m * 2 or math.floor((w - m * 3) * (self:conPlano() and 0.36 or sola and 0.5 or 0.48))
     self.derechaX = m * 2 + self.izquierda
     self.derecha = w - m - self.derechaX
     UI.Lista.colocar(self.lista, m + 3, self.cuerpoY, self.izquierda - 6, alto)
@@ -253,30 +257,26 @@ function Panel:acomodar()
     end
     UI.Lista.colocar(self.listaOrdenes, x + 3, self.cuerpoY + cabecera, ancho - 6, alto - cabecera)
     if self:conPlano() then self.plano:colocar(self.derechaX + 3, self.cuerpoY + 3, self.derecha - 6, alto - 6)
-    elseif sola then UI.Lista.colocar(self.columna, self.derechaX + 3, self.cuerpoY, self.derecha - 6, alto) end
+    elseif sola and not self.ancha then UI.Lista.colocar(self.columna, self.derechaX + 3, self.cuerpoY, self.derecha - 6, alto) end
 end
 
---- Subpestañas de la página, o de la página de la que se abrió. Sin sitio, solo la elegida conserva el texto.
+--- Subpestañas de la página, o de la página de la que se abrió, siempre con su nombre: las que no caben siguen debajo.
 function Panel:acomodarPestanas()
     local de, activa = self:duenaDePestanas()
-    local m, suyas, ancho = Tema.margen, {}, Tema.margen
+    local m, hay = Tema.margen, false
+    local x, alto = m, math.max(24, math.floor(Tema.filaOrden * 0.85))
     for _, b in ipairs(self.pestanas) do
         b:setVisible(b.pagina == de)
         if b.pagina == de then
-            b.activo = b.sub.id == activa
-            suyas[#suyas + 1] = b
-            ancho = ancho + b.anchoEntero + m
+            b.activo, hay = b.sub.id == activa, true
+            if x > m and x + b.width > self.width - m then x, self.cuerpoY = m, self.cuerpoY + alto + 2 end
+            b:setHeight(alto)
+            b:setX(x)
+            b:setY(self.cuerpoY)
+            x = b:getRight() + m
         end
     end
-    local x, alto = m, math.max(24, math.floor(Tema.filaOrden * 0.85))
-    for _, b in ipairs(suyas) do
-        b:compactar(ancho > self.width and not b.activo)
-        b:setHeight(alto)
-        b:setX(x)
-        b:setY(self.cuerpoY)
-        x = b:getRight() + m
-    end
-    if #suyas > 0 then self.cuerpoY = self.cuerpoY + alto + m end
+    if hay then self.cuerpoY = self.cuerpoY + alto + m end
 end
 
 function Panel:duenaDePestanas()
@@ -321,7 +321,7 @@ end
 function Panel:irA(destino)
     local pagina, sub = string.match(destino, "^(%w+)/?(%w*)$")
     if (self.pagina.id ~= pagina or sub ~= "") and self:textoBuscado() ~= "" then self.buscador:setText("") end
-    self.pagina = POR_ID[pagina] or self.pagina
+    self.pagina, self.ancha = POR_ID[pagina] or self.pagina, false
     if sub ~= "" then self.subs[pagina] = sub end
     for _, b in ipairs(self.botones) do b.activo = b.pagina.id == (self.pagina.de or pagina) end
     local sola = self:aSolas()
@@ -337,6 +337,14 @@ function Panel:irA(destino)
     self.ayuda, self.globo = nil, nil
     self:acomodar()
     self:actualizar(true)
+end
+
+--- Sin nada para la segunda columna, la primera ocupa todo.
+function Panel:ensanchar(si)
+    if self.ancha == si then return end
+    self.ancha = si
+    self.columna:setVisible(not si)
+    self:acomodar()
 end
 
 --- Con el cuadro de texto activo, el juego no atiende las teclas de moverse.
@@ -391,15 +399,16 @@ function Panel:actualizar(desdeArriba)
         local r = LN.Canal.pedir("equipo", { celdas = UI.FilasEquipo.CELDAS })
         self.sinDatos = r == nil
         self.integrantes = r and r.integrantes or {}
-        self.tabla:setDataSource(UI.Filas.agrupar(r and self.pagina.filas(self, r) or { { dibujar = UI.Filas.nota, nombre = LN.T("Panel_SinDatos") } }), true)
+        self.tabla:setDataSource(UI.Filas.agrupar(r and self.pagina.filas(self, r) or { { dibujar = UI.Filas.nota, nombre = LN.T("Panel_SinDatos") } }, self.tabla.width - Tema.barra), true)
         return
     elseif self:aSolas() then
         local una, otra = self.pagina.filas(self, {}, self:sub())
         if not otra then
             if self.pagina.detalle then una, otra = self:conDetalle(una) else una, otra = self:enColumnas(una) end
         end
-        self.listaOrdenes:setDataSource(UI.Filas.agrupar(una), true)
-        self.columna:setDataSource(UI.Filas.agrupar(otra), true)
+        self:ensanchar(#otra == 0 and not self:conPlano())
+        self.listaOrdenes:setDataSource(UI.Filas.agrupar(una, self.listaOrdenes.width - Tema.barra), true)
+        self.columna:setDataSource(UI.Filas.agrupar(otra, self.columna.width - Tema.barra), true)
         if self.pagina.lenta then self.proxima = self.proxima + 5000 end
         return
     end
@@ -416,7 +425,7 @@ function Panel:actualizar(desdeArriba)
     self.sinDatos = r == nil
     self.integrantes = r and r.integrantes or {}
     self.lista:setDataSource(UI.FilasComunidad.personas(self.integrantes, self.elegidos, function(id, sumar) self:elegir(id, sumar) end), true)
-    self.listaOrdenes:setDataSource(UI.Filas.agrupar(r and self.pagina.filas(self, r, self:sub()) or {}), true)
+    self.listaOrdenes:setDataSource(UI.Filas.agrupar(r and self.pagina.filas(self, r, self:sub()) or {}, self.listaOrdenes.width - Tema.barra), true)
 end
 
 --- Reparte una lista larga como un periódico: lo que no cabe en la primera columna sigue en la segunda. Se corta en la
@@ -424,7 +433,7 @@ end
 function Panel:enColumnas(filas)
     local l = self.listaOrdenes
     local caben = math.max(1, math.floor(l.height / (l.itemHeight + l.padding)))
-    if #filas <= caben then return filas, {} end
+    if #filas <= caben then return self:porGrupos(filas) end
     if #filas > caben * 2 then caben = math.ceil(#filas / 2) end -- Ni en dos: que se desplacen lo mismo.
     local corte, grupo, suelta = nil, nil, nil
     for i = 1, math.min(#filas, caben + 1) do
@@ -439,6 +448,19 @@ function Panel:enColumnas(filas)
     if not entero then corte = suelta and suelta > caben * 0.6 and suelta or caben + 1 end
     local una, otra = {}, {}
     if not entero and grupo and filas[corte].dibujar ~= UI.Filas.titulo then otra[1] = { dibujar = UI.Filas.titulo, icono = grupo.icono, nombre = grupo.nombre } end
+    for i, d in ipairs(filas) do table.insert(i < corte and una or otra, d) end
+    return una, otra
+end
+
+--- Lo que cabe en una columna se reparte en dos si tiene varios grupos, por la cabecera que más las iguale.
+function Panel:porGrupos(filas)
+    local corte, mejor = nil, #filas
+    for i, d in ipairs(filas) do
+        local dif = math.abs(#filas - 2 * (i - 1))
+        if i > 1 and d.dibujar == UI.Filas.titulo and dif < mejor then corte, mejor = i, dif end
+    end
+    if not corte then return filas, {} end
+    local una, otra = {}, {}
     for i, d in ipairs(filas) do table.insert(i < corte and una or otra, d) end
     return una, otra
 end
@@ -549,7 +571,7 @@ function Panel:prerender()
     local alto = self.pieY - self.cuerpoY - m
     if not self.pagina.tabla then
         Tema.panel(self, Tema.TEX.contenido, m, self.cuerpoY, self.izquierda, alto, C.hundido, alfa)
-        Tema.panel(self, Tema.TEX.contenido, self.derechaX, self.cuerpoY, self.derecha, alto, C.hundido, alfa)
+        if not self.ancha then Tema.panel(self, Tema.TEX.contenido, self.derechaX, self.cuerpoY, self.derecha, alto, C.hundido, alfa) end
     end
     if not self:aSolas() then
         Tema.texto(self, self:cabeceraOrdenes(), self.derechaX + m * 2, self.cuerpoY + m, self.derecha - m * 3, C.acento)
@@ -563,14 +585,18 @@ function Panel:prerender()
     self:dibujarPie()
 end
 
--- Dos líneas: el resultado de la última orden y la ayuda de lo que hay bajo el cursor.
+-- Dos líneas: el resultado de la última orden y la ayuda de lo que hay bajo el cursor. Si la ayuda no cabe en una, ocupa las dos.
 function Panel:dibujarPie()
     local m, ahora = Tema.margen, getTimestampMs()
-    if self.mensaje and ahora < self.mensajeHasta then
-        Tema.texto(self, self.mensaje, m * 2, self.pieY, self.width - m * 4, self.mensajeColor)
-    end
+    local ancho = self.width - m * 4
     local ayuda = self.ayuda and ahora < (self.ayudaHasta or 0) and self.ayuda or nil
-    if ayuda then Tema.texto(self, ayuda, m * 2, self.pieY + Tema.FH + 2, self.width - m * 4, C.tenue) end
+    if ayuda and (ayuda ~= self.ayudaDe or ancho ~= self.ayudaAncho) then
+        self.ayudaDe, self.ayudaAncho, self.ayudaLineas = ayuda, ancho, Tema.partir(ayuda, ancho)
+    end
+    local lineas = ayuda and self.ayudaLineas
+    if lineas and lineas[2] then Tema.texto(self, lineas[1], m * 2, self.pieY, ancho, C.tenue)
+    elseif self.mensaje and ahora < self.mensajeHasta then Tema.texto(self, self.mensaje, m * 2, self.pieY, ancho, self.mensajeColor) end
+    if lineas then Tema.texto(self, lineas[2] or lineas[1], m * 2, self.pieY + Tema.FH + 2, ancho, C.tenue) end
 end
 
 -- Nombre de lo que hay bajo el cursor, a su lado.
@@ -593,6 +619,11 @@ function Panel:render()
 end
 
 -- Abrir y cerrar -------------------------------------------------------------------------
+
+function Panel:cerrar()
+    self:soltarTeclado()
+    self:setVisible(false)
+end
 
 function Panel.alternar()
     if not getSpecificPlayer(0) then return end

@@ -14,12 +14,12 @@ local function enTierra(chr)
 end
 
 -- Unified Carts da un número m tal que el juego frena p = (1 - m) * (2 + lleno), siendo lleno lo que lleva entre lo
--- que le cabe. Se deshace la cuenta, se suma el terreno y se rehace.
+-- que le cabe; con uno ligero, en una sola mano, la mitad. Se deshace la cuenta, se suma el terreno y se rehace.
 local function frenar(carro, chr, m)
     local extra = LNC.valor("FrenoTierra") / 100
     if extra <= 0 or not chr or not enTierra(chr) then return m end
     local cabe = math.max(1, carro:getEffectiveCapacity(chr) or 1)
-    local k = 2 + carro:getContentsWeight() / cabe
+    local k = (2 + carro:getContentsWeight() / cabe) / (UnifiedCarts.isLight(carro, chr) and 2 or 1)
     local tope = UnifiedCarts.Speed.MAX_SLOWDOWN or 0.8
     return 1 - math.min(tope, (1 - m) * k + extra) / k
 end
@@ -90,14 +90,14 @@ end
 -- Corre en cada instante de cada personaje: casi siempre termina en la primera comprobación.
 function Rodar.alMover(chr)
     if not chr then return end
-    local it = chr:getPrimaryHandItem()
-    if not it or it ~= chr:getSecondaryHandItem() then
+    if not chr:getSecondaryHandItem() then
         if andando[chr] then andando[chr] = nil end
         return
     end
     local a, ahora = andando[chr], getTimestampMs()
     if a and ahora < a.toca then return end
-    if not LNC.esCarro(it) or chr:isDead() then return end
+    local it = LNC.enManos(chr)
+    if not it or chr:isDead() then return end
     LNC.intentar("Ruido de las ruedas", rodar, chr, it, ahora)
 end
 

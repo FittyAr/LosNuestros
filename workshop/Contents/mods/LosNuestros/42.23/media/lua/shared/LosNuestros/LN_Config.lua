@@ -77,6 +77,7 @@ Config.LISTA = {
     { id = "AguaCorte", tipo = "enum", opciones = 3, defecto = 1, icono = "agua", grupo = "Almacen" },
     { id = "Existencias", tipo = "boolean", defecto = true, icono = "existencias", grupo = "Almacen" },
     { id = "BuscarExistencias", tipo = "boolean", defecto = true, icono = "buscar", grupo = "Almacen" },
+    { id = "SacarDeBolsas", tipo = "boolean", defecto = true, icono = "catmochilas", grupo = "Almacen" },
     { id = "VaciarCoches", tipo = "boolean", defecto = true, icono = "maletero", grupo = "Base" },
     { id = "LimpiarSuciedad", tipo = "boolean", defecto = true, icono = "limpiar", grupo = "Base", mod = "RiotAftermath" },
     { id = "PedirConcreto", tipo = "boolean", defecto = true, icono = "catmedicina", grupo = "Base" },

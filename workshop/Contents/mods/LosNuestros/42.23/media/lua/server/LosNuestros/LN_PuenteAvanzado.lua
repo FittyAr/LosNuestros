@@ -2,6 +2,7 @@
 -- nuestra, por la pestaña equivalente, y le pone un botón para volver. No se incrusta: cambia a menudo.
 
 require "LosNuestros/LN_Puente"
+require "LosNuestros/LN_Esc"
 
 local Puente = LN.Puente
 local PESTANAS = { equipo = "priorities", ordenes = "priorities", base = "storage", ajustes = "settings", muro = "walls" }
@@ -26,6 +27,7 @@ function Puente.abrirAvanzado(pagina, x, y)
     b.anchorLeft, b.anchorRight = false, true
     b.borderColor = { r = 0.56, g = 0.75, b = 0.42, a = 0.8 }
     w:addChild(b)
+    LN.conEsc(w, w.close)
     return true
 end
 

@@ -1,5 +1,7 @@
 # Los Nuestros
 
+@AGENTS.md
+
 Mod de Project Zomboid (solo Build 42.23 o posterior, un jugador). Una comunidad de aliados que se
 dirige desde un panel. Se apoya en *Last Ones Standing* (LOS) y *Last Ones Standing: Enhanced*,
 que ponen la inteligencia de los personajes. Aquí van el panel, las órdenes, los roles, la
@@ -53,18 +55,18 @@ Todo arreglo nuevo de un defecto ajeno se apunta en `tools/arreglos.json` con la
 ```
 workshop/Contents/mods/LosNuestros/42.23/media/lua/
   shared/LosNuestros/  LN_Nucleo (registro, LN.intentar, LN.T)   LN_Version   LN_Estado (datos guardados)
-                       LN_Config (ajustes)   LN_Dependencias   LN_Contrato   LN_Canal   LN_Medidor (FPS y tiempos)
+                       LN_Config (ajustes)   LN_Esc (cerrar con Esc)   LN_Dependencias   LN_Contrato   LN_Canal   LN_Medidor (FPS y tiempos)
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
-                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteRuta, LN_PuenteTrayecto, LN_PuenteConductor, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteOcio, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteMuro, LN_PuenteAccesos, LN_PuenteMedidor, LN_PuenteFabricar, LN_PuenteFormacion, LN_PuenteAnimo, LN_PuenteObras, LN_PuenteDiplomacia, LN_PuenteTareas, LN_PuenteEquipo, LN_PuenteDiario, LN_PuenteMudanza, LN_PuenteRelevo, LN_PuenteFundar, LN_PuenteYo, LN_PuenteConservas, LN_PuenteLluvia, LN_PuenteLevantar, LN_PuentePractica, LN_PuenteLibres, LN_PuenteRecetas, LN_PuenteGenerador, LN_PuentePlatos, LN_PuenteNotas, LN_PuenteBitacora, LN_PuenteDestino, LN_PuenteConvoy,
+                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteRuta, LN_PuenteTrayecto, LN_PuenteConductor, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteOcio, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteMuro, LN_PuenteAccesos, LN_PuenteMedidor, LN_PuenteFabricar, LN_PuenteFormacion, LN_PuenteAnimo, LN_PuenteObras, LN_PuenteDiplomacia, LN_PuenteTareas, LN_PuenteEquipo, LN_PuenteDiario, LN_PuenteMudanza, LN_PuenteRelevo, LN_PuenteFundar, LN_PuenteYo, LN_PuenteConservas, LN_PuenteLluvia, LN_PuenteLevantar, LN_PuentePractica, LN_PuenteLibres, LN_PuenteRecetas, LN_PuenteGenerador, LN_PuentePlatos, LN_PuenteNotas, LN_PuenteBitacora, LN_PuenteDestino, LN_PuenteConvoy, LN_PuentePaquetes, LN_PuenteDesguace,
                        LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteLuz, LN_PuenteGuardia, LN_PuenteHorario, LN_PuenteAvanzado, LN_PuenteCarros, LN_PuenteInventario, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
                        LN_Busqueda (lista)   LN_Salidas (quién está fuera y qué lleva)   LN_Base (reservas)
                        LN_Refugio (horda y helicóptero)   LN_Lugares (quema, guardia, aparcamiento, mesas y refugio)   LN_Reparto (qué tarea lleva cada uno)   LN_Luz (la noche)   LN_Guardia (turnos)   LN_Planta (lo que enseña el plano; el escenario lo lee LN_PuentePlano)
                        LN_Misiones (zona, peligro y grupos)   LN_Viajes (coche de un viaje)   LN_Vehiculos (de quién es cada uno)   LN_Regresos (volver en coche)   LN_Carros (quién lleva uno)
-                       LN_Almacen (sitio, basura, camas, agua y qué falta en la base)   LN_Pedidos (qué cura le falta a cada herido)   LN_Radio (diagnóstico y emisora)   LN_Avisos (historial)   LN_Accesos (a qué no llegan y por qué)   LN_Existencias (reservas de un objeto concreto; las de un tipo, en LN_Base; las recomendadas, en LN_Categorias)   LN_Asistente (montar la base en cinco pasos)   LN_Formacion (quién aprende qué y clases)   LN_Animo (por qué está mal cada uno y qué lo arregla)   LN_Obras (qué construir y dónde)   LN_Diplomacia (grupos vecinos)   LN_Equipo (qué llevan en cada ocasión)   LN_Diario (llegadas, misiones y caídos)   LN_Mudanza (cambiar de base y traer lo que quedó)   LN_Relevo (seguir como uno de los tuyos)   LN_Trazas (lo pendiente y los sitios, para el escenario)   LN_Autonomia (qué hace tu personaje por su cuenta en la base)   LN_Planos (medidas de los planos)   LN_ObrasPlano (reparto de un plano)   LN_Generador (gasolina, encendido y luz en toda la base)   LN_Platos (qué plato conviene, encargos y recetas de cocina)   LN_PlatosLista (los platos, sus pasos previos y las latas)   LN_Ocio (rocola, recreativas, cine y CD según gustos)   LN_Conductor (tu personaje conduce solo hasta la base o a un punto del mapa)   LN_Notas (lo que se anota solo en el mapa)   LN_Bitacora (registro de viajes en vehículo)   LN_Red (el camino por la red de carreteras)
+                       LN_Almacen (sitio, basura, camas, agua y qué falta en la base)   LN_Pedidos (qué cura le falta a cada herido)   LN_Radio (diagnóstico y emisora)   LN_Avisos (historial)   LN_Accesos (a qué no llegan y por qué)   LN_Existencias (reservas de un objeto concreto; las de un tipo, en LN_Base; las recomendadas, en LN_Categorias)   LN_Asistente (montar la base en cinco pasos)   LN_Formacion (quién aprende qué y clases)   LN_Animo (por qué está mal cada uno y qué lo arregla)   LN_Obras (qué construir y dónde)   LN_Diplomacia (grupos vecinos)   LN_Equipo (qué llevan en cada ocasión)   LN_Diario (llegadas, misiones y caídos)   LN_Mudanza (cambiar de base y traer lo que quedó)   LN_Relevo (seguir como uno de los tuyos)   LN_Trazas (lo pendiente y los sitios, para el escenario)   LN_Autonomia (qué hace tu personaje por su cuenta en la base)   LN_Planos (medidas de los planos)   LN_ObrasPlano (reparto de un plano)   LN_Generador (gasolina, encendido y luz en toda la base)   LN_Platos (qué plato conviene, encargos y recetas de cocina)   LN_PlatosLista (los platos, sus pasos previos y las latas)   LN_Ocio (rocola, recreativas, cine y CD según gustos)   LN_Conductor (tu personaje conduce solo hasta la base o a un punto del mapa)   LN_Notas (lo que se anota solo en el mapa)   LN_Bitacora (registro de viajes en vehículo)   LN_Red (el camino por la red de carreteras)   LN_Paquetes (qué trae cada caja)
   client/LosNuestros/  LN_Tema   LN_Componentes   LN_Panel (páginas, subpestañas y columnas)   LN_Filas (comunes)
                        LN_FilasEquipo (tabla: primera página)   LN_FilasComunidad   LN_FilasBusqueda   LN_FilasBase   LN_FilasExistencias   LN_FilasRadio   LN_FilasMisiones   LN_FilasInventario   LN_FilasAjustes
                        LN_PaginaComunidad (subpestañas, una por archivo)   LN_FilasFormacion
@@ -82,6 +84,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        LN_Piloto (si tocas algo o mueves al personaje, para la autonomía)
                        LN_FilasCocina (platos)
                        LN_Mapa (misiones, notas y rutas en el mapa y el minimapa)   LN_FilasViajes (notas y viajes, en Misiones)
+                       LN_Menu (opciones del clic derecho, con icono)   LN_MenuDesguace (cortar elevadores y autos)
                        LN_FilasGuia (página Ayuda: temas y primeros pasos, como datos)
                        LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)   LN_MenuSuelo (clic derecho)   LN_MenuObras (botón en el menú de construcción del juego)   LN_Marcador (sitios sobre el escenario)   LN_VentanaAvisos (lo último, flotante)   LN_Atender (el botón de cada aviso)   LN_Plano (el plano de la base)
                        LN_VentanaTrato   LN_Pestana (riesgo, en un borde)   LN_Marcas (iconos sobre ellos)
@@ -182,6 +185,14 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Notas del mapa.** `LN_Notas` guarda en `datos().mapa`; no usa las marcas del juego, que son del jugador, piden lápiz y no se podrían corregir solas. Solo se apunta lo que se ve: para el jugador `sq:isCanSee(0)`, para los suyos `LOS.canSee`. Cada tarea va en un instante distinto y la misma persona mira la vuelta entera. Las notas con `de` son de alguien sin contacto: no se enseñan ni cuentan hasta que lo recupera. Las rutas las evitan porque `Puente.celdasCaras` se suma en `ruta.costs`.
 - **Ventanas del mapa de LOS.** Sus botones se crean con la función de la clase original (`self, P.onSend`): al derivar de ellas hay que cambiar también `bSend.onclick` o `bGo.onclick`, o la nuestra no se llama nunca.
 - **Convoy.** Seguir a otro vehículo lo hace `LOS.Drive` (`d.follow`), que escribe la velocidad en `follow.kmh`. `LN_PuenteConvoy` guarda ese campo en una metatabla y lo corrige al escribirlo, nunca por encima de lo que pide LOS. La fila entera no pasa de 55 casillas: más lejos el juego descarga el terreno y LOS mueve el vehículo de golpe.
+- **Bolsas y cajas.** LOS y Enhanced solo usan lo que está suelto en un mueble. Cuando de algo no queda nada suelto, `LN_PuentePaquetes` mira si lo hay dentro de una bolsa o de una caja cerrada
+  (`LN_Paquetes` dice qué trae cada una) y manda a alguien a sacar un puñado o a abrirla con la receta del juego. Latas, botiquines y cartones ya los abre Enhanced (`LOSAuto_Unpack`), y munición y semillas, LOS: no los repitas.
+- **Desguace.** `LN_PuenteDesguace` deriva su acción de `ISRemoveBurntVehicle`, así que tiempo, gasto y materiales son los del juego. Los autos quemados y chocados siguen con la opción del juego.
+  AdminOptions sustituye el menú exterior del vehículo y su «Desmantelar» no hace nada en uno entero: por eso se quita ahí.
+- **Orden de las obras.** `Obras.mover(n, antes)`. El muro es de LOS y no está en la lista: su sitio se guarda aparte (`datos().muro`) y `ordenarMuro` envuelve `Walls.mayWork` para que espere a las obras que van delante.
+- **Menús.** Toda opción del clic derecho se añade con `LN.UI.Menu`, que exige su icono. `tests/run.py` falla con un `addOption` suelto en `client`.
+- **Ventanas.** Toda ventana que se pueda cerrar usa `LN.conEsc(ventana, cerrar)`: Esc la cierra antes de que el juego abra su menú. Lo fijo de la pantalla (pestaña, avisos, botón) no lo lleva.
+- **Diseño del panel.** Lo que se puede pulsar va en tarjeta; lo que solo informa, sin ella. Una acción lleva contorno; `principal`, relleno, una por página como mucho; `mal`, icono rojo, si borra algo. Un texto largo pasa a otra fila, nunca se corta.
 - **Trabajo.** Solo se trabaja con la orden `chores`; el rol y «Trabajo automático» no la dan por sí solos.
   La alarma de Enhanced guarda la orden anterior en `losAutoPreRally` y la repone al acabar: quien dé una
   orden nueva llama antes a `Puente.dejarAlarma`. `LucesBase` escribe en `Auto.cfg()` de la partida.
@@ -280,6 +291,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   fregona: se quitan de `groupWants` solo mientras decide `Jobs.step`. Buscar la basura es caro: pocas casillas por paso.
 - **Carros.** `workshop/Contents/mods/LosNuestrosCarros` es otro mod del mismo artículo: tabla `LNC`, sobre Unified Carts, sin
   nada de Los Nuestros. Su versión va aparte (`mod.info`, `LNC.VERSION` y `LN_Dependencias.lua`). Solo `LN_PuenteCarros` lo toca.
+- **Carros ligeros.** Unified Carts los lleva solo en la mano izquierda (`isLight`), pero ese gesto lo dibuja solo para los jugadores: a los supervivientes se les apunta en `bothHands`. Quién lleva un carro lo dice `heldCart`.
 - **Carros de los supervivientes.** El carro va en ambas manos o en el suelo, nunca a medias, y el arma, guardada con
   `Looks.putAway`. `Bodies.equip` se envuelve para soltarlo antes de empuñar. Para LOS es un bolso más (`Scavenge.bags`).
   `Movers.claimed` y `Storage.typeOf` evitan que lo guarden en un armario. LOS no usa el correr del juego: el ruido mide velocidad.
@@ -401,6 +413,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.49.1 | Conducir solo: viajes largos por la red de carreteras, y dice qué espera |
 | 1.49.2 | Encargar obras desde la ventana de Neat Building |
 | 1.50.0 | Formación rehecha: se elige quién aprende y hasta qué nivel |
+| 1.51.0 | Interfaz rediseñada, orden de las obras, desguace de elevadores y autos, y uso de lo guardado en bolsas y cajas |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

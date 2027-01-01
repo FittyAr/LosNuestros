@@ -27,6 +27,7 @@ function M.mods(L)
     local W = {} L.Walls = W
     local function mio() L.elMuro = L.elMuro or { gates = {} } return L.elMuro end
     W.get, W.keyOf = function() return L.elMuro end, clave
+    W.mayWork, W.need = function() return L.elMuro ~= nil end, function() return L.elMuro and L.elMuro.on and 0.8 or 0 end
     W.setOn, W.setPaused = function(si) mio().on = si end, function(si) mio().paused = si end
     W.report = function() return { paused = L.elMuro.paused, done = 12, total = 60, people = { {} } } end
     W.box = function() local p = L.elMuro and L.elMuro.own and L.elMuro.own[1] if p then return p.x1, p.y1, p.x2, p.y2 end end

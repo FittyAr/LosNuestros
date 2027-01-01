@@ -33,10 +33,16 @@ return function(J)
     end
 
     UnifiedCarts = {
-        VERSION = "0.87.1",
-        CartTypes = { ["UC.Shopping"] = { group = "Shopping", capacity = 50 }, ["UC.Camilla"] = { group = "Gurney", capacity = 80 }, ["UC.Mini"] = { group = "Mini", capacity = 5 } },
+        VERSION = "0.95.2", bothHands = {},
+        CartTypes = { ["UC.Shopping"] = { group = "Shopping", capacity = 50 }, ["UC.Bolsa"] = { group = "RollerBag", capacity = 30 }, ["UC.Camilla"] = { group = "Gurney", capacity = 80 }, ["UC.Mini"] = { group = "Mini", capacity = 5 } },
         isCart = function(it) return it ~= nil and it.getFullType ~= nil and UnifiedCarts.CartTypes[it:getFullType()] ~= nil end,
         getCartData = function(it) return UnifiedCarts.CartTypes[it:getFullType()] end,
+        -- El ligero va solo en la izquierda, salvo a quien se le diga que con las dos.
+        isLight = function(it, chr) return it ~= nil and it:getFullType() == "UC.Bolsa" and not UnifiedCarts.bothHands[chr] end,
+        heldCart = function(chr)
+            local it = chr:getSecondaryHandItem()
+            return UnifiedCarts.isCart(it) and (it == chr:getPrimaryHandItem() or UnifiedCarts.isLight(it, chr)) and it or nil
+        end,
         canHandle = function() return true end, supportsMode = function() return true end,
         applyCapacity = function() end, updateModel = function(it) it.dibujado = (it.dibujado or 0) + 1 end, floorObject = function() end,
         Speed = { MAX_SLOWDOWN = 0.8, modifierFor = function() return J.freno or 0.9 end, share = function(it) return it:getContentsWeight() / 50 end },
@@ -45,7 +51,7 @@ return function(J)
                 for i = #J.suelo, 1, -1 do if J.suelo[i] == o then table.remove(J.suelo, i) end end
                 chr:getInventory():AddItem(o.it)
                 o.it.modo = modo
-                chr:setPrimaryHandItem(o.it) chr:setSecondaryHandItem(o.it)
+                if not UnifiedCarts.isLight(o.it, chr) then chr:setPrimaryHandItem(o.it) end chr:setSecondaryHandItem(o.it)
             end,
             putDown = function(chr, it)
                 if chr:getVehicle() then return false end

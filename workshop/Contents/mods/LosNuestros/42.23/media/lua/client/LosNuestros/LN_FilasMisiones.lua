@@ -84,7 +84,7 @@ function Filas.crear(datos, sub, r, elegidos, valores, p)
     for _, i in ipairs(r.integrantes) do nombres[i.id] = i.nombre end
     local estado = r.ordenes.mision
     t[1] = {
-        dibujar = Comun.accion, icono = "mision", nombre = LN.T("Orden_mision"), apagada = not estado.ok, ayuda = LN.T("Ayuda_mision"),
+        dibujar = Comun.accion, principal = true, icono = "mision", nombre = LN.T("Orden_mision"), apagada = not estado.ok, ayuda = LN.T("Ayuda_mision"),
         detalle = not estado.ok and Comunidad.motivo(estado.motivo) or nil, pulsar = function() p.ordenar("mision", estado) end,
     }
     t[2] = {

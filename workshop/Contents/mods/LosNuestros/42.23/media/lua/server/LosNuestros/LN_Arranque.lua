@@ -12,6 +12,8 @@ require "LosNuestros/LN_Carros"
 require "LosNuestros/LN_Almacen"
 require "LosNuestros/LN_PuenteInventario"
 require "LosNuestros/LN_Radio"
+require "LosNuestros/LN_PuenteDesguace"
+require "LosNuestros/LN_PuentePaquetes"
 require "LosNuestros/LN_PuenteConvoy"
 require "LosNuestros/LN_Notas"
 require "LosNuestros/LN_Bitacora"
@@ -236,7 +238,7 @@ C.atender("marcas", function(d)
 end)
 C.atender("quitarobra", function(d) return listaBase() and LN.Obras.quitar(d.n) end)
 C.atender("girarobra", function(d) return listaBase() and LN.Obras.girar(d.n) end)
-C.atender("primeraobra", function(d) return listaBase() and LN.Obras.primero(d.n) end)
+C.atender("moverobra", function(d) return listaBase() and LN.Obras.mover(d.n, d.antes) end)
 C.atender("cupoobras", function() return listaBase() and LN.Obras.cupo() or nil end)
 C.atender("insistirobra", function(d) return listaBase() and LN.Obras.insistir(d.n) end)
 C.atender("obras", function() return listaBase() and LN.Obras.catalogo() or {} end, true)
@@ -319,6 +321,15 @@ C.atender("porque", function(d)
     return listo() and o and o.categoria and LN.Puente.porque(d.id, o.categoria) or nil
 end, true)
 
+
+-- Cortar con soplete un vehículo entero ({ id }) o el elevador de un taller ({ x, y, z }).
+local function marcado(clave) return LN.Vehiculos.uso(clave) ~= nil end
+C.atender("desguace", function(d, jugador) return conCoches() and jugador and LN.Puente.menuDesguace(d, jugador, marcado) or nil end)
+C.atender("desguazar", function(d, jugador)
+    if not conCoches() or not jugador then return { ok = false, motivo = "noDisponible" } end
+    local ok, motivo = LN.Puente.desguazar(d, jugador, marcado)
+    return { ok = ok, motivo = motivo }
+end)
 local enMarcha = false
 local function ponerEnMarcha()
     LN.Puente.ruedas(function() return LN.Config.valor("OcultarRuedas") end)
@@ -355,6 +366,7 @@ local function ponerEnMarcha()
     LN.intentar("Conductor", LN.Conductor.empezar)
     LN.intentar("Notas del mapa", LN.Notas.empezar)
     LN.intentar("Registro de viajes", LN.Bitacora.empezar)
+    LN.intentar("Bolsas y cajas", LN.Puente.vigilarPaquetes)
     if enMarcha then return end
     enMarcha = true
     Events.EveryTenMinutes.Add(function() LN.intentar("Repasar roles", LN.Comunidad.repasar) end)
@@ -387,6 +399,7 @@ local function ponerEnMarcha()
         Events.OnTick.Add(function() LN.cada("Luz", LN.Luz.vigilar) end)
         Events.EveryTenMinutes.Add(function() LN.cada("Pilas", LN.Luz.gastar) end)
     end
+    if LN.Puente.tiene("paquetes") then Events.OnTick.Add(function() LN.cada("Bolsas y cajas", LN.Puente.mirarPaquetes, getTimestampMs()) end) end
     if LN.Puente.tiene("congelar") then Events.OnTick.Add(function() LN.cada("Congelar", LN.Puente.congelarSobrante) end) end
     if LN.Puente.tiene("guardias") then Events.OnTick.Add(function() LN.cada("Guardias", LN.Guardia.vigilar) end) end
     if LN.Puente.hayAftermath() then Events.OnTick.Add(function() LN.cada("Suciedad", LN.Puente.buscarSuciedad, getTimestampMs()) end) end

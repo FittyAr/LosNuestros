@@ -2,6 +2,29 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.51.0 (2027-01-01)
+
+### Añadido
+
+- **Interfaz rediseñada en todas las páginas.** Lo que se puede pulsar va en tarjeta y lo que solo informa, sin ella. Cada página destaca como mucho una acción, y las que borran algo llevan el icono en rojo.
+- Las subpestañas tienen siempre su nombre, los textos largos pasan a otra línea en vez de cortarse y la ayuda del pie usa dos líneas si hace falta. «Gente» y «Obras» ya no comparten icono.
+- **Orden de las obras.** Se cambia con las flechas de cada fila o arrastrándola. El muro de la base está en la misma lista: si va detrás de una obra, nadie trabaja en él hasta que le toca.
+- **Lo guardado en bolsas y cajas se usa.** Si de algo no queda nada suelto en los muebles, alguien de la base saca un puñado de la bolsa o de la caja de cosecha donde lo haya, o abre una caja de clavos, tornillos, clips, anzuelos, tiritas o depresores. Las cajas cerradas también cuentan como reserva. Se apaga con «Usar lo que hay en bolsas y cajas».
+- **Desmontar elevadores de taller** con clic derecho, máscara de soldar y soplete, para sacar metal según tu metalistería.
+- **Desguazar autos sin quemar** del mismo modo, con confirmación. Lo guardado dentro queda en el suelo. No se puede con los marcados como del grupo, en marcha, remolcados o con alguien dentro.
+- **Esc cierra las ventanas del mod** antes de abrir el menú del juego. La pestaña, los avisos y el botón se quedan.
+- Todas las opciones del clic derecho llevan su icono.
+
+### Corregido
+
+- **Carros ligeros de Unified Carts.** Desde su versión 0.93 se llevan con una mano: la tecla de interactuar no los soltaba, el freno en la tierra salía mal y un superviviente podía tomar y dejar el mismo una y otra vez.
+- El porcentaje de varios textos (generador, pilas, materiales) escribía una excepción en el registro del juego cada vez que se mostraba.
+
+### Compatibilidad
+
+- Unified Carts 0.93.0 o posterior (probado con 0.95.2) y «Los Nuestros: carros» 1.0.1.
+- Con AdminOptions, su opción «Desmantelar vehículo» no hace nada en un auto sin quemar: en esos se quita y queda la nuestra.
+
 ## 1.50.0 (2027-01-01)
 
 ### Añadido

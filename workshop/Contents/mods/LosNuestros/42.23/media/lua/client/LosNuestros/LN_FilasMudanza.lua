@@ -14,7 +14,7 @@ function Filas.seccion(t, m, h)
     if not m then t[#t + 1] = { dibujar = Comun.nota, nombre = LN.T("Motivo_noDisponible") } return end
     local function accion(id, que, icono, dicho, seguro)
         t[#t + 1] = {
-            dibujar = Comun.accion, icono = icono, nombre = LN.T("Mudanza_" .. id), ayuda = LN.T("Mudanza_" .. id .. "_ayuda"),
+            dibujar = Comun.accion, mal = icono == "quitar", principal = que == "preparar", icono = icono, nombre = LN.T("Mudanza_" .. id), ayuda = LN.T("Mudanza_" .. id .. "_ayuda"),
             pulsar = function()
                 if seguro and getTimestampMs() - pedido > CONFIRMA then
                     pedido = getTimestampMs()

@@ -99,7 +99,7 @@ end
 function Filas.elegir(lista, texto, h)
     local t, en = {}, {}
     for _, p in ipairs(lista or {}) do en[p.tipo] = true end
-    t[1] = { dibujar = Comun.accion, icono = h.icono or "base", nombre = h.vuelta or LN.T("Existencia_Volver"), ayuda = LN.T("Existencia_Volver_ayuda"), pulsar = h.volver }
+    t[1] = { dibujar = Comun.volver, nombre = h.vuelta or LN.T("Existencia_Volver"), ayuda = LN.T("Existencia_Volver_ayuda"), pulsar = h.volver }
     local tipos = {}
     if string.find(texto, "%S") then for _, e in ipairs(Buscador.buscar(texto)) do tipos[#tipos + 1] = e.tipo end
     else

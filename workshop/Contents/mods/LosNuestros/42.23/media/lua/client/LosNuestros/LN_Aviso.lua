@@ -2,6 +2,7 @@
 
 require "ISUI/ISModalRichText"
 require "LosNuestros/LN_Canal"
+require "LosNuestros/LN_Esc"
 
 local Aviso = {}
 LN.Aviso = Aviso
@@ -35,6 +36,7 @@ function Aviso.mostrar(forzado)
     v:initialise()
     v:addToUIManager()
     v:setAlwaysOnTop(true)
+    LN.conEsc(v, v.destroy)
     Aviso.ventana = v
 end
 

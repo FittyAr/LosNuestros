@@ -142,8 +142,8 @@ function Mapa.menu(mapa, x, y)
     local menu = ISContextMenu.get(0, x + mapa:getAbsoluteX(), y + mapa:getAbsoluteY())
     for i, e in ipairs(lista) do
         if i <= LINEAS then
-            menu:addOption(LN.T("Nota_Senalar", e.titulo), e, function(n) LN.UI.Filas.senalar({ x = n.x, y = n.y, z = 0, nombre = n.titulo }) end)
-            menu:addOption(LN.T("Nota_Borrar", e.titulo), e.n, borrar)
+            LN.UI.Menu.opcion(menu, "senal", LN.T("Nota_Senalar", e.titulo), e, function(n) LN.UI.Filas.senalar({ x = n.x, y = n.y, z = 0, nombre = n.titulo }) end)
+            LN.UI.Menu.opcion(menu, "quitar", LN.T("Nota_Borrar", e.titulo), e.n, borrar)
         end
     end
     return true

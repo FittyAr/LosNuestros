@@ -181,7 +181,7 @@ Solo en una partida creada con su comienzo.
 
 ## Carros (1.8.0)
 
-1. Activa Unified Carts y «Los Nuestros: carros». En `console.txt` debe salir `[LNC] INFO  Los Nuestros: carros 1.0.0`.
+1. Activa Unified Carts y «Los Nuestros: carros». En `console.txt` debe salir `[LNC] INFO  Los Nuestros: carros 1.0.1`.
 2. Junto a un carro, mantén E: lo llevas delante. Un toque corto de E sigue abriendo puertas. Mantén E otra vez: lo dejas.
 3. Pasa del asfalto al pasto: vas más despacio. Anda y corre cerca de zombis: solo corriendo deben girarse.
 4. Con alguien siguiéndote y un carro a menos de 25 casillas, pulsa el icono del carro en su fila. Va por él y te sigue.
@@ -287,7 +287,7 @@ Solo en una partida creada con su comienzo.
 
 ## Cola de obras (1.42.0)
 
-1. «Base», «Obras y mudanza»: el título dice cuántas hay y cuántas caben. Elige una y a la derecha salen su estado, lo que falta y cuatro acciones.
+1. «Base», «Obras»: el título dice cuántas hay y cuántas caben. Elige una y a la derecha salen su estado, lo que falta y cuatro acciones.
 2. Pulsa «Primera» en la última: pasa arriba y es la que empiezan si hay materiales.
 3. En Ajustes, baja «Obras en cola como mucho» hasta las que tengas: «Añadir una obra» se apaga y dice por qué, y clic derecho en el suelo también lo dice.
 4. Lleva el cursor sobre una pared: el motivo sale junto al ratón.
@@ -295,7 +295,7 @@ Solo en una partida creada con su comienzo.
 ## Encargar desde el menú de construcción (1.43.0)
 
 1. Abre el menú de construcción del juego y elige una pared de metal sin saber hacerla: bajo el botón original está «Encargar a la base». Púlsalo: sale el fantasma de la pared, gira con R y queda en la cola al colocarlo.
-2. En «Obras y mudanza» esa obra dice «falta el plano» y qué revista lo enseña. Deja la revista en el almacén: en un rato libre la lee quien más sabe de metalurgia.
+2. En «Obras» esa obra dice «falta el plano» y qué revista lo enseña. Deja la revista en el almacén: en un rato libre la lee quien más sabe de metalurgia.
 3. Deja materiales, soplete, varillas y martillo: lleva los materiales al sitio, toma las herramientas, construye y devuelve lo que sobra.
 4. Prueba un mueble, un suelo, una valla y una puerta sin marco: la puerta no se deja poner y dice por qué.
 5. Con materiales y plano, el botón original sigue igual: construyes tú.
@@ -424,3 +424,15 @@ Con Neat Building activo y en la base:
 3. Pulsa el séptimo cuadro de alguien: su meta pasa al nivel 7. Un cuadro que ya tiene lleno no cambia nada.
 4. Quien ya aprende otra cosa lo dice. Al elegir, la habilidad pasa al grupo «Aprendiendo».
 5. Con el juego en español de Argentina, «Sastrería» se lee bien.
+
+## Orden de las obras, desguace, bolsas y Esc (1.51.0)
+
+1. «Base», «Obras»: sube y baja una obra con las flechas, y arrastra otra por su fila. El muro está en la misma lista. Con una obra con materiales delante, nadie trabaja en el muro; súbelo al primero y empiezan con él.
+2. Guarda, sal y vuelve: el orden es el mismo.
+3. Deja en la base solo una caja de clavos cerrada y encarga algo que los pida: alguien la abre. Lo mismo con semillas o verduras dentro de un saco guardado en un mueble.
+4. En un taller, clic derecho en un elevador: «Desmontar el elevador de autos» pide máscara y soplete. Con ambos, tu personaje se acerca, corta, y el elevador entero desaparece dejando metal.
+5. Clic derecho en un auto entero con el motor apagado: se puede cortar después de confirmar. Con alguien dentro, en marcha, remolcado o marcado como del grupo, la opción sale apagada y dice por qué.
+6. Con AdminOptions activo, en un auto entero solo sale nuestra opción; en uno quemado, la suya.
+7. Abre el panel y pulsa Esc: se cierra sin que salga el menú del juego. Con el cursor en el buscador, el primer Esc también lo cierra. La pestaña, los avisos y el botón siguen en la pantalla.
+8. Todas nuestras opciones del clic derecho, en el suelo, el mapa, los vehículos y la rocola, tienen su icono.
+9. Toma un carro ligero (bolsa de ruedas, carrito de jardín) y mantén la tecla de interactuar: lo suelta. Pide a alguien que lleve uno: lo lleva con las dos manos y no lo deja y toma sin parar.

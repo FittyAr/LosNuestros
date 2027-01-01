@@ -50,7 +50,7 @@ function M.pruebas(P)
         P.base() L = P.L() A = LN.Autonomia mundo, suelo, cola, hechos = {}, {}, {}, {} s = { h = 0, s = 0, c = 0, e1 = 1, e2 = 0, e3 = 0 }
         L.Storage.base = function() return { parts = { { x1 = 0, y1 = 0, x2 = 20, y2 = 10 } } } end
         yo = caja("none") yo.mia, yo.t = true, yo.t J.heridas, J.manos, J.luz, J.sentado, J.dolor = {}, nil, nil, nil, 0
-        antes = { guion = getScriptManager, cola = ISTimedActionQueue, lu = luautils, celda = getCell, j = {}, inv = J.misCosas, casilla = nil } J.misCosas = yo
+        antes = { guion = getScriptManager, cola = ISTimedActionQueue, lu = luautils, celda = getCell, j = {}, inv = J.misCosas, casilla = nil } J.misCosas = yo yo.getBestEvalRecurse, yo.containsEvalRecurse = yo.getBestEvalRecurse or function() end, yo.containsEvalRecurse or function() return false end
         local function pj(k, f) antes.j[k] = J.jugador[k] or false J.jugador[k] = f end
         pj("getStats", function() return { get = function(_, k) assert(k, "estado que no existe") return s[k] or 0 end, getNumChasingZombies = function() return J.persiguen or 0 end, getNumVeryCloseZombies = function() return J.encima or 0 end } end)
         pj("getX", function() return J.lejos and 60 or 5 end) pj("getY", function() return 5 end) pj("isAsleep", function() return J.duerme == true end) pj("isDraggingCorpse", function() return false end) pj("isSittingOnFurniture", function() return J.sentado == true end)

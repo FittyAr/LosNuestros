@@ -32,7 +32,7 @@ function getTextOrNull(k, ...)
     local t = J.textos[k]
     if not t then return nil end
     local a = { ... }
-    return (string.gsub(t, "%%(%d)", function(n) return tostring(a[tonumber(n)]) end))
+    return (string.gsub(t, "%%([%d%%])", function(n) return n == "%" and "%" or tostring(a[tonumber(n)]) end))
 end
 function getText(k, ...)
     local t = getTextOrNull(k, ...)
@@ -90,7 +90,7 @@ function J.coche(id, x, datos)
     }
     local orden = { partes.GasTank, partes.Engine, partes.Battery, partes.TruckBed }
     local m = {
-        getId = function() return v.id end, getSqlId = function() return 500 + id end, getX = function() return v.x end, getY = function() return 0 end, getKeyId = function() return 1000 + id end, getScriptName = function() return "Base.Van" end,
+        getId = function() return v.id end, getSquare = function() return J.casilla(v.x, 0) end, getSqlId = function() return 500 + id end, getX = function() return v.x end, getY = function() return 0 end, getKeyId = function() return 1000 + id end, getScriptName = function() return "Base.Van" end,
         getScript = function() return { getName = function() return "Van" end } end, getMaxPassengers = function() return datos.plazas or 4 end, isSeatInstalled = function() return true end,
         isSeatOccupied = function(_, a) return v.asientos[a] ~= nil or datos.carga == a end, getCharacter = function(_, a) return v.asientos[a] end, getPartById = function(_, n) return partes[n] end,
         getPartCount = function() return #orden end, getPartByIndex = function(_, i) return orden[i + 1] end, getEngineQuality = function() return 50 end, getEngineLoudness = function() return 10 end, getEnginePower = function() return 100 end, setEngineFeature = function(_, ...) v.motor = { ... } end, setHotwired = function(_, si) v.puente = si end,
@@ -115,6 +115,7 @@ function J.bolsa(tipo, ...)
     b = { t = t, getParent = function() end, AddItem = function(_, it) t[#t + 1] = it it.caja = b end, getItems = function() return J.lista(t) end, getType = function() return tipo or "none" end, getCapacityWeight = function() return #t end,
         getCustomName = function() return b.titulo end, hasRoomFor = function() return b.llena ~= true end, isPowered = function() return true end,
         Remove = function(_, it) for i, x in ipairs(t) do if x == it then table.remove(t, i) return end end end,
+        containsEvalRecurse = function(_, f) return b:getFirstEvalRecurse(f) ~= nil end, getBestEvalRecurse = function(_, f) return b:getFirstEvalRecurse(f) end,
         containsRecursive = function(_, it) return b:contains(it) end,
         contains = function(_, it) for _, x in ipairs(t) do if x == it then return true end end return false end,
         getFirstEvalRecurse = function(_, f) for _, it in ipairs(t) do if f(it) then return it end end end, haveThisKeyId = function(_, k) for _, it in ipairs(t) do if it.llave == k then return it end end end }
@@ -197,12 +198,13 @@ CharacterStat = { HUNGER = "h", THIRST = "s", FATIGUE = "c" }
 IsoUtils = { DistanceTo = function(a, b, c, d) return math.sqrt((a - c) ^ 2 + (b - d) ^ 2) end }
 local nucleo = { getKey = function(_, k) return k == "girar" and 19 or 0 end, isKey = function(_, k, t) return k == t end, getGoodHighlitedColor = function() return {} end, getVersion = function() return J.version or "42.23.0 abc" end, getScreenWidth = function() return J.tamano[1] end, getScreenHeight = function() return J.tamano[2] end }
 function getCore() return nucleo end
+function getItemNameFromFullType(t) return t end
 local letras = { getFontHeight = function(_, f) return f == 2 and 24 or 18 end, MeasureStringX = function(_, _, s) return #s * 8 end }
 function getTextManager() return letras end
 ISWorldObjectContextMenu = ISWorldObjectContextMenu or { addToolTip = function() return {} end }
 CharacterTrait = CharacterTrait or {}
 J.jugador = {
-    getJoypadBind = function() return -1 end, getPerkLevel = function() return 0 end, hasTrait = function() return false end,
+    getJoypadBind = function() return -1 end, getPlayerNum = function() return 0 end, getPerkLevel = function() return 0 end, hasTrait = function() return false end,
     getDescriptor = function() return { getForename = function() return "Yo" end, getSurname = function() return "Mismo" end } end,
     getVehicle = function() end,
     getInventory = function() return J.misCosas end,
@@ -259,7 +261,7 @@ end
 function J.mods()
     J.activos = { "NeatUI_Framework", "LastOnesStanding1993", "LastOnesStandingEnhancedAddon", "UnifiedCarts", "LosNuestrosCarros" }
     J.suelo = {}
-    J.versiones = { NeatUI_Framework = "1.0.12", LastOnesStanding1993 = "1.0", LastOnesStandingEnhancedAddon = "1.13.0", UnifiedCarts = "0.87.1", LosNuestrosCarros = "1.0.0" }
+    J.versiones = { NeatUI_Framework = "1.0.12", LastOnesStanding1993 = "1.0", LastOnesStandingEnhancedAddon = "1.13.0", UnifiedCarts = "0.95.2", LosNuestrosCarros = "1.0.1" }
     local L = { VERSION = "1.5", fichas = {}, armas = {}, grupo = {}, radios = {}, grupos = {}, prioridades = {}, oyen = {}, rendidos = {}, escuadras = { "Alpha", "Base" }, base = true, almacen = true }
     LastOnesStanding = L
     L.T = function(s) return s .. " [t]" end
@@ -426,7 +428,7 @@ function J.mods()
     ISTimedActionQueue = { getTimedActionQueue = function() return { queue = {} } end, isPlayerDoingAction = function() return true end, clear = function() end, add = function(a) anota(a.que, a.a) if a.hacer then a.hacer() end end }
     LOSStomp = { new = function(_, _, z) return { que = "pisa", a = z } end }
     L.propias = {}
-    L.Behaviours = { waiting = function(br) br.espera = true end, of = function(capa) return capa == "danger" and lista or {} end, add = function(b) if b.name == "lnOcio" then L.propias.lnOcio = b elseif b.name == "lnCarro" then L.propias.carro = b elseif b.name == "lnCarga" then L.propias.carga = b elseif b.name == "lnTrapos" then L.propias.trapos = b elseif b.name == "lnQuemar" then L.propias.quemar = b elseif b.name == "lnObra" then L.propias.obra = b elseif b.name == "lnEquipo" then L.propias.equipo = b elseif b.name == "lnConserva" or b.name == "lnLluvia" or b.name == "lnPractica" or b.name == "lnReceta" then L.propias[b.name] = b else L.propia = b end end }
+    L.Behaviours = { waiting = function(br) br.espera = true end, of = function(capa) return capa == "danger" and lista or {} end, add = function(b) if b.name == "lnOcio" then L.propias.lnOcio = b elseif b.name == "lnCarro" then L.propias.carro = b elseif b.name == "lnCarga" then L.propias.carga = b elseif b.name == "lnTrapos" then L.propias.trapos = b elseif b.name == "lnQuemar" then L.propias.quemar = b elseif b.name == "lnObra" then L.propias.obra = b elseif b.name == "lnEquipo" then L.propias.equipo = b elseif b.name == "lnConserva" or b.name == "lnLluvia" or b.name == "lnPractica" or b.name == "lnReceta" or b.name == "lnPaquete" then L.propias[b.name] = b else L.propia = b end end }
     --- Una vuelta del cerebro de id viendo a ve. Devuelve lo que hizo.
     function J.pensar(id, ve, extra)
         J.hizo = {}
@@ -685,7 +687,8 @@ function ISCollapsableWindow:resizeWidgetHeight() return 14 end
 ISButton = Base:derive("ISButton")
 function ISButton:new(x, y, w, h, texto, destino, fn) local o = Base.new(self, x, y, w, h) o.titulo, o.pulsarlo = texto, function() fn(destino) end return o end
 ISContextMenu = { getNew = function() return J.menu() end }
-function J.menu() return { opciones = {}, setOptionChecked = function(_, o, si) o.marcada = si end, addOption = function(m, n, d, f) local o = { nombre = n, elegir = function() f(d) end } m.opciones[#m.opciones + 1] = o return o end, addSubMenu = function(_, o, sub) o.sub = sub end } end
+-- marcada: si lleva el icono de lo que está puesto.
+function J.menu() return { opciones = {}, removeOptionByName = function(m, n) for i, o in ipairs(m.opciones) do if o.nombre == n then table.remove(m.opciones, i) return end end end, addOption = function(m, n, d, f) local o = setmetatable({ nombre = n, elegir = function() f(d) end }, { __index = function(o, k) if k == "marcada" then return string.find(o.iconTexture.ruta, "/marcada", 1, true) ~= nil end end }) m.opciones[#m.opciones + 1] = o return o end, addSubMenu = function(_, o, sub) o.sub = sub end } end
 NI_SquareButton = ISButton:derive("NI_SquareButton")
 function NI_SquareButton:new(x, y, s) return Base.new(self, x, y, s, s) end
 function NI_SquareButton:setActive(v) self.isActive = v end
@@ -699,7 +702,7 @@ function ISTextEntryBox:getInternalText() assert(self.java) return self.escrito 
 function ISTextEntryBox:isFocused() return self.foco == true end
 function ISTextEntryBox:unfocus() self.foco = false end
 function ISTextEntryBox:prerender() self:drawRect(0, 0, self.width, self.height, 1, 0.04, 0.04, 0.04) end
-ISModalRichText = { new = function(_, x, y, w, h, texto) J.modal = texto return Base.new(Base, x, y, w, h) end }
+ISModalRichText = { new = function(_, x, y, w, h, texto) J.modal = texto local v = Base.new(Base, x, y, w, h) function v:destroy() self.visible = false end return v end }
 ISWorldMap = Base:derive("ISWorldMap")
 function ISWorldMap:render() end
 function ISWorldMap:close() self.visible = false end
