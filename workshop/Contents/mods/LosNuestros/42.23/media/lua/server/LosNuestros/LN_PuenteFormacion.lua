@@ -11,13 +11,19 @@ local FUERA = { LOSLeadership = true, LOSTactics = true, Strength = true, Fitnes
 
 local lista, libros = nil, nil
 
+-- Alguna traducción del juego perdió las tildes (la de Argentina, en 42.23): un nombre estropeado se cambia por el nuestro.
+local ROTO = "\239\191\189"
+local function nombreDe(id, nombre)
+    return string.find(nombre, ROTO, 1, true) and LN.TO("Habilidad_" .. id) or nombre
+end
+
 --- Habilidades: { { id, nombre } }.
 function Puente.habilidades()
     if lista then return lista end
     lista = {}
     for _, id in ipairs(los().Skills.PERKS) do
         local perk = not FUERA[id] and Perks[id]
-        if perk then lista[#lista + 1] = { id = id, nombre = perk:getName() } end
+        if perk then lista[#lista + 1] = { id = id, nombre = nombreDe(id, perk:getName()) } end
     end
     return lista
 end

@@ -113,6 +113,8 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   motivo para no salir tiene su texto `Reserva_`. El almacén solo se puede contar si está cargado.
 - **Existencias.** Fabrica LOS (`Craft.start`), que al terminar repone la orden anterior. `Craft.look` tiene un único resultado global, que
   comparte su ventana: `Puente.puedeHacer` no lo toca si está a medias, y le pasa solo las recetas que interesan. Una persona cada vez.
+- **Filas del panel.** `Filas.agrupar` escribe en cada fila `nivel`, `sigue` y `sigueUno` (la sangría del árbol): una fila no puede usar esos nombres para sus datos.
+- **Nombres del juego.** La traducción `AR` de 42.23 perdió las tildes en `IG_UI.json` (salen tres signos raros). Si usamos un nombre de ahí, hace falta uno propio (`Habilidad_Tailoring`).
 - **Formación.** La meta es `rec.studyFor` de LOS, sin copia propia: con ella buscan el libro en la base y lo leen (`Leisure.study`), y LOS la
   borra al alcanzarla. Los libros solo multiplican la experiencia; la que dan las clases se añade con `Skills.addXp` sin multiplicador.
 - **Ánimo.** Lo lleva LOS (`Morale`): por debajo de 25 pide hablar y a las 24 horas se marcha. Un día libre es `Leisure.giveBreak` renovado en cada
@@ -398,6 +400,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.49.0 | Notas en el mapa, viajes, destino en el mapa, convoy y carencias del grupo |
 | 1.49.1 | Conducir solo: viajes largos por la red de carreteras, y dice qué espera |
 | 1.49.2 | Encargar obras desde la ventana de Neat Building |
+| 1.50.0 | Formación rehecha: se elige quién aprende y hasta qué nivel |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

@@ -34,12 +34,12 @@ function M.mods(L)
         return t
     end
     -- Habilidades y libros: J.libros = { [tipo] = { materia, desde } }.
-    getmetatable("").__index.getName = function(x) return x end
+    getmetatable("").__index.getName = function(x) return x == "Tailoring" and "Sastrer\239\191\189a" or x end
     getmetatable("").__index.getXpForLevel = function(_, n) return n * 100 end
     CharacterTrait, SkillBook = { ILLITERATE = "noLee" }, { Carpentry = { perk = "Woodwork" }, FirstAid = { perk = "Doctor" } }
     J.leidas = {}
     L.Skills = {
-        PERKS = { "Woodwork", "Doctor", "Aiming", "Strength" }, level = function(npc, h) return npc:getPerkLevel(h) end, nameOf = function(perk) return perk end,
+        PERKS = { "Woodwork", "Doctor", "Aiming", "Strength", "Tailoring" }, level = function(npc, h) return npc:getPerkLevel(h) end, nameOf = function(perk) return perk end,
         addXp = function(npc, perk, n) J.llamadas[#J.llamadas + 1] = { "xp", npc.id, perk, n } end,
     }
     L.Leisure = L.Leisure or {}
@@ -168,10 +168,10 @@ function M.pruebas(P)
         local ana, beto = l.Bodies.byId[1], l.Bodies.byId[2] ana.getPerkLevel = function(_, h) return h == "Woodwork" and 5 or 0 end beto.getPerkLevel = function(_, h) return h == "Woodwork" and (beto.nivel or 0) or 0 end
         for _, n in ipairs({ ana, beto }) do n.getStats = function() return { get = function() return 0.2 end } end end
         local function ver() local d = LN.Canal.pedir("formacion", { abierta = "Woodwork" }) for _, x in ipairs(d) do if x.id == "Woodwork" then return x, #d end end end
-        local x, cuantas = ver() igual(cuantas, 3, "la fuerza no se estudia") igual(x.quien, "Ana Perez") igual(x.nivel, 5) igual(x.como, "bien") igual(#x.gente, 4) assert(LN.Canal.esSimple(x))
+        local x, cuantas = ver() igual(cuantas, 4, "la fuerza no se estudia") igual(LN.Puente.habilidades()[4].nombre, LN.T("Habilidad_Tailoring"), "el juego lo trae sin tildes") igual(x.quien, "Ana Perez") igual(x.nivel, 5) igual(#x.gente, 4) igual(x.gente[1].hasta, 6) igual(x.gente[2].hasta, 4) igual(#x.alumnos, 0) assert(LN.Canal.esSimple(x))
         igual(LN.Canal.pedir("meta", { id = 2, habilidad = "Strength", nivel = 3 }), false) igual(LN.Canal.pedir("meta", { id = 99, habilidad = "Woodwork", nivel = 3 }), false)
         igual(LN.Canal.pedir("meta", { id = 2, habilidad = "Woodwork", nivel = 4 }), true) igual(l.fichas[2].studyFor.Woodwork, 4, "la meta es la de LOS")
-        local p = ver().gente[2] igual(p.estado, "sinLibro") igual(p.libro, "Base.BookCarpentry1") igual(p.maestro, "Ana Perez") igual(LN.Formacion.faltan()[1].clave, "t:Base.BookCarpentry1") LN.Canal.pedir("base") igual(LN.Base.faltas()[1].clave, "t:Base.BookCarpentry1")
+        local p = ver().gente[2] igual(p.estado, "sinLibro") igual(p.libro, "Base.BookCarpentry1") igual(p.maestro, "Ana Perez") igual(ver().alumnos[1].nombre, "Beto Perez") igual(ver().alumnos[1].meta, 4) igual(LN.Formacion.faltan()[1].clave, "t:Base.BookCarpentry1") LN.Canal.pedir("base") igual(LN.Base.faltas()[1].clave, "t:Base.BookCarpentry1")
         LN.Config.fijar("BuscarLibros", false) igual(#LN.Formacion.faltan(), 0) LN.Config.fijar("BuscarLibros", true)
         beto:getInventory():AddItem(J.objeto("Base.BookCarpentry1")) beto:getInventory().contains = function(_, t) return t == "Base.BookCarpentry1" end igual(ver().gente[2].estado, "leera") igual(#LN.Formacion.faltan(), 0)
         beto.leidas = { ["Base.BookCarpentry1"] = 200 } igual(ver().gente[2].estado, "practica") beto.nivel = 2 igual(ver().gente[2].libro, "Base.BookCarpentry2") beto.noLee = true igual(ver().gente[2].estado, "noLee") igual(#LN.Formacion.faltan(), 0)
@@ -323,14 +323,18 @@ function M.escena(p, vista, L)
         LN.Config.fijar("ReservasRecomendadas", true) p.cerradas.reservasin = nil p:irA("base/reservas")
     elseif vista == "ocio" then J.ocio.escena(p)
     elseif J.viajes.escena(p, vista) then return true
-    elseif vista == "comunidad" or vista == "formacion" then
-        LN.Formacion.ver = function() return {
-            { id = "Woodwork", nombre = "Carpintería", nivel = 5, quien = "Ana Perez", como = "bien", aprenden = 2, gente = {
-                { id = 1, nombre = "Ana Perez", nivel = 5 }, { id = 2, nombre = "Beto Perez", nivel = 1, meta = 4, estado = "sinLibro", libro = "Base.Nails", maestro = "Ana Perez" },
-                { id = 3, nombre = "Caro Perez", nivel = 2, meta = 6, estado = "practica", maestro = "Ana Perez" }, { id = 4, nombre = "Dani Perez", nivel = 0 } } },
-            { id = "Doctor", nombre = "Primeros auxilios", nivel = 3, quien = "Dani Perez", como = "regular", aprenden = 0 }, { id = "Mechanics", nombre = "Mecánica", nivel = 0, como = "mal", aprenden = 0 },
-            { id = "Tailoring", nombre = "Sastrería", nivel = 1, quien = "Beto Perez", como = "mal", aprenden = 1 },
+    elseif vista == "comunidad" or vista == "formacion" or vista == "aprenden" then
+        local function al(id, nombre, nivel, meta) return { id = id, nombre = nombre, nivel = nivel, meta = meta } end
+        LN.Formacion.ver = function(abierta) return {
+            { id = "Doctor", nombre = "Primeros auxilios", nivel = 1, quien = "Collin Dietz", que = "nadie", vital = true, aprenden = 1, alumnos = { al(1, "Collin Dietz", 1, 4) }, gente = abierta == "Doctor" and {
+                { id = 2, nombre = "Darcy Dietz", nivel = 0, hasta = 4, otra = "Agricultura" }, { id = 3, nombre = "Máximo Hooker", nivel = 0, hasta = 4, menor = true }, { id = 4, nombre = "Alvina Fox", nivel = 0, hasta = 4 },
+                { id = 1, nombre = "Collin Dietz", nivel = 1, meta = 4, hasta = 4, estado = "sinLibro", libro = "Base.Nails" }, { id = 5, nombre = "Lois Dietz", nivel = 1, hasta = 4, recomendada = true } } or nil },
+            { id = "Cooking", nombre = "Cocina", nivel = 0, que = "nadie", vital = true, aprenden = 0, alumnos = {} }, { id = "Farming", nombre = "Agricultura", nivel = 1, quien = "Darcy Dietz", que = "nadie", vital = true, aprenden = 1, alumnos = { al(2, "Darcy Dietz", 1, 4) } },
+            { id = "Woodwork", nombre = "Carpintería", nivel = 6, quien = "Brandi Napier", que = "uno", vital = true, aprenden = 0, alumnos = {} }, { id = "Fishing", nombre = "Pesca", nivel = 0, que = "nadie", aprenden = 0, alumnos = {} },
+            { id = "Trapping", nombre = "Trampas", nivel = 2, quien = "Collin Dietz", que = "nadie", aprenden = 2, alumnos = { al(4, "Alvina Fox", 0, 4), al(1, "Collin Dietz", 2, 5) } },
+            { id = "Axe", nombre = "Hachas", nivel = 0, aprenden = 0, alumnos = {} }, { id = "Nimble", nombre = "Destreza", nivel = 1, quien = "Lois Dietz", aprenden = 0, alumnos = {} },
         } end
+        if vista == "formacion" then p.abiertas.formacion = "Doctor" end
         LN.Animo.ver = function() return { cena = "sinPlatos", gente = {
             { id = 1, nombre = "Ana Perez", valor = 72, nivel = "bien", presente = true }, { id = 3, nombre = "Caro Perez", valor = 34, nivel = "mal", causa = "tired", remedio = "libre", libre = 5, presente = true },
             { id = 2, nombre = "Beto Perez", valor = 21, nivel = "critico", causa = "grief", porQuien = "Eva", remedio = "amigo", quedan = 14, amigo = "Ana Perez", vinculo = "close", puedePrometer = true, presente = true },

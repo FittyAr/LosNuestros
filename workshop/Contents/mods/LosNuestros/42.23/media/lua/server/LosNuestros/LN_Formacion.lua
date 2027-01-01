@@ -16,7 +16,7 @@ local MAXIMO = 10
 local VENTAJA = 2      -- Niveles que debe llevar quien enseña.
 local CADA = 24        -- Horas entre clases de un mismo alumno.
 local JUNTOS = 30      -- Casillas.
-local BUENO, FLOJO = 5, 3
+local FLOJO = 3        -- Desde aquí se defiende.
 local ENSAYO, SOBRA = 12, 10 -- Horas entre ensayos de una persona y lo que tiene que quedar en el almacén.
 -- Con qué se ensaya. Lo que no está aquí se aprende trabajando.
 local GASTA = {
@@ -141,27 +141,24 @@ local CLAVES = {
 }
 local OBJETIVO = 4 -- Hasta dónde se propone aprender.
 
---- Lo que falta: { { id, nombre, que, vital, quien, nivel, aprende, propone = { id, nombre, nivel } } }.
+--- Lo que falta: { { id, nombre, que, vital, aprende, propone } }. aprende: si alguien lo está aprendiendo; propone: quién
+-- podría, si no.
 -- que: "nadie" (nadie llega a defenderse) o "uno" (si falta esa persona, no queda quien lo haga).
 function Formacion.carencias()
     local t, gente = {}, LN.Puente.miembros()
     if not LN.Puente.tiene("formacion") or #gente == 0 then return t end
     for _, c in ipairs(CLAVES) do
         local h = conocida(c[1])
-        local saben, mejor, nivel, aprende = 0, nil, 0, nil
+        local saben, mejor, nivel, aprende = 0, nil, 0, false
         for _, id in ipairs(h and gente or {}) do
             local n = LN.Puente.nivelDe(id, h.id)
             if n >= FLOJO then saben = saben + 1 end
             if n > nivel then mejor, nivel = id, n end
-            if n < FLOJO and (LN.Puente.metasDe(id)[h.id] or 0) >= FLOJO then aprende = id end
+            if n < FLOJO and (LN.Puente.metasDe(id)[h.id] or 0) >= FLOJO then aprende = true end
         end
         local que = saben == 0 and "nadie" or saben == 1 and #gente > 1 and "uno" or nil
         if h and que then
-            local p = not aprende and aprendiz(h.id, que == "uno" and mejor or nil) or nil
-            t[#t + 1] = {
-                id = h.id, nombre = h.nombre, que = que, vital = c[2], quien = mejor and LN.Puente.nombre(mejor), nivel = nivel, aprende = aprende and LN.Puente.nombre(aprende),
-                propone = p and { id = p, nombre = LN.Puente.nombre(p), nivel = LN.Puente.nivelDe(p, h.id), hasta = OBJETIVO } or nil,
-            }
+            t[#t + 1] = { id = h.id, nombre = h.nombre, que = que, vital = c[2], aprende = aprende, propone = not aprende and aprendiz(h.id, que == "uno" and mejor or nil) or nil }
         end
     end
     return t
@@ -217,19 +214,36 @@ end
 
 function Formacion.empezar() LN.Puente.vigilarPractica(Formacion.practica, Formacion.practicado) end
 
---- abierta: la única habilidad de la que se da el detalle por persona.
+-- Otra habilidad que esté aprendiendo, o nil.
+local function otraMeta(id, habilidad)
+    for _, h in ipairs(LN.Puente.habilidades()) do
+        if h.id ~= habilidad and LN.Puente.nivelDe(id, h.id) < (LN.Puente.metasDe(id)[h.id] or 0) then return h.nombre end
+    end
+    return nil
+end
+
+-- Hasta dónde se le propone aprender; nil si ya no puede más.
+local function hasta(nivel) return nivel < MAXIMO and math.min(MAXIMO, math.max(OBJETIVO, nivel + 1)) or nil end
+
+--- Cada habilidad con quien más sabe, qué falta (que y vital, como en carencias) y quién la aprende (alumnos).
+-- abierta: la única de la que se da el detalle por persona (gente).
 function Formacion.ver(abierta, jugador)
     if not LN.Puente.tiene("formacion") then return nil end
-    local t, gente = {}, LN.Puente.miembros()
+    local t, gente, faltan = {}, LN.Puente.miembros(), {}
+    for _, c in ipairs(Formacion.carencias()) do faltan[c.id] = c end
     for _, h in ipairs(LN.Puente.habilidades()) do
-        local e = { id = h.id, nombre = h.nombre, nivel = 0, aprenden = 0 }
+        local falta = faltan[h.id] or {}
+        local e = { id = h.id, nombre = h.nombre, nivel = 0, aprenden = 0, que = falta.que, vital = falta.vital, alumnos = {} }
         for _, id in ipairs(gente) do
             local n, meta = LN.Puente.nivelDe(id, h.id), LN.Puente.metasDe(id)[h.id]
             if n > e.nivel then e.nivel, e.quien = n, LN.Puente.nombre(id) end
-            if meta and meta > n then e.aprenden = e.aprenden + 1 else meta = nil end
+            if meta and meta > n then
+                e.aprenden = e.aprenden + 1
+                e.alumnos[e.aprenden] = { id = id, nombre = LN.Puente.nombre(id), nivel = n, meta = meta }
+            else meta = nil end
             if h.id == abierta then
                 e.gente = e.gente or {}
-                local p = { id = id, nombre = LN.Puente.nombre(id), nivel = n, meta = meta }
+                local p = { id = id, nombre = LN.Puente.nombre(id), nivel = n, meta = meta, hasta = hasta(n), recomendada = falta.propone == id, otra = otraMeta(id, h.id), menor = LN.Puente.esMenorPara(id, "chores") == true }
                 if meta then
                     p.estado, p.libro = punto(id, h.id, n, jugador)
                     local m = maestroDe(id, h.id)
@@ -238,7 +252,6 @@ function Formacion.ver(abierta, jugador)
                 e.gente[#e.gente + 1] = p
             end
         end
-        e.como = e.nivel >= BUENO and "bien" or e.nivel >= FLOJO and "regular" or "mal"
         t[#t + 1] = e
     end
     return t

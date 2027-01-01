@@ -395,7 +395,7 @@ Convoy:
 
 Grupo:
 
-17. «Comunidad», «Formación»: «Lo que le falta al grupo» coincide con las habilidades de tu gente. «Que aprenda» le pone la meta.
+17. «Comunidad», «Formación»: «Falta en el grupo» coincide con las habilidades de tu gente.
 18. En «Equipo», pasa el ratón por los números: al pie dice por qué. En uno fijado a mano, «Lo fijaste tú».
 
 ## Conducir solo: viajes largos (1.49.1)
@@ -416,3 +416,11 @@ Con Neat Building activo y en la base:
 2. Doble clic en la misma: sale el mismo fantasma, no el rojo de Neat Building.
 3. Con los materiales encima, el doble clic sigue siendo para construirla tú.
 4. Lejos de la base, el doble clic saca el fantasma rojo de Neat Building, como siempre.
+
+## Formación: quién aprende qué (1.50.0)
+
+1. «Comunidad», «Formación»: a la derecha sale quién aprende ahora, con su habilidad y su escala de nivel. «Quitar» lo anula y el pie lo dice con su nombre.
+2. Abre una habilidad de «Falta en el grupo»: cada persona tiene su botón «Elegir». Al pasar el ratón, el pie dice quién aprenderá qué y hasta qué nivel, y la escala lo adelanta.
+3. Pulsa el séptimo cuadro de alguien: su meta pasa al nivel 7. Un cuadro que ya tiene lleno no cambia nada.
+4. Quien ya aprende otra cosa lo dice. Al elegir, la habilidad pasa al grupo «Aprendiendo».
+5. Con el juego en español de Argentina, «Sastrería» se lee bien.

@@ -182,6 +182,50 @@ function Filas.detalle(f, d, encima)
     Tema.textoDerecha(f, d.detalle or "", fin - Tema.margen, y, fin - x - w - Tema.margen * 3, d.colorDetalle or d.color or C.tenue)
 end
 
+-- Diez cuadros de nivel y, al final, un botón. El botón mide siempre lo mismo para que las escalas queden alineadas.
+local function zonaEscala(d, ancho)
+    local _, boton = zonaBoton(d.botonAncho, ancho)
+    local lado = math.max(5, math.floor(Tema.FH * 0.45))
+    local paso = lado + 2
+    return ancho - boton - 3 - Tema.margen - paso * 10, paso, lado, ancho - boton - 3, boton
+end
+
+--- Qué se pulsó en una escala: el nivel (1 a 10), "boton" o nil.
+function Filas.parteEscala(d, x, ancho)
+    local ex, paso, _, bx = zonaEscala(d, ancho)
+    if x >= bx then return d.boton and "boton" or nil end
+    local n = math.floor((x - ex) / paso) + 1
+    return n >= 1 and n <= 10 and n or nil
+end
+
+--- Nombre, en qué está y su nivel en diez cuadros: llenos los que tiene, a medias los que le faltan para su meta.
+-- d: sabe, meta, estado, colorEstado, boton, botonAncho, propuesta (meta que pone el botón), ayudaDe(parte).
+function Filas.escala(f, d, encima)
+    local x, y = Filas.base(f, d, encima)
+    local ex, paso, lado, bx, bw = zonaEscala(d, f.width)
+    local parte = encima and Filas.parteEscala(d, getMouseX() - f:getAbsoluteX(), f.width) or nil
+    d.ayuda = d.ayudaDe(parte)
+    -- Con el ratón encima se ve ya la meta que quedaría.
+    local meta = d.meta
+    if parte == "boton" then meta = d.propuesta elseif parte and parte > d.sabe then meta = parte end
+    local ey, a, v = math.floor((f.height - lado) / 2), C.acento, C.hundido
+    for i = 1, 10 do
+        local cx = ex + (i - 1) * paso
+        if i <= d.sabe then f:drawRect(cx, ey, lado, lado, 1, a.r, a.g, a.b)
+        else
+            f:drawRect(cx, ey, lado, lado, 1, v.r, v.g, v.b)
+            if i <= (meta or 0) then f:drawRect(cx, ey, lado, lado, 0.4, a.r, a.g, a.b) end
+        end
+    end
+    if d.boton then
+        Tema.panel(f, Tema.TEX.tarjeta, bx, 3, bw, f.height - 6, parte == "boton" and C.encima or d.propuesta and C.elegida or C.cabecera, 1)
+        Tema.texto(f, d.boton, bx + Tema.margen * 1.5, y, bw - Tema.margen * 2, d.propuesta and C.texto or C.tenue)
+    end
+    local w = Tema.texto(f, d.nombre, x, y, (ex - x) * 0.65, C.texto)
+    local queda = ex - x - w - Tema.margen * 2
+    if queda > Tema.FH * 2 then Tema.textoDerecha(f, d.estado, ex - Tema.margen, y, queda, d.colorEstado or C.tenue) end
+end
+
 --- Fila que contiene a las que van debajo (con hondo) y se pliega.
 function Filas.padre(f, d, encima)
     local x, y = Filas.base(f, d, encima)

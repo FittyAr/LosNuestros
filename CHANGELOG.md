@@ -2,6 +2,21 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.50.0 (2027-01-01)
+
+### Añadido
+
+- **Formación, rehecha.** A la izquierda, las habilidades en tres grupos: lo que falta en el grupo, lo que se está aprendiendo y las demás. A la derecha, quién puede aprender la elegida.
+- Cada persona tiene su nombre, en qué está, su nivel en diez cuadros y su botón. Se ve a quién se recomienda y por qué, quién ya aprende otra cosa y quién es menor.
+- Un cuadro de la escala fija hasta qué nivel aprende, sin ir de uno en uno.
+- Al entrar se ve todo lo que se está aprendiendo, para revisarlo o quitarlo.
+
+### Corregido
+
+- El botón «Que aprenda» no dejaba claro quién iba a aprender. Ahora se elige a la persona, y el pie lo confirma con su nombre.
+- El resumen contaba como «con una sola persona» habilidades que no sabía nadie.
+- «Sastrería» salía con signos raros con el juego en español de Argentina: el texto del juego viene sin tildes.
+
 ## 1.49.2 (2027-01-01)
 
 ### Corregido

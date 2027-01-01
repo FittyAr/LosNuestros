@@ -313,8 +313,7 @@ C.atender("convoy", function(d, jugador)
     return LN.Puente.convoy(d.id, jugador)
 end)
 
--- Qué no sabe hacer el grupo, y por qué alguien tiene ese nivel en una tarea.
-C.atender("carencias", function() return listo() and LN.Formacion.carencias() or nil end, true)
+-- Por qué alguien tiene ese nivel en una tarea.
 C.atender("porque", function(d)
     local o = LN.Catalogo.porId[d.orden]
     return listo() and o and o.categoria and LN.Puente.porque(d.id, o.categoria) or nil

@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.49.2.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.50.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -105,7 +105,7 @@ luces.
 - **Reparto equilibrado:** las tareas en automático se reparten entre todos. Cada una tiene un encargado, nadie carga con más de
   dos en primer lugar y quien está fuera no cuenta hasta que vuelve. Lo que fijes a mano no se toca.
 - **Por qué cada número:** en la tabla de «Equipo», pasa el ratón por una tarea y al pie dice por qué esa persona tiene ese nivel.
-- **Lo que le falta al grupo:** en «Comunidad», «Formación», qué no sabe hacer nadie, qué sabe solo una persona y a quién enseñar.
+- **Lo que le falta al grupo:** en «Comunidad», «Formación», qué no sabe hacer nadie, qué sabe solo una persona y quién puede aprenderlo.
 - **De quién es cada vehículo:** clic derecho en él, o en «Misiones», y elige: del grupo, solo tuyo o de las
   personas que digas. Con «Vuelve a la base», quien esté lejos va en uno cercano que tenga permitido.
 - **Cocina:** sirve una cocina con luz, una hoguera, una estufa, una chimenea o una barbacoa de carbón o de
@@ -162,7 +162,7 @@ mesas… Quien sabe hacerlo lleva los materiales del almacén y lo construye; lo
 se traza en el suelo de esquina a esquina, con sus puertas, y desde ahí se empieza y se detiene. Con Knox Dominion, también su mesa de
 radio de mando, con cualquier radio que haya en el almacén.
 
-**Aprender.** En «Comunidad», «Formación», eliges quién aprende qué y hasta qué nivel. Leen el libro que ayuda, reciben una clase al día de quien
+**Aprender.** En «Comunidad», «Formación», abres una habilidad y eliges quién la aprende y hasta qué nivel, con la escala de diez cuadros. Leen el libro que ayuda, reciben una clase al día de quien
 sabe más y ensayan dos veces al día con material que sobre: tablas, trapos, chatarra o electrónica. Si una obra pide algo que nadie sabe, la persona
 que más cerca está se pone a aprenderlo.
 
@@ -183,7 +183,7 @@ incluida una terraza, o para empezar en mitad del campo.
 - **Diario:** llegadas, misiones, obras y bajas con su fecha, y el recuerdo de los que cayeron: cuánto estuvieron, qué hicieron y dónde murieron.
 - **Mudanza:** marcas el edificio nuevo y van trayendo, en viajes con los vehículos, los muebles de la anterior con todo lo que tenían dentro.
 - **Relevo:** si mueres, sigues la partida como uno de los tuyos, donde esté, con sus habilidades y sus cosas, y conservas el grupo y la base.
-- **Formación:** qué saben hacer entre todos y qué falta. Con + eliges hasta qué nivel debe aprender cada uno. Leen el libro que les
+- **Formación:** qué saben hacer entre todos y qué falta. Abre una habilidad y elige a la persona; con un cuadro de su escala, hasta qué nivel. Leen el libro que les
   sirve en su tiempo libre; si no está, lo traen las salidas de la base. Quien sabe más les da clase una vez al día.
 
 - **Grupos vecinos:** relación, qué necesitan, qué encargos aceptaste y qué esperan que contestes (tributos, guerras, compensaciones). Se les
