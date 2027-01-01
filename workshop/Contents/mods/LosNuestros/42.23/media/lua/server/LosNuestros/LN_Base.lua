@@ -159,7 +159,7 @@ function Base.libres(jugador)
         if LN.Puente.trabajaEnBase(id) then
             enBase = enBase + 1
             local p = LN.Puente.integrante(id, jugador)
-            if listo(p, C) then t[#t + 1] = p end
+            if listo(p, C) and not (LN.Mudanza and LN.Mudanza.ocupado(id)) then t[#t + 1] = p end
         end
     end
     table.sort(t, function(a, b) return a.salud - a.cansancio > b.salud - b.cansancio end)
@@ -266,6 +266,7 @@ local PARTE = {
     end,
     lugares = function(t, jugador) t.lugares, t.coches = LN.Lugares.ver(jugador), LN.Puente.cochesBase() end,
     obras = function(t, jugador) t.obras, t.mudanza = LN.Obras.ver(jugador), LN.Mudanza and LN.Mudanza.ver() or nil end,
+    mudanza = function(t) t.mudanza = LN.Mudanza and LN.Mudanza.ver() or nil end,
     radio = function(t, jugador) t.radio, t.avisos = LN.Radio.ver(jugador), LN.Avisos.ver() end,
 }
 

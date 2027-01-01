@@ -66,8 +66,15 @@ function Puente.ocupa(que, lado)
     return t
 end
 
+-- La zona de la base nueva durante una mudanza: también se puede ir encargando allí lo que hará falta.
+local futura = nil
+function Puente.fijarFutura(r) futura = r end
+
 --- Si está en la base o junto a ella.
-function Puente.enTerreno(x, y) return los().Auto.isNearBase(x, y, MARGEN) == true end
+function Puente.enTerreno(x, y)
+    if los().Auto.isNearBase(x, y, MARGEN) == true then return true end
+    return futura ~= nil and x >= futura.x1 - MARGEN and x <= futura.x2 + MARGEN and y >= futura.y1 - MARGEN and y <= futura.y2 + MARGEN
+end
 
 --- Por qué no se puede poner ahí una obra, o nil. q: su fila del catálogo.
 function Puente.falloObra(x, y, z, q, lado)

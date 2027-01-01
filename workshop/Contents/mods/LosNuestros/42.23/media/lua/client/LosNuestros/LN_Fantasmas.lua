@@ -14,7 +14,7 @@ local REFRESCO_MS = 2500
 local LEJOS, TOPE = 45, 200  -- Casillas desde el centro de la vista y piezas a la vez.
 local ALFA = 0.5
 local ICONO = { guardia = "puesto", aparcar = "aparcar", servir = "servir", quema = "quema", refugio = "refugio", descarga = "maletero" }
-local TINTE = { espera = { r = 0.65, g = 0.85, b = 1 }, enMarcha = { r = 0.6, g = 1, b = 0.6 }, fallo = { r = 1, g = 0.5, b = 0.4 } }
+local TINTE = { espera = { r = 0.65, g = 0.85, b = 1 }, enMarcha = { r = 0.6, g = 1, b = 0.6 }, fallo = { r = 1, g = 0.5, b = 0.4 }, mudanza = { r = 1, g = 0.85, b = 0.5 } }
 local SIEMPRE, GESTIONANDO = 1, 2
 
 local lienzo, datos, lista, proxima, revisar, formas = nil, nil, {}, 0, 0, {}
@@ -87,9 +87,9 @@ local function elegir()
     local cx, cy = screenToIsoX(0, px, py, planta), screenToIsoY(0, px, py, planta)
     local function pon(p, estado)
         if #t >= TOPE or math.abs(p.x - cx) > LEJOS or math.abs(p.y - cy) > LEJOS or not aLaVista(p, planta) then return end
-        for _, b in ipairs(Fantasmas.piezas(p.que, p.lado)) do
+        for _, b in ipairs(p.baldosas or Fantasmas.piezas(p.que, p.lado)) do
             local textura = getTexture(b.nombre)
-            if textura then t[#t + 1] = { textura = textura, x = p.x + b.x, y = p.y + b.y, z = p.z + b.z, tinte = TINTE[estado] } end
+            if textura then t[#t + 1] = { textura = textura, x = p.x + b.x, y = p.y + b.y, z = p.z + b.z, alto = p.alto or 0, tinte = TINTE[estado] } end
         end
     end
     for _, p in ipairs(datos.piezas) do
@@ -98,7 +98,8 @@ local function elegir()
     table.sort(t, function(a, b)
         local da, db = a.x + a.y + a.z * 3, b.x + b.y + b.z * 3
         if da ~= db then return da < db end
-        return a.x < b.x
+        if a.x ~= b.x then return a.x < b.x end
+        return a.alto < b.alto
     end)
     t.sitios = {}
     for _, s in ipairs(datos.sitios) do if aLaVista(s, planta) then t.sitios[#t.sitios + 1] = { icono = ICONO[s.cual], nombre = s.nombre, x = s.x, y = s.y, z = s.z, dir = s.dir } end end
@@ -183,7 +184,7 @@ function Fantasmas.dibujar()
     local escala = 1 / getCore():getZoom(0)
     local mx, my = 32 * Core.getTileScale() * escala, 96 * Core.getTileScale() * escala
     for _, b in ipairs(lista) do
-        local x, y = isoToScreenX(0, b.x, b.y, b.z) - mx, isoToScreenY(0, b.x, b.y, b.z) - my
+        local x, y = isoToScreenX(0, b.x, b.y, b.z) - mx, isoToScreenY(0, b.x, b.y, b.z) - my - b.alto * Core.getTileScale() * escala
         if x > -mx * 2 and y > -my * 2 and x < ancho and y < alto then ui:drawTextureScaledUniform(b.textura, x, y, escala, ALFA, b.tinte.r, b.tinte.g, b.tinte.b) end
     end
     local todos = Fantasmas.modo == SIEMPRE or Fantasmas.modo == GESTIONANDO and gestionando()

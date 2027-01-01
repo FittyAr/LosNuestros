@@ -2,6 +2,27 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.54.0 (2027-01-01)
+
+### Añadido
+
+- **Mudanza con asistente.** La página «Mudanza», en «Base», dice qué falta para empezar y trae el botón que lo resuelve: elegir la base nueva, limpiarla de zombis, marcar dónde aparcar, colocar la silueta de cada caja, cada cama, cada colector y el compostador, y tener radio en las dos bases. Las siluetas se colocan una a una o todas de golpe con «Repartir los que faltan». Con todo hecho, los viajes empiezan solos.
+- Cargan caja por caja, con lo que tiene dentro, y usan el maletero y los asientos libres. Cada mueble aparece en el sitio que marcaste.
+- La base vieja sigue siéndolo hasta que lo esencial está en la nueva. Entonces cambia sola y los viajes continúan hasta vaciarla.
+- Quien lleva el huerto y los animales se queda en la base nueva.
+- Los animales también se mudan cuando hay un corral terminado en la nueva. El asistente lo pide si tienes animales y deja encargarlo.
+- Los muebles que se rompen al levantarlos viajan solo si alguien tiene nivel 3 o más del oficio que piden. Si no, viaja lo de dentro.
+
+### Corregido
+
+- Dejar una mudanza a medias perdía lo que ya estaba cargado y sin entregar. Ahora vuelve a su sitio o se descarga en la base nueva.
+- Sin base, la lectura de sus zonas podía fallar.
+
+### Compatibilidad
+
+- Una mudanza empezada con una versión anterior sigue donde estaba: la base nueva ya es la del grupo y continúan trayendo lo que falta.
+- El ajuste «Carga por viaje» ahora multiplica lo que de verdad cabe, y vuelve a 1 si tenías el valor de antes.
+
 ## 1.53.0 (2027-01-01)
 
 ### Añadido

@@ -238,6 +238,7 @@ C.atender("marcas", function(d)
     if d.cual == "muro" or d.cual == "puerta" then return LN.Puente.trazoMuro() end
     if d.cual == "almacen" then return { puntos = LN.Puente.almacenes(), zonas = LN.Puente.zonasBase() or {} } end
     if d.cual == "base" then return { puntos = {}, zonas = LN.Puente.zonasBase() or {} } end
+    if d.cual == "plaza" or d.cual == "aparcarnueva" or d.cual == "descarga" then return LN.Mudanza.marcas(d.cual) end
     return { puntos = d.cual == "obra" and LN.Obras.sitios() or LN.Lugares.sitios(d.cual), zonas = {} }
 end)
 C.atender("quitarobra", function(d) return listaBase() and LN.Obras.quitar(d.n) end)
@@ -260,7 +261,7 @@ C.atender("llevarequipo", function(d) return conEquipo() and LN.Equipo.poner(d.o
 C.atender("ponerequipo", function(d) return conEquipo() and LN.Equipo.ahora(d.ocasion) or 0 end)
 C.atender("equipomision", function(d) return conEquipo() and LN.Equipo.rotarMision(d.sentido) end)
 C.atender("diario", function() return listo() and LN.Diario.ver() or nil end, true)
-local MUDANZA = { preparar = "preparar", cancelar = "cancelar", aqui = "aqui", mapa = "mapa", descargar = "descargarAqui", pausa = "pausar", terminar = "terminar" }
+local MUDANZA = { preparar = "preparar", cancelar = "cancelar", aqui = "aqui", mapa = "mapa", descargar = "descargarAqui", pausa = "pausar", terminar = "terminar", aparcar = "aparcar", quitaraparcar = "quitarAparcar", siguiente = "siguiente", plaza = "plaza", repartir = "repartir", rehacer = "rehacer" }
 C.atender("mudanza", function(d, jugador)
     if not jugador or not MUDANZA[d.que] or not listo() or not LN.Puente.tiene("mudanza") then return { ok = false, motivo = "noDisponible" } end
     local r = LN.Mudanza[MUDANZA[d.que]](jugador, d)

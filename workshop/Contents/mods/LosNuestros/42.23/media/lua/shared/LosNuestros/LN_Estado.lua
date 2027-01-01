@@ -7,7 +7,7 @@ local Estado = {}
 LN.Estado = Estado
 
 local ETIQUETA = "LosNuestros"
-Estado.ESQUEMA = 28
+Estado.ESQUEMA = 29
 
 -- Paso N: lleva los datos del esquema N-1 al N.
 Estado.MIGRACIONES = {
@@ -73,6 +73,13 @@ Estado.MIGRACIONES = {
         d.mapa = d.mapa or { numero = 0, notas = {}, ocultas = {} } -- ver LN_Notas
     end, -- viajes y notas del mapa
     [28] = function(d) d.ejercicio = d.ejercicio or {} end, -- días de ejercicio de cada persona; ver LN_Ejercicio
+    [29] = function(d) 
+        local m = d.mudanza
+        -- Una mudanza empezada con la versión anterior: la base ya se había cambiado, así que solo queda traer.
+        m.relevo = m.fase == "activa" or nil
+        m.fase = m.fase == "activa" and "viajes" or m.fase == "contada" and "plan" or nil
+        m.plazas, m.aparcar = m.plazas or {}, m.aparcar or {}
+    end, -- mudanza con plan, sitios marcados y relevo; ver LN_Mudanza
 }
 
 function Estado.datos()

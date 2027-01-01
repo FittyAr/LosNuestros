@@ -444,3 +444,19 @@ Con Neat Building activo y en la base:
 3. «Cocina» enseña la fila «Huerta» con las plantas y lo que falta por abonar.
 4. «Gente», «Ejercicio»: todos salen apagados y nadie entrena por su cuenta. Enciende hoy para alguien: su horario gana una hora de deporte y, al llegar, entrena. Apaga ese día: a esa hora trabaja.
 5. Con el secadero y el molino hechos, quien cocina seca el cereal, lo trilla y lo muele.
+
+## Mudanza con plan (1.54.0)
+
+Hazlo con una copia de la partida. Lo que ninguna prueba automática puede confirmar está en los puntos 3, 6, 7 y 9.
+
+1. «Base», «Mudanza», «Preparar una mudanza»: en unos segundos sale la lista con las cajas, camas y colectores contados. La base no cambia.
+2. Elige el edificio nuevo. «Limpiarla de zombis» baja según los matas y se marca sola.
+3. «Cajas», «Colocar uno a uno»: sale la silueta de cada caja, se gira con la tecla y, tras cada clic, aparece la siguiente. Las siluetas se quedan en el escenario. Apila dos.
+4. «Repartir los que faltan» coloca el resto sin tapar puertas; los colectores quedan al raso.
+5. Con la radio encendida en las dos bases y un aparcamiento marcado, sale «Todo listo: empieza la mudanza» sin pulsar nada.
+6. En la base vieja, cada persona va a una caja, la levanta y va al vehículo. Al llenarse salen. Si tardan más de hora y media de juego, suben el resto de una vez.
+7. Con lo esencial entregado sale el aviso del relevo: la base es la nueva, los de la vieja van hacia allí y quien lleva el huerto se queda. Al llegar tú, cada caja aparece en su silueta con su contenido y sus marcas.
+8. Siguen los viajes hasta vaciar la vieja. Vuelve a ella: no queda nada repetido.
+9. Con animales y un corral terminado en la nueva, aparecen en él con su nombre y su edad. Sin corral, siguen en la vieja.
+10. Con un mueble que se rompe al levantarlo y nadie con nivel 3 del oficio, el mueble se queda y su contenido viaja.
+11. «Dejar la mudanza» antes del relevo: lo cargado vuelve a su sitio.

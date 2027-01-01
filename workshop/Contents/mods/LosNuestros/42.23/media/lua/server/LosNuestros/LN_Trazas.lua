@@ -19,6 +19,8 @@ function Trazas.ver()
         t.piezas = LN.Puente.tramosPendientes()
         for _, o in ipairs(LN.Obras.trazas()) do t.piezas[#t.piezas + 1] = o end
     end
+    local m = LN.Mudanza.trazas()
+    if m then for _, p in ipairs(m.piezas) do t.piezas[#t.piezas + 1] = p end end -- Sin ellas no se sabe dónde va cada caja.
     if LN.Config.valor("SitiosEscenario") == 3 then return t end
     local puestos = LN.Lugares.guardia()
     for _, cual in ipairs(TIPOS) do
@@ -26,7 +28,7 @@ function Trazas.ver()
             t.sitios[#t.sitios + 1] = { cual = cual, nombre = cual == "guardia" and puestos[i].nombre or LN.T("Lugar_Uno_" .. cual, tostring(i)), x = p.x, y = p.y, z = p.z or 0, dir = p.dir }
         end
     end
-    local m = LN.Mudanza.ver()
+    for i, p in ipairs(m and m.aparcar or {}) do t.sitios[#t.sitios + 1] = { cual = "aparcar", nombre = LN.T("Lugar_Uno_aparcar", tostring(i)), x = p.x, y = p.y, z = p.z } end
     if m and m.punto then t.sitios[#t.sitios + 1] = { cual = "descarga", nombre = LN.T("Marcar_descarga"), x = m.punto.x, y = m.punto.y, z = m.punto.z or 0 } end
     return t
 end

@@ -3,6 +3,8 @@
 --   bulto = { x, y, z, nombre, sprite, partes = { { dx, dy, sprite } }, peso, md, generador, fijo,
 --             cajas = { { parte, n, marcas, privada, principal, nombre, objetos } }, suelto = { objetos } }
 --   objeto = lo que guarda LOS, más id, w (peso) y ln (lo que LOS no conserva)
+--   clase = "caja", "cama", "agua", "compost", "radio", "generador", "animal", "suelo", "fijo" u "otro"; oficio = { clave, nivel } que pide
+--   levantarlo sin romperlo; vital: caja con lo que hace falta para vivir; plaza = { x, y, z, sprite }: dónde va en la base nueva.
 
 require "LosNuestros/LN_Puente"
 
@@ -12,7 +14,10 @@ local function los() return LastOnesStanding end
 local PISOS = { -1, 0, 1, 2, 3 }
 local FONDO = 6    -- Bolsas dentro de bolsas.
 local ALCANCE = 16 -- Hasta dónde se busca sitio para descargar.
+local JUNTAS = 40  -- Hasta dónde se busca una caja recién colocada.
 local LLEVABLE = { Object = true, FloorRug = true }
+local OFICIO = 3   -- El nivel con el que empieza un carpintero de profesión.
+local VITAL = { dryfood = true, freshfood = true, usefirst = true, water = true, cooking = true, medical = true, guns = true, ammo = true, magazines = true, melee = true, tools = true, farming = true, animalfeed = true }
 
 -- La base ------------------------------------------------------------------------------------------------------
 
@@ -115,6 +120,15 @@ local function seLevanta(props)
     return levantan[props.spriteName]
 end
 
+-- Lo que hay que saber para levantarlo sin romperlo: { clave, nivel } o nil. Lo que no pide ningún oficio y aun así puede
+-- romperse, como un cristal, lo lleva quien sepa de carpintería.
+local function oficioDe(props)
+    if not props.canBreak and (props.pickUpLevel or 0) == 0 then return nil end
+    local def = props.pickUpTool and ISMoveableDefinitions:getInstance().getToolDefinition(props.pickUpTool)
+    local clave = def and def.perk and def.perk:getId() or "Woodwork"
+    return { clave = clave, nivel = math.max(props.pickUpLevel or 0, props.canBreak and OFICIO or 0) }
+end
+
 -- El mueble al que pertenece: { sprite, partes, x, y, z, nombre, peso } o nil si no se puede llevar.
 local function mueble(o)
     local spr = o:getSprite()
@@ -131,7 +145,17 @@ local function mueble(o)
         end end
     else m.partes[1] = { dx = 0, dy = 0, sprite = p.sprite } end
     m.peso = (p.props.weight or 1) * #m.partes
+    m.oficio = oficioDe(p.props)
     return m
+end
+
+-- Para qué sirve un mueble. Se decide al contar, con el objeto delante.
+local function claseDe(o, props)
+    if instanceof(o, "IsoWaveSignal") and o:getDeviceData() and o:getDeviceData():getIsTwoWay() then return "radio" end
+    if instanceof(o, "IsoCompost") then return "compost" end
+    if props and props.isWaterCollector then return "agua" end
+    if los().Beds.isBed(o) then return "cama" end
+    return nil
 end
 
 local function marcasDe(o, n)
@@ -154,7 +178,7 @@ local function mirarObjeto(o, sq, visto)
     if instanceof(o, "IsoWorldInventoryObject") then return end
     local x, y, z = sq:getX(), sq:getY(), sq:getZ()
     if instanceof(o, "IsoGenerator") then
-        visto.lista[#visto.lista + 1] = { x = x, y = y, z = z, nombre = LN.T("Mudanza_Generador"), peso = 40, partes = { { dx = 0, dy = 0, sprite = "generador" } }, cajas = {}, generador = { tipo = o:getGeneratorItemType(), estado = o:getCondition(), gasolina = o:getFuel() } }
+        visto.lista[#visto.lista + 1] = { x = x, y = y, z = z, nombre = LN.T("Mudanza_Generador"), peso = 40, partes = { { dx = 0, dy = 0, sprite = "generador" } }, cajas = {}, clase = "generador", generador = { tipo = o:getGeneratorItemType(), estado = o:getCondition(), gasolina = o:getFuel() } }
         return
     end
     local m, n = mueble(o), o:getContainerCount()
@@ -164,7 +188,7 @@ local function mirarObjeto(o, sq, visto)
     local b = visto.bultos[clave]
     if not b then
         b = m or { x = x, y = y, z = z, nombre = LN.T("Mudanza_Fijo"), fijo = true, partes = { { dx = 0, dy = 0, sprite = nombre } }, peso = 0 }
-        b.cajas = {}
+        b.cajas, b.clase = {}, m and (claseDe(o, ISMoveableSpriteProps.new(m.sprite)) or "otro") or "fijo"
         visto.bultos[clave] = b
         visto.lista[#visto.lista + 1] = b
     end
@@ -181,6 +205,10 @@ local function mirarObjeto(o, sq, visto)
         e.parte, e.n, e.objetos = 1, i, guardarTodo(o:getContainerByIndex(i):getItems(), visto)
         for j, q in ipairs(b.partes) do if b.x + q.dx == x and b.y + q.dy == y and q.sprite == nombre then e.parte = j end end
         b.cajas[#b.cajas + 1] = e
+        b.vital = b.vital or e.principal
+        for _, marca in ipairs(e.marcas or {}) do b.vital = b.vital or VITAL[marca] or nil end
+        -- Un mueble vacío y sin marcar no es una caja en uso: no hace falta guardarle sitio.
+        if b.clase == "otro" and (e.principal or e.privada or e.marcas or #e.objetos > 0) then b.clase = "caja" end
     end
 end
 
@@ -197,7 +225,7 @@ local function mirarCasilla(sq, visto)
             if ok and e then suelo[#suelo + 1] = e else visto.quedan = visto.quedan + 1 end
         end
     end
-    if #suelo > 0 then visto.lista[#visto.lista + 1] = { x = sq:getX(), y = sq:getY(), z = sq:getZ(), nombre = LN.T("Mudanza_Suelo"), peso = 0, partes = { { dx = 0, dy = 0, sprite = "suelo" } }, cajas = {}, suelto = suelo } end
+    if #suelo > 0 then visto.lista[#visto.lista + 1] = { x = sq:getX(), y = sq:getY(), z = sq:getZ(), nombre = LN.T("Mudanza_Suelo"), peso = 0, partes = { { dx = 0, dy = 0, sprite = "suelo" } }, cajas = {}, clase = "suelo", suelto = suelo } end
 end
 
 --- Un paso que cuenta esas zonas en varias llamadas: paso(hasta) devuelve si acabó. No mira las casillas de «salvo».
@@ -228,6 +256,29 @@ function Puente.contarBase(zonas, salvo, fin)
     end
 end
 
+--- Pone al día un bulto con lo que hay ahora en su sitio, si está a la vista. false si ya no está.
+function Puente.mirarBulto(b, clave)
+    for _, q in ipairs(b.partes) do if not Puente.cargada(b.x + q.dx, b.y + q.dy) then return true end end
+    local r, hay = { x1 = b.x, y1 = b.y, x2 = b.x, y2 = b.y }, nil
+    for _, q in ipairs(b.partes) do r.x2, r.y2 = math.max(r.x2, b.x + q.dx), math.max(r.y2, b.y + q.dy) end
+    Puente.contarBase({ r }, nil, function(lista)
+        for _, o in ipairs(lista) do if o.partes[1].sprite .. "@" .. o.x .. "," .. o.y .. "," .. o.z == clave then hay = o end end
+    end)(nil)
+    if hay then b.cajas, b.suelto, b.md, b.generador = hay.cajas, hay.suelto, hay.md, hay.generador end
+    return hay ~= nil
+end
+
+--- El almacén principal de la base: ese contenedor. nil si su sitio no está cargado.
+function Puente.ponerPrincipal(p)
+    local sq = getCell():getGridSquare(p.x, p.y, p.z)
+    if not sq then return nil end
+    for i = 0, sq:getObjects():size() - 1 do
+        local o = sq:getObjects():get(i)
+        if o:getContainerCount() > p.n then return los().Storage.set(o, p.n) == true end
+    end
+    return false
+end
+
 -- Retirar ---------------------------------------------------------------------------------------------------------
 
 local function quitarDelSuelo(sq, wo)
@@ -243,6 +294,7 @@ local function alSuelo(sq, it) sq:AddWorldInventoryItem(it, 0.2 + ZombRandFloat(
 --- Retira del mundo lo que ya se llevaron. q: { x, y, z, ids = { id }, partes, mueble, generador }. nil si el sitio no está cargado;
 -- si lo está, lo que de verdad se retiró: { ids = { [id] = true }, mueble }.
 function Puente.retirar(q)
+    if q.animal then return Puente.retirarAnimal(q) end
     local partes, sitios = q.partes or { { dx = 0, dy = 0 } }, {}
     for i, p in ipairs(partes) do
         sitios[i] = getCell():getGridSquare(q.x + p.dx, q.y + p.dy, q.z)
@@ -323,8 +375,23 @@ local function sitioPara(partes, p)
     return nil
 end
 
+-- Las cajas que se acaban de colocar, para guardar en ellas lo suelto mientras la base nueva todavía no lo es.
+local recientes = {}
+
+local function enReciente(it, p)
+    for _, r in ipairs(recientes) do
+        local sq = r.o:getSquare()
+        local caja = sq and sq:getZ() == p.z and IsoUtils.DistanceTo(sq:getX(), sq:getY(), p.x, p.y) <= JUNTAS and r.o:getContainerCount() > r.n and r.o:getContainerByIndex(r.n)
+        if caja and caja:hasRoomFor(getSpecificPlayer(0), it) then return caja end
+    end
+    return nil
+end
+
 -- Un objeto suelto va a donde corresponda en el almacén o, si no hay sitio, junto al punto de descarga.
 local function guardarSuelto(it, p)
+    local nueva = enReciente(it, p)
+    if nueva then nueva:AddItem(it) return end
+    if not los().Storage.inBase(p.x, p.y) then return alSuelo(getCell():getGridSquare(p.x, p.y, p.z), it) end
     local St = los().Storage
     local _, c = St.placeFor(St.typeOf(it), p.x, p.y, it, function(caja) return not caja:hasRoomFor(getSpecificPlayer(0), it) end)
     if c then c:AddItem(it) return end
@@ -332,9 +399,24 @@ local function guardarSuelto(it, p)
     alSuelo(sq, it)
 end
 
-local function colocar(b, sitios)
-    local St, puestos = los().Storage, {}
-    for i, q in ipairs(b.partes) do
+-- La caja de un mueble ya colocado. Girado, sus partes pueden venir en otro orden: vale la primera que tenga.
+local function cajaDe(puestos, c, usadas)
+    local orden = { puestos[c.parte] }
+    for _, o in ipairs(puestos) do orden[#orden + 1] = o end
+    for _, o in ipairs(orden) do
+        local caja = o:getContainerCount() > c.n and o:getContainerByIndex(c.n)
+        if caja and not usadas[caja] then
+            usadas[caja] = true
+            return o, caja
+        end
+    end
+    return nil
+end
+
+-- partes: las del bulto o, si se giró, las de la forma elegida. alPrincipal(o, n): para el almacén principal, si aún no es la base.
+local function colocar(b, sitios, partes, alPrincipal)
+    local St, puestos, usadas = los().Storage, {}, {}
+    for i, q in ipairs(partes) do
         local props = ISMoveableSpriteProps.new(q.sprite)
         local item = props:instanceItem(q.sprite)
         if not item then return nil end
@@ -343,10 +425,10 @@ local function colocar(b, sitios)
         if not puestos[i] then return nil end
     end
     for _, c in ipairs(b.cajas) do
-        local o = puestos[c.parte]
-        local caja = o and o:getContainerCount() > c.n and o:getContainerByIndex(c.n)
+        local o, caja = cajaDe(puestos, c, usadas)
         if caja then
             c.lleno = true
+            if not c.privada then recientes[#recientes + 1] = { o = o, n = c.n } end
             for _, e in ipairs(c.objetos) do
                 local ok, it = LN.intentar("Descargar " .. tostring(e.type), crear, e, 0)
                 if ok and it then caja:AddItem(it) end
@@ -354,15 +436,28 @@ local function colocar(b, sitios)
             if c.nombre then caja:setCustomName(c.nombre) end
             if c.privada then St.setPrivate(o, c.n, true) end
             for _, marca in ipairs(c.marcas or {}) do St.mark(o, c.n, marca, true) end
-            if c.principal then St.set(o, c.n) end
+            if c.principal and not (alPrincipal and alPrincipal(o, c.n)) then St.set(o, c.n) end
         end
     end
     return puestos
 end
 
---- Pone un bulto en la base nueva. p: punto de descarga. false si el sitio no está cargado.
-function Puente.descargar(b, p)
+-- Las casillas de su silueta, si todavía cabe ahí, y las partes ya giradas.
+local function enSuPlaza(b)
+    local q = b.plaza
+    local forma = q and q.sprite and Puente.formaDe(q.sprite)
+    if not forma or Puente.cabeMueble(q.sprite, q.x, q.y, q.z) then return nil end
+    local t = {}
+    for i, c in ipairs(forma.partes) do t[i] = getCell():getGridSquare(q.x + c.dx, q.y + c.dy, q.z) end
+    return #t == #forma.partes and t or nil, forma.partes
+end
+
+function Puente.olvidarRecientes() recientes = {} end
+
+--- Pone un bulto en su plaza o, sin ella, cerca del punto p. false si el sitio no está cargado. alPrincipal: ver colocar.
+function Puente.descargar(b, p, alPrincipal)
     if not getCell():getGridSquare(p.x, p.y, p.z) then return false end
+    if b.animal then return Puente.soltarAnimal(b.animal, p) end
     if b.generador then
         local it = instanceItem(b.generador.tipo)
         if it then
@@ -373,8 +468,9 @@ function Puente.descargar(b, p)
         return true
     end
     if b.sprite and not b.sinMueble then
-        local sitios = sitioPara(b.partes, p)
-        if not (sitios and colocar(b, sitios)) then -- Sin sitio: queda en el suelo, desmontado, para que lo pongas tú.
+        local sitios, partes = enSuPlaza(b)
+        if not sitios then sitios, partes = sitioPara(b.partes, p), b.partes end
+        if not (sitios and colocar(b, sitios, partes, alPrincipal)) then -- Sin sitio: queda en el suelo, desmontado, para que lo pongas tú.
             for i, q in ipairs(b.partes) do
                 local props = ISMoveableSpriteProps.new(q.sprite)
                 local it = (i == 1 or not props.isForceSingleItem) and props:instanceItem(q.sprite)
@@ -393,14 +489,25 @@ end
 
 -- Viajes -----------------------------------------------------------------------------------------------------------
 
---- Lo que cabe en el maletero de un vehículo.
-function Puente.cabida(cocheId)
+-- Lo que cabe en los asientos que no ocupa nadie.
+local function enAsientos(v, van)
+    local n = 0
+    for a = van, v:getMaxPassengers() - 1 do
+        local p = v:isSeatInstalled(a) and v:getPartForSeatContainer(a)
+        local caja = p and p:getItemContainer()
+        if caja then n = n + caja:getCapacity() end
+    end
+    return n
+end
+
+--- Lo que cabe en un vehículo en el que van tantas personas: el maletero y los asientos libres.
+function Puente.cabida(cocheId, van)
     local lista = los().vehicles()
     for i = 0, lista:size() - 1 do
         local v = lista:get(i)
         if v:getId() == cocheId then
             local p = los().Storage.trunkPart(v)
-            return p and p:getItemContainer():getCapacity() or 0
+            return (p and p:getItemContainer():getCapacity() or 0) + enAsientos(v, van)
         end
     end
     return 0

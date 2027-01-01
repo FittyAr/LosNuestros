@@ -652,7 +652,7 @@ option LosNuestros.MudanzaGente
 
 option LosNuestros.MudanzaCarga
 {
-    type = integer, min = 1, max = 10, default = 3,
+    type = integer, min = 1, max = 10, default = 1,
     page = LosNuestros, translation = LosNuestros_MudanzaCarga,
 }
 

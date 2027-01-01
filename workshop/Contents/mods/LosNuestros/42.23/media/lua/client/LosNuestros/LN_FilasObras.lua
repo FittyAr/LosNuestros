@@ -1,10 +1,9 @@
--- Obras: la cola, que se ordena, a la izquierda y, a la derecha, lo de la fila elegida (una obra, el muro o la mudanza). También la página
+-- Obras: la cola, que se ordena, a la izquierda y, a la derecha, lo de la fila elegida (una obra o el muro). También la página
 -- para elegir qué construir, con los grupos a la izquierda y lo de cada uno a la derecha.
 
 require "LosNuestros/LN_Filas"
 require "LosNuestros/LN_Buscador"
 require "LosNuestros/LN_FilasComunidad"
-require "LosNuestros/LN_FilasMudanza"
 require "LosNuestros/LN_FilasBusqueda"
 
 local C = LN.Tema.COLOR
@@ -49,10 +48,10 @@ local function nombres(lista)
     return t
 end
 
--- Lo que se ve a la derecha: "muro", "mudanza" o una obra. Si la elegida ya no está, la primera.
+-- Lo que se ve a la derecha: "muro" o una obra. Si la elegida ya no está, la primera.
 local function elegida(datos, h)
     local que = h.abiertas.obras
-    if que == "muro" or que == "mudanza" then return que end
+    if que == "muro" then return que end
     for _, o in ipairs(datos.lista) do if o.n == que then return o end end
     return datos.lista[1] or "muro"
 end
@@ -133,8 +132,8 @@ function Filas.seccion(t, datos, h)
     t[#t + 1] = titulo("base", LN.T("Obra_Otras"))
     local m = datos.mudanza
     t[#t + 1] = {
-        dibujar = Comun.detalle, parte = 0.5, icono = "mudanza", color = m and m.fase and C.radio or C.tenue, nombre = LN.T("Mudanza_Titulo"), elegida = vista == "mudanza",
-        detalle = LN.T(m and m.fase and (m.fase == "activa" and "Mudanza_EnMarcha" or "Mudanza_Preparada") or "Obra_Muro_No"), ayuda = LN.T("Mudanza_Explica"), pulsar = elegir("mudanza"),
+        dibujar = Comun.detalle, parte = 0.5, icono = "mudanza", color = m and m.fase and C.radio or C.tenue, nombre = LN.T("Mudanza_Titulo"),
+        detalle = LN.T(m and m.fase and (m.fase == "viajes" and "Mudanza_EnMarcha" or "Mudanza_Preparada") or "Obra_Muro_No"), ayuda = LN.T("Mudanza_Explica"), pulsar = function() h.irA("base/mudanza") end,
     }
 end
 
@@ -220,10 +219,7 @@ function Filas.detalle(t, datos, h)
     if not datos.obras then return end
     local vista = elegida(datos.obras, h)
     if vista == "muro" then return verMuro(t, datos.obras.muro, h) end
-    if vista ~= "mudanza" then return verObra(t, vista, datos.obras.lista, h) end
-    t[#t + 1] = titulo("mudanza", LN.T("Mudanza_Titulo"))
-    LN.UI.FilasMudanza.seccion(t, datos.mudanza, h)
-    LN.UI.FilasBusqueda.salidas(t, datos.salidas, "mudanza")
+    return verObra(t, vista, datos.obras.lista, h)
 end
 
 -- Elegir qué construir -----------------------------------------------------------------------------------------------

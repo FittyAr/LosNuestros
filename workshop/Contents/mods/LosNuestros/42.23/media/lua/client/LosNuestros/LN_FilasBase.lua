@@ -215,6 +215,8 @@ function SECCION.horario(t, _, h) LN.UI.FilasHorario.seccion(t, h) end
 function SECCION.ejercicio(t, _, h) LN.UI.FilasHorario.ejercicio(t, h) end
 function SECCION.obras(t, datos, h) LN.UI.FilasObras.seccion(t, datos, h) end
 function SECCION.obradetalle(t, datos, h) LN.UI.FilasObras.detalle(t, datos, h) end
+function SECCION.mudanza(t, datos, h) LN.UI.FilasMudanza.lista(t, datos.mudanza, h) end
+function SECCION.mudanzadetalle(t, datos, h) LN.UI.FilasMudanza.detalle(t, datos, h) end
 function SECCION.radio(t, datos, h) if datos.radio then LN.UI.FilasRadio.radio(t, datos.radio, h) end end
 function SECCION.avisos(t, datos, h) LN.UI.FilasRadio.avisos(t, datos.avisos, h) end
 
@@ -227,6 +229,7 @@ Filas.SUBS = {
     { id = "lugares", icono = "zona", sola = true, { "lugares" }, { "coches" } },
     { id = "plano", icono = "plano", sola = true, plano = true },
     { id = "obras", icono = "obras", sola = true, { "obras" }, { "obradetalle" } },
+    { id = "mudanza", icono = "mudanza", sola = true, { "mudanza" }, { "mudanzadetalle" } },
     { id = "peligro", icono = "horda", sola = true, { "peligro" } },
     { id = "radio", icono = "radio", sola = true, { "radio" }, { "avisos" } },
 }

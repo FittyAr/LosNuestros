@@ -165,7 +165,7 @@ Config.LISTA = {
     { id = "Diario", tipo = "boolean", defecto = true, icono = "diario", grupo = "Diario" },
     { id = "MudanzaMuebles", tipo = "boolean", defecto = true, icono = "mudanza", grupo = "Mudanza" },
     { id = "MudanzaGente", tipo = "integer", min = 1, max = 4, paso = 1, defecto = 2, icono = "integrantes", grupo = "Mudanza" },
-    { id = "MudanzaCarga", tipo = "integer", min = 1, max = 10, paso = 1, defecto = 3, icono = "maletero", grupo = "Mudanza" },
+    { id = "MudanzaCarga", tipo = "integer", min = 1, max = 10, paso = 1, defecto = 1, icono = "maletero", grupo = "Mudanza" },
     { id = "Relevo", tipo = "boolean", defecto = true, icono = "relevo", grupo = "Relevo" },
     { id = "AutonomiaCuando", tipo = "enum", opciones = 3, defecto = 3, icono = "piloto", grupo = "Autonomia" },
     { id = "AutonomiaEspera", tipo = "integer", min = 10, max = 600, paso = 10, defecto = 30, icono = "hora", grupo = "Autonomia" },

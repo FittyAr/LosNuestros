@@ -92,6 +92,7 @@ function J.coche(id, x, datos)
     local m = {
         getId = function() return v.id end, getSquare = function() return J.casilla(v.x, 0) end, getSqlId = function() return 500 + id end, getX = function() return v.x end, getY = function() return 0 end, getKeyId = function() return 1000 + id end, getScriptName = function() return "Base.Van" end,
         getScript = function() return { getName = function() return "Van" end } end, getMaxPassengers = function() return datos.plazas or 4 end, isSeatInstalled = function() return true end,
+        getPartForSeatContainer = function() return { getItemContainer = function() return { getCapacity = function() return 10 end } end } end,
         isSeatOccupied = function(_, a) return v.asientos[a] ~= nil or datos.carga == a end, getCharacter = function(_, a) return v.asientos[a] end, getPartById = function(_, n) return partes[n] end,
         getPartCount = function() return #orden end, getPartByIndex = function(_, i) return orden[i + 1] end, getEngineQuality = function() return 50 end, getEngineLoudness = function() return 10 end, getEnginePower = function() return 100 end, setEngineFeature = function(_, ...) v.motor = { ... } end, setHotwired = function(_, si) v.puente = si end,
         getCurrentKey = function() return datos.llave end, getAnimals = function() return J.lista(datos.animales or {}) end, getVehicleTowing = function() return datos.remolca end,
@@ -428,7 +429,7 @@ function J.mods()
     ISTimedActionQueue = { getTimedActionQueue = function() return { queue = {} } end, isPlayerDoingAction = function() return true end, clear = function() end, add = function(a) anota(a.que, a.a) if a.hacer then a.hacer() end end }
     LOSStomp = { new = function(_, _, z) return { que = "pisa", a = z } end }
     L.propias = {}
-    L.Behaviours = { waiting = function(br) br.espera = true end, of = function(capa) return capa == "danger" and lista or {} end, add = function(b) if b.name == "lnOcio" then L.propias.lnOcio = b elseif b.name == "lnCarro" then L.propias.carro = b elseif b.name == "lnCarga" then L.propias.carga = b elseif b.name == "lnTrapos" then L.propias.trapos = b elseif b.name == "lnQuemar" then L.propias.quemar = b elseif b.name == "lnObra" then L.propias.obra = b elseif b.name == "lnEquipo" then L.propias.equipo = b elseif b.name == "lnConserva" or b.name == "lnLluvia" or b.name == "lnPractica" or b.name == "lnReceta" or b.name == "lnPaquete" then L.propias[b.name] = b else L.propia = b end end }
+    L.Behaviours = { waiting = function(br) br.espera = true end, of = function(capa) return capa == "danger" and lista or {} end, add = function(b) if b.name == "lnOcio" then L.propias.lnOcio = b elseif b.name == "lnCarro" then L.propias.carro = b elseif b.name == "lnCarga" then L.propias.carga = b elseif b.name == "lnTrapos" then L.propias.trapos = b elseif b.name == "lnQuemar" then L.propias.quemar = b elseif b.name == "lnObra" then L.propias.obra = b elseif b.name == "lnEquipo" then L.propias.equipo = b elseif b.name == "lnConserva" or b.name == "lnLluvia" or b.name == "lnPractica" or b.name == "lnReceta" or b.name == "lnPaquete" or b.name == "lnTraslado" then L.propias[b.name] = b else L.propia = b end end }
     --- Una vuelta del cerebro de id viendo a ve. Devuelve lo que hizo.
     function J.pensar(id, ve, extra)
         J.hizo = {}

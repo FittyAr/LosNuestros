@@ -281,7 +281,7 @@ function M.pruebas(P)
         LN.Config.fijar("ObrasMaximo", 15) t = {} LN.UI.FilasObras.seccion(t, LN.Canal.pedir("base", { parte = "obras" }), h) t[2].pulsar() igual(ido, "obras") igual(LN.Canal.pedir("obra", { id = "silla", x = 20, y = 9, z = 0 }).ok, true)
         -- La elegida se ve a la derecha.
         local lista = LN.Estado.datos().obras.lista local ultima = lista[13].n t = {} LN.UI.FilasObras.seccion(t, LN.Canal.pedir("base", { parte = "obras" }), h) t[15].pulsar(t[15], 5, 400) d = LN.Canal.pedir("base", { parte = "obras" }) t = {} LN.UI.FilasObras.detalle(t, d, h) igual(t[1].nombre, "Silla 13") igual(#t[3].botones, 3)
-        for _, que in ipairs({ "muro", "mudanza" }) do h.abiertas.obras = que t = {} LN.UI.FilasObras.detalle(t, d, h) assert(#t > 1, que) end LN.Estado.datos().obras.lista = {} t = {} h.abiertas.obras = 5 LN.UI.FilasObras.detalle(t, LN.Canal.pedir("base", { parte = "obras" }), h) igual(t[1].nombre, "Muro de la base", "sin obras se ve el muro")
+        for _, que in ipairs({ "muro" }) do h.abiertas.obras = que t = {} LN.UI.FilasObras.detalle(t, d, h) assert(#t > 1, que) end LN.Estado.datos().obras.lista = {} t = {} h.abiertas.obras = 5 LN.UI.FilasObras.detalle(t, LN.Canal.pedir("base", { parte = "obras" }), h) igual(t[1].nombre, "Muro de la base", "sin obras se ve el muro")
         l.elMuro = nil igual(LN.Canal.pedir("base").obras.muro.activo, false) igual(LN.Canal.pedir("muro", { que = "parar" }), false) l.elMuro = { on = true, gates = {}, own = { { x1 = 1, y1 = 1, x2 = 4, y2 = 4 } } } local m = LN.Canal.pedir("base").obras.muro igual(m.hecho, 12) igual(m.total, 60) igual(LN.Canal.pedir("muro", { que = "parar" }), true) igual(LN.Canal.pedir("base").obras.muro.parado, true) l.elMuro = nil
         P.fueraBase()
     end)
@@ -362,8 +362,13 @@ function M.escena(p, vista, L)
             { tipo = "peligro", texto = LN.T("Diario_peligro", LN.T("Refugio_Motivo_horda")), fecha = "01/08" }, { tipo = "llegada", texto = LN.T("Diario_llegada", "Caro Perez"), fecha = "28/07" } } } end
         p.abiertas.diario_Caidos = true p:irA("comunidad/diario")
     elseif vista == "mudanza" then
-        LN.Mudanza.ver = function() return { fase = "activa", viajes = 3, enCamino = 1, entregas = 2, faltan = 0, quedan = 1, motivo = "sinCoche", muebles = 38, objetos = 1240, peso = 610, punto = { x = 1, y = 1, z = 0 } } end
-        p.abiertas.obras = "mudanza" p:irA("base/obras")
+        local function paso(id, hecho, estado, a, b, opcional) return { id = id, hecho = hecho, estado = estado, a = a, b = b, opcional = opcional } end
+        local viajes = { fase = "viajes", viajes = 3, enCamino = 1, entregas = 2, faltan = 0, quedan = 1, motivo = "sinCoche", muebles = 38, objetos = 1240, animales = 2, sinCorral = true, sinOficio = 3, peso = 610, esenciales = 14, bultos = 80, total = { bultos = 175, esenciales = 62 }, punto = { x = 1, y = 1, z = 0 }, carga = { coche = "Camioneta", van = 4, peso = 96, cabida = 180 } }
+        local plan = { fase = "plan", viajes = 0, enCamino = 0, entregas = 0, faltan = 0, quedan = 1, muebles = 190, objetos = 2400, animales = 3, sinOficio = 3, peso = 2610, punto = { x = 1, y = 1, z = 0 }, pasos = {
+            paso("contar", true, "contados", "190"), paso("base", true, "elegida"), paso("zombis", false, "zombis", "4"), paso("aparcar", true, "marcados", "2"), paso("cajas", false, "puestos", "41", "168"), paso("camas", true, "puestos", "6", "6"), paso("construido", false, "puestos", "1", "3"),
+            paso("radioVieja", true, "radio"), paso("radioNueva", false, "apagada"), paso("corral", false, "sinCorral", "3", nil, true), paso("parcela", false, "pendiente", nil, nil, true) } }
+        LN.Mudanza.ver = function() return arg[7] == "viajes" and viajes or arg[7] == "nada" and { viajes = 0, enCamino = 0, entregas = 0, faltan = 0, quedan = 0 } or plan end
+        p.abiertas.mudanza = "cajas" p:irA("base/mudanza")
     elseif vista == "cocina" then J.platos.escena(p)
     elseif vista == "obras" then
         for tipo, nombre in pairs({ ["Base.Plank"] = "Tablón", ["Base.Tarp"] = "Lona", ["Base.Nails"] = "Clavos" }) do J.objetos[tipo] = { "tools", "Material", nombre } end

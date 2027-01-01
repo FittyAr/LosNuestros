@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.53.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.54.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -188,7 +188,7 @@ incluida una terraza, o para empezar en mitad del campo.
 - **Equipo por ocasión:** qué ropa, armas y objetos llevan para saquear, combatir o hacer guardia de noche. Se equipan solos antes de
   salir y devuelven lo que sobra. Para guardar la ropa de alguien, vístele a tu gusto y pulsa «Guardar».
 - **Diario:** llegadas, misiones, obras y bajas con su fecha, y el recuerdo de los que cayeron: cuánto estuvieron, qué hicieron y dónde murieron.
-- **Mudanza:** marcas el edificio nuevo y van trayendo, en viajes con los vehículos, los muebles de la anterior con todo lo que tenían dentro.
+- **Mudanza:** un asistente dice qué falta para cambiar de base: limpiar la nueva, aparcar, radio y el sitio de cada caja y cada cama. Con todo listo, los tuyos lo llevan caja por caja en los vehículos, también los animales, y la nueva pasa a ser la base cuando lo esencial está allí.
 - **Relevo:** si mueres, sigues la partida como uno de los tuyos, donde esté, con sus habilidades y sus cosas, y conservas el grupo y la base.
 - **Formación:** qué saben hacer entre todos y qué falta. Abre una habilidad y elige a la persona; con un cuadro de su escala, hasta qué nivel. Leen el libro que les
   sirve en su tiempo libre; si no está, lo traen las salidas de la base. Quien sabe más les da clase una vez al día.

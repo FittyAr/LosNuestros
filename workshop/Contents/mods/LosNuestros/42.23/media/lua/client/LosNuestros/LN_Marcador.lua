@@ -19,6 +19,7 @@ local GIROS = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" }
 local HACIA = { N = { 0, -1 }, NE = { 1, -1 }, E = { 1, 0 }, SE = { 1, 1 }, S = { 0, 1 }, SW = { -1, 1 }, W = { -1, 0 }, NW = { -1, -1 } }
 
 -- pedido: servicio al que se pide, con los datos fijos de "con". gira: "ocho" direcciones o por "caras", dos o las que diga la obra.
+-- "formas": los giros del mueble que toca, que da el servidor de uno en uno.
 -- zona: se arrastra de esquina a esquina. sigue: después de poner uno se puede poner otro.
 local TIPO = {
     guardia = { icono = "puesto", pedido = "lugar", gira = "ocho", sigue = true }, aparcar = { icono = "aparcar", pedido = "lugar", sigue = true },
@@ -26,7 +27,8 @@ local TIPO = {
     refugio = { icono = "refugio", pedido = "lugar" }, obra = { icono = "obras", pedido = "obra", gira = "caras", sigue = true },
     muro = { icono = "tapiar", pedido = "trazarmuro", zona = true }, ampliar = { icono = "tapiar", pedido = "trazarmuro", con = { sumar = true }, zona = true, ver = "muro", sigue = true },
     puerta = { icono = "puerta", pedido = "puertamuro", sigue = true }, descarga = { icono = "maletero", pedido = "mudanza", con = { que = "descargar" } },
-    base = { icono = "base", pedido = "mudanza", con = { que = "aqui" } },
+    base = { icono = "base", pedido = "mudanza", con = { que = "aqui" } }, aparcarnueva = { icono = "aparcar", pedido = "mudanza", con = { que = "aparcar" }, sigue = true },
+    plaza = { icono = "mudanza", pedido = "mudanza", con = { que = "plaza" }, gira = "formas", sigue = true },
     casa = { icono = "base", pedido = "fundar", ver = "base" }, zona = { icono = "zona", pedido = "fundar", zona = true, ver = "base" }, almacen = { icono = "almacen", pedido = "ponalmacen" },
 }
 Marcador.TIPO = TIPO
@@ -40,7 +42,7 @@ local function motivo(clave) return LN.UI.FilasComunidad.motivo(clave) end
 
 -- Lo que se pide al servidor para esa casilla.
 local function datos(c, x, y, z, probar)
-    local d = { cual = c.cual, id = c.id, que = c.id == "libre" and c.que or nil, x = x, y = y, z = z, dir = c.dir, probar = probar or nil, lado = c.tipo.gira == "caras" and cara(c) or nil }
+    local d = { cual = c.cual, id = c.id, que = c.id == "libre" and c.que or nil, x = x, y = y, z = z, dir = c.dir, probar = probar or nil, lado = (c.tipo.gira == "caras" or c.formas) and cara(c) or nil, clave = c.mueble }
     for k, v in pairs(c.tipo.con or {}) do d[k] = v end
     if c.tipo.zona then d.x2, d.y2 = c.finX or x, c.finY or y end
     return d
@@ -52,12 +54,21 @@ function Marcador.comprobar(c, sq)
     if not c.isLeftDown and not c.build then c.finX, c.finY = nil, nil end
     if c.tipo.zona and not c.finX then return { ok = true } end
     local d = datos(c, sq:getX(), sq:getY(), sq:getZ(), true)
-    local clave = table.concat({ d.x, d.y, d.z, tostring(d.x2), tostring(d.y2), tostring(d.dir), tostring(d.lado) }, " ")
+    local clave = table.concat({ d.x, d.y, d.z, tostring(d.x2), tostring(d.y2), tostring(d.dir), tostring(d.lado), tostring(d.clave) }, " ")
     if c.clave ~= clave or getTimestampMs() > c.vale then
         c.clave, c.vale = clave, getTimestampMs() + (c.plano and REPASO_PLANO or REPASO)
         c.puede = LN.Canal.pedir(c.tipo.pedido, d) or { ok = false, motivo = "noDisponible" }
     end
     return c.puede
+end
+
+-- El mueble que toca colocar. false si ya están todos.
+local function siguiente(c)
+    local r = LN.Canal.pedir("mudanza", { que = "siguiente", grupo = c.grupo }) or { ok = false }
+    if not r.ok then return false end
+    c.mueble, c.formas, c.giros, c.lado = r.clave, r.formas, #r.formas, nil
+    c.titulo = LN.T("Mudanza_Colocando", r.nombre, tostring(r.van + 1), tostring(r.son))
+    return true
 end
 
 function Marcador.poner(c, x, y, z)
@@ -68,6 +79,10 @@ function Marcador.poner(c, x, y, z)
     c.salioBien = r.ok
     LN.Fantasmas.refrescar()
     c.finX, c.finY, c.dir, c.clave = nil, nil, nil, nil
+    if r.ok and c.grupo and not siguiente(c) then
+        c.dicho = LN.T("Mudanza_TodoPuesto")
+        fin = true
+    end
     if fin or r.ok and not c.tipo.sigue then return Marcador.terminar() end
     c.marcas = LN.Canal.pedir("marcas", { cual = c.tipo.ver or c.cual })
 end
@@ -84,6 +99,14 @@ end
 -- Las baldosas de una obra, listas para dibujarlas bajo el cursor.
 local function piezas(c, lado)
     local t, imagen = {}, {}
+    if c.formas then
+        for _, p in ipairs(c.formas[lado] or {}) do
+            local s = IsoSprite.new()
+            s:LoadSingleTexture(p.nombre)
+            t[#t + 1] = { x = p.x, y = p.y, z = p.z, sprite = s }
+        end
+        return t
+    end
     for _, q in ipairs(c.plano and LN.Canal.pedir("vistaplano", { id = c.id, lado = lado }) or { { que = c.que, lado = lado, x = 0, y = 0, z = 0 } }) do
         for _, p in ipairs(LN.Fantasmas.piezas(q.que, q.lado)) do
             if not imagen[p.nombre] then
@@ -108,13 +131,13 @@ local function clase()
         local si = self:isValid(sq)
         local c = si and C.bien or C.mal
         self:getFloorCursorSprite():RenderGhostTileColor(x, y, z, c.r, c.g, c.b, 0.8)
-        if not self.que and not self.plano then return end
+        if not self.que and not self.plano and not self.formas then return end
         local lado = cara(self)
         if self.lado ~= lado then self.lado, self.piezas = lado, piezas(self, lado) end
         for _, p in ipairs(self.piezas) do p.sprite:RenderGhostTileColor(x + p.x, y + p.y, z + p.z, si and 1 or 0.65, si and 1 or 0.2, si and 1 or 0.2, 0.6) end
     end
     function Cursor:girar(sentido)
-        if self.tipo.gira == "caras" then self.nSprite = (cara(self) - 1 + sentido) % self.giros + 1
+        if self.tipo.gira == "caras" or self.formas then self.nSprite = (cara(self) - 1 + sentido) % self.giros + 1
         elseif self.tipo.gira == "ocho" then
             local ahora = 1
             for i, d in ipairs(GIROS) do if d == (self.dir or self.puede and self.puede.dir) then ahora = i end end
@@ -222,10 +245,11 @@ function Marcador.empezar(que)
     c.cual, c.id, c.que, c.tipo, c.vale = que.cual, que.id, que.que, tipo, 0
     c.plano, c.giros = que.plano, que.giros or 2
     c.character, c.player, c.skipBuildAction, c.noNeedHammer = jugador, 0, true, true
-    c.titulo = que.nombre or LN.T("Marcar_" .. que.cual)
-    c.como = LN.T(tipo.zona and "Marcar_ComoZona" or tipo.gira and "Marcar_ComoGira" or "Marcar_Como", getKeyName(getCore():getKey(KeybindId.ROTATE_BUILDING)))
+    c.titulo, c.grupo = que.nombre or LN.T("Marcar_" .. que.cual), que.grupo
+    if c.grupo and not siguiente(c) then return false end
+    c.como = LN.T(tipo.zona and "Marcar_ComoZona" or tipo.gira == "formas" and "Marcar_ComoFormas" or tipo.gira and "Marcar_ComoGira" or "Marcar_Como", getKeyName(getCore():getKey(KeybindId.ROTATE_BUILDING)))
     c.marcas = LN.Canal.pedir("marcas", { cual = tipo.ver or que.cual })
-    local ancho = getTextManager():MeasureStringX(UIFont.Small, c.como) + Tema.margen * 4
+    local ancho = math.max(getTextManager():MeasureStringX(UIFont.Small, c.como), c.grupo and Tema.FH * 24 or 0) + Tema.margen * 4
     local v = ISUIElement.new(claseCartel(), (getCore():getScreenWidth() - ancho) / 2, ARRIBA, ancho, Tema.margen * 3 + Tema.icono + Tema.FH * 2 + 4)
     v.cursor, c.cartel = c, v
     v:initialise()

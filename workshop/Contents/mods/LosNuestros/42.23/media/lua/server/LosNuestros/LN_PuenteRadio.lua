@@ -78,6 +78,13 @@ function Puente.desenchufar(o)
     o:getModData().lnEnchufada = nil
 end
 
+--- "lista", "apagada" o nil si ese objeto no es una emisora de dos vías. Sirve fuera de la base.
+function Puente.estadoEmisora(o)
+    local dd = instanceof(o, "IsoWaveSignal") and o:getDeviceData()
+    if not dd or not dd:getIsTwoWay() then return nil end
+    return conCorriente(dd) and dd:getIsTurnedOn() and "lista" or "apagada"
+end
+
 -- Las emisoras de dos vías de la base cargada: la que funciona o, si no, la primera.
 Puente.ronda("emisora", {
     cada = 60000, quiere = function() return Puente.enBase(getSpecificPlayer(0), 40) end,

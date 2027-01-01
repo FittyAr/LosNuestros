@@ -339,13 +339,6 @@ function Puente.repartirCorriente(zonas, si)
     end
 end
 
---- Las zonas de la base, copiadas.
-function Puente.zonasBase()
-    local t = {}
-    for i, p in ipairs(los().Storage.base().parts) do t[i] = { x1 = p.x1, y1 = p.y1, x2 = p.x2, y2 = p.y2 } end
-    return t
-end
-
 --- Antes de un cambio de corriente: la comida de las neveras envejece hasta ahora con lo que había.
 function Puente.envejecerFrio()
     for _, o in ipairs(vista and vista.aparatos or {}) do

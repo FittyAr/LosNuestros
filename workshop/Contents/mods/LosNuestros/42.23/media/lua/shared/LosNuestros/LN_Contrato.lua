@@ -138,7 +138,7 @@ LN.CONTRATO = {
     diplomacia = { "RadioDesk.groups", "RadioDesk.send", "RadioDesk.answer", "Yours.open", "Yours.canDemand", "Board.taken", "Standing.byKey", "Standing.nameOf", "Standing.homeOf", "Radio.playerRadio", "Records.data" },
     equipo = { "Auto.GearBarricade.getOutfits", "Auto.GearBarricade.saveCurrentOutfit", "Auto.GearBarricade.deleteOutfit", "Auto.GearBarricade.applyOutfit", "Auto.isNearBase", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Scavenge.weightRoom", "Storage.containers" },
     diario = { "Auto.DossierData.get", "Auto.DossierData.sortedWeapons", "Records.get", "Records.data" },
-    mudanza = { "Storage.base", "Storage.setBase", "Storage.markOf", "Storage.mainOf", "Storage.clear", "Storage.clearMark", "Storage.setPrivate", "Storage.mark", "Storage.set", "Storage.placeFor", "Storage.typeOf", "Storage.trunkPart", "Items.save", "Items.make", "Items.copyPlain", "Movers.piece", "eachTile", "vehicles", "Expedition.send" },
+    mudanza = { "Storage.base", "Storage.setBase", "Storage.markOf", "Storage.mainOf", "Storage.clear", "Storage.clearMark", "Storage.setPrivate", "Storage.mark", "Storage.set", "Storage.placeFor", "Storage.typeOf", "Storage.trunkPart", "Items.save", "Items.make", "Items.copyPlain", "Movers.piece", "Beds.isBed", "Storage.inBase", "eachTile", "vehicles", "Expedition.send" },
     relevo = { "Records.get", "Records.data", "Bodies.capture", "Bodies.despawn", "Bodies.delete", "Bodies.applyFace", "Background.apply", "Items.make", "Items.fillContainer", "Health.restore" },
     horario = { "Auto.Schedule.effectiveSchedule", "Auto.Schedule.hasCustomSchedule", "Auto.Schedule.getHourBlock", "Auto.Schedule.setSchedule", "Auto.Schedule.applyPreset" },
     puestos = { "Auto.guardPosts", "Auto.addGuardPost", "Auto.removeGuardPost", "Auto.setGuardPostMode", "Auto.setGuardPostDir", "Auto.assignGuardPost", "Auto.nearestGuardDir", "Auto.baseAnchor" },
@@ -162,6 +162,7 @@ LN.CONTRATO = {
     paquetes = { "handcraft", "eachSquare", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Scavenge.weightRoom", "Storage.base", "Storage.containers", "Storage.coldPlaces", "Orders.of", "Auto.hasBase", "Auto.isNearBase" },
     ejercicio = { "Workout.weight", "Workout.able", "Auto.Schedule.canExerciseNow", "Auto.Schedule.getHourBlock" },
     huerta = { "Farm.plots", "Farm.plotReport", "Farm.careOn", "Auto.hasBase" },
+    traslado = { "Livestock.pens", "Livestock.penAt", "Livestock.addPen", "Movers.turned", "Movers.blocked", "Records.get", "notOneOfTheDead", "Scavenge.standingSquare", "Objectives.walkTo", "Behaviours.add" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 
