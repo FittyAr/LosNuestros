@@ -134,6 +134,22 @@ function M.pruebas(P)
         local panel = { logic = logica, craftRecipePanel = { craftControl = c } } ISBuildPanel.onDoubleClick(panel) igual(panel.original, nil) assert(J.cursor) LN.UI.Marcador.terminar() c.buttonCraft.enable = true ISBuildPanel.onDoubleClick(panel) igual(panel.original, true) que = nil igual(LN.MenuObras.encargar(logica), false) c:prerender() igual(c.lnEncargar.enable, false, "pintura y papel no")
         LN.MenuObras.vigilar({ EncargarDesdeMenu = false }) c:calculateLayout(200, 0) igual(c.lnEncargar.visible, false) igual(c.h, 32) fin()
     end)
+
+    prueba("encargar: con la ventana de Neat Building", function()
+        local l, _, _, _, ver, fin = preparar() getCore().isKey = getCore().isKey or function() return false end local suyo, puede, tramposo = 0, false, false
+        NB_BuildingPanel = { startBuild = function() suyo = suyo + 1 return true end }
+        NB_BuildingInfoPanel = { createChildren = function(i) i.mainColumn = { index = function() return 0 end } end, calculateLayout = function(i) i.medido = i.lnFila.visible end, prerender = function() end,
+            addRow = function() return { index = function() return 3 end } end, setElement = function(i, x, y, b) i.puesto = { x, y, b } end }
+        LN.MenuObras.vigilar({ EncargarDesdeMenu = true }) local que = "MetalWallLvl1" local antes = J.jugador.isBuildCheat J.jugador.isBuildCheat = function() return tramposo end
+        local logica = { getSelectedBuildObject = function() return que and SpriteConfigManager.GetObjectInfo(que) end, getRecipe = function() return {} end, canPerformCurrentRecipe = function() return puede end, isCraftActionInProgress = function() return false end }
+        local panel, info = { logic = logica, player = J.jugador }, setmetatable({ logic = logica }, { __index = NB_BuildingInfoPanel })
+        NB_BuildingPanel.startBuild(panel) igual(suyo, 0) assert(J.cursor, "sin materiales sale nuestro fantasma") J.raton(9, 9) J.raton(9, 9, true) J.raton(9, 9) igual(ver().nombre, "Nombre de MetalWallLvl1", "y queda en la cola") LN.UI.Marcador.terminar()
+        puede = true NB_BuildingPanel.startBuild(panel) igual(suyo, 1, "con materiales construyes tu") puede, tramposo = false, true NB_BuildingPanel.startBuild(panel) igual(suyo, 2) tramposo = false
+        l.Auto.isNearBase = function() return false end NB_BuildingPanel.startBuild(panel) igual(suyo, 3, "lejos de la base, el suyo") l.Auto.isNearBase = function() return true end
+        info:createChildren() igual(info.puesto[1], 0) igual(info.puesto[2], 3) info:calculateLayout() igual(info.medido, true) info:prerender() igual(info.lnEncargar.enable, true) info.lnEncargar.pulsarlo() assert(J.cursor, "el boton") LN.UI.Marcador.terminar()
+        que = nil info:prerender() igual(info.lnEncargar.enable, false, "pintura y papel no") NB_BuildingPanel.startBuild(panel) igual(suyo, 4)
+        que = "MetalWallLvl1" LN.MenuObras.vigilar({ EncargarDesdeMenu = false }) info:calculateLayout() igual(info.medido, false) NB_BuildingPanel.startBuild(panel) igual(suyo, 5) J.jugador.isBuildCheat = antes NB_BuildingPanel, NB_BuildingInfoPanel = nil, nil fin()
+    end)
 end
 
 return M

@@ -407,3 +407,12 @@ Grupo:
 5. En «Misiones», «Viajes», ese viaje dice por qué dejó de conducir.
 6. «Conducir solo a un punto del mapa», muy lejos: la ruta sale al momento.
 7. Desde Riverside el juego no tiene carreteras marcadas: dice que no conoce un camino y pide acercarse a una carretera.
+
+## Encargar desde Neat Building (1.49.2)
+
+Con Neat Building activo y en la base:
+
+1. Elige una estructura para la que no tengas materiales: bajo sus materiales está el botón «Encargar a la base». Púlsalo, coloca el fantasma y queda en la cola de obras.
+2. Doble clic en la misma: sale el mismo fantasma, no el rojo de Neat Building.
+3. Con los materiales encima, el doble clic sigue siendo para construirla tú.
+4. Lejos de la base, el doble clic saca el fantasma rojo de Neat Building, como siempre.

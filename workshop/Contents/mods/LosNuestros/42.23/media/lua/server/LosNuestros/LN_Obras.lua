@@ -85,12 +85,13 @@ local function llena()
     return c.van >= c.caben
 end
 
---- Si una estructura del menú del juego se puede encargar: { ok, id, que, nombre, giros } o { ok, motivo }.
-function Obras.encargable(que)
+--- Si una estructura del menú del juego se puede encargar: { ok, id, que, nombre, giros, enBase } o { ok, motivo }.
+-- enBase: si el jugador está ahora en la base.
+function Obras.encargable(que, jugador)
     local q = deJuego[que]
     if not disponible(q) then q = fila({ id = "libre", que = que }) end
     if not q then return { ok = false, motivo = "noEncargable" } end
-    return { ok = true, id = q.id, que = que, nombre = Obras.nombre(q), giros = LN.Puente.giros(que) }
+    return { ok = true, id = q.id, que = que, nombre = Obras.nombre(q), giros = LN.Puente.giros(que), enBase = jugador ~= nil and LN.Puente.enTerreno(jugador:getX(), jugador:getY()) }
 end
 
 --- Pide una obra. d: { id, x, y, z } y que, si es libre; sin casilla, donde está el jugador. Con mueve, la obra con ese número

@@ -165,6 +165,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Conservas y lluvia.** Son tareas propias (`Tareas.registrar`): `lnConserva` solo trae la lata y con qué abrirla, y LOS la abre y la come;
   `lnLluvia` recoge, hierve y guarda. El juego da por contaminada la lluvia. Solo se llenan envases de las categorías de `PARA_BEBER`: un bidón de gasolina vacío también admite agua.
 - **Cola de obras.** El tope es `ObrasMaximo` y lo da `Obras.cupo()`; quien ofrezca una obra pasa por `FilasObras.marcar`, que avisa si no cabe.
+- **Ventana de construcción.** Neat Building sustituye la del juego (`NB_BuildingPanel`, `NB_BuildingInfoPanel`): lo que se añada a `LN_MenuObras` va en las dos. No es una dependencia: si no está, no se engancha.
 - **Obras libres.** Lo encargado desde el menú del juego lleva `id = "libre"` y su `que`. Su fila sale de la receta (`Puente.fichaLibre`), así que no se guarda;
   el nombre, siempre con `Obras.nombre(o)`, nunca con `"Obra_" .. o.id`. Si cabe lo decide el cursor del juego (`falloLibre`), y los útiles los lleva quien construye.
 - **Generador.** LOS solo busca gasolina en contenedores marcados y solo deja encender a quien sabe de electricidad. `Puente.vigilarGenerador` envuelve `Base.upkeepStep` (va antes a por un bidón del suelo, de una caja sin marcar o de un maletero; con él encima, LOS lo vierte) y `Power.plan` (enciende el que se quedó seco).
@@ -396,6 +397,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.48.0 | Conducir siempre por caminos y reparto equilibrado de tareas |
 | 1.49.0 | Notas en el mapa, viajes, destino en el mapa, convoy y carencias del grupo |
 | 1.49.1 | Conducir solo: viajes largos por la red de carreteras, y dice qué espera |
+| 1.49.2 | Encargar obras desde la ventana de Neat Building |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

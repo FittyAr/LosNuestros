@@ -2,6 +2,13 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.49.2 (2027-01-01)
+
+### Corregido
+
+- **Encargar desde la ventana de construcción con Neat Building.** Ese mod sustituye la ventana del juego y «Encargar a la base» no aparecía. Ahora el botón está bajo los materiales de la estructura elegida.
+- En la base, el doble clic en algo que no puedes construir saca el fantasma que lo pone en la cola de obras. Con los materiales, o lejos de la base, hace lo de siempre.
+
 ## 1.49.1 (2027-01-01)
 
 ### Corregido
