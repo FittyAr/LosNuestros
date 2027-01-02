@@ -184,6 +184,18 @@ option LosNuestros.DefensaCallada
     page = LosNuestros, translation = LosNuestros_DefensaCallada,
 }
 
+option LosNuestros.AyudaPunteria
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AyudaPunteria,
+}
+
+option LosNuestros.FuerzaPunteria
+{
+    type = integer, min = 10, max = 100, default = 100,
+    page = LosNuestros, translation = LosNuestros_FuerzaPunteria,
+}
+
 option LosNuestros.DuracionTregua
 {
     type = integer, min = 30, max = 300, default = 90,

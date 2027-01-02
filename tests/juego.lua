@@ -625,7 +625,7 @@ function J.mods()
     J.autonomia.mods(L)
     J.provisiones.mods(L)
     J.planos.mods(L)
-    J.generador.mods(L) J.platos.mods(L)
+    L.IsHostileNPC = function() return false end J.generador.mods(L) J.platos.mods(L)
     J.aprender.mods(L) J.ocio.mods(L) J.taller.mods(L) J.sacos.mods(L) J.planes.mods(L) J.sitios.mods(L)
     J.llamadas = {}
     return L

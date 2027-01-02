@@ -526,3 +526,11 @@ Ninguna prueba automática puede confirmar que el personaje llega a cada sitio: 
 5. Con otra funda ya puesta, elegir la nueva quita la primera y pone la segunda. «Quitar» en el menú del hueco también funciona.
 6. Un arma del juego o de otro mod se comporta como siempre. Sin uno de los dos mods, no cambia nada.
 7. Abre el comercio con quien lleve un arma o algo favorito: se abre y dice por qué no lo entrega.
+
+## Puntería contra personas con Gunsmith (1.61.0)
+
+1. Con Gunsmith, en «Ajustes», «Combate» salen «Mejor puntería contra personas» y «Acierto que se recupera». Sin Gunsmith, no salen.
+2. En una partida de prueba, dispara veinte veces a alguien hostil a unas siete casillas, quieto y sin casco. Apaga la ayuda y repite: los aciertos bajan mucho.
+3. Con la ayuda encendida, mira el arma en Gunsmith antes y después de disparar: su precisión no cambia.
+4. Con uno de los tuyos delante del enemigo, el tiro no mejora.
+5. Con «Acierto que se recupera» a la mitad, el resultado queda entre los dos.

@@ -21,6 +21,7 @@ require "LosNuestros/LN_PuenteRonda"
 require "LosNuestros/LN_PuenteDesguace"
 require "LosNuestros/LN_PuentePaquetes"
 require "LosNuestros/LN_PuenteConvoy"
+require "LosNuestros/LN_PuentePunteria"
 require "LosNuestros/LN_Notas"
 require "LosNuestros/LN_Bitacora"
 require "LosNuestros/LN_Conductor"
@@ -395,6 +396,7 @@ local function ponerEnMarcha()
     -- En cada fotograma: lo que se mueve o responde al momento.
     Events.OnTick.Add(function() LN.cada("Treguas", LN.Tregua.paso, yo(), getTimestampMs()) end)
     si("ruta", function() Events.OnTick.Add(function() LN.cada("Guias de la ruta", LN.Puente.pasoGuias, getTimestampMs()) end) end)
+    si("punteria", function() LN.intentar("Ayuda de punteria", LN.Puente.ayudarPunteria) end)
     si("conductor", function() Events.OnTick.Add(function() LN.cada("Conductor", LN.Conductor.paso, getTimestampMs()) end) end)
 
     -- Cada diez minutos del juego, de uno en uno (LN_Turnos).

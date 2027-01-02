@@ -170,6 +170,7 @@ LN.CONTRATO = {
     sitios = { "Storage.placeFor", "Storage.marks", "Storage.inBase", "Storage.boxOfMark", "Storage.cooksIn", "Storage.perishable", "Storage.coldPlaces", "Storage.nearestCold", "Storage.coldFirst", "Storage.typeOf", "Tidy.need", "Tidy.step", "Auto.isIdCard", "Auto.Medic.findPatient", "Auto.Medic.isInjured" },
     planes = { "Auto.Jobs.step", "Auto.getPriority", "Auto.computeAutoMatrix", "Auto.isIdCard", "Auto.cfg", "Auto.BaseSort.hasWork", "Auto.BaseSort.step", "Auto.BaseSort.invalidate", "Auto.Unpack.hasWork", "Auto.Unpack.step", "Auto.Unpack.invalidate", "Storage.base", "Storage.typeOf", "eachSquare", "Leisure.study" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
+    punteria = { "IsHostileNPC" },
 }
 
 -- Knox Dominion es opcional: sin alguna de estas funciones, el mod sigue como si no estuviera.
@@ -188,5 +189,8 @@ LN.CONTRATO_ARMAS = {
     "Gunsmith.CandidateBlocker", "Gunsmith.RemoveBlocker", "Gunsmith.LoadedBlocker", "Gunsmith.SwapBlocker",
     "Gunsmith.MissingTools", "Gunsmith.MissingConsumables", "Gunsmith.ToolStatus", "Gunsmith.ConsumableStatus",
 }
+
+-- Para la ayuda contra personas (LN_PuentePunteria).
+LN.CONTRATO_PUNTERIA = { "Gunsmith.IsGun", "Gunsmith.GunDef", "Gunsmith.GunClass" }
 
 return LN.CONTRATO

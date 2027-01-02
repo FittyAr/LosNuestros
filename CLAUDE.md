@@ -178,6 +178,9 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   encuentra hecho se prepara en `LN_PuenteMezcla`: hormigón (saco, cubo y 10 litros) y soplete (bombona). Si falta algo para prepararlo, `o.sinUtil` lo dice. Un plano pide un
   nivel por oficio (`Plano.requisitos`). Tejas y suelo de chapa quedan fuera: las tejas solo salen de un horno y el suelo gasta un soplete cada diez casillas.
 - **Radios.** `LN_CanalBase` añade su opción a `RWMChannel`, que también usa la ventana de Neat Rocco. No se guarda como canal de la radio: se pide al abrir y al sintonizar.
+- **Puntería contra personas.** Gunsmith multiplica `HitChance` por 0,25 (pistolas) o 0,42 (`G.ACCURACY.baseScale`). `LN_PuentePunteria` lo devuelve en
+  `OnWeaponSwingHitPoint`, justo antes de que el juego recalcule el tiro (`CombatManager.attackCollisionCheck`), y lo quita dos fotogramas después. No tocar la tabla de
+  Gunsmith: la usan también las armas de los enemigos. Con «Solo zombis», un tiro fallado a un zombi cuenta como impacto; a una persona, no.
 - **Accesorios de armas.** `LN_Accesorios` se engancha al empezar la partida, solo si están Attachments UI y Gunsmith y tienen todo `LN.CONTRATO_ARMAS`. Las piezas de
   Gunsmith se niegan siempre (`G.CanAttach`) fuera de su acción: se cambia el motivo por lo que falta y se monta con `GS_FitPartAction`. La respuesta que reciben las acciones del
   juego y los conjuntos guardados no se toca. No están en `LN_Dependencias`: `tools/ln.py` los lleva aparte (`APARTE`).
@@ -470,6 +473,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.58.0 | 45 planos nuevos con acabados y vista previa, rueda de la V, generador de sobra, hambre y tirones |
 | 1.59.0 | Planos de piedra, ladrillo y metal, y el canal de la base en todas las radios |
 | 1.60.0 | Attachments UI dice qué falta para montar una pieza de Gunsmith, y la monta |
+| 1.61.0 | Mejor puntería contra personas con Gunsmith, opcional |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

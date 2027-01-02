@@ -104,6 +104,8 @@ Config.LISTA = {
     { id = "DormirSolos", tipo = "boolean", defecto = true, icono = "duerme", grupo = "Combate" },
     { id = "DistanciaDefensa", tipo = "integer", min = 3, max = 15, paso = 1, defecto = 6, icono = "objetivo", grupo = "Combate" },
     { id = "DefensaCallada", tipo = "boolean", defecto = true, icono = "altofuego", grupo = "Combate" },
+    { id = "AyudaPunteria", tipo = "boolean", defecto = true, icono = "objetivo", grupo = "Combate", mod = "Gunsmith1993" },
+    { id = "FuerzaPunteria", tipo = "integer", min = 10, max = 100, paso = 10, defecto = 100, icono = "posibilidad", grupo = "Combate", mod = "Gunsmith1993" },
     { id = "DuracionTregua", tipo = "integer", min = 30, max = 300, paso = 15, defecto = 90, icono = "hora", grupo = "Encuentros" },
     { id = "Traiciones", tipo = "boolean", defecto = true, icono = "traicion", grupo = "Encuentros" },
     { id = "MostrarPosibilidades", tipo = "boolean", defecto = true, icono = "posibilidad", grupo = "Encuentros" },

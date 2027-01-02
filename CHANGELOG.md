@@ -2,6 +2,17 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.61.0 (2027-01-02)
+
+### Añadido
+
+- «Mejor puntería contra personas», en «Ajustes», «Combate»: con Gunsmith instalado, tu arma recupera el acierto que ese mod le quita, solo en tus tiros contra gente hostil. Los enemigos, tus supervivientes y los tiros a zombis no cambian. Se puede apagar.
+- «Acierto que se recupera»: de 10 a 100. Con 100, el arma acierta como en el juego normal; la distancia, moverse, el casco, el clima y el cañón caliente siguen contando.
+
+### Compatibilidad
+
+- Gunsmith: The 1993 Arsenal (28 de diciembre de 2026), opcional.
+
 ## 1.60.0 (2027-01-02)
 
 ### Añadido
