@@ -123,7 +123,6 @@ LN.CONTRATO = {
     saludo = { "Emotes.on" },
     reclutar = { "Orders.askToJoin", "Orders.askAllToJoin", "Orders.canAskAll", "Orders.joinChance", "Orders.groupJoinChance", "Meet.hold" },
     obligar = { "Yours.canPress", "Yours.press" },
-    reservado = { "Trade.kept" },
     comercio = { "Trade.canTrade", "Trade.askNeeds", "TradeWindow.barterWith" },
     presentarse = { "Factions.introduce" },
     frecuencia = { "Hail.tellFrequency" },
@@ -181,5 +180,13 @@ LN.CONTRATO_KNOX = {
 
 -- Aftermath también: la basura que reparte por el mundo.
 LN.CONTRATO_AFTERMATH = { "RiotAftermath.Tidy.trash", "RiotAftermath.Tidy.cleanUp" }
+
+-- Attachments UI y Gunsmith: LN_Accesorios necesita los dos y todo esto.
+LN.CONTRATO_ARMAS = {
+    "AttachmentsUI.text", "AttachmentsUI.replacementReason", "AttachmentsUI.removeReason", "AttachmentsUI.outcomeFor",
+    "Gunsmith.IsGun", "Gunsmith.PartDef", "Gunsmith.Slot", "Gunsmith.Slots", "Gunsmith.SlotPart", "Gunsmith.Installed", "Gunsmith.FindSurface",
+    "Gunsmith.CandidateBlocker", "Gunsmith.RemoveBlocker", "Gunsmith.LoadedBlocker", "Gunsmith.SwapBlocker",
+    "Gunsmith.MissingTools", "Gunsmith.MissingConsumables", "Gunsmith.ToolStatus", "Gunsmith.ConsumableStatus",
+}
 
 return LN.CONTRATO

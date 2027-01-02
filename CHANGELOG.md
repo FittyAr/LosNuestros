@@ -2,6 +2,22 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.60.0 (2027-01-02)
+
+### Añadido
+
+- Con Attachments UI y Gunsmith instalados, la ventana de accesorios dice qué falta para montar o quitar una pieza: superficie de trabajo, herramientas, consumibles, descargar el arma o la pieza que va antes. Lo enumera todo de una vez.
+- Si no falta nada, la pieza se monta o se quita desde esa misma ventana. Antes, con armas de Gunsmith, salía «Ahora no se puede» siempre, aunque se cumpliera todo.
+
+### Cambiado
+
+- Se retira un arreglo de la ventana de comercio: Last Ones Standing: Enhanced ya lo corrigió.
+
+### Compatibilidad
+
+- Attachments UI 1.0.11 y Gunsmith: The 1993 Arsenal (28 de diciembre de 2026), opcionales.
+- Revisada la última actualización de Last Ones Standing: Enhanced 1.13.0.
+
 ## 1.59.0 (2027-01-02)
 
 ### Añadido

@@ -1,6 +1,4 @@
 [
-  {"donde": "Puente.arreglarComercio", "mod": "LastOnesStandingEnhancedAddon", "senal": "kept\\[it\\] = true",
-   "porque": "Enhanced marca con true lo que alguien no entrega y la ventana de comercio de LOS espera un texto"},
   {"donde": "Puente.prepararEquipo", "mod": "LastOnesStandingEnhancedAddon", "senal": "function putItemInBaseStorage\\(",
    "porque": "al guardar equipo, Enhanced acaba en cualquier contenedor con hueco"},
   {"donde": "Puente.sinRepetir", "mod": "LastOnesStandingEnhancedAddon", "senal": "function bestBaseDestFor\\(",

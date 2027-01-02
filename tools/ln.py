@@ -28,7 +28,10 @@ GAME = "108600"
 COPIAS = ("EN",)
 # Mods con contrato propio: tabla global -> (id, nombre corto que le dan en su código).
 OPCIONALES = {"FactionWar": ("KnoxDominion", "FW"), "RiotAftermath": ("RiotAftermath", "RA"),
-              "UnifiedCarts": ("UnifiedCarts", "UC")}
+              "UnifiedCarts": ("UnifiedCarts", "UC"), "AttachmentsUI": ("AttachmentsUI", "BA"), "Gunsmith": ("Gunsmith1993", "G")}
+# Mods de los que solo se aprovecha algo si están. No salen en LN_Dependencias: una versión rara suya no debe parar el mod.
+APARTE = {"AttachmentsUI": dict(taller="3816324722", nombre="Attachments UI", minimo="", probado="1.0.11", obligatorio=False),
+          "Gunsmith1993": dict(taller="3813655486", nombre="Gunsmith: The 1993 Arsenal", minimo="", probado="28 Dec 2026", obligatorio=False)}
 
 
 def steam_libraries():
@@ -120,7 +123,7 @@ def cmd_build():
 
 def cmd_contrato():
     codigo, instalados = [], set()
-    for mod_id, d in dependencias().items():
+    for mod_id, d in {**dependencias(), **APARTE}.items():
         if not d["taller"]:
             continue
         carpeta = carpeta_mod(d["taller"], mod_id)
@@ -146,7 +149,7 @@ def cmd_contrato():
 
 def cmd_novedades(op):
     import novedades
-    mods = {i: (d["nombre"], d["taller"], carpeta_mod(d["taller"], i)) for i, d in dependencias().items() if d["taller"]}
+    mods = {i: (d["nombre"], d["taller"], carpeta_mod(d["taller"], i)) for i, d in {**dependencias(), **APARTE}.items() if d["taller"]}
     novedades.revisar({i: m for i, m in mods.items() if m[2]}, rutas_contrato(), op.notas, op.detalle, op.visto)
 
 

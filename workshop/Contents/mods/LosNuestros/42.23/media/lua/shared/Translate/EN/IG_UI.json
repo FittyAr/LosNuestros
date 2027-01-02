@@ -2609,5 +2609,8 @@
     "IGUI_LosNuestros_Canal_Lejos": "%1: esta radio no llega a %2 MHz",
     "IGUI_LosNuestros_Canal_En": "%1 - %2 MHz",
     "IGUI_LosNuestros_Canal_Sin_ayuda": "Tu base aún no tiene canal. Con tu radio en el que quieras, abre Los Nuestros, Base, Radio y pulsa «Al mismo canal».",
-    "IGUI_LosNuestros_Canal_Lejos_ayuda": "Esta radio no puede sintonizar el canal de tu base. Usa un walkie-talkie o una emisora."
+    "IGUI_LosNuestros_Canal_Lejos_ayuda": "Esta radio no puede sintonizar el canal de tu base. Usa un walkie-talkie o una emisora.",
+    "IGUI_LosNuestros_Accesorios_Falta": "Para poder hacerlo falta:",
+    "IGUI_LosNuestros_Accesorios_Mesa": "Acercarse a una mesa, un mostrador, un banco de trabajo o el capó cerrado de un vehículo",
+    "IGUI_LosNuestros_Accesorios_Util": "Tener a mano: %1"
 }

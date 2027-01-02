@@ -69,6 +69,7 @@ J.provisiones = dofile(aqui .. "/provisiones.lua")(J)
 J.planos = dofile(aqui .. "/planos.lua")(J)
 J.libres = dofile(aqui .. "/libres.lua")(J)
 J.mezcla = dofile(aqui .. "/mezcla.lua")(J)
+J.armas = dofile(aqui .. "/armas.lua")(J)
 J.generador = dofile(aqui .. "/generador.lua")(J)
 J.platos = dofile(aqui .. "/platos.lua")(J)
 J.aprender = dofile(aqui .. "/aprender.lua")(J)
@@ -834,14 +835,6 @@ prueba("base: cocina y vehiculos", function()
     LN.Canal.pedir("cochebase", { id = 7, si = true }) igual(T.findDesignatedCar(nil, "unload"), 1)
     LN.Canal.pedir("ajuste", { id = "VaciarCoches", valor = false }) igual(T.findDesignatedCar(nil, "unload"), 0) LN.Canal.pedir("cochebase", { id = 7, si = true }) igual(L.marcados[7], true) igual(T.findDesignatedCar(nil, "unload"), 1)
     fueraBase()
-end)
-
-prueba("comercio: lo reservado siempre lleva un motivo", function()
-    local arma, agua, libre = {}, {}, {}
-    L.reservados = { [arma] = true, [agua] = "their last drink" }
-    LN.Puente.arreglarComercio() LN.Puente.arreglarComercio()
-    local r = L.Trade.kept({}) igual(r[arma], "theirs") igual(r[agua], "their last drink") igual(r[libre], nil)
-    L.reservados = nil
 end)
 
 prueba("base: microondas", function()

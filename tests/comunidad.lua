@@ -117,6 +117,7 @@ function M.pruebas(P)
     J.planos.pruebas(P)
     J.libres.pruebas(P)
     J.mezcla.pruebas(P)
+    J.armas.pruebas(P)
     J.generador.pruebas(P)
     J.platos.pruebas(P)
 

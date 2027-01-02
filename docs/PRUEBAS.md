@@ -516,3 +516,13 @@ Ninguna prueba automática puede confirmar que el personaje llega a cada sitio: 
 6. Encarga en metal encima de una habitación de chapa: cambian las paredes. En ladrillo encima de una de madera: las paredes que ya había se quedan.
 7. Abre un walkie-talkie, una emisora y la radio de un vehículo: al final del desplegable sale «Mi base» con su canal. Elígelo y pulsa «Sintonizar». Repítelo con Neat Rocco encendido y apagado.
 8. Cambia el canal del grupo en «Base», «Radio»: al volver a abrir cualquier radio, sale el nuevo. Una radio comercial que no llegue a esa frecuencia lo dice.
+
+## Accesorios de armas con Attachments UI y Gunsmith (1.60.0)
+
+1. Con los dos mods, lleva una Glock y una funda de empuñadura, lejos de cualquier mesa. Abre Attachments UI y pasa por la funda: dice que hay que acercarse a una superficie de trabajo.
+2. Junto a una mesa, la misma funda ya no sale en gris. Un clic la monta con la animación de Gunsmith.
+3. Una mira sin destornillador: lo pide por su nombre. Con uno en un mueble cercano, se puede, y el personaje lo toma antes.
+4. Un silenciador sin boca roscada dice qué pieza va antes. Quitar esa boca con el silenciador puesto dice qué hay que retirar.
+5. Con otra funda ya puesta, elegir la nueva quita la primera y pone la segunda. «Quitar» en el menú del hueco también funciona.
+6. Un arma del juego o de otro mod se comporta como siempre. Sin uno de los dos mods, no cambia nada.
+7. Abre el comercio con quien lleve un arma o algo favorito: se abre y dice por qué no lo entrega.
