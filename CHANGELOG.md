@@ -2,6 +2,13 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.61.2 (2027-01-02)
+
+- **Corregido: los disparos de otras personas te mataban con el modo dios encendido.** Last Ones Standing resta la bala y comprueba la muerte en el mismo instante, antes de que el menú de trucos pueda curarte. Ahora, con el modo dios del juego, de Cheat Menu o de Cheat Menu Reborn, esas balas no quitan salud.
+- **Las siluetas de las obras cuestan menos.** La cámara se consulta una vez por fotograma y no dos veces por pieza, y las piezas solo se eligen de nuevo si te mueves o algo cambia.
+- **La ventana de la base de Last Ones Standing ya no se detiene cada cinco segundos en bases grandes.** Espera más entre repasos según lo que tardó el último; al pulsar algo se actualiza al momento.
+- El Medidor nombra lo que tarda el mapa en abrirse, prepararse y dibujarse.
+
 ## 1.61.1 (2027-01-02)
 
 - **Menos gasto en combate.** Tu radio se buscaba entre todo lo que llevas una vez por cada integrante, varias veces por segundo. Ahora se busca una vez cada medio segundo para todos. De quien no está contigo ya no se lee el estado para los iconos.

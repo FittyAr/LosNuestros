@@ -94,7 +94,10 @@ end
 local function cuadro()
     local ahora = getTimestampMs()
     dentro = 0 -- Si algo falló a medias, la cuenta empieza de nuevo.
-    if not c then vaciar(ahora) end
+    if not c then
+        vaciar(ahora)
+        if LN.Puente and LN.Puente.medirMapa then LN.Puente.medirMapa() end
+    end
     local tardo = ultimo and ahora - ultimo or 0
     ultimo = ahora
     if tardo > 0 and tardo < PAUSA_MS and not isGamePaused() then

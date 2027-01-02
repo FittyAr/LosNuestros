@@ -8,7 +8,7 @@ LN.ID = "LosNuestros"
 -- 0 norte, 1 oeste, 2 sur y 3 este, y si falta una usa la siguiente.
 LN.CARAS = { { 1, 0, 3, 2 }, { 0, 3, 2, 1 }, { 3, 2, 1, 0 }, { 2, 1, 0, 3 } }
 
-LN.VERSION = "1.61.1"
+LN.VERSION = "1.61.2"
 
 local ARCHIVO = "LosNuestros.log"
 -- El almacén pertenece al mod que lo pide: hay que pedirlo al cargar este archivo.

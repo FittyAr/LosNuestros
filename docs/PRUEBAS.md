@@ -543,3 +543,11 @@ Ninguna prueba automática puede confirmar que el personaje llega a cada sitio: 
 4. Con la emisora de la base encendida, habla por radio desde muy lejos: se sigue pudiendo. En otro canal, no.
 5. Mientras alguien ordena la base, saca cosas de la caja que está mirando: no aparece ningún error y al rato sigue ordenando.
 6. Con la base ordenándose, aléjate de golpe (viaje rápido o modo dios): no aparece «scanMoves» en el registro.
+
+## Modo dios y dibujo de las obras (1.61.2)
+
+1. En una copia de la partida, enciende el modo dios del menú de trucos y déjate disparar de cerca por varios enemigos a la vez: la salud no baja. Apágalo: vuelven a herirte.
+2. Con varias obras y el muro a medio hacer, mueve la cámara, cambia el zoom y sube de planta: las siluetas siguen en su sitio y aparecen en menos de un segundo.
+3. Con el Medidor encendido y las obras en pantalla, «Obras y sitios en el escenario» gasta menos que antes (era de 2 a 4 por ciento, con picos de 15).
+4. Abre la ventana de la base de LOS en la pestaña de almacén y déjala abierta: ya no hay un parón cada cinco segundos. Al pulsar algo en ella se actualiza al momento.
+5. Abre el mapa con el Medidor encendido: si se detiene, el registro dice «Mapa: …» con lo que tardó cada parte.

@@ -171,6 +171,7 @@ LN.CONTRATO = {
     planes = { "Auto.Jobs.step", "Auto.getPriority", "Auto.computeAutoMatrix", "Auto.isIdCard", "Auto.cfg", "Auto.BaseSort.hasWork", "Auto.BaseSort.step", "Auto.BaseSort.invalidate", "Auto.Unpack.hasWork", "Auto.Unpack.step", "Auto.Unpack.invalidate", "Storage.base", "Storage.typeOf", "eachSquare", "Leisure.study" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
     punteria = { "IsHostileNPC" },
+    invulnerable = { "BulletHit.npcShot" },
 }
 
 -- Knox Dominion es opcional: sin alguna de estas funciones, el mod sigue como si no estuviera.

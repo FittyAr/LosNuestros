@@ -415,6 +415,7 @@ function J.mods()
     end, explore = function(id) anota("explore", id) if L.sinEdificios then return false end L.fichas[id].order = { kind = "expedition", phase = "out" } return true end }
     L.deseos = { "want" }
     L.groupWants = function() return L.deseos end
+    L.BulletHit = { npcShot = function(quien, a, arma, dano) anota("bala", a, dano) return true end }
     L.Scavenge = {
         standingSquare = function(_, sq) return sq end, bags = function() return {} end,
         SEARCH_AGAIN_HOURS = 168,

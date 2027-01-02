@@ -89,6 +89,24 @@ function M.pruebas(P)
         LN.Config.fijar("Medidor", false) igual(b.run, run, "apagado vuelve a ser la suya") B.of = de
     end)
 
+    prueba("turnos: el medidor nombra lo que cuesta abrir el mapa y luego lo deja como estaba", function()
+        P.grupo() local abrir, cerrar = ISWorldMap.ShowWorldMap, ISWorldMap.close ISWorldMap.ShowWorldMap = function() J.reloj = J.reloj + 500 end local pesado = ISWorldMap.ShowWorldMap
+        LN.Config.fijar("Medidor", true) igual(ISWorldMap.ShowWorldMap, pesado, "espera a que los demás se enganchen") local cuadro = J.eventos.OnTick[#J.eventos.OnTick] cuadro() for _ = 1, 30 do J.reloj = J.reloj + 16 cuadro() end
+        ISWorldMap.ShowWorldMap(0) J.reloj = J.reloj + 40 cuadro() assert(string.find(J.registro[#J.registro], "Tiron de 540 ms: Mapa: abrir 500. Del juego y otros mods: 40 ms", 1, true), J.registro[#J.registro])
+        igual(LN.Canal.pedir("medidor").partes.resto, 100, "sigue contando como del juego") LN.Config.fijar("Medidor", false) igual(ISWorldMap.ShowWorldMap, pesado) igual(ISWorldMap.close, cerrar) ISWorldMap.ShowWorldMap = abrir
+    end)
+
+    prueba("turnos: el plan de LOS se vuelve a mirar según lo que tarda", function()
+        local antes, tarda, veces = LOSStoragePlan, 10, 0 local W = {} W.__index = W LOSStoragePlan = W
+        function W:scan() veces = veces + 1 J.reloj = J.reloj + tarda end
+        function W:prerender() if J.reloj >= self.nextScan then self:scan() self.nextScan = J.reloj + 5000 end end
+        LN.Puente.aliviarPlan() local scan = W.scan LN.Puente.aliviarPlan() igual(W.scan, scan, "una sola vez")
+        local w = setmetatable({ nextScan = 0 }, W) local function espera() w:prerender() return w.nextScan - J.reloj end
+        igual(espera(), 5000, "si va rápido, como LOS") w.nextScan, tarda = 0, 900 igual(espera(), 36000) igual(espera(), 36000, "mientras tanto nada") igual(veces, 2)
+        w.nextScan = 0 igual(espera(), 36000, "al pulsar algo se mira al momento") igual(veces, 3) w.nextScan, tarda = 0, 5000 igual(espera(), 60000, "con un tope")
+        LOSStoragePlan = nil LN.Puente.aliviarPlan() LOSStoragePlan = antes
+    end)
+
     prueba("turnos: el carcaj responde lo mismo sin escribir", function()
         local antes, escrito = print, 0 _G.print = function() escrito = escrito + 1 end local f = LN.Silencio.envolver(function(c, it) print("uno") if not it then error("roto", 0) end return it == 2 end)
         igual(f(1, 2), true) igual(f(1, 3), false) igual(pcall(f, 1), false) print("dos") local n = escrito _G.print = antes igual(n, 1, "solo lo que no es suyo")

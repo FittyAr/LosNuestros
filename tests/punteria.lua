@@ -66,6 +66,19 @@ function M.pruebas(P)
         Gunsmith.ACCURACY.baseScale.handgun = 1 igual(m.dispara(g), 12) Gunsmith.ACCURACY = nil igual(m.dispara(g), 12)
         m.pega, m.tick = {}, {} Gunsmith.GunClass = nil igual(LN.Puente.ayudarPunteria(), false) Gunsmith = nil igual(LN.Puente.ayudarPunteria(), false) igual(#m.pega + #m.tick, 0)
     end) end)
+
+    prueba("modo dios: las balas de la gente no te quitan nada, a los demás sí", function() con(function(m)
+        local L, B = P.L(), P.L().BulletHit local original, dados, ficha, dios = B.npcShot, 0, {}, false
+        B.npcShot = function(_, a, _, dano, ...) dados = dados + 1 return "suyo", dano, ... end
+        m.yo.getModData, m.yo.isGodMod = function() return ficha end, function() return dios end
+        LN.Puente.respetarModoDios() LN.Puente.respetarModoDios() local function tiro(a) local n = dados local r = B.npcShot("npc", a, "arma", 3, true, "golpe") return dados - n, r end
+        igual(select(1, tiro(m.yo)), 1, "sin modo dios, todo como siempre, y una sola vez") igual(select(2, tiro(m.yo)), "suyo")
+        dios = true igual(select(1, tiro(m.yo)), 0) igual(select(2, tiro(m.yo)), true, "con false LOS pegaría por otro camino") igual(select(1, tiro({})), 1, "a otro le da") dios = false
+        -- CheatMenuSP lo guarda en la ficha: si ya no está el mod, no vale.
+        ficha.CheatMenu = { toggle_god = true } igual(select(1, tiro(m.yo)), 1) CheatMenuSP = {} igual(select(1, tiro(m.yo)), 0) ficha.CheatMenu.toggle_god = false igual(select(1, tiro(m.yo)), 1) CheatMenuSP = nil
+        CMR = { state = { godMode = true } } igual(select(1, tiro(m.yo)), 0) CMR.state.godMode = false igual(select(1, tiro(m.yo)), 1) CMR = nil
+        m.yo.isGodMod = nil igual(select(1, tiro(m.yo)), 1, "si el juego cambia el nombre, no falla") B.npcShot, B.lnModoDios = original, nil
+    end) end)
 end
 
 return M

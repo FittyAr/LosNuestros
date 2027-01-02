@@ -58,7 +58,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        LN_Config (ajustes)   LN_Esc (cerrar con Esc)   LN_Dependencias   LN_Contrato   LN_Canal   LN_Medidor (FPS y tiempos)
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
-  server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
+  server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteInvulnerable, LN_PuenteSalidas,
                        LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteRuta, LN_PuenteCultivos, LN_PuentePlanes, LN_PuenteSitios, LN_PuenteTrayecto, LN_PuenteConductor, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteOcio, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteMuro, LN_PuenteAccesos, LN_PuenteMedidor, LN_PuenteFabricar, LN_PuenteFormacion, LN_PuenteAnimo, LN_PuenteObras, LN_PuenteDiplomacia, LN_PuenteTareas, LN_PuenteEquipo, LN_PuenteDiario, LN_PuenteMudanza, LN_PuenteTraslado, LN_PuenteRelevo, LN_PuenteFundar, LN_PuenteYo, LN_PuenteConservas, LN_PuenteLluvia, LN_PuenteLevantar, LN_PuentePractica, LN_PuenteLibres, LN_PuenteMezcla, LN_PuenteRecetas, LN_PuenteGenerador, LN_PuentePlatos, LN_PuenteNotas, LN_PuenteBitacora, LN_PuenteDestino, LN_PuenteConvoy, LN_PuentePaquetes, LN_PuenteDesguace, LN_PuenteHuerta, LN_PuenteAlcance (reunir lo que pide una receta o una obra), LN_PuenteTaller, LN_PuenteSacos,
                        LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteLuz, LN_PuenteGuardia, LN_PuenteHorario, LN_PuenteAvanzado, LN_PuenteCarros, LN_PuenteInventario, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
@@ -181,6 +181,9 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Puntería contra personas.** Gunsmith multiplica `HitChance` por 0,25 (pistolas) o 0,42 (`G.ACCURACY.baseScale`). `LN_PuentePunteria` lo devuelve en
   `OnWeaponSwingHitPoint`, justo antes de que el juego recalcule el tiro (`CombatManager.attackCollisionCheck`), y lo quita dos fotogramas después. No tocar la tabla de
   Gunsmith: la usan también las armas de los enemigos. Con «Solo zombis», un tiro fallado a un zombi cuenta como impacto; a una persona, no.
+- **Modo dios.** `LOS.BulletHit.npcShot` resta la bala a la salud y mira en el acto si has muerto; CheatMenuSP cura una vez por fotograma y en la 42.23 `isGodMod()`
+  vuelve a falso en un jugador normal, así que ni él ni la protección de Knox llegan a tiempo. `LN_PuenteInvulnerable` mira también `modData.CheatMenu.toggle_god` y
+  `CMR.state.godMode`, y da el tiro por resuelto (`true`; con `false`, LOS pega por el camino del juego). Los golpes cuerpo a cuerpo avisan por el juego y ahí sí curan.
 - **Accesorios de armas.** `LN_Accesorios` se engancha al empezar la partida, solo si están Attachments UI y Gunsmith y tienen todo `LN.CONTRATO_ARMAS`. Las piezas de
   Gunsmith se niegan siempre (`G.CanAttach`) fuera de su acción: se cambia el motivo por lo que falta y se monta con `GS_FitPartAction`. La respuesta que reciben las acciones del
   juego y los conjuntos guardados no se toca. No están en `LN_Dependencias`: `tools/ln.py` los lleva aparte (`APARTE`).
@@ -362,6 +365,8 @@ Un tirón es un fotograma largo, y el contador de FPS no lo enseña. Lo que el m
   convierte en un fallo suyo («coroutine changed in pcall»). Una corrutina que ya no vale se deja parada (`LN_PuenteSitios`).
 - **El modo debug (`-debug`) falsea las medidas**: el Medidor lo dice en su línea. No compares con sesiones sin él.
 - En las pruebas no hay fotogramas, así que al preguntar se mira en el momento; `tests/turnos.lua` prueba el reparto.
+- **Dibujar muchas piezas**: `isoToScreenX/Y` es lineal. Se pregunta una vez por eje y se suma (`ejes` en `LN_Fantasmas`); el eje se mide a 64 casillas, porque el juego redondea.
+- **El mapa** tarda de 5 a 9 s en abrirse en partidas largas. El Medidor lo nombra («Mapa: abrir, preparar, ajustes, fondo, dibujar, cerrar»); se envuelve en el primer fotograma, tras los demás mods.
 - El ajuste **Medidor** apunta cada tirón con lo que corrió en él («Tiron de 120 ms: …»): es lo primero que hay que mirar si el juego se detiene.
 
 ## Trampas del juego
@@ -481,6 +486,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.60.0 | Attachments UI dice qué falta para montar una pieza de Gunsmith, y la monta |
 | 1.61.0 | Mejor puntería contra personas con Gunsmith, opcional |
 | 1.61.1 | Menos gasto en combate y sin errores al ordenar la base |
+| 1.61.2 | El modo dios aguanta los disparos y las obras cuestan menos de dibujar |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

@@ -7,6 +7,30 @@ require "LosNuestros/LN_Esc"
 local Puente = LN.Puente
 local PESTANAS = { equipo = "priorities", ordenes = "priorities", base = "storage", ajustes = "settings", muro = "walls" }
 
+-- Con esa ventana abierta, LOS vuelve a mirar la base entera cada cinco segundos. En una grande tarda hasta un segundo: un
+-- parón tras otro. Se espacia según lo que tardó; al pulsar algo en ella se mira al momento, como siempre.
+local LENTO_MS, POR_MS, TOPE_MS = 80, 40, 60000
+
+function Puente.aliviarPlan()
+    local W = LOSStoragePlan
+    if not W or W.lnAliviada or type(W.scan) ~= "function" or type(W.prerender) ~= "function" then return end
+    W.lnAliviada = true
+    local mirar, dibujar = W.scan, W.prerender
+    function W:scan(...)
+        local desde = getTimestampMs()
+        mirar(self, ...)
+        self.lnTardo = getTimestampMs() - desde
+    end
+    function W:prerender(...)
+        dibujar(self, ...)
+        local tardo = self.lnTardo
+        self.lnTardo = nil
+        if tardo and tardo >= LENTO_MS and self.nextScan then
+            self.nextScan = math.max(self.nextScan, getTimestampMs() + math.min(tardo * POR_MS, TOPE_MS))
+        end
+    end
+end
+
 function Puente.abrirAvanzado(pagina, x, y)
     local L = LastOnesStanding
     if not Puente.tiene("avanzado") or not Puente.hayBase() then return false end

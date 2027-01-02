@@ -20,6 +20,8 @@ local TAREAS = {
     Trades = { "farm", "animals", "mechanic", "trapper", "fish", "fishSpot", "tailor" }, Objectives = { "fetchWater" }, Leisure = { "study" }, Orders = { "patrolStep" },
     Scavenge = { "wantsMet", "need" }, Expedition = { "explore" },
 }
+-- El mapa a pantalla completa, al que se enganchan muchos mods. Cuenta como "juego y otros", pero con nombre.
+local MAPA = { ShowWorldMap = "abrir", initDataAndStyle = "preparar", restoreSettings = "ajustes", prerender = "fondo", render = "dibujar", close = "cerrar" }
 local CAPAS = { "reflex", "danger", "life", "idle" }
 local cambiadas = {}
 
@@ -58,6 +60,18 @@ function Puente.medirOtros(si)
     end
     for _, v in ipairs(VENTANAS) do
         for _, f in ipairs({ "prerender", "render" }) do cambiar(rawget(_G, v), f, v .. ":" .. f) end
+    end
+end
+
+--- El mapa va aparte, en el primer fotograma: los demás mods se enganchan a él al empezar la partida.
+function Puente.medirMapa()
+    for f, que in pairs(MAPA) do
+        local fn = ISWorldMap and ISWorldMap[f]
+        if type(fn) == "function" then
+            local nueva = LN.Medidor.envolver("juego", "Mapa: " .. que, fn)
+            ISWorldMap[f] = nueva
+            cambiadas[#cambiadas + 1] = { de = ISWorldMap, nombre = f, fn = fn, nueva = nueva }
+        end
     end
 end
 

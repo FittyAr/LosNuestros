@@ -11,6 +11,7 @@ local Fantasmas = {}
 LN.Fantasmas = Fantasmas
 
 local REFRESCO_MS = 2500
+local QUIETA = 2             -- Casillas que se mueve la vista sin que haga falta elegir otra vez.
 local LEJOS, TOPE = 45, 200  -- Casillas desde el centro de la vista y piezas a la vez.
 local ALFA = 0.5
 local ICONO = { guardia = "puesto", aparcar = "aparcar", servir = "servir", quema = "quema", refugio = "refugio", descarga = "maletero", taller = "vehiculos" }
@@ -18,6 +19,7 @@ local TINTE = { espera = { r = 0.65, g = 0.85, b = 1 }, enMarcha = { r = 0.6, g 
 local SIEMPRE, GESTIONANDO = 1, 2
 
 local lienzo, datos, lista, proxima, revisar, formas = nil, nil, {}, 0, 0, {}
+local vista = nil -- De dónde salió la lista: { datos, x, y, planta }.
 local tomas, tomasEn, TOMAS_MS = {}, 0, 5000
 Fantasmas.activos, Fantasmas.modo = false, SIEMPRE
 
@@ -80,11 +82,13 @@ end
 -- Las baldosas que tocan ahora, de atrás adelante: las de cerca del centro de la vista.
 local function elegir()
     local jugador, t = getSpecificPlayer(0), {}
-    lista = t
-    if not jugador or not datos then return end
+    if not jugador or not datos then lista, vista = t, nil return end
     local planta = LN.Camara.planta()
     local px, py = getCore():getScreenWidth() / 2, getCore():getScreenHeight() / 2
     local cx, cy = screenToIsoX(0, px, py, planta), screenToIsoY(0, px, py, planta)
+    local v = vista
+    if v and v.datos == datos and v.planta == planta and math.abs(v.x - cx) < QUIETA and math.abs(v.y - cy) < QUIETA then return end
+    lista, vista = t, { datos = datos, x = cx, y = cy, planta = planta }
     local function pon(p, estado)
         if #t >= TOPE or math.abs(p.x - cx) > LEJOS or math.abs(p.y - cy) > LEJOS or not aLaVista(p, planta) then return end
         for _, b in ipairs(p.baldosas or Fantasmas.piezas(p.que, p.lado)) do
@@ -166,6 +170,15 @@ local function ayudas(ahora)
     if yo then icono(ui, { icono = "piloto", tinte = C.acento, x = yo.x - 0.5, y = yo.y - 0.5, z = yo.z, nombre = LN.T("Camara_Tu", LN.Camara.nombrePiso(yo.z)) }, lado, ancho, alto) end
 end
 
+-- La vista es la misma para todas las piezas y va en línea recta: basta con preguntar dónde cae una y cuánto suma cada eje.
+-- Se mide lejos y se divide: el juego redondea, y de casilla en casilla el error crecería con la distancia.
+local PASO = 64
+local function ejes(aPantalla, o)
+    if not o then return 0, 0, 0, 0 end
+    local a = aPantalla(0, o.x, o.y, o.z)
+    return a, (aPantalla(0, o.x + PASO, o.y, o.z) - a) / PASO, (aPantalla(0, o.x, o.y + PASO, o.z) - a) / PASO, (aPantalla(0, o.x, o.y, o.z + PASO) - a) / PASO
+end
+
 function Fantasmas.dibujar()
     if Fantasmas.en3D() then return end
     local ahora = getTimestampMs()
@@ -183,8 +196,14 @@ function Fantasmas.dibujar()
     local ui, ancho, alto = preparar(), getCore():getScreenWidth(), getCore():getScreenHeight()
     local escala = 1 / getCore():getZoom(0)
     local mx, my = 32 * Core.getTileScale() * escala, 96 * Core.getTileScale() * escala
+    local o = lista[1]
+    local x0, xx, xy, xz = ejes(isoToScreenX, o)
+    local y0, yx, yy, yz = ejes(isoToScreenY, o)
+    local porAlto = Core.getTileScale() * escala
     for _, b in ipairs(lista) do
-        local x, y = isoToScreenX(0, b.x, b.y, b.z) - mx, isoToScreenY(0, b.x, b.y, b.z) - my - b.alto * Core.getTileScale() * escala
+        local dx, dy, dz = b.x - o.x, b.y - o.y, b.z - o.z
+        local x = x0 + dx * xx + dy * xy + dz * xz - mx
+        local y = y0 + dx * yx + dy * yy + dz * yz - my - b.alto * porAlto
         if x > -mx * 2 and y > -my * 2 and x < ancho and y < alto then ui:drawTextureScaledUniform(b.textura, x, y, escala, ALFA, b.tinte.r, b.tinte.g, b.tinte.b) end
     end
     local todos = Fantasmas.modo == SIEMPRE or Fantasmas.modo == GESTIONANDO and gestionando()

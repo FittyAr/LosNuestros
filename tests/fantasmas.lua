@@ -40,6 +40,22 @@ function M.pruebas(P)
         local p = LN.Panel.instancia if p then p:setVisible(false) end LN.Config.fijar("SitiosEscenario", 2) ajustes() igual(iconos(), 0) LN.UI.Marcador.empezar({ cual = "quema" }) assert(iconos() > 0, "mientras se marca, si") LN.UI.Marcador.terminar()
         LN.Config.fijar("SitiosEscenario", 3) ajustes() igual(#LN.Trazas.ver().sitios, 0) LN.Config.fijar("SitiosEscenario", 1) ajustes() LN.Estado.datos().lugares.aparcar = nil P.fueraBase()
     end)
+
+    prueba("fantasmas: cada pieza cae donde dice el juego, y solo se eligen otra vez si algo cambia", function()
+        P.base() L = P.L() L.elMuro = nil ajustes() LN.Canal.pedir("trazarmuro", { x = 3, y = 3, z = 0, x2 = 6, y2 = 5 })
+        local ax, ay, sx, sy, tex = isoToScreenX, isoToScreenY, screenToIsoX, screenToIsoY, getTexture local cx, cy, n = 4, 4, 0
+        -- La vista del juego: x e y se cruzan, y cada respuesta sale redondeada.
+        local function r(v) return math.floor(v * 32 + 0.5) / 32 end
+        isoToScreenX, isoToScreenY = function(_, x, y) return r(900.3 + (x - y) * 42.7) end, function(_, x, y, z) return r(200.1 + (x + y) * 21.35 - z * 128.1) end
+        screenToIsoX, screenToIsoY = function() return cx end, function() return cy end getTexture = function(k) n = n + 1 return tex(k) end
+        local s = pinta() local m = #s assert(m > 5) local c, vistos = 2, {} for _, p in ipairs(s) do vistos[math.floor(p.x + 0.5) .. "," .. math.floor(p.y + 0.5)] = true end
+        igual(vistos[math.floor(isoToScreenX(0, 3, 3) - 32 * c + 0.5) .. "," .. math.floor(isoToScreenY(0, 3, 3, 0) - 96 * c + 0.5)], true)
+        igual(vistos[math.floor(isoToScreenX(0, 6, 3) - 32 * c + 0.5) .. "," .. math.floor(isoToScreenY(0, 6, 3, 0) - 96 * c + 0.5)], true)
+        -- Sin datos nuevos ni mover la vista no se busca nada.
+        n = 0 J.siluetas = {} J.reloj = J.reloj + 600 LN.Fantasmas.dibujar() igual(n, 0) igual(#J.siluetas, m) cx = 5 J.reloj = J.reloj + 600 LN.Fantasmas.dibujar() igual(n, 0, "un paso no cambia nada")
+        cx = 9 J.reloj = J.reloj + 600 LN.Fantasmas.dibujar() assert(n > 0, "la vista se fue") n = 0 LN.Fantasmas.refrescar() LN.Fantasmas.dibujar() assert(n > 0, "algo cambió")
+        isoToScreenX, isoToScreenY, screenToIsoX, screenToIsoY, getTexture = ax, ay, sx, sy, tex L.elMuro = nil pinta() P.fueraBase()
+    end)
 end
 
 --- El escenario con lo encargado, para la captura: las siluetas salen como cajas del color que les toca.
