@@ -313,6 +313,8 @@ function M.pruebas(P)
     J.orden.pruebas(P)
     J.desguace.pruebas(P)
     J.turnos.pruebas(P)
+    J.alcance.pruebas(P)
+    J.taller.pruebas(P)
     J.huerta.pruebas(P)
 end
 

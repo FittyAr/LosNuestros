@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.54.1.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.55.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -146,6 +146,10 @@ luces.
   Vuelve a tu personaje con Esc o si te persiguen o te hieren, y no da ningún paso hasta que sueltas las teclas, para no caer de un techo. Con Re Pág y Av Pág, o
   las flechas de su barra, cambias de piso: ves muebles y paredes como si estuvieras allí, y tu personaje queda señalado con su icono.
   Desde un piso alto se marca dónde un recolector llega a los lavabos, duchas y lavadoras de debajo. Llega lo que el juego tiene cargado.
+- **Reunir solo lo que hace falta:** en la base, las ventanas de fabricar, construir y cocinar cuentan todos los almacenes. Tu
+  personaje va por lo que falta, vuelve, trabaja y devuelve las herramientas. Si una obra pesa demasiado, hace varios viajes.
+- **Taller:** marca vehículos de la base como «Taller» (clic derecho o «Misiones», «Vehículos»). Nadie viaja en ellos y llevan un
+  icono encima. Sirven para entrenar mecánica, tú con Better Auto Mechanics y ellos en sus ratos libres, y como repuestos de los demás.
 - **Tu personaje, por su cuenta:** dentro de la base se cura, bebe, come, descansa y duerme. También llena botellas y el generador, cambia pilas, recoge lo
   suelto, se lava, ve vídeos y lee. Lo hace con la vista libre abierta o tras un rato sin tocar nada. Lo que tú le mandes va primero, y al moverlo lo deja.
   Usa las mismas acciones del juego, devuelve al almacén lo que toma y no toca lo privado, lo favorito ni lo que colocaste a mano.

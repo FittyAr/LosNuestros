@@ -345,7 +345,7 @@ local function elegirViaje(jugador)
     if #libres == 0 then return nil, "sinGente" end
     local porque = "sinCoche"
     for _, c in ipairs(LN.Puente.coches(jugador, C("RadioCoche"))) do
-        if LN.Vehiculos.uso(c.clave) ~= "mio" then
+        if LN.Vehiculos.viaja(c.clave) then
             local pueden = {}
             for _, id in ipairs(libres) do if LN.Vehiculos.puede(c.clave, id, true) then pueden[#pueden + 1] = id end end
             local r, falla = nil, "sinPermiso"

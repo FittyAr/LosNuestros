@@ -35,7 +35,7 @@ local elegido -- Id del vehículo para la próxima misión. nil: a pie.
 local function coches()
     if not LN.Puente.tiene("coches") then return {} end
     local t = {}
-    for _, c in ipairs(LN.Puente.coches(getSpecificPlayer(0), LN.Config.valor("RadioCoche"))) do if LN.Vehiculos.uso(c.clave) ~= "mio" then t[#t + 1] = c end end
+    for _, c in ipairs(LN.Puente.coches(getSpecificPlayer(0), LN.Config.valor("RadioCoche"))) do if LN.Vehiculos.viaja(c.clave) then t[#t + 1] = c end end
     return t
 end
 

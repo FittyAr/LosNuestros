@@ -64,6 +64,21 @@ local function convoy(menu, v)
     if que.van then opcion(menu, "alto", "Convoy_parar", { que = "parar", id = id }, mandar, "Convoy_parar_ayuda") end
 end
 
+local function obrar(d)
+    local r = LN.Canal.pedir("taller", d)
+    if d.que ~= "parar" and not (r and r.ok) then decir(LN.UI.FilasComunidad.motivo(r and r.motivo or "rechazada"), true) end
+end
+
+--- Entrenar con uno del taller, o pasar a otro las piezas buenas de los del taller.
+local function taller(menu, v)
+    local id = v:getId()
+    local que = LN.Canal.pedir("taller", { id = id })
+    if not que then return end
+    if que.ocupado then return Comun.opcion(menu, "alto", LN.T("Taller_Parar"), { que = "parar" }, obrar) end
+    if que.entrenar then opcion(menu, "formacion", "Taller_Entrenar", { que = "entrenar", id = id }, obrar, "Taller_Entrenar_ayuda", que.motivo) end
+    if que.repuestos > 0 then Comun.conAyuda(menu, "vehiculos", LN.T("Taller_Repuestos", tostring(que.repuestos)), { que = "repuestos", id = id }, obrar, LN.T("Taller_Repuestos_ayuda")) end
+end
+
 function Menu.llenar(jugador, menu, _, prueba)
     if prueba or jugador ~= 0 then return end
     local v = vehiculo(jugador)
@@ -71,6 +86,7 @@ function Menu.llenar(jugador, menu, _, prueba)
     Menu.delGrupo(menu, v)
     conductor(menu, v)
     convoy(menu, v)
+    taller(menu, v)
     LN.UI.MenuDesguace.coche(menu, v)
 end
 
@@ -81,6 +97,7 @@ function Menu.delGrupo(menu, v)
     if que.volcado then Comun.opcion(sub, "refresco", LN.T("Vehiculo_Enderezar"), { id = v:getId() }, enderezar) end
     Comun.casilla(sub, LN.T("Vehiculo_Poner_grupo"), { clave = que.clave, uso = que.uso ~= "grupo" and "grupo" or nil }, marcar, que.uso == "grupo")
     Comun.casilla(sub, LN.T("Vehiculo_Poner_mio"), { clave = que.clave, uso = que.uso ~= "mio" and "mio" or nil }, marcar, que.uso == "mio")
+    Comun.casilla(sub, LN.T("Vehiculo_Poner_taller"), { clave = que.clave, uso = que.uso ~= "taller" and "taller" or nil }, marcar, que.uso == "taller")
     local vuelven = {}
     for _, p in ipairs(que.gente) do
         Comun.casilla(sub, LN.T("Vehiculo_Poner_persona", p.nombre), { clave = que.clave, persona = p.id }, marcar, p.puede)

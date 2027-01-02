@@ -163,6 +163,8 @@ LN.CONTRATO = {
     ejercicio = { "Workout.weight", "Workout.able", "Auto.Schedule.canExerciseNow", "Auto.Schedule.getHourBlock" },
     huerta = { "Farm.plots", "Farm.plotReport", "Farm.careOn", "Auto.hasBase" },
     traslado = { "Livestock.pens", "Livestock.penAt", "Livestock.addPen", "Movers.turned", "Movers.blocked", "Records.get", "notOneOfTheDead", "Scavenge.standingSquare", "Objectives.walkTo", "Behaviours.add" },
+    alcance = { "Storage.typeOf", "Storage.placeFor", "Storage.containers", "Storage.coldPlaces", "Storage.looseBoxes", "Storage.marks", "Storage.boxOfMark", "Storage.inBase", "Storage.cooksIn", "Auto.hasBase", "Auto.isNearBase" },
+    taller = { "Trades.mechanic", "vehicles", "Skills.gain", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Storage.containers", "Orders.of", "Auto.isNearBase", "isNight" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 

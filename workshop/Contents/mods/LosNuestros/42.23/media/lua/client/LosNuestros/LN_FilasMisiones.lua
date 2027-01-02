@@ -24,8 +24,8 @@ local function dibujarGrupo(f, d, encima)
 end
 
 -- Con - y + se elige de quién es; con un clic en el nombre se señala dónde está.
-local USOS = { "nadie", "grupo", "mio", "gente" }
-local COLOR_USO = { nadie = C.tenue, grupo = C.bien, mio = C.regular, gente = C.radio }
+local USOS = { "nadie", "grupo", "mio", "taller", "gente" }
+local COLOR_USO = { nadie = C.tenue, grupo = C.bien, mio = C.regular, gente = C.radio, taller = C.acento }
 
 local function vehiculo(v, elegidos, p)
     local uso = v.uso or "nadie"
@@ -39,7 +39,7 @@ local function vehiculo(v, elegidos, p)
                 if v.cerca then Comun.senalar({ x = v.x, y = v.y, z = 0, nombre = v.nombre }) end
                 return
             end
-            local cuantos, i = #elegidos > 0 and 4 or 3, 1
+            local cuantos, i = #elegidos > 0 and 5 or 4, 1
             for n, u in ipairs(USOS) do if u == uso then i = n end end
             i = (math.min(i, cuantos) - 1 + sentido) % cuantos + 1
             LN.Canal.pedir("marcarvehiculo", { clave = v.clave, uso = i > 1 and USOS[i] or nil, ids = elegidos })

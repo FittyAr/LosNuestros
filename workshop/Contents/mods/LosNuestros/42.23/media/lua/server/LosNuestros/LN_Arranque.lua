@@ -12,6 +12,8 @@ require "LosNuestros/LN_Carros"
 require "LosNuestros/LN_Almacen"
 require "LosNuestros/LN_PuenteInventario"
 require "LosNuestros/LN_Radio"
+require "LosNuestros/LN_Taller"
+require "LosNuestros/LN_PuenteAlcance"
 require "LosNuestros/LN_Huerta"
 require "LosNuestros/LN_Ejercicio"
 require "LosNuestros/LN_Turnos"
@@ -336,6 +338,9 @@ C.atender("desguazar", function(d, jugador)
     local ok, motivo = LN.Puente.desguazar(d, jugador, marcado)
     return { ok = ok, motivo = motivo }
 end)
+
+-- Entrenar mecánica y pasar repuestos con los vehículos del taller.
+C.atender("taller", function(d, jugador) return conCoches() and jugador and LN.Puente.tiene("taller") and LN.Taller.pedir(jugador, d) or nil end)
 local enMarcha = false
 local function ponerEnMarcha()
     LN.Puente.ruedas(function() return LN.Config.valor("OcultarRuedas") end)
@@ -356,6 +361,7 @@ local function ponerEnMarcha()
     LN.intentar("Pedidos", LN.Pedidos.empezar)
     LN.intentar("Radio", LN.Radio.empezar)
     LN.intentar("Luz", LN.Luz.empezar)
+    LN.intentar("Nombres de estado", LN.Puente.nombrarEstados)
     LN.intentar("Guardias", LN.Guardia.empezar)
     LN.intentar("Misiones", LN.Misiones.empezar)
     LN.intentar("Suciedad", LN.Puente.vigilarSuciedad)
@@ -363,11 +369,13 @@ local function ponerEnMarcha()
     LN.intentar("Almacen", LN.Almacen.empezar)
     LN.intentar("Obras", LN.Obras.empezar)
     LN.intentar("Practica", LN.Formacion.empezar)
+    LN.intentar("Taller", LN.Taller.empezar)
     LN.intentar("Equipo", LN.Equipo.empezar)
     LN.intentar("Diario", LN.Diario.empezar)
     LN.intentar("Mudanza", LN.Mudanza.empezar)
     LN.intentar("Relevo", LN.Relevo.empezar)
     LN.intentar("Autonomia", LN.Autonomia.empezar)
+    LN.intentar("Alcance", LN.Puente.Alcance.empezar)
     LN.intentar("Generador", LN.Generador.empezar)
     LN.intentar("Platos", LN.Platos.empezar)
     LN.intentar("Ocio", LN.Ocio.empezar)
@@ -447,6 +455,8 @@ local function ponerEnMarcha()
     si("salidas", function() S("Salidas", LN.Salidas.paso, 200) end)
     si("coches", function() S("Regresos", LN.Regresos.paso, 200) end)
     si("aparcar", function() S("Aparcados", LN.Puente.enderezarRecientes, 200) end)
+    si("alcance", function() S("Reunir lo que hace falta", LN.Puente.Alcance.paso, 200) end)
+    si("taller", function() S("Taller", LN.Taller.paso, 200) end)
     S("Equipo", LN.Equipo.vigilar, 200)
     S("Pasar el relevo", LN.Relevo.avanzar)
     Events.OnCreatePlayer.Add(function(n, jugador) if n == 0 then LN.intentar("Relevo", LN.Relevo.alNacer, jugador) LN.intentar("Autonomia", LN.Autonomia.empezar) end end)

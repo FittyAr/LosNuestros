@@ -104,6 +104,13 @@ function Formacion.practica(id)
     return nil
 end
 
+--- Si le toca ensayar mecánica con un vehículo del taller: quiere aprenderla y hace rato que no ensaya nada.
+function Formacion.mecanica(id)
+    if not LN.Config.valor("Practica") or getGameTime():getWorldAgeHours() - (ensayos()[tostring(id)] or -ENSAYO) < ENSAYO then return false end
+    local meta = LN.Puente.metasDe(id).Mechanics
+    return meta ~= nil and LN.Puente.nivelDe(id, "Mechanics") < meta
+end
+
 function Formacion.practicado(id, que)
     ensayos()[tostring(id)] = getGameTime():getWorldAgeHours()
     LN.Puente.ensayo(id, que.habilidad, LN.Config.valor("PracticaAvance") / 100)

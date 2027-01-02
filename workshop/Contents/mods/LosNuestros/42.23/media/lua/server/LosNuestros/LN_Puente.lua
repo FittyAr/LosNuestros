@@ -125,6 +125,14 @@ end
 
 local function mayuscula(s) return (string.gsub(s, "^%l", string.upper)) end
 
+--- LOS pregunta el nombre de cada estado para enseñarlo, y apunta un fallo si no lo tiene: aquí contesta por los nuestros.
+function Puente.nombrarEstados()
+    local S = Puente.tiene("actividad") and los().StateNames
+    if not S or S.lnDe then return end
+    S.lnDe = S.of
+    function S.of(estado) return S.lnDe(estado) or type(estado) == "string" and string.sub(estado, 1, 2) == "ln" and LN.TO("Estado_" .. estado) or nil end
+end
+
 -- Primero nuestro español; si no hay clave, el texto de LOS (o su traducción).
 local function actividad(rec, br, kind)
     if br and br.state and br.state ~= "idle" and br.state ~= kind then

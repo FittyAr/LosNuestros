@@ -182,6 +182,10 @@ local function recuperar(j, p)
     return encima(j, function(it) return it:isRecordedMedia() and it:getMediaData() ~= nil and it:getMediaData():getId() == p.cinta end)[1]
 end
 
+--- Apunta algo que trajo otro para que vuelva a su sitio; olvidarPrestado, que ya no tiene que volver.
+function Yo.prestar(it, c) prestado[#prestado + 1] = { it = it, c = c } end
+function Yo.olvidarPrestado(it) for i = #prestado, 1, -1 do if prestado[i].it == it then table.remove(prestado, i) end end end
+
 function Yo.debe() return #prestado > 0 or manos ~= nil end
 
 --- Devuelve a su sitio lo que tomó y vuelve a empuñar lo que llevaba.

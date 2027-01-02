@@ -429,7 +429,7 @@ function J.mods()
     ISTimedActionQueue = { getTimedActionQueue = function() return { queue = {} } end, isPlayerDoingAction = function() return true end, clear = function() end, add = function(a) anota(a.que, a.a) if a.hacer then a.hacer() end end }
     LOSStomp = { new = function(_, _, z) return { que = "pisa", a = z } end }
     L.propias = {}
-    L.Behaviours = { waiting = function(br) br.espera = true end, of = function(capa) return capa == "danger" and lista or {} end, add = function(b) if b.name == "lnOcio" then L.propias.lnOcio = b elseif b.name == "lnCarro" then L.propias.carro = b elseif b.name == "lnCarga" then L.propias.carga = b elseif b.name == "lnTrapos" then L.propias.trapos = b elseif b.name == "lnQuemar" then L.propias.quemar = b elseif b.name == "lnObra" then L.propias.obra = b elseif b.name == "lnEquipo" then L.propias.equipo = b elseif b.name == "lnConserva" or b.name == "lnLluvia" or b.name == "lnPractica" or b.name == "lnReceta" or b.name == "lnPaquete" or b.name == "lnTraslado" then L.propias[b.name] = b else L.propia = b end end }
+    L.Behaviours = { waiting = function(br) br.espera = true end, of = function(capa) return capa == "danger" and lista or {} end, add = function(b) if b.name == "lnOcio" or b.name == "lnTaller" then L.propias[b.name] = b elseif b.name == "lnCarro" then L.propias.carro = b elseif b.name == "lnCarga" then L.propias.carga = b elseif b.name == "lnTrapos" then L.propias.trapos = b elseif b.name == "lnQuemar" then L.propias.quemar = b elseif b.name == "lnObra" then L.propias.obra = b elseif b.name == "lnEquipo" then L.propias.equipo = b elseif b.name == "lnConserva" or b.name == "lnLluvia" or b.name == "lnPractica" or b.name == "lnReceta" or b.name == "lnPaquete" or b.name == "lnTraslado" then L.propias[b.name] = b else L.propia = b end end }
     --- Una vuelta del cerebro de id viendo a ve. Devuelve lo que hizo.
     function J.pensar(id, ve, extra)
         J.hizo = {}
@@ -593,7 +593,7 @@ function J.mods()
     J.provisiones.mods(L)
     J.planos.mods(L)
     J.generador.mods(L) J.platos.mods(L)
-    J.aprender.mods(L) J.ocio.mods(L)
+    J.aprender.mods(L) J.ocio.mods(L) J.taller.mods(L)
     J.llamadas = {}
     return L
 end

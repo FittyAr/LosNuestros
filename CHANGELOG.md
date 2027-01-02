@@ -2,6 +2,21 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.55.0 (2027-01-01)
+
+### Añadido
+
+- **Tu personaje reúne solo lo que necesita.** En la base, las ventanas de fabricar, construir y cocinar (las del juego, Neat Crafting, Neat Building y Project Cook) cuentan todos los almacenes, también los que marcaste como tuyos. Al empezar va por lo que falta, vuelve a la mesa y trabaja. Al terminar devuelve las herramientas. Si una obra pide más de lo que puede cargar, hace varios viajes. Se apaga en «Ajustes», «Tu personaje».
+- **Taller.** Un vehículo marcado como «Taller» no se usa para viajar y lleva un icono encima. Puedes marcar los que quieras.
+- **Entrenar mecánica.** Con Better Auto Mechanics, tu personaje reúne las herramientas, entrena con un vehículo del taller y las guarda. Lo hace por su cuenta o con clic derecho.
+- **Los supervivientes ensayan mecánica** con esos vehículos en sus ratos libres, si tienen la meta de aprenderla.
+- **Repuestos.** A un vehículo de la base que le falte una pieza, o la tenga muy gastada, se le pone la de uno del taller. Lo hacen ellos, o tú con clic derecho.
+
+### Corregido
+
+- El mecánico del grupo ya no gasta piezas ni tiempo en los vehículos del taller.
+- Las tareas de este mod tienen nombre en las ventanas de Last Ones Standing. Antes no salía ninguno y quedaba un fallo en el registro.
+
 ## 1.54.1 (2027-01-01)
 
 ### Añadido

@@ -460,3 +460,17 @@ Hazlo con una copia de la partida. Lo que ninguna prueba automática puede confi
 9. Con animales y un corral terminado en la nueva, aparecen en él con su nombre y su edad. Sin corral, siguen en la vieja.
 10. Con un mueble que se rompe al levantarlo y nadie con nivel 3 del oficio, el mueble se queda y su contenido viaja.
 11. «Dejar la mudanza» antes del relevo: lo cargado vuelve a su sitio.
+
+## Reunir las cosas y taller (1.55.0)
+
+Ninguna prueba automática puede confirmar que el personaje llega a cada sitio: fíjate sobre todo en 1, 3 y 5.
+
+1. En la base, con las manos vacías, abre la ventana de fabricar. Las recetas cuentan lo guardado en cualquier almacén. Fabrica algo con materiales de dos cajas lejanas: va a las dos, vuelve a la mesa si hace falta y lo hace.
+2. Cierra la ventana: en unos segundos devuelve las herramientas a su contenedor. Con la ventana abierta, no.
+3. Elige una pared para la que no llevas nada y ponla. El fantasma se quita, sale «Reúno lo que hace falta» y al volver la construye. Con algo de muchos troncos, hace varios viajes y los deja junto a la obra.
+4. Muévelo a mitad: deja de reunir y lo dice. «Romper toda la ropa» y opciones parecidas del clic derecho solo ven lo de siempre.
+5. Cocina con la ventana de Project Cook y con la del juego: va por los ingredientes.
+6. Clic derecho en un vehículo viejo de la base, «Taller». Sale su icono encima y nadie lo elige para viajar.
+7. Clic derecho en él, «Entrenar mecánica aquí»: trae las herramientas, entrena y las guarda. Con la autonomía encendida lo hace solo, una vez cada doce horas del juego.
+8. Quita una rueda o la batería a otro vehículo de la base: alguien libre la saca del taller, la guarda, y el mecánico la pone. Con clic derecho, «Ponerle repuestos del taller» lo haces tú.
+9. Dale a alguien la meta de aprender mecánica: en un rato libre ensaya con el vehículo del taller.

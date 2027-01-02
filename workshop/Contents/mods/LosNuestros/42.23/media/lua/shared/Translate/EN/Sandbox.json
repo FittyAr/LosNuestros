@@ -409,5 +409,13 @@
     "Sandbox_LosNuestros_CuidarHuerta": "Pedir lo que necesita la huerta",
     "Sandbox_LosNuestros_CuidarHuerta_tooltip": "Busca fertilizante en las salidas cuando hay plantas jóvenes sin abonar, y avisa si cultivas cereal y falta el secadero o el molino.",
     "Sandbox_LosNuestros_EjercicioLibre": "Ejercicio en los ratos libres",
-    "Sandbox_LosNuestros_EjercicioLibre_tooltip": "Apagado, solo hace ejercicio quien lo tiene en su horario. Encendido, cualquiera puede ponerse a entrenar cuando no tiene nada que hacer."
+    "Sandbox_LosNuestros_EjercicioLibre_tooltip": "Apagado, solo hace ejercicio quien lo tiene en su horario. Encendido, cualquiera puede ponerse a entrenar cuando no tiene nada que hacer.",
+    "Sandbox_LosNuestros_ReunirCosas": "Reunir solo lo que hace falta",
+    "Sandbox_LosNuestros_ReunirCosas_tooltip": "En la base, al fabricar, construir o cocinar cuentan todos los almacenes aunque estén lejos: tu personaje va por lo que falta, lo trae y se pone a trabajar. Lo que es demasiado pesado para una obra lo lleva en varios viajes.",
+    "Sandbox_LosNuestros_DevolverCosas": "Devolver lo que no gastó",
+    "Sandbox_LosNuestros_DevolverCosas_tooltip": "Al cerrar la ventana de trabajo, lo que trajo y no se gastó, como las herramientas, vuelve a su contenedor.",
+    "Sandbox_LosNuestros_AutonomiaMecanica": "Entrenar mecánica",
+    "Sandbox_LosNuestros_AutonomiaMecanica_tooltip": "Con Better Auto Mechanics y algún vehículo de la base marcado como taller: reúne las herramientas, desmonta y monta piezas para aprender, y las guarda al acabar.",
+    "Sandbox_LosNuestros_TallerRepuestos": "Sacar repuestos de los del taller",
+    "Sandbox_LosNuestros_TallerRepuestos_tooltip": "Si a un vehículo de la base le falta una pieza o la tiene muy gastada, alguien libre la saca de uno marcado como taller y la guarda. El mecánico la pone."
 }

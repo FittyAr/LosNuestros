@@ -1,6 +1,7 @@
 -- De quién es cada vehículo y quién puede llevarlo.
 --   vehiculos["clave"] = { uso, ids = { ["id"] = true }, nombre, x, y }
--- Usos: "grupo" (cualquiera), "mio" (solo el jugador) y "gente" (solo esas personas). Sin ficha: sin marcar.
+-- Usos: "grupo" (cualquiera), "mio" (solo el jugador), "gente" (solo esas personas) y "taller" (no viaja nadie en él: sirve
+-- para entrenar mecánica y para sacar repuestos). Sin ficha: sin marcar.
 
 require "LosNuestros/LN_Estado"
 require "LosNuestros/LN_Config"
@@ -11,7 +12,7 @@ require "LosNuestros/LN_PuenteAparcar"
 local Vehiculos = {}
 LN.Vehiculos = Vehiculos
 
-local USOS = { grupo = true, mio = true, gente = true }
+local USOS = { grupo = true, mio = true, gente = true, taller = true }
 
 local function fichas() return LN.Estado.datos().vehiculos end
 
@@ -25,6 +26,25 @@ function Vehiculos.puede(clave, id, solo)
     local f = fichas()[clave]
     if not f then return not solo or LN.Config.valor("UsarSinMarcar") end
     return f.uso == "grupo" or (f.uso == "gente" and f.ids[tostring(id)] == true)
+end
+
+--- Si el mod puede contar con él para un viaje.
+function Vehiculos.viaja(clave)
+    local uso = Vehiculos.uso(clave)
+    return uso ~= "mio" and uso ~= "taller"
+end
+
+function Vehiculos.hayTaller()
+    for _, f in pairs(fichas()) do if f.uso == "taller" then return true end end
+    return false
+end
+
+--- Los del taller que están a la vista: { { nombre, x, y } }.
+function Vehiculos.taller()
+    local t = {}
+    if not Vehiculos.hayTaller() then return t end
+    for clave, v in pairs(LN.Puente.cochesCargados()) do if Vehiculos.uso(clave) == "taller" then t[#t + 1] = { nombre = v.nombre, x = v.x, y = v.y } end end
+    return t
 end
 
 --- Marca un vehículo. uso nil: sin marcar. ids: las personas, con uso "gente".

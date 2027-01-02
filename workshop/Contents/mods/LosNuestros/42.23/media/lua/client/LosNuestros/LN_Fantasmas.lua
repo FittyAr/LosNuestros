@@ -13,7 +13,7 @@ LN.Fantasmas = Fantasmas
 local REFRESCO_MS = 2500
 local LEJOS, TOPE = 45, 200  -- Casillas desde el centro de la vista y piezas a la vez.
 local ALFA = 0.5
-local ICONO = { guardia = "puesto", aparcar = "aparcar", servir = "servir", quema = "quema", refugio = "refugio", descarga = "maletero" }
+local ICONO = { guardia = "puesto", aparcar = "aparcar", servir = "servir", quema = "quema", refugio = "refugio", descarga = "maletero", taller = "vehiculos" }
 local TINTE = { espera = { r = 0.65, g = 0.85, b = 1 }, enMarcha = { r = 0.6, g = 1, b = 0.6 }, fallo = { r = 1, g = 0.5, b = 0.4 }, mudanza = { r = 1, g = 0.85, b = 0.5 } }
 local SIEMPRE, GESTIONANDO = 1, 2
 

@@ -1106,3 +1106,27 @@ option LosNuestros.EjercicioLibre
     type = boolean, default = false,
     page = LosNuestros, translation = LosNuestros_EjercicioLibre,
 }
+
+option LosNuestros.ReunirCosas
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_ReunirCosas,
+}
+
+option LosNuestros.DevolverCosas
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_DevolverCosas,
+}
+
+option LosNuestros.AutonomiaMecanica
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_AutonomiaMecanica,
+}
+
+option LosNuestros.TallerRepuestos
+{
+    type = boolean, default = true,
+    page = LosNuestros, translation = LosNuestros_TallerRepuestos,
+}

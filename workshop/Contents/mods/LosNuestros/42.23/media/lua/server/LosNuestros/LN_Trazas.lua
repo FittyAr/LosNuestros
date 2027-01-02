@@ -30,6 +30,7 @@ function Trazas.ver()
     end
     for i, p in ipairs(m and m.aparcar or {}) do t.sitios[#t.sitios + 1] = { cual = "aparcar", nombre = LN.T("Lugar_Uno_aparcar", tostring(i)), x = p.x, y = p.y, z = p.z } end
     if m and m.punto then t.sitios[#t.sitios + 1] = { cual = "descarga", nombre = LN.T("Marcar_descarga"), x = m.punto.x, y = m.punto.y, z = m.punto.z or 0 } end
+    for _, v in ipairs(LN.Vehiculos.taller()) do t.sitios[#t.sitios + 1] = { cual = "taller", nombre = LN.T("Vehiculo_Taller", v.nombre), x = v.x, y = v.y, z = 0 } end
     return t
 end
 

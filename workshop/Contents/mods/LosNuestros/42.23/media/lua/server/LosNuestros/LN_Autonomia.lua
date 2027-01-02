@@ -5,6 +5,7 @@
 require "LosNuestros/LN_Config"
 require "LosNuestros/LN_PuenteYo"
 require "LosNuestros/LN_Ocio"
+require "LosNuestros/LN_Taller"
 
 local Autonomia = {}
 LN.Autonomia = Autonomia
@@ -44,6 +45,7 @@ local function aburrido(j) return stat(j, "BOREDOM") >= ABURRIDO or stat(j, "UNH
 -- De lo más urgente a lo que puede esperar.
 --   quiere(j): si hace falta; se pregunta a menudo, así que no busca nada. hacer(j): lo pone en marcha, como en LN_PuenteYo.
 --   mide(j): algo que cambia si salió bien. sigue(j): si continúa sin acciones en la cola. encadena: sus acciones traen otras.
+--   corta(j): lo que hay que parar además de la cola si se deja a medias.
 --   avisa: cuenta atrás antes de empezar. urge: hace dejar lo que está a medias en las que llevan larga.
 local TAREAS = {
     { id = "curar", ajuste = "AutonomiaCuidarse", quiere = function(j) return Yo.heridas(j) > 0 end, hacer = Yo.curar, mide = Yo.heridas, urge = true },
@@ -58,6 +60,7 @@ local TAREAS = {
     { id = "generador", ajuste = "AutonomiaGenerador", hacer = function(j) return Yo.generador(j, GENERADOR) end },
     { id = "asearse", ajuste = "AutonomiaAseo", quiere = function(j) return Yo.suciedad(j) >= SUCIO end, hacer = Yo.asearse, mide = Yo.suciedad },
     { id = "ordenar", ajuste = "AutonomiaOrden", hacer = Yo.ordenar },
+    { id = "mecanica", ajuste = "AutonomiaMecanica", quiere = LN.Taller.toca, hacer = LN.Taller.porSuCuenta, sigue = LN.Taller.enFaena, corta = LN.Taller.parar, larga = true, encadena = true },
     { id = "ocio", ajuste = "AutonomiaOcio", quiere = aburrido, hacer = function(j) return LN.Ocio.entretener(j) end },
     { id = "videos", ajuste = "AutonomiaVideos", quiere = function(j) return not Yo.viendo(j) end, sigue = Yo.viendo, acaba = Yo.sacarVideo, hacer = function(j)
         local puesto, otra = Yo.video(j, aburrido(j) and LN.Ocio.meGusta or nil)
@@ -92,6 +95,7 @@ end
 
 local function cortar(j)
     if tarea and Yo.enCurso(j, tarea.t.encadena) then Yo.parar(j) end
+    if tarea and tarea.t.corta then tarea.t.corta(j) end
     if tarea then descansar(tarea.t, RESPIRO_MS) end
     tarea, cuenta, seguir = nil, nil, nil
 end
@@ -136,6 +140,7 @@ local function elegir(j, ahora)
             end
             if cuenta and ahora < cuenta.hasta then return true end
             cuenta = nil
+            if tarea and tarea.t.corta then tarea.t.corta(j) end
             return empezar(j, t, ahora)
         end
     end
@@ -157,6 +162,11 @@ end
 function Autonomia.paso(j, d)
     local ahora, cuando = getTimestampMs(), valor("AutonomiaCuando")
     if not LN.Puente.tiene("autonomia") then return { encendida = false } end
+    -- Algo que mandaste y va por pasos: entre uno y otro la cola queda vacía, pero sigue siendo tuyo.
+    if LN.Puente.Alcance.enObra() or LN.Taller.enFaena() and not (tarea and tarea.t.id == "mecanica") then
+        tarea, cuenta, seguir, libreDesde, espera = nil, nil, nil, math.max(libreDesde, ahora + TUYO_MS), "tuyo"
+        return estado(true, "tuyo")
+    end
     local porque = cuando == NUNCA and "apagada" or impedimento(j)
     if porque or d.mueve and not d.vista then
         cortar(j)
