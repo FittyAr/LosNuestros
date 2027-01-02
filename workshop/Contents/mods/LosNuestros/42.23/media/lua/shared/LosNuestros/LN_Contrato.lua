@@ -166,6 +166,7 @@ LN.CONTRATO = {
     alcance = { "Storage.typeOf", "Storage.placeFor", "Storage.containers", "Storage.coldPlaces", "Storage.looseBoxes", "Storage.marks", "Storage.boxOfMark", "Storage.inBase", "Storage.cooksIn", "Auto.hasBase", "Auto.isNearBase" },
     taller = { "Trades.mechanic", "vehicles", "Skills.gain", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Storage.containers", "Orders.of", "Auto.isNearBase", "isNight" },
     sacos = { "Furnish.update", "Beds.people", "placeMoveable", "Storage.inBase" },
+    pensar = { "Brain.tick", "Supply.count", "Storage.containers", "Storage.looseBoxes", "Storage.markOf", "Storage.boxOfMark" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 

@@ -118,6 +118,9 @@ function Pestana:junto(w, h)
     return math.max(0, math.min(x, sw - w)), math.max(0, math.min(y, sh - h))
 end
 
+-- Sin nadie cerca la situación se pregunta la mitad de veces: cuesta varios milisegundos.
+local CALMA_MS = 950
+
 --- La llama LN_Entrada cada medio segundo. ajustes nil: no se muestra.
 function Pestana.vigilar(ajustes)
     local v = Pestana.instancia
@@ -125,7 +128,8 @@ function Pestana.vigilar(ajustes)
         if v then v:setVisible(false) end
         return
     end
-    local r = LN.Canal.pedir("resumen")
+    local ahora = getTimestampMs()
+    local r = v and v:getIsVisible() and ahora < (v.otraVez or 0) and v.r or LN.Canal.pedir("resumen")
     if not r then return end
     if not v then
         v = Pestana:new()
@@ -134,6 +138,7 @@ function Pestana.vigilar(ajustes)
         Pestana.instancia = v
         ISLayoutManager.RegisterWindow("LosNuestros_Pestana", Pestana, v)
     end
+    if r ~= v.r then v.otraVez = r.cuantos == 0 and r.zombis == 0 and ahora + CALMA_MS or 0 end
     v.r, v.opacidad, v.latido = r, ajustes.OpacidadPestana / 100, ajustes.PestanaPulso
     v:setVisible(true)
     v:componer()

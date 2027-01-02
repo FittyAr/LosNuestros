@@ -480,3 +480,8 @@ Ninguna prueba automática puede confirmar que el personaje llega a cada sitio: 
 1. Con más gente que camas, guarda un saco enrollado en un contenedor de la base. En la hora siguiente de juego alguien lo extiende dentro de la casa y quien no tenía cama pasa a tenerla. Esa noche duerme en él.
 2. Repite con el saco dentro de una mochila guardada, y con una cama marcada como enfermería vacía: también se extiende.
 3. Con todos con cama, los sacos guardados se quedan donde están.
+
+## Tirones al pensar (1.56.1)
+
+1. Con el Medidor encendido y varios supervivientes libres en la base, compara en el registro los «Tiron de … Brain.tick» con los de antes. Si quedan, la línea nombra ahora la conducta («Hacer …», «Pensar …» o «Almacen.…»).
+2. Con ellos trabajando, marca una caja para una categoría nueva: la usan enseguida.

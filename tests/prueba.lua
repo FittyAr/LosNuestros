@@ -1682,6 +1682,16 @@ prueba("coste con doce personas", function()
     for parte, maximo in pairs({ estado = 25, gente = 115, reservas = 60, lugares = 25, obras = 25, peligro = 15, radio = 70 }) do pide("base", maximo, { parte = parte }) end
 end)
 
+prueba("almacen: pensar no rehace la lista de cajas en cada pregunta", function()
+    base() local cajas = {} for i = 1, 30 do cajas[i] = J.mueble("crate", i, 0, 50) end J.deposito(L, cajas) LN.Puente.acelerarMarcas() local St, veces, n = L.Storage, 0, 0
+    local de, tick, count, puesto = St.containers, L.Brain.tick, L.Supply.count, L.lnPensar St.containers = function() veces = veces + 1 return de() end
+    L.lnPensar = nil L.Brain.tick = function(ahora, falla) for _ = 1, 40 do n = n + #St.containers() local t = St.looseBoxes() table.remove(t, 1) end igual(#St.looseBoxes(), 30, "cada uno tiene su lista") if falla then error("fallo de prueba", 0) end
+        St.mark(cajas[1], 0, "ammo", true) igual(#St.containers(), 1, "una marca nueva se ve ya") return 7 end L.Supply.count = function() return #St.containers() + #St.containers() end
+    local mia = St.containers LN.Puente.acelerarPensar() LN.Puente.acelerarPensar() igual(L.Brain.tick(1), 7) igual(veces, 2) igual(St.containers, mia, "fuera del fotograma, la de LOS")
+    igual(pcall(L.Brain.tick, 1, true), false) igual(St.containers, mia, "tambien si falla") veces = 0 igual(L.Supply.count(), 2) igual(veces, 1)
+    St.containers, L.Brain.tick, L.Supply.count, L.lnPensar = de, tick, count, puesto fueraBase()
+end)
+
 prueba("almacen: muchas cajas no frenan el juego", function()
     base() local cajas = {} for i = 1, 100 do cajas[i] = J.mueble("crate", i, 0, i <= 40 and 3 or 50) if i <= 40 then cajas[i].marca = { types = { clothing = true } } for _ = 1, 3 do cajas[i].c:AddItem(J.cosa("Base.Camisa", "clothing")) end end end
     J.deposito(L, cajas) local St, T, veces = L.Storage, L.Auto.Trunk, {}
@@ -2108,7 +2118,7 @@ end)
 
 prueba("ventana de trato: teclas, raton y boton", function()
     encuentro()
-    avanzar(600)
+    avanzar(600) avanzar(600) -- En calma, la pestana pregunta una vez por segundo.
     local b = LN.Pestana.instancia
     assert(b and b.visible) igual(b.r.riesgo, "critico") igual(b.x + b.width, 1920, "pegada a la derecha") J.pintar(b)
     J.emitir("OnKeyPressed", 58)
@@ -2133,7 +2143,7 @@ prueba("ventana de trato: teclas, raton y boton", function()
 end)
 
 prueba("pestana: arrastrar, bordes, conducta y ajustes", function()
-    encuentro() J.persona(1, "Ana", 3, {}) avanzar(600)
+    encuentro() J.persona(1, "Ana", 3, {}) avanzar(1200)
     local b = LN.Pestana.instancia
     local function lleva(x, y)
         J.mx, J.my = b.x + 5, b.y + 5 b:onMouseDown(5, 5) J.mx, J.my = x, y b:onMouseMove() b:onMouseUp()

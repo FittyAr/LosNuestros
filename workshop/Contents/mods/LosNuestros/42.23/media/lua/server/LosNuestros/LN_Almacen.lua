@@ -282,6 +282,7 @@ function Almacen.empezar()
     proxima, gente, foto, pendiente = 0, 0, nil, nil
     LN.Puente.olvidarCamas()
     LN.Puente.acelerarMarcas()
+    LN.Puente.acelerarPensar()
     LN.Puente.guardarCargas()
     LN.Puente.vigilarBotellas()
     LN.Puente.vigilarTrapos()

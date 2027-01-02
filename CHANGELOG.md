@@ -2,6 +2,13 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.56.1 (2027-01-01)
+
+### Corregido
+
+- **Menos trabajo cuando los supervivientes deciden qué hacer.** Last Ones Standing rehacía la lista completa de cajas de la base en cada pregunta, decenas de veces en el mismo fotograma si había mucha gente libre. Ahora se hace una vez por fotograma. También al contar las existencias.
+- La pestaña del borde pregunta la situación la mitad de veces cuando no hay nadie cerca.
+
 ## 1.56.0 (2027-01-01)
 
 ### Añadido

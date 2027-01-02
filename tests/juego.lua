@@ -269,7 +269,7 @@ function J.mods()
     L.hp = function() return 0.8 end
     L.say = function(_, s) anota("say", s) end
     L.Bodies = { byId = {}, despawn = function(id) L.Bodies.byId[id] = nil end }
-    L.Brain = { state = {}, calm = function(br, ahora) assert(type(ahora) == "number", "calm necesita la hora") return br.peligro ~= true end }
+    L.Supply = { count = function() end } L.Brain = { state = {}, tick = function() end, calm = function(br, ahora) assert(type(ahora) == "number", "calm necesita la hora") return br.peligro ~= true end }
     J.coches, J.misCosas = {}, J.bolsa()
     L.vehicles = function() return J.lista(J.coches) end
     L.inView = function() return J.aLaVista == true end

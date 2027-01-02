@@ -202,6 +202,9 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   pieza y la guarda; ponerla es de LOS. Una pieza tapada por otra en el vehículo que la recibe no se cambia: LOS tampoco lo hace.
 - **Sacos de dormir.** Extenderlos es de LOS (`Furnish`). `LN_PuenteSacos` solo le alarga `Beds.people` mientras corre su `update`,
   si alguien no tiene plaza: él cuenta como libres la enfermería y la cama del jugador. Uno cada vez, y se vuelve a repartir.
+- **Lista de cajas.** `Storage.containers` y `looseBoxes` de LOS se rehacen en cada llamada. Dentro de `Brain.tick` y `Supply.count`
+  se recuerdan (`Puente.acelerarPensar`): no cambies los elementos de esas listas, y lo que marque o quite cajas debe pasar por
+  `St.mark`, `setPrivate` o `clearMark`, que las invalidan.
 - **Trabajo.** Solo se trabaja con la orden `chores`; el rol y «Trabajo automático» no la dan por sí solos.
   La alarma de Enhanced guarda la orden anterior en `losAutoPreRally` y la repone al acabar: quien dé una
   orden nueva llama antes a `Puente.dejarAlarma`. `LucesBase` escribe en `Auto.cfg()` de la partida.
@@ -443,9 +446,8 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.54.0 | Mudanza con asistente, caja por caja y relevo automático |
 | 1.54.1 | El Medidor nombra la conducta que causa cada tirón |
 | 1.55.0 | Tu personaje reúne solo lo que necesita; taller para entrenar mecánica y sacar repuestos |
-| 1.55.0 | Tu personaje reúne solo lo que necesita; taller para entrenar mecánica y sacar repuestos |
 | 1.56.0 | Sacos de dormir y catres para quien no tiene cama |
-| 1.56.0 | Sacos de dormir y catres para quien no tiene cama |
+| 1.56.1 | Menos tirones: LOS no rehace la lista de cajas en cada pregunta |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

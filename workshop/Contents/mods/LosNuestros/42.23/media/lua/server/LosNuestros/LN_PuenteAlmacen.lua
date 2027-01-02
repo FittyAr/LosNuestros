@@ -103,10 +103,10 @@ local dentro = false
 local function recordando(fn, ...)
     if dentro then return fn(...) end
     local St = los().Storage
-    local antes = { markOf = St.markOf, boxOfMark = St.boxOfMark, looseBoxes = St.looseBoxes }
-    local marcas, muebles, sueltos, visto = {}, {}, nil, cambios
+    local antes = { markOf = St.markOf, boxOfMark = St.boxOfMark, looseBoxes = St.looseBoxes, containers = St.containers }
+    local marcas, muebles, sueltos, todos, visto = {}, {}, nil, nil, cambios
     local function alDia()
-        if visto ~= cambios then marcas, muebles, sueltos, visto = {}, {}, nil, cambios end
+        if visto ~= cambios then marcas, muebles, sueltos, todos, visto = {}, {}, nil, nil, cambios end
     end
     St.markOf = function(obj, k)
         if not obj then return nil end
@@ -132,7 +132,14 @@ local function recordando(fn, ...)
     St.looseBoxes = function()
         alDia()
         sueltos = sueltos or antes.looseBoxes()
-        return sueltos
+        local t = {} -- LOS ordena la que recibe: a cada uno, la suya.
+        for i, e in ipairs(sueltos) do t[i] = e end
+        return t
+    end
+    St.containers = function()
+        alDia()
+        todos = todos or antes.containers()
+        return todos
     end
     dentro = true
     local r = { pcall(fn, ...) }
@@ -143,6 +150,18 @@ local function recordando(fn, ...)
 end
 
 Puente.recordando = recordando
+
+--- Cada superviviente libre repasa decenas de tareas, y casi todas piden la lista de cajas: LOS la rehace entera cada vez. Se le
+-- da la misma mientras dura un fotograma, y también al contar las existencias.
+function Puente.acelerarPensar()
+    local L = los()
+    if not Puente.tiene("pensar") or L.lnPensar then return end
+    L.lnPensar = true
+    for _, x in ipairs({ { L.Brain, "tick" }, { L.Supply, "count" } }) do
+        local fn = x[1][x[2]]
+        x[1][x[2]] = function(...) return recordando(fn, ...) end
+    end
+end
 
 -- Guardar bien ---------------------------------------------------------------------------------
 
