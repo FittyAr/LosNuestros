@@ -121,6 +121,27 @@ function M.pruebas(P)
         J.casa = function() return true end igual(plan(), nil, "bajo techo, nunca") igual(LN.Generador.ver().lista[1].techo, true) J.casa = nil l.sabe = { what = "repair" } igual(plan().what, "repair", "lo de LOS va antes") acaba()
         empieza() g = generador(3, 3, { n = 5 }) pasa(30000) igual(g:getModData().LOS_Start, nil, "si lo apagaste tú, se queda") acaba()
     end)
+
+    prueba("generador: solo uno encendido, y el otro espera", function()
+        empieza() local a, b = generador(3, 3, { n = 10, on = true }), generador(20, 20, { n = 4, on = true })
+        for _, g in ipairs({ a, b }) do g.setActivated = function(x, si) x.on = si end end
+        LN.Config.fijar("UnSoloGenerador", false) pasa(62000) igual(b.on, true, "con el ajuste apagado no se toca") LN.Config.fijar("UnSoloGenerador", true)
+        J.llamadas = {} pasa(5000) igual(a.on, true, "el más lleno") igual(b.on, false) igual(toda(true), true, "sin perder la luz") igual(#llamadas("halo"), 1)
+        local v = LN.Generador.ver() igual(v.lista[2].reserva, true) igual(v.poca, nil, "el de reserva no pide gasolina") b:getModData().LOS_Ran = nil pasa(62000) igual(b:getModData().LOS_Start, nil, "nadie lo reenciende") igual(#llamadas("halo"), 1)
+        a.n, a.on = 0, false pasa(62000) igual(b:getModData().LOS_Start, true, "toca la reserva") igual(a:getModData().LOS_Start, true) igual(l.Power.plan(2, l.Bodies.byId[2], {}, { b }, J.reloj, nil).what, "start")
+        b.on, a.n, a.on = true, 10, true pasa(5000) igual(b.on, false, "al volver los dos, queda uno") acaba()
+    end)
+
+    prueba("generador: Knox no pone otro donde ya hay", function()
+        empieza() J.llamadas = {} local yo = "player"
+        FactionWar = {} for _, r in ipairs(LN.CONTRATO_KNOX) do FactionWar[string.gsub(r, "FactionWar.", "")] = function() end end
+        FactionWar.PLAYER, FactionWar.on, FactionWar.ownerOf = "player", function() return true end, function() return yo end
+        FactionWar.placeGenerator = function(_, d) J.llamadas[#J.llamadas + 1] = { "knoxpone", d.x } return {} end
+        LN.Generador.empezar() local pon = function(x) return FactionWar.placeGenerator(1, { x = x, y = 5 }) end
+        igual(pon(5), nil, "aún no se sabe si hay") local g = generador(3, 3, { n = 5 }) pasa(30000) igual(pon(5), nil) igual(#llamadas("knoxpone"), 0)
+        assert(pon(200), "en otra parte, sí") yo = "convicts" assert(pon(5), "la base de otros, sí") yo = "player" LN.Config.fijar("UnSoloGenerador", false) assert(pon(5)) LN.Config.fijar("UnSoloGenerador", true)
+        table.remove(mundo[g:getSquare().clave]) g.quitado = true pasa(65000) assert(pon(5), "sin ninguno, que lo ponga") FactionWar = nil acaba()
+    end)
 end
 
 return M

@@ -142,7 +142,7 @@ local function blanco(d, marcado)
         local v = porId(d.id)
         if not v or not entero(v) then return nil end
         return {
-            coche = v, mira = v, sq = v:getSquare(), nombre = Puente.nombreCoche(v), motivo = impide(v) or marcado(Puente.claveCoche(v)) and "cocheMarcado" or nil,
+            coche = v, mira = v, sq = v:getSquare(), nombre = Puente.nombreCoche(v), motivo = impide(v), marcado = marcado(Puente.claveCoche(v)),
             texto = LN.T("Desguace_Coche"), impide = function() return impide(v) end, antes = function() vaciar(v) end,
         }
     end
@@ -160,7 +160,7 @@ function Puente.menuDesguace(d, jugador, marcado)
     local inv, usos = jugador:getInventory(), 0
     local soplete = inv:getBestEvalRecurse(esSoplete, function(a, c) return a:getCurrentUses() - c:getCurrentUses() end)
     if soplete then usos = soplete:getCurrentUses() end
-    return { nombre = b.nombre, motivo = b.motivo, usos = usos, mascara = inv:containsEvalRecurse(esMascara) }
+    return { nombre = b.nombre, motivo = b.motivo, marcado = b.marcado, usos = usos, mascara = inv:containsEvalRecurse(esMascara) }
 end
 
 --- Tu personaje va, se pone la máscara y corta. Devuelve si pudo y, si no, por qué.
@@ -168,6 +168,7 @@ function Puente.desguazar(d, jugador, marcado)
     local b, que = blanco(d, marcado), Puente.menuDesguace(d, jugador, marcado)
     if not b then return false, d.id and "sinCoche" or "noDisponible" end
     if b.motivo then return false, b.motivo end
+    if b.marcado and not d.seguro then return false, "cocheMarcado" end
     if not que.mascara or que.usos < USOS then return false, "sinSoplete" end
     if not luautils.walkAdj(jugador, b.sq) then return false, "sinCamino" end
     ISWorldObjectContextMenu.equip(jugador, jugador:getPrimaryHandItem(), valeSoplete, true)

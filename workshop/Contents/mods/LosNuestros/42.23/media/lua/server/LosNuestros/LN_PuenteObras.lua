@@ -263,7 +263,7 @@ local function prepararPlano(npc, job, sitio)
         if #job.items > 0 then return hacia(npc, job, "sitio", sitio, true) end
         if fin then alAcabar(o, job.id, fin == "hecho", o.motivo) end
         if not i then return false end
-        job.pieza, job.hace = i, planos.pieza(o, i)
+        job.pieza, job.hace = i, planos.pieza(o, i, job.id)
         local donde = getCell():getGridSquare(job.hace.x, job.hace.y, o.z)
         if donde and martillar(npc, job, donde) then return true end
         job.pieza = nil
@@ -404,7 +404,7 @@ local function trabajar(c)
 end
 
 --- cual(id) da la obra en la que puede trabajar alguien; fin(obra, id, hecha, fallo, pieza) la cierra, o una pieza suya;
--- reparto: paso(obra, id) y pieza(obra, i) de los planos.
+-- reparto: paso(obra, id) y pieza(obra, i, id) de los planos.
 function Puente.vigilarObras(cual, fin, reparto)
     siguiente, alAcabar, planos = cual, fin, reparto
     if not Puente.tiene("obras") then return end

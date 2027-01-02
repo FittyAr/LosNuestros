@@ -11,7 +11,7 @@ function M.pruebas(P)
     local function conductor() for id in pairs(volante) do return id end end
     --- Lo que diría el menú.
     local function menu(cual)
-        local m = J.menu() J.emitir("OnFillWorldObjectContextMenu", 0, m, {}, false)
+        local m = J.menuCoche()
         for _, o in ipairs(m.opciones) do if cual then if o.nombre == LN.T(cual) then return o end elseif o.nombre == LN.T("Conductor_Ir") or o.nombre == LN.T("Conductor_Parar") then return o end end
     end
 

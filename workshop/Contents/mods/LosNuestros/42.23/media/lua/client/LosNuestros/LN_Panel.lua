@@ -15,6 +15,7 @@ require "LosNuestros/LN_FilasAjustes"
 require "LosNuestros/LN_FilasGuia"
 require "LosNuestros/LN_FilasInventario"
 require "LosNuestros/LN_Plano"
+require "LosNuestros/LN_Muestra"
 require "LosNuestros/LN_FilasAsistente"
 
 local Tema, UI = LN.Tema, LN.UI
@@ -24,12 +25,14 @@ LN.Panel = Panel
 
 local MENSAJE_MS = 7000
 
+local MUESTRA = 0.5 -- Parte del alto que se lleva el dibujo de un plano, como mucho.
+
 -- Páginas. filas(panel, r, sub) devuelve las filas y, si se colocan a mano, las de la segunda columna.
 --   subs: subpestañas { id, icono, sola }. sola: ocupa todo el ancho, en dos columnas; sin ella, a la izquierda va la gente.
 --   tabla: lleva la cabecera del equipo. busca: subpestañas con cuadro de texto (true: siempre). una: no se parte en columnas.
 --   de: no tiene botón propio, se abre desde esa página; conSub: la subpestaña de ella a la que pertenece.
 --   detalle: lo de la fila abierta va en la segunda columna.
---   lenta: se refresca cada pocos segundos.
+--   lenta: se refresca cada pocos segundos. muestra: bajo la primera columna va el dibujo de un plano.
 local function acciones(p)
     return {
         cerradas = p.cerradas, abiertas = p.abiertas, valores = p.valores, actualizar = function() p:actualizar() end, decir = function(texto, color) p:decir(texto, color) end,
@@ -81,9 +84,9 @@ local PAGINAS = {
         h.volver = function() p:irA("base/reservas") end
         return UI.FilasExistencias.elegir(datos and datos.existencias, p:textoBuscado(), h)
     end },
-    { id = "obras", icono = "base", de = "base", conSub = "obras", sola = true, lenta = true, filas = function(p)
+    { id = "obras", icono = "base", de = "base", conSub = "obras", sola = true, lenta = true, muestra = true, filas = function(p)
         local h = acciones(p)
-        h.volver = function() p:irA("base/obras") end
+        h.volver, h.muestra = function() p:irA("base/obras") end, p.muestra
         return UI.FilasObras.elegir(LN.Canal.pedir("obras") or {}, h)
     end },
     { id = "asistente", icono = "base", de = "base", conSub = "estado", sola = true, filas = function(p)
@@ -188,6 +191,7 @@ function Panel:createChildren()
     self.columna = UI.Lista.crear(self, Tema.filaOrden) -- La segunda, cuando no hay lista de gente.
     self.tabla = UI.Lista.crear(self, Tema.filaEquipo)
     self.plano = UI.Plano.crear(self)
+    self.muestra = UI.Muestra.crear(self)
     self.buscador = ISTextEntryBox:new("", 0, 0, 10, Tema.FH + Tema.margen * 2)
     self.buscador:initialise()
     self.buscador:instantiate()
@@ -255,7 +259,12 @@ function Panel:acomodar()
         self.buscador:setWidth(ancho - m * 2)
         cabecera = cabecera + self.buscador.height + m * 2
     end
-    UI.Lista.colocar(self.listaOrdenes, x + 3, self.cuerpoY + cabecera, ancho - 6, alto - cabecera)
+    -- El dibujo de lo que se va a construir, bajo los grupos.
+    self.conDibujo = self.pagina.muestra == true and self.muestra.o ~= nil
+    self.muestra:setVisible(self.conDibujo)
+    local dibujo = self.conDibujo and math.floor(math.min(alto * MUESTRA, ancho)) or 0
+    if dibujo > 0 then self.muestra:colocar(x + 3, self.cuerpoY + alto - dibujo, ancho - 6, dibujo - 3) end
+    UI.Lista.colocar(self.listaOrdenes, x + 3, self.cuerpoY + cabecera, ancho - 6, alto - cabecera - dibujo)
     if self:conPlano() then self.plano:colocar(self.derechaX + 3, self.cuerpoY + 3, self.derecha - 6, alto - 6)
     elseif sola and not self.ancha then UI.Lista.colocar(self.columna, self.derechaX + 3, self.cuerpoY, self.derecha - 6, alto) end
 end
@@ -329,6 +338,7 @@ function Panel:irA(destino)
     self.listaOrdenes:setVisible(not self.pagina.tabla)
     self.columna:setVisible(sola and not self.pagina.tabla and not self:conPlano())
     self.plano:setVisible(self:conPlano())
+    if not self.pagina.muestra then self.muestra:setVisible(false) end
     if self:conPlano() then self.plano:abrir() end
     self.lista:setVisible(not sola)
     self.botonTodos:setVisible(not sola)
@@ -407,6 +417,7 @@ function Panel:actualizar(desdeArriba)
             if self.pagina.detalle then una, otra = self:conDetalle(una) else una, otra = self:enColumnas(una) end
         end
         self:ensanchar(#otra == 0 and not self:conPlano())
+        if self.pagina.muestra and self.conDibujo ~= (self.muestra.o ~= nil) then self:acomodar() end
         self.listaOrdenes:setDataSource(UI.Filas.agrupar(una, self.listaOrdenes.width - Tema.barra), true)
         self.columna:setDataSource(UI.Filas.agrupar(otra, self.columna.width - Tema.barra), true)
         if self.pagina.lenta then self.proxima = self.proxima + 5000 end

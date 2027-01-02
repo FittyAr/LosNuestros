@@ -31,12 +31,13 @@ local PENDIENTE = { alarma = true, contigo = true, otra = true }
 local SECCION = {}
 
 -- Lo que falta: icono de cada línea. Las que tienen solución la aplican con un clic; el resto dice qué hacer.
-local FALTA = { agua = "agua", camas = "sincama", camaslibres = "cama", sitio = "almacen", cubo = "basura", cubolleno = "basura", fuera = "ordenar", cura = "catmedicina", curapedida = "catmedicina", compost = "podrida", hervir = "agua", lluvia = "agua", abrelatas = "catcomida", gasolina = "gasolina", abono = "cultivar", secadero = "obras", molino = "obras" }
+local FALTA = { comida = "catcomida", agua = "agua", camas = "sincama", camaslibres = "cama", sitio = "almacen", cubo = "basura", cubolleno = "basura", fuera = "ordenar", cura = "catmedicina", curapedida = "catmedicina", compost = "podrida", hervir = "agua", lluvia = "agua", abrelatas = "catcomida", gasolina = "gasolina", abono = "cultivar", secadero = "obras", molino = "obras" }
 
 local function estadoGenerador(g, toda)
     if g.encendido then return toda and "toda" or "encendido", C.bien end
     if g.roto then return "roto", C.mal end
     if g.techo then return "techo", C.regular end
+    if g.reserva and g.parte > 0 then return "reserva", C.tenue end
     if not g.conectado then return "suelto", C.tenue end
     return g.parte == 0 and "vacio" or "apagado", C.regular
 end
@@ -56,7 +57,7 @@ function SECCION.falta(t, datos, h)
             boton = LN.T("Falta_acceso_boton"), ayuda = LN.T("Acceso_" .. x.causa .. "_ayuda") .. (x.espera and " " .. LN.T("Acceso_Descansa", tostring(x.espera)) or ""), pulsar = function() Comun.senalar(x.lugar) end,
         } or {
             dibujar = Comun.detalle, parte = 0.68, icono = FALTA[x.id], color = x.nivel == "mal" and C.mal or C.regular, nombre = LN.T("Falta_" .. x.id, x.dato or ""),
-            boton = LN.T(x.construir and "Falta_Construir" or (x.puede or x.id == "curapedida") and "Falta_" .. x.id .. "_boton" or "Falta_Como"), ayuda = x.causa and LN.T("Quema_" .. x.causa) or LN.T("Falta_" .. x.id .. "_ayuda", x.quienes or ""),
+            boton = LN.T(x.construir and "Falta_Construir" or (x.puede or x.id == "curapedida") and "Falta_" .. x.id .. "_boton" or "Falta_Como"), ayuda = x.causa and LN.T("Quema_" .. x.causa) or LN.T("Falta_" .. x.id .. "_ayuda", x.explica and x.explica[1] or x.quienes or "", x.explica and x.explica[2] or ""),
             pulsar = x.construir and function() construir(x.construir, h) end or x.id == "curapedida" and function() h.irA("busqueda") end or function() Comun.pedirYDecir("resolver", { id = x.id, cual = x.cual }, h) end,
         }
     end

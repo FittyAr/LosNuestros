@@ -2,6 +2,7 @@
 
 require "LosNuestros/LN_Config"
 require "LosNuestros/LN_PuenteGenerador"
+require "LosNuestros/LN_PuenteKnox"
 
 local Generador = {}
 LN.Generador = Generador
@@ -51,6 +52,7 @@ function Generador.vigilar()
     proxima = ahora + REPASO_MS
     local nueva = v.vez ~= vez
     vez = v.vez
+    if nueva then LN.Puente.vigilarGeneradorKnox() end
     if nueva and LN.Config.valor("GeneradorEncender") then LN.Puente.recordarSecos() end
     local z = LN.Puente.zonasBase()
     local k = claveDe(z)
@@ -58,6 +60,7 @@ function Generador.vigilar()
         if dando then apagar(true) end
         zonas, clave = z, k
     end
+    local uno = LN.Config.valor("LuzTodaBase") and LN.Config.valor("UnSoloGenerador")
     local g = LN.Config.valor("LuzTodaBase") and LN.Puente.generadorEnMarcha()
     if g then
         local empieza = dando ~= true
@@ -70,9 +73,15 @@ function Generador.vigilar()
         if empieza or nueva then LN.Puente.avisarCorriente() end
         dando = true
         cobrar(g)
+        local apagados = uno and LN.Puente.dejarUnGenerador(g) or 0
+        if apagados > 0 then
+            LN.info("Generador: sobraban %d encendidos", apagados)
+            LN.Puente.anunciar("base", LN.T("Generador_Sobra", tostring(apagados + 1)), nil, { va = "pagina", pagina = "base/estado" })
+        end
     elseif dando and v.parcial and #LN.Puente.generadores() == 0 and LN.Config.valor("LuzTodaBase") then
         return -- Está lejos, sin cargar: sigue como estaba.
     elseif dando ~= false or nueva then
+        if uno and nueva and LN.Config.valor("GeneradorEncender") and LN.Puente.usarReserva() then LN.info("Generador: toca encender el de reserva") end
         apagar(dando == true)
     end
 end
@@ -81,7 +90,7 @@ end
 function Generador.ver()
     if not vez or not LN.Puente.tiene("generador") or not LN.Puente.hayBase() then return nil end
     local t = { lista = LN.Puente.generadores(), toda = dando == true, litros = LN.Puente.mirarGenerador(0).litros, poca = nil }
-    for _, g in ipairs(t.lista) do if g.conectado and not g.roto and g.parte < POCA then t.poca = math.min(t.poca or 100, g.parte) end end
+    for _, g in ipairs(t.lista) do if g.conectado and not g.roto and not g.reserva and g.parte < POCA then t.poca = math.min(t.poca or 100, g.parte) end end
     return t
 end
 
@@ -89,6 +98,7 @@ function Generador.empezar()
     proxima, vez, dando, zonas, clave, cobrado = 0, nil, nil, nil, nil, nil
     LN.Puente.olvidarGenerador()
     LN.Puente.vigilarGenerador()
+    LN.Puente.vigilarGeneradorKnox()
 end
 
 return Generador

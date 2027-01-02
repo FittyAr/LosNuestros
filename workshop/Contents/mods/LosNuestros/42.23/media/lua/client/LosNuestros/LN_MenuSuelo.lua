@@ -57,6 +57,7 @@ function Menu.llenar(jugador, menu, objetos, prueba)
     for _, cual in ipairs(LUGARES) do
         local n = que[cual]
         if n then Comun.opcion(sub, "quitar", LN.T("Lugar_Quitar_" .. cual), { cual = cual, n = n ~= true and n or nil }, quitar)
+        elseif cual == "quema" and que.quemaCerca then Comun.opcion(sub, "quema", LN.T("Lugar_Mover_quema"), { cual = cual, mueve = que.quemaCerca, x = x, y = y, z = z }, elegir)
         elseif cual ~= "servir" or que.mesa then Comun.opcion(sub, ICONO[cual] or cual, LN.T("Lugar_Poner_" .. cual), { cual = cual, x = x, y = y, z = z }, elegir) end
     end
     local obras = LN.Canal.pedir("obras") or {}

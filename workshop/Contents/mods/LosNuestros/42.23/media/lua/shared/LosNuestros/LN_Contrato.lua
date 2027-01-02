@@ -30,7 +30,7 @@ LN.CONTRATO = {
     },
     despensa = {
         "Storage.containers", "Storage.coldPlaces", "Storage.targetFor", "Storage.inBase", "Storage.cooksIn", "Storage.isPrivate", "Storage.markOf", "Storage.mark",
-        "Auto.hasBase",
+        "Storage.isAnimalFeed", "Auto.hasBase", "Needs.foodProblem", "Needs.trivial", "Needs.vermin",
     },
     almacen = {
         "Storage.containers", "Storage.coldPlaces", "Storage.looseBoxes", "Storage.markedNearest", "Storage.mains", "Storage.mainOf", "Storage.placeFor",
@@ -167,6 +167,7 @@ LN.CONTRATO = {
     taller = { "Trades.mechanic", "vehicles", "Skills.gain", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Storage.containers", "Orders.of", "Auto.isNearBase", "isNight" },
     sacos = { "Furnish.update", "Beds.people", "placeMoveable", "Storage.inBase" },
     pensar = { "Brain.tick", "Supply.count", "Storage.containers", "Storage.looseBoxes", "Storage.markOf", "Storage.boxOfMark" },
+    sitios = { "Storage.placeFor", "Storage.marks", "Storage.inBase", "Storage.boxOfMark", "Storage.cooksIn", "Storage.perishable", "Storage.coldPlaces", "Storage.nearestCold", "Storage.coldFirst", "Storage.typeOf", "Tidy.need", "Tidy.step", "Auto.isIdCard", "Auto.Medic.findPatient", "Auto.Medic.isInjured" },
     planes = { "Auto.Jobs.step", "Auto.getPriority", "Auto.computeAutoMatrix", "Auto.isIdCard", "Auto.cfg", "Auto.BaseSort.hasWork", "Auto.BaseSort.step", "Auto.BaseSort.invalidate", "Auto.Unpack.hasWork", "Auto.Unpack.step", "Auto.Unpack.invalidate", "Storage.base", "Storage.typeOf", "eachSquare", "Leisure.study" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
@@ -174,7 +175,7 @@ LN.CONTRATO = {
 -- Knox Dominion es opcional: sin alguna de estas funciones, el mod sigue como si no estuviera.
 LN.CONTRATO_KNOX = {
     "FactionWar.on", "FactionWar.state", "FactionWar.zoneAt", "FactionWar.zone", "FactionWar.zoneName", "FactionWar.ownerOf", "FactionWar.ownerName",
-    "FactionWar.isRebel", "FactionWar.hostileToPlayer", "FactionWar.releasePerson", "FactionWar.unread", "FactionWar.openRadio",
+    "FactionWar.isRebel", "FactionWar.hostileToPlayer", "FactionWar.releasePerson", "FactionWar.unread", "FactionWar.openRadio", "FactionWar.placeGenerator",
 }
 
 -- Aftermath también: la basura que reparte por el mundo.

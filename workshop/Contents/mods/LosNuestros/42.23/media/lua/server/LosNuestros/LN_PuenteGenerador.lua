@@ -119,7 +119,7 @@ local function bajoTecho(g) return g:getSquare():getRoom() ~= nil end
 function Puente.generadores()
     local t = {}
     for _, g in ipairs(generadores()) do
-        t[#t + 1] = { parte = math.floor(g:getFuelPercentage() + 0.5), encendido = g:isActivated(), conectado = g:isConnected(), roto = g:getCondition() <= 0, techo = bajoTecho(g) }
+        t[#t + 1] = { parte = math.floor(g:getFuelPercentage() + 0.5), encendido = g:isActivated(), conectado = g:isConnected(), roto = g:getCondition() <= 0, techo = bajoTecho(g), reserva = g:getModData().lnReserva == true }
     end
     return t
 end
@@ -129,6 +129,12 @@ function Puente.bidonesSueltos()
     local t = {}
     for _, b in ipairs(vista and vista.bidones or {}) do if b.wo:getSquare() == b.sq and deGasolina(b.wo) then t[#t + 1] = b.wo end end
     return t
+end
+
+--- Si se sabe qué generadores hay, cuántos; nil mientras no se haya mirado toda la base.
+function Puente.generadoresVistos()
+    local n = #generadores()
+    return (n > 0 or vista and not vista.parcial) and n or nil
 end
 
 function Puente.olvidarGenerador() vista, vuelta, proxima = nil, nil, 0 end
@@ -270,6 +276,33 @@ function Puente.generadorEnMarcha()
         if g:isActivated() and not g:getSquare():hasGridPower() and (not mejor or g:getFuel() > mejor:getFuel()) then mejor = g end
     end
     return mejor
+end
+
+--- Deja encendido solo el que da la corriente; el resto queda de reserva. Devuelve cuántos ha apagado.
+function Puente.dejarUnGenerador(elegido)
+    local n = 0
+    elegido:getModData().lnReserva = nil
+    for _, g in ipairs(generadores()) do
+        if g ~= elegido and g:isActivated() and g:isConnected() then
+            g:setActivated(false)
+            local md = g:getModData()
+            md.LOS_Ran, md.LOS_Start, md.lnReserva = nil, nil, true -- Que LOS no lo vuelva a encender.
+            n = n + 1
+        end
+    end
+    return n
+end
+
+--- Sin ninguno en marcha, pide que se encienda el más lleno de los de reserva.
+function Puente.usarReserva()
+    local mejor = nil
+    for _, g in ipairs(generadores()) do
+        local sirve = g:getModData().lnReserva and g:isConnected() and not g:isActivated() and g:getFuel() > 0 and g:getCondition() > 0 and not bajoTecho(g)
+        if sirve and not g:getSquare():hasGridPower() and (not mejor or g:getFuel() > mejor:getFuel()) then mejor = g end
+    end
+    if not mejor then return false end
+    mejor:getModData().lnReserva, mejor:getModData().LOS_Start = nil, true
+    return true
 end
 
 -- Las casillas que hay en una planta de un trozo de mapa. todas: si no, basta con la primera.

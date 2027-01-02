@@ -82,6 +82,7 @@ J.alcance = dofile(aqui .. "/alcance.lua")(J)
 J.taller = dofile(aqui .. "/taller.lua")(J)
 J.sacos = dofile(aqui .. "/sacos.lua")(J)
 J.planes = dofile(aqui .. "/planes.lua")(J)
+J.sitios = dofile(aqui .. "/sitios.lua")(J)
 J.comunidad = dofile(aqui .. "/comunidad.lua")(J)
 local L = J.mods()
 dofile(aqui .. "/carros.lua")(J)
@@ -700,6 +701,8 @@ end
 local function repasar() J.reloj = J.reloj + 11000 J.llamadas = {} LN.Base.repasar(J.jugador) end
 local function fueraBase() J.hora = nil J.jugador.getX, J.jugador.getY = function() return 0 end, function() return 0 end end
 local function motivo() J.reloj = J.reloj + 3001 return LN.Canal.pedir("base").motivo end
+-- Lo que falta sin contar la comida, que tiene su propia prueba.
+local function otrasFaltas() local t = {} for _, x in ipairs(LN.Canal.pedir("base").orden.faltas) do if x.id ~= "comida" then t[#t + 1] = x end end return t end
 
 prueba("asignar a la base y turnos", function()
     base("Base.Hammer")
@@ -743,6 +746,24 @@ prueba("reservas: motivos para no salir", function()
     LN.Config.fijar("ReservasAuto", false) igual(motivo(), "apagadas") repasar() igual(#llamadas("explore"), 0)
     LN.Config.fijar("ReservasAuto", true) LN.Estado.datos().base.existencias = nil J.jugador.getX = function() return 900 end J.reloj = J.reloj + 11000 igual(motivo(), "sinCuenta")
     table.remove(L.grupo, 1) repasar() igual(LN.Base.asignada(1), false, "se olvida a quien ya no esta")
+    fueraBase()
+end)
+
+prueba("hambre: solo cuenta lo que se come y con poca comida salen aunque tengan hambre", function()
+    base("Base.Hammer") local N, St = L.Needs, L.Storage
+    L.Needs = setmetatable({ foodProblem = function(it) return it.mal end, trivial = function(it) return it.trivial == true end, vermin = function(it) return it.bicho == true end }, { __index = N })
+    L.Storage = setmetatable({ isAnimalFeed = function(it) return it.pienso == true end }, { __index = St })
+    local function come(tipo, d) d = d or {} d.es = "Food" local podrido = d.podrido d.isRotten = function() return podrido == true end return LN.Puente.alimenta(J.cosa(tipo, "food", 1, d)) end
+    igual(come("Base.Apple"), true) igual(come("Base.TinnedBeans", { mal = "sealed" }), true) igual(come("Base.Steak", { mal = "needs cooking" }), true) igual(come("Base.Steak", { mal = "frozen" }), true)
+    igual(come("Base.GrassTuft", { pienso = true }), false, "la hierba") igual(come("Base.Radish", { podrido = true, mal = "rotten" }), false, "lo podrido") igual(come("Base.Salt", { trivial = true }), false, "la sal") igual(come("Base.Cricket", { bicho = true }), false, "los bichos")
+    igual(come("Base.EggCarton", { mal = "x" }), true, "la caja de huevos se abre") igual(come("Base.EggCarton", { podrido = true }), false)
+    L.Needs, L.Storage = N, St
+    -- Con la despensa vacia la comida va delante de todo lo demas y quien tiene hambre tambien sale.
+    for _, id in ipairs({ 1, 2, 4 }) do L.fichas[id].order = { kind = "chores" } LN.Base.asignar(id, true) L.Bodies.byId[id].getStats = function() return { get = function(_, k) return k == CharacterStat.HUNGER and 0.7 or 0.1 end } end end
+    LN.Base.fijarReserva("medicina", 50) LN.Base.fijarReserva("comida", 4) J.reloj = J.reloj + 11000 LN.Canal.pedir("base") igual(LN.Base.escasea("comida"), 0) igual(LN.Base.escasea("medicina"), nil)
+    igual(LN.Categorias.de(LN.Base.faltas()[1].clave).id, "comida") igual(motivo(), "saldran") local va for _, x in ipairs(LN.Canal.pedir("base").orden.faltas) do if x.id == "comida" then va = x end end assert(va and va.puede) igual(#va.explica, 2)
+    LN.Estado.datos().base.existencias.comida, LN.Estado.datos().base.existencias.bebida = 99, 99 igual(LN.Base.escasea("comida"), nil) J.jugador.getX = function() return 900 end igual(motivo(), "nadieListo", "con la despensa llena, con hambre no se sale") J.jugador.getX = function() return 40 end LN.Estado.datos().base.existencias.comida = 0
+    igual(LN.Canal.pedir("resolver", { id = "comida" }).ok, true) igual(#LN.Salidas.abiertas(), 1)
     fueraBase()
 end)
 
@@ -924,8 +945,8 @@ prueba("pedidos: solo lo que falta y por su nombre", function()
     local function dice() J.llamadas = {} J.reloj = J.reloj + 5000 LN.Pedidos.repasar(J.jugador) return llamadas("dice")[1] and llamadas("dice")[1][3] end
     igual(dice(), "Necesito aguja de sutura, desinfectante, antibióticos y en la base no queda.") igual(dice(), nil, "no lo repite")
     caja:AddItem(J.objeto("Base.Bandage")) caja:AddItem({ getFullType = function() return "Base.AlcoholWipes" end }) J.hora = J.hora + 7 igual(dice(), "Necesito aguja de sutura, antibióticos y en la base no queda.")
-    local f = LN.Canal.pedir("base").orden.faltas igual(f[1].id, "cura") igual(f[1].cual, "aguja") igual(f[1].dato, "aguja de sutura") igual(f[1].quienes, "Ana Perez")
-    J.objetos["Base.SutureNeedle"] = { "medical", "FirstAid", "Aguja" } igual(LN.Canal.pedir("resolver", { id = "cura", cual = "aguja" }).ok, true) igual(LN.Busqueda.lista()[1].clave, "t:Base.SutureNeedle") igual(LN.Canal.pedir("base").orden.faltas[1].id, "curapedida") J.objetos["Base.SutureNeedle"] = nil
+    local f = otrasFaltas() igual(f[1].id, "cura") igual(f[1].cual, "aguja") igual(f[1].dato, "aguja de sutura") igual(f[1].quienes, "Ana Perez")
+    J.objetos["Base.SutureNeedle"] = { "medical", "FirstAid", "Aguja" } igual(LN.Canal.pedir("resolver", { id = "cura", cual = "aguja" }).ok, true) igual(LN.Busqueda.lista()[1].clave, "t:Base.SutureNeedle") igual(otrasFaltas()[1].id, "curapedida") J.objetos["Base.SutureNeedle"] = nil
     LN.Pedidos.empezar() igual(#LN.Pedidos.ver(), 0) fueraBase()
 end)
 
@@ -1007,7 +1028,7 @@ prueba("almacen: dar sitio a lo que no cabe", function()
     local v = LN.Canal.pedir("base").orden igual(#v.puestas, 1) igual(v.puestas[1].tipos, "[ammo], [clothing]") igual(v.faltas[#v.faltas].id, "fuera") igual(v.faltas[#v.faltas].dato, "4")
     LN.Canal.pedir("quitarsitio", { clave = v.puestas[1].clave }) igual(next(grande.marca.types), nil) repasarAlmacen() igual(next(grande.marca.types), nil, "lo que deshaces no se repite") igual(chica.marca.types.ammo, true)
     LN.Config.fijar("AmpliarAlmacen", false) chica.marca = nil LN.Estado.datos().almacen.puestas = {} J.hora = J.hora + 30 repasarAlmacen() igual(chica.marca, nil) igual(#llamadas("halo"), 1)
-    igual(LN.Canal.pedir("base").orden.faltas[1].id, "sitio") local r = LN.Canal.pedir("resolver", { id = "sitio" }) igual(r.ok, false) assert(string.find(r.texto, "vac", 1, true))
+    igual(otrasFaltas()[1].id, "sitio") local r = LN.Canal.pedir("resolver", { id = "sitio" }) igual(r.ok, false) assert(string.find(r.texto, "vac", 1, true))
     igual(LN.Canal.pedir("reordenar").ok, false, "nadie trabaja") L.fichas[1].order = { kind = "chores" } J.llamadas = {} igual(LN.Canal.pedir("reordenar").ok, true) igual(#llamadas("ordenar"), 1)
     fueraBase() LN.Almacen.repasar(J.jugador)
 end)
@@ -1067,7 +1088,7 @@ prueba("basura: cubos, lista y botellas", function()
     igual(cubo.marca.types.trash, true) igual(L.basura["Base.TinCanEmpty"], true) igual(L.basura["Base.CornBagSeed_Empty"], true) igual(L.basura["Base.WaterBottle"], nil)
     local n = 0 for _, it in ipairs(caja.c.t) do if L.Auto.isTrashItem(it) then n = n + 1 end end igual(n, 3, "la lata y dos botellas de mas") igual(L.Auto.isTrashItem(caja.c.t[13]), false, "la llena no")
     L.basura["Base.TinCanEmpty"], cubo.marca = nil, nil repasarAlmacen() igual(L.basura["Base.TinCanEmpty"], nil, "lo que quitas no vuelve") igual(cubo.marca, nil)
-    igual(LN.Canal.pedir("base").orden.faltas[1].id, "cubo") cubo.marca = { types = { trash = true } } for _ = 1, 4 do cubo.c:AddItem(J.cosa("a", "x")) end repasarAlmacen()
+    igual(otrasFaltas()[1].id, "cubo") cubo.marca = { types = { trash = true } } for _ = 1, 4 do cubo.c:AddItem(J.cosa("a", "x")) end repasarAlmacen()
     local ids = {} for _, x in ipairs(LN.Canal.pedir("base").orden.faltas) do ids[x.id] = true end igual(ids.cubolleno, true) igual(ids.cubo, nil)
     J.objetos["Base.CornBagSeed_Empty"] = nil LN.Config.fijar("BasuraSola", false) repasarAlmacen() igual(L.Auto.isTrashItem(caja.c.t[12]), false) fueraBase()
 end)
@@ -1076,10 +1097,10 @@ prueba("camas: se reparten solas y se avisa si faltan", function()
     base() J.deposito(L, {}) LN.Almacen.empezar()
     L.camas = { { key = "a", sleeps = 1, ids = {} }, { key = "b", sleeps = 1, ids = {}, mine = true }, { key = "c", sleeps = 1, ids = {}, sick = true } }
     repasarAlmacen() igual(L.camas[1].ids[1], 1) igual(#L.camas[2].ids, 0) igual(#L.camas[3].ids, 0) igual(#llamadas("halo"), 2) igual(LN.Puente.integrante(1, J.jugador).sinCama, false) igual(LN.Puente.integrante(2, J.jugador).sinCama, true)
-    local v = LN.Canal.pedir("base").orden.faltas igual(v[1].id, "camas") igual(v[1].dato, tostring(#L.grupo - 1))
+    local v = otrasFaltas() igual(v[1].id, "camas") igual(v[1].dato, tostring(#L.grupo - 1))
     local function lleva(t, icono) for _, i in ipairs(t) do if i.icono == icono then return true end end return false end
     igual(lleva(LN.Canal.pedir("estados")["2"], "sincama"), true) igual(lleva(LN.Canal.pedir("estados")["1"], "sincama"), false)
-    LN.Config.fijar("CamasSolas", false) L.camas[#L.camas + 1] = { key = "d", sleeps = 2, ids = {} } repasarAlmacen() igual(#L.camas[4].ids, 0, "solo cuenta") igual(LN.Canal.pedir("base").orden.faltas[1].id, "camaslibres")
+    LN.Config.fijar("CamasSolas", false) L.camas[#L.camas + 1] = { key = "d", sleeps = 2, ids = {} } repasarAlmacen() igual(#L.camas[4].ids, 0, "solo cuenta") igual(otrasFaltas()[1].id, "camaslibres")
     LN.Canal.pedir("resolver", { id = "camaslibres" }) igual(#L.camas[4].ids, 2) LN.Config.fijar("AvisarCama", false) igual(LN.Puente.integrante(4, J.jugador).sinCama, false) fueraBase()
 end)
 
@@ -1087,7 +1108,7 @@ prueba("agua corriente", function()
     base() J.deposito(L, {}) LN.Almacen.empezar() local A = LN.Almacen
     igual(A.agua(), nil, "sin dato no se dice nada") J.hora, SandboxVars.TimeSinceApo, SandboxVars.WaterShutModifier = 480, 1, 25
     igual(A.agua().estado, "bien") igual(A.agua().dias, 5) LN.Config.fijar("AguaCorte", 2) igual(A.agua(), nil) J.hora = 24 * 23 J.llamadas = {} A.repasar(J.jugador) igual(#llamadas("halo"), 1) igual(A.agua().dias, nil, "sin revelar la fecha")
-    LN.Config.fijar("AguaCorte", 1) igual(LN.Canal.pedir("base").orden.faltas[1].id, "agua") J.hora = 24 * 26 J.llamadas = {} A.repasar(J.jugador) assert(#llamadas("halo") >= 1) igual(A.agua().estado, "cortada")
+    LN.Config.fijar("AguaCorte", 1) igual(otrasFaltas()[1].id, "agua") J.hora = 24 * 26 J.llamadas = {} A.repasar(J.jugador) assert(#llamadas("halo") >= 1) igual(A.agua().estado, "cortada")
     LN.Config.fijar("AguaCorte", 3) igual(A.agua(), nil) SandboxVars.WaterShutModifier, J.hora = nil, 100 fueraBase()
 end)
 
@@ -1230,11 +1251,13 @@ prueba("puntos de quema", function()
     local a = cuerpo(30) J.muertos = { ["30,3"] = { a, cuerpo(30), cuerpo(30), cuerpo(30) } }
     local br = {} L.Corpses.step(1, L.Bodies.byId[1], br, L.fichas[1], "companion", nil, J.reloj) igual(L.datos.bodySpot.x, 30, "se quema la pila lista") assert(br.corpseSkip[a] > J.reloj, "no los mueve de una pila a otra")
     local v = LN.Canal.pedir("base").lugares igual(v.quema[2].cuerpos, 4) igual(v.para.gasolina, false)
-    igual(LN.Canal.pedir("menulugar", { x = 31, y = 3, z = 0 }).quema, 2) igual(LN.Canal.pedir("menulugar", { x = 15, y = 3, z = 0 }).quema, nil)
+    igual(LN.Canal.pedir("menulugar", { x = 31, y = 3, z = 0 }).quema, 2) for _, c in ipairs({ { 33, 3, 0 }, { 35, 3, 0 }, { 30, 7, 0 } }) do local q = LN.Canal.pedir("menulugar", { x = c[1], y = c[2], z = c[3] }) igual(q.quema, nil, "a varias casillas no se ofrece quitarlo") igual(q.quemaCerca, 2) end igual(LN.Canal.pedir("menulugar", { x = 30, y = 3, z = 1 }).quema, nil, "ni en otra planta") igual(LN.Canal.pedir("menulugar", { x = 15, y = 3, z = 0 }).quema, nil)
     local suelo = { { getSquare = function() return { getX = function() return 15 end, getY = function() return 3 end, getZ = function() return 0 end } end } }
     local m = J.menu() J.emitir("OnFillWorldObjectContextMenu", 0, m, suelo, false) igual(#m.opciones, 1) m.opciones[1].sub.opciones[1].elegir() igual(#LN.Lugares.quema(), 3)
     m = J.menu() J.emitir("OnFillWorldObjectContextMenu", 0, m, suelo, false) m.opciones[1].sub.opciones[1].elegir() igual(#LN.Lugares.quema(), 2, "el mismo sitio lo quita")
     m = J.menu() J.emitir("OnFillWorldObjectContextMenu", 0, m, suelo, true) igual(#m.opciones, 0)
+    local cerca = { { getSquare = function() return { getX = function() return 34 end, getY = function() return 3 end, getZ = function() return 0 end } end } }
+    m = J.menu() J.emitir("OnFillWorldObjectContextMenu", 0, m, cerca, false) igual(m.opciones[1].sub.opciones[1].nombre, LN.T("Lugar_Mover_quema")) m.opciones[1].sub.opciones[1].elegir() igual(#LN.Lugares.quema(), 2) igual(LN.Lugares.quema()[2].x, 34)
     for _ = 1, 2 do LN.Canal.pedir("quitarlugar", { cual = "quema", n = 1 }) end igual(L.datos.bodySpot, nil, "sin puntos elige LOS") igual(LN.Canal.pedir("quitarlugar", { cual = "quema", n = 1 }), false)
     J.muertos = nil fueraBase()
 end)
@@ -1435,8 +1458,8 @@ prueba("volver en vehiculo: el elegido no sirve", function()
     for _, c in ipairs({ { { remolcado = {} }, "remolcado" }, { { roto = true }, "noArranca" }, { { carga = 0 }, "ocupado" }, { { litros = 1.5 }, "sinGasolinaIda" }, { { sinLlave = true }, "sinLlave" } }) do
         lejos() J.apuntado = J.coche(7, 10, c[1]) L.fichas[1].order = { kind = "follow" }
         local r = LN.Canal.pedir("volveren", { coche = 7, ids = { 1 } }) igual(r.ok, false) igual(r.motivo, c[2]) igual(L.fichas[1].order.kind, "follow", "no se va andando")
-        local m = J.menu() J.emitir("OnFillWorldObjectContextMenu", 0, m, {}, false) local o = m.opciones[1].sub.opciones
-        igual(o[8].nombre, "Ana Perez no puede volver en él. " .. LN.T("Motivo_" .. c[2])) igual(o[8].notAvailable, true) igual(#o, 3 + 4 + 2)
+        local o = J.submenu(J.menuCoche(), LN.T("Vehiculo_Vuelta"))
+        igual(o[1].nombre, "Ana Perez") igual(o[1].motivo, LN.T("Motivo_" .. c[2])) igual(#o, 2)
         marca(7, "grupo") r = dar("volver", { 1 }) igual(r.nota, "pie" .. c[2]) assert(LN.TO("RolNota_" .. r.nota), r.nota)
         J.coche(8, 20) marca(8, "grupo") igual(dar("volver", { 1 }).nota, "enVehiculo", "usa el otro")
     end
@@ -1527,11 +1550,24 @@ end)
 
 prueba("menu del vehiculo", function()
     lejos() J.apuntado = J.coche(7, 10)
-    local function menu() local m = J.menu() J.emitir("OnFillWorldObjectContextMenu", 0, m, {}, false) return m.opciones[1].sub.opciones, m.opciones[1].nombre end
-    local o, titulo = menu() igual(titulo, "Los Nuestros: vehículo (sin marcar)") igual(o[1].marcada, false) o[1].elegir() o, titulo = menu() igual(o[1].marcada, true) igual(titulo, "Los Nuestros: vehículo (del grupo)")
+    local function menu() return J.submenu(J.menuCoche(), "De quién es") end
+    local o, titulo = menu() igual(titulo, "De quién es: sin marcar") igual(o[1].marcada, false) o[1].elegir() o, titulo = menu() igual(o[1].marcada, true) igual(titulo, "De quién es: del grupo")
     o[4].elegir() o = menu() igual(o[4].marcada, true) igual(o[1].marcada, false) o[5].elegir() igual(de(7).gente, "Ana Perez, Beto Perez") menu()[4].elegir() menu()[5].elegir() igual(de(7).uso, nil)
-    o = menu() igual(#o, 3 + 4 + 3) J.llamadas = {} o[9].elegir() igual(#llamadas("volante"), 1, "sin marcar, pero lo elegiste tu") igual(L.fichas[1].order.kind, "follow") igual(L.fichas[2].order.kind, "follow", "su orden de antes") igual(L.fichas[2].order.lnViaje, nil)
-    J.apuntado = nil local m = J.menu() J.emitir("OnFillWorldObjectContextMenu", 0, m, {}, false) igual(#m.opciones, 0)
+    igual(#menu(), 3 + 4) o = J.submenu(J.menuCoche(), LN.T("Vehiculo_Vuelta")) igual(#o, 3) J.llamadas = {} o[2].elegir() igual(#llamadas("volante"), 1, "sin marcar, pero lo elegiste tu") igual(L.fichas[1].order.kind, "follow") igual(L.fichas[2].order.kind, "follow", "su orden de antes") igual(L.fichas[2].order.lnViaje, nil)
+    J.apuntado = nil local m = J.menu() J.emitir("OnFillWorldObjectContextMenu", 0, m, {}, false) igual(#m.opciones, 0, "nada en el clic derecho")
+end)
+
+prueba("rueda del vehiculo: se abre con V, entra en lo nuestro y vuelve", function()
+    lejos() J.apuntado = J.coche(7, 10) LN.UI.RuedaCoche.empezar() LN.UI.RuedaCoche.empezar() local r, yo = J.laRueda, J.jugador r:clear() r.visible = false
+    yo.getPlayerNum = yo.getPlayerNum or function() return 0 end
+    local function toca(texto) for _, s in ipairs(r.slices) do if string.find(string.gsub(s.texto, "\n", " "), texto, 1, true) then assert(s.icono, "sin icono: " .. s.texto) s.pulsar() return s end end error("no está: " .. texto) end
+    ISVehicleMenu.showRadialMenu(yo) igual(r.visible, true) igual(#r.slices, 2, "una sola porción nuestra") ISVehicleMenu.showRadialMenu(yo) igual(r.visible, false, "al soltar se cierra")
+    ISVehicleMenu.showRadialMenu(yo) toca("Los Nuestros") igual(r.visible, true) toca("De quién es") igual(#r.slices, 3 + 4 + 1) toca("Atrás") toca("De quién es") toca("Del grupo") igual(de(7).uso, "grupo") igual(r.visible, false)
+    -- Más de las que caben: el resto, en otra, y se puede regresar hasta el principio.
+    local muchas, hechas, origen = {}, 0, {} for i = 1, 23 do LN.UI.Rueda.opcion(muchas, "llave", "Cosa " .. i, i, function(d) hechas = d end) end LN.UI.Rueda.sub(origen, "llave", "Entrar").hijas = nil origen[1].hijas = muchas
+    LN.UI.Rueda.abrir(origen) toca("Entrar") igual(#r.slices, 10) toca("Más") igual(#r.slices, 10) toca("Más") toca("Cosa 23") igual(hechas, 23) LN.UI.Rueda.abrir(origen) toca("Entrar") toca("Más") toca("Atrás") toca("Atrás") igual(#r.slices, 1)
+    -- Lo que no se puede se ve con su motivo, y pulsarlo no hace nada.
+    local no = {} hechas = 0 LN.UI.Rueda.opcion(no, "llave", "Cosa", 1, function(d) hechas = d end, "sinSoplete") LN.UI.Rueda.abrir(no) assert(string.find(r.slices[1].texto, "soplete", 1, true)) toca("Cosa") igual(hechas, 0) J.apuntado = nil r:clear()
 end)
 
 -- Basura de Aftermath --------------------------------------------------------------------
@@ -1767,6 +1803,7 @@ local function knox(sin)
         zone = function(z) return { name = "Region" .. z } end, zoneName = function(n) return n end, ownerOf = function(z) return estado.owners[tostring(z)] end,
         ownerName = function(o) return o == "player" and "Los mios" or "The Convicts" end, isRebel = function() return false end, hostileToPlayer = function(o) return o == "convicts" end,
         unread = function() return J.mensajes or 0 end, openRadio = function(_, tab, _, lejos) table.insert(J.llamadas, { "mando", tab, lejos }) end,
+        placeGenerator = function(_, d) table.insert(J.llamadas, { "knoxpone", d.x }) return {} end,
         releasePerson = function(id, rec) table.insert(J.llamadas, { "releva", id }) rec.fwLeaderOf = nil end,
     }
     if sin then FactionWar[sin] = nil end

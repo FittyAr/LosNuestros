@@ -92,9 +92,23 @@ function Puente.categoriaDe(tipo)
     return clave and LN.Categorias.de(clave).id or nil
 end
 
+-- Lo que impide comerlo ahora mismo, pero se arregla abriéndolo, descongelándolo o cocinándolo.
+local TIENE_ARREGLO = { sealed = true, frozen = true, ["needs cooking"] = true, ["needs a tool to open"] = true }
+
+--- Si un alimento sirve para comer. Ni podrido, ni hierba para los animales, ni sal, chicles o bichos.
+function Puente.alimenta(it)
+    if LN.Paquetes.LISTA[it:getFullType()] then return not it:isRotten() end -- Una caja de huevos no se come: sus huevos sí.
+    local N = los().Needs
+    if los().Storage.isAnimalFeed(it) or N.vermin(it) then return false end
+    local problema = N.foodProblem(it)
+    if problema == "sealed" then return not it:isRotten() end
+    return not N.trivial(it) and (problema == nil or TIENE_ARREGLO[problema] == true)
+end
+
 -- Lo que se cuenta solo de lo que está a la vista, sin abrir bolsas.
 local function sumar(f, it, tipo)
     local cual = Puente.categoriaDe(tipo)
+    if cual == "comida" and instanceof(it, "Food") and not Puente.alimenta(it) then cual = nil end
     if cual and not (instanceof(it, "Food") and it:isRotten()) then f.categorias[cual] = (f.categorias[cual] or 0) + 1 end
     for _, x in ipairs(tambien) do if x.fn(it) then f[x.nombre] = f[x.nombre] + 1 end end
 end

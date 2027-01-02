@@ -78,6 +78,7 @@ function J.mesas(L)
     }
     L.Needs = {
         isHungry = function(npc) return npc.hambriento == true end, trivial = function() return false end, foodProblem = function(it) return it:isRotten() and "rotten" or nil end,
+        vermin = function(it) return it.bicho == true end,
         readyFood = function(npc) return npc:getInventory():getFirstEvalRecurse(function(it) return it.es == "Food" end) ~= nil end,
     }
     L.Take = { fromFloor = function(npc, wo)

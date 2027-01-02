@@ -99,14 +99,27 @@ end
 
 local dentro = false
 
+-- Las listas de cajas duran algo más que un fotograma: LOS recuerda las suyas 20 segundos, pero vuelve a filtrarlas cada vez.
+local LISTAS_MS = 1000
+local listas = { hasta = 0 }
+local function listasDe(base)
+    local ahora = getTimestampMs()
+    if listas.cambios ~= cambios or listas.base ~= base or ahora >= listas.hasta or listas.hasta > ahora + LISTAS_MS then
+        listas = { hasta = ahora + LISTAS_MS, cambios = cambios, base = base }
+    end
+    return listas
+end
+function Puente.olvidarListas() listas = { hasta = 0 } end
+
 --- Ejecuta fn(...) preguntando a LOS una sola vez por cada mueble.
 local function recordando(fn, ...)
     if dentro then return fn(...) end
     local St = los().Storage
     local antes = { markOf = St.markOf, boxOfMark = St.boxOfMark, looseBoxes = St.looseBoxes, containers = St.containers }
-    local marcas, muebles, sueltos, todos, visto = {}, {}, nil, nil, cambios
+    local marcas, muebles, visto = {}, {}, cambios
+    local l = listasDe(St.base())
     local function alDia()
-        if visto ~= cambios then marcas, muebles, sueltos, todos, visto = {}, {}, nil, nil, cambios end
+        if visto ~= cambios then marcas, muebles, visto, l = {}, {}, cambios, listasDe(St.base()) end
     end
     St.markOf = function(obj, k)
         if not obj then return nil end
@@ -131,15 +144,15 @@ local function recordando(fn, ...)
     end
     St.looseBoxes = function()
         alDia()
-        sueltos = sueltos or antes.looseBoxes()
+        l.sueltos = l.sueltos or antes.looseBoxes()
         local t = {} -- LOS ordena la que recibe: a cada uno, la suya.
-        for i, e in ipairs(sueltos) do t[i] = e end
+        for i, e in ipairs(l.sueltos) do t[i] = e end
         return t
     end
     St.containers = function()
         alDia()
-        todos = todos or antes.containers()
-        return todos
+        l.todos = l.todos or antes.containers()
+        return l.todos
     end
     dentro = true
     local r = { pcall(fn, ...) }
@@ -348,6 +361,33 @@ local function cajas()
 end
 
 Puente.cajasBase = cajas
+
+--- Lo mismo que cajasBase, en varias llamadas: paso(hasta) prepara las que quepan y devuelve si acabó. listo(cajas), al final.
+function Puente.juntarCajas(listo)
+    local pendientes, t, i, visto = nil, {}, 0, {}
+    return function(hasta)
+        if not pendientes then
+            pendientes = {}
+            local St = los().Storage
+            for _, lista in ipairs({ St.containers(), St.coldPlaces(), St.looseBoxes() }) do
+                for _, e in ipairs(lista) do
+                    if e.obj and e.sq and not visto[e.c] then
+                        visto[e.c] = true
+                        pendientes[#pendientes + 1] = e
+                    end
+                end
+            end
+        end
+        while i < #pendientes do
+            i = i + 1
+            if pendientes[i].obj:getSquare() then t[#t + 1] = caja(pendientes[i]) end
+            if hasta and getTimestampMs() >= hasta then break end
+        end
+        if i < #pendientes then return false end
+        listo(t)
+        return true
+    end
+end
 
 --- Un paso que recorre las cajas en varias llamadas: paso(hasta) mira las que quepan antes de ese milisegundo y
 -- devuelve si acabó. Sin hasta, las mira todas. todas: las de cajas(), si quien llama ya las tiene.

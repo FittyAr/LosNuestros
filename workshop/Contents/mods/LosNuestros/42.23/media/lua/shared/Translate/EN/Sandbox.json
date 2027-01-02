@@ -417,5 +417,7 @@
     "Sandbox_LosNuestros_AutonomiaMecanica": "Entrenar mecánica",
     "Sandbox_LosNuestros_AutonomiaMecanica_tooltip": "Con Better Auto Mechanics y algún vehículo de la base marcado como taller: reúne las herramientas, desmonta y monta piezas para aprender, y las guarda al acabar.",
     "Sandbox_LosNuestros_TallerRepuestos": "Sacar repuestos de los del taller",
-    "Sandbox_LosNuestros_TallerRepuestos_tooltip": "Si a un vehículo de la base le falta una pieza o la tiene muy gastada, alguien libre la saca de uno marcado como taller y la guarda. El mecánico la pone."
+    "Sandbox_LosNuestros_TallerRepuestos_tooltip": "Si a un vehículo de la base le falta una pieza o la tiene muy gastada, alguien libre la saca de uno marcado como taller y la guarda. El mecánico la pone.",
+    "Sandbox_LosNuestros_UnSoloGenerador": "Un solo generador encendido",
+    "Sandbox_LosNuestros_UnSoloGenerador_tooltip": "Si hay varios en marcha, deja el más lleno y apaga los demás: cada uno gasta aunque la luz sea la misma. Si se para, encienden otro. Evita también que Knox Dominion ponga uno suyo donde ya tienes. Necesita «Luz en toda la base»."
 }

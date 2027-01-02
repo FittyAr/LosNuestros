@@ -193,6 +193,39 @@ HaloTextHelper = { addGoodText = function(_, s) J.llamadas[#J.llamadas + 1] = { 
 HaloTextHelper.addBadText = HaloTextHelper.addGoodText
 JoypadState = { players = {} }
 ISVehicleMenu = { getVehicleToInteractWith = function() return J.apuntado end }
+--- La rueda del juego: V la abre y, al soltar, la cierra.
+local rueda = { slices = {} }
+J.laRueda = rueda
+function rueda:isReallyVisible() return self.visible == true end
+function rueda:undisplay() self.visible = false end
+function rueda:clear() self.slices = {} end
+function rueda:isEmpty() return #self.slices == 0 end
+function rueda:addSlice(texto, icono, fn, d) self.slices[#self.slices + 1] = { texto = texto, icono = icono, pulsar = function() self:undisplay() fn(d) end } end
+function rueda:center() end
+function rueda:addToUIManager() self.visible = true end
+function getPlayerRadialMenu() return rueda end
+function ISVehicleMenu.showRadialMenu(yo)
+    if not yo:getVehicle() then return ISVehicleMenu.showRadialMenuOutside(yo) end
+    rueda:clear()
+    if rueda.visible then return rueda:undisplay() end
+    rueda:addSlice("Cambiar de asiento", nil, function() end) rueda:addToUIManager()
+end
+function ISVehicleMenu.showRadialMenuOutside()
+    if rueda.visible then return rueda:undisplay() end
+    rueda:clear()
+    if J.apuntado then rueda:addSlice("Mecanica", nil, function() end) rueda:addToUIManager() end
+end
+--- Lo que ofrece la rueda del vehículo, sin dibujarla: { nombre, elegir, notAvailable, marcada, sub }.
+function J.menuCoche()
+    local function pasa(lista)
+        local t = {}
+        for i, o in ipairs(lista) do t[i] = { nombre = o.texto, motivo = o.motivo, notAvailable = o.motivo ~= nil, marcada = o.icono == "marcada", icono = o.icono, sub = o.hijas and { opciones = pasa(o.hijas) }, elegir = function() o.fn(o.d) end } end
+        return t
+    end
+    local v = J.jugador:getVehicle() or J.apuntado
+    return { opciones = v and pasa(LN.UI.RuedaCoche.opciones(v)) or {} }
+end
+function J.submenu(m, nombre) for _, o in ipairs(m.opciones) do if string.find(o.nombre, nombre, 1, true) then return o.sub and o.sub.opciones or o, o.nombre end end end
 IsoObjectPicker = { Instance = { PickVehicle = function() return J.apuntado end } }
 getMouseXScaled, getMouseYScaled = function() return 0 end, function() return 0 end
 CharacterStat = { HUNGER = "h", THIRST = "s", FATIGUE = "c" }
@@ -593,7 +626,7 @@ function J.mods()
     J.provisiones.mods(L)
     J.planos.mods(L)
     J.generador.mods(L) J.platos.mods(L)
-    J.aprender.mods(L) J.ocio.mods(L) J.taller.mods(L) J.sacos.mods(L) J.planes.mods(L)
+    J.aprender.mods(L) J.ocio.mods(L) J.taller.mods(L) J.sacos.mods(L) J.planes.mods(L) J.sitios.mods(L)
     J.llamadas = {}
     return L
 end

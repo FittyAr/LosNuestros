@@ -7,6 +7,7 @@ require "LosNuestros/LN_PuenteAlmacen"
 require "LosNuestros/LN_PuenteCamas"
 require "LosNuestros/LN_PuenteSacos"
 require "LosNuestros/LN_PuentePlanes"
+require "LosNuestros/LN_PuenteSitios"
 require "LosNuestros/LN_PuenteDespensa"
 require "LosNuestros/LN_PuenteRefugio"
 require "LosNuestros/LN_PuenteRoles"
@@ -144,7 +145,10 @@ local function preparar(cuantos, jugador)
     local puede = LN.Puente.tiene("almacen") and LN.Puente.hayBase()
     r.pasos = {
         conciliar, despues(cubos),
-        function() todas = puede and LN.Puente.cajasBase() or {} end,
+        despues(function()
+            todas = {}
+            return puede and LN.Puente.juntarCajas(function(t) todas = t end)
+        end),
         despues(function() return LN.Puente.tiene("basura") and puede and basura(todas) end),
         despues(function() return puede and LN.Puente.revisor(f, todas) end),
         function() if puede then r.dados = darSitio(f, cuantos) end end,
@@ -222,6 +226,12 @@ function Almacen.faltas()
     if lluvia and not lluvia.colector and lluvia.recipientes == 0 then pon("lluvia", "regular") end
     local g = LN.Generador.ver()
     if g and g.poca and g.litros == 0 then pon("gasolina", "mal", g.poca) end
+    local queda = LN.Base.escasea("comida")
+    if queda then
+        local h = LN.Huerta.ver()
+        pon("comida", "mal", queda, true)
+        t[#t].explica = { tostring(f.podrida or 0), tostring(h and h.plantas or 0) }
+    end
     if LN.Puente.faltaAbrelatas() then pon("abrelatas", "mal", nil, true) end
     for _, c in ipairs(LN.Pedidos.ver()) do
         t[#t + 1] = { id = c.enLista and "curapedida" or "cura", cual = c.id, nivel = "mal", dato = LN.T("Cura_" .. c.id), quienes = c.quienes, puede = not c.enLista }
@@ -248,6 +258,10 @@ function Almacen.resolver(id, jugador, cual)
     if id == "cura" then
         local si = LN.Pedidos.buscar(cual)
         return si, LN.T(si and "Falta_cura_hecho" or "Falta_cura_no")
+    end
+    if id == "comida" then
+        local va, motivo = LN.Base.salir(jugador)
+        return va or motivo == "completas", LN.T("Reserva_" .. (va and "saldran" or motivo))
     end
     if id == "abrelatas" then
         local si = LN.Busqueda.poner("t:Base.TinOpener", 1)
@@ -284,6 +298,7 @@ function Almacen.empezar()
     LN.Puente.olvidarCamas()
     LN.Puente.acelerarMarcas()
     LN.Puente.acelerarPensar()
+    LN.Puente.acelerarSitios() -- Antes que los repasos, que usan lo suyo.
     LN.Puente.repartirPlanes() -- Antes que Accesos, que envuelve lo mismo.
     LN.Puente.guardarCargas()
     LN.Puente.vigilarBotellas()

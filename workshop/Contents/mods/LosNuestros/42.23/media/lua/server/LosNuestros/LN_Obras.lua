@@ -55,7 +55,7 @@ function Obras.nombre(o) return o.id == "libre" and LN.Puente.nombreEstructura(o
 local function datos() return LN.Estado.datos().obras end
 local function hora() return getGameTime():getWorldAgeHours() end
 
-local function requisito(q) if q.plano then return Plano.requisito(q.id) end return LN.Puente.requisito(q.que) end
+local function requisito(q, acabado) if q.plano then return Plano.requisito(q.id, acabado) end return LN.Puente.requisito(q.que) end
 local function disponible(q) return q ~= nil and requisito(q) ~= nil and not (q.knox and not LN.Puente.hayKnox()) end
 
 -- Marca en t las casillas de una obra: { id, que, x, y, z, lado, plano }.
@@ -94,7 +94,7 @@ function Obras.encargable(que, jugador)
     return { ok = true, id = q.id, que = que, nombre = Obras.nombre(q), giros = LN.Puente.giros(que), enBase = jugador ~= nil and LN.Puente.enTerreno(jugador:getX(), jugador:getY()) }
 end
 
---- Pide una obra. d: { id, x, y, z } y que, si es libre; sin casilla, donde está el jugador. Con mueve, la obra con ese número
+--- Pide una obra. d: { id, x, y, z }, que si es libre y acabado si es un plano; sin casilla, donde está el jugador. Con mueve, la obra con ese número
 -- pasa a estar ahí, con lo que ya se había llevado. Devuelve { ok, motivo }.
 function Obras.pedir(d, jugador)
     local vieja, i = buscar(d.mueve)
@@ -107,7 +107,7 @@ function Obras.pedir(d, jugador)
     if vieja and vieja.en then x, y = x - vieja.en.x + vieja.x, y - vieja.en.y + vieja.y end
     local lado = vieja and vieja.lado or d.lado
     if q.plano then lado = Plano.lado(q.id, lado) else lado = math.min(math.max(math.floor(lado or 1), 1), 4) end
-    local nueva = { id = q.id, que = q.que, plano = q.plano, x = x, y = y, z = z, lado = lado }
+    local nueva = { id = q.id, que = q.que, plano = q.plano, x = x, y = y, z = z, lado = lado, acabado = q.plano and Plano.acabado(vieja and vieja.acabado or not vieja and d.acabado) or nil }
     local zona, pisa = q.plano and Plano.zona(q.id, x, y, lado) or nil, {}
     for _, o in ipairs(datos().lista) do if o ~= vieja then pisar(o, pisa) end end
     for k in pairs(pisar(nueva, {})) do if pisa[k] then return { ok = false, motivo = "estorba", zona = zona } end end
@@ -119,7 +119,7 @@ function Obras.pedir(d, jugador)
     if d.probar then
         if q.plano then
             local ancho, alto = LN.Planos.medidas(q.id, lado)
-            return { ok = true, zona = zona, sirve = true, nota = LN.T("Plano_Nota", tostring(ancho), tostring(alto), tostring(#LN.Planos.piezas(q.id, lado) - van)) }
+            return { ok = true, zona = zona, sirve = true, nota = LN.T("Plano_Nota", tostring(ancho), tostring(alto), tostring(#LN.Planos.piezas(q.id, lado, nueva.acabado) - van)) }
         end
         if q.grupo ~= "agua" or z < 1 then return { ok = true } end
         local cuantas, cuales = LN.Puente.alcanza(x, y, z)
@@ -224,7 +224,7 @@ function Obras.girar(n)
         if Plano.avance(o) > 0 then return false end
         local giros = LN.Planos.giros(o.id)
         for i = 1, giros - 1 do
-            local prueba = { id = o.id, x = o.x, y = o.y, z = o.z, lado = (o.lado - 1 + i) % giros + 1 }
+            local prueba = { id = o.id, acabado = o.acabado, x = o.x, y = o.y, z = o.z, lado = (o.lado - 1 + i) % giros + 1 }
             local fallo, hechas, van = Plano.comprobar(prueba)
             if not fallo then
                 o.lado, o.pausa, o.fallo = prueba.lado, nil, nil
@@ -446,7 +446,7 @@ function Obras.sinSaber()
     if not LN.Config.valor("Obras") or not LN.Puente.tiene("obras") then return t end
     for _, o in ipairs(datos().lista) do
         local f = fila(o)
-        local q = f and requisito(f)
+        local q = f and requisito(f, o.acabado)
         if q and q.id and not quien(q.que or o.que, LN.Puente.tieneOficio) then t[#t + 1] = { nombre = Obras.nombre(o), habilidad = q.id, nivel = q.nivel } end
     end
     return t
@@ -492,9 +492,18 @@ function Obras.ver(jugador)
     return t
 end
 
---- Todo lo que se puede pedir.
+--- Un plano de cerca: lo que pide y cómo quedará. d: { id, lado, acabado }.
+function Obras.muestra(d)
+    local r = LN.Planos.muestra(d.id, d.lado, d.acabado)
+    if not r then return nil end
+    r.materiales = {}
+    for i, m in ipairs(LN.Planos.materiales(d.id, d.acabado)) do r.materiales[i] = { tipo = m[1], n = m[2] } end
+    return r
+end
+
+--- Todo lo que se puede pedir. Un plano trae lo que hay que saber para cada acabado y cuál se propone; lo demás, en Obras.muestra.
 function Obras.catalogo()
-    local t = {}
+    local t, sabe = {}, {}
     if not LN.Puente.tiene("obras") then return t end
     for _, o in ipairs(Obras.LISTA) do
         local q = disponible(o) and requisito(o)
@@ -505,13 +514,17 @@ function Obras.catalogo()
         end
     end
     for _, p in ipairs(LN.Planos.LISTA) do
-        local q = requisito(por[p.id])
-        if q then
-            local e = { id = p.id, plano = true, giros = LN.Planos.giros(p.id), ancho = p.ancho, alto = p.alto, grupo = p.grupo, habilidad = q.habilidad, nivel = q.nivel, sabe = sabeAlguien(q.que), materiales = {} }
-            p.materiales = p.materiales or LN.Planos.suma(LN.Planos.piezas(p.id, 1))
-            for i, m in ipairs(p.materiales) do e.materiales[i] = { tipo = m[1], n = m[2] } end
-            t[#t + 1] = e
+        local e = { id = p.id, plano = true, giros = LN.Planos.giros(p.id), ancho = p.ancho, alto = p.alto, grupo = p.grupo, plantas = #p.plantas, acabados = {} }
+        for a = 1, #LN.Planos.ACABADOS do
+            local q = requisito(por[p.id], a)
+            if q then
+                if sabe[q.que] == nil then sabe[q.que] = sabeAlguien(q.que) or false end
+                e.acabados[#e.acabados + 1] = { n = a, habilidad = q.habilidad, nivel = q.nivel, sabe = sabe[q.que] or nil }
+                -- De entrada, el mejor de tablas que sepa hacer alguien.
+                if a == 1 or a < 4 and sabe[q.que] then e.acabado = a end
+            end
         end
+        if e.acabado then t[#t + 1] = e end
     end
     return t
 end

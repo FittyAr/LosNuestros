@@ -154,7 +154,7 @@ Haz una copia de la partida antes: si algo falla aquí, se puede perder un coche
    lo encontrado en el maletero.
 5. Repite guardando y cargando la partida con el grupo fuera.
 6. Con el coche encerrado o sin salida, deben rendirse y seguir a pie.
-7. Clic derecho en un coche: márcalo «Del grupo». Lejos de la base, da «Vuelve a la base» a alguien cercano: debe
+7. Mantén V junto a un coche, «Los Nuestros»: márcalo «Del grupo». Lejos de la base, da «Vuelve a la base» a alguien cercano: debe
    subir, arrancar e irse. Al volver tú, el coche debe estar aparcado en la base, una sola vez.
 8. Marca otro como «Solo mío» y conduce: quien te sigue no debe tomarlo. Puede ir contigo de pasajero.
 9. Engancha otro vehículo con algo de carga al del grupo y mándalo a la base: al arrancar, el de atrás desaparece. En
@@ -345,9 +345,9 @@ Pon la rocola y una recreativa dentro de la base, con corriente, y espera unos s
 
 Lejos de la base, con un vehículo que funcione y su llave.
 
-1. Clic derecho en él, «Conducir solo hasta la base»: tu personaje va, sube, arranca y conduce. Los que te siguen y están cerca suben antes, si hay sitio.
+1. Mantén V junto a él, «Los Nuestros», «Conducir solo hasta la base»: tu personaje va, sube, arranca y conduce. Los que te siguen y están cerca suben antes, si hay sitio.
 2. A mitad de camino pulsa una tecla de conducir: dice «Conduces tú» y el vehículo responde al momento, sin acelerar ni frenar por su cuenta.
-3. Vuelve a pedírselo desde dentro (clic derecho en cualquier parte) y elige «Dejar de conducir solo».
+3. Vuelve a pedírselo desde dentro (con la V) y elige «Dejar de conducir solo».
 4. Déjalo llegar: aparca cerca de un aparcamiento marcado o en la carretera junto a la base, y apaga el motor. Tu personaje se queda dentro.
 5. Sin llave, sin batería, con poca gasolina o con algo enganchado: la opción sale apagada y dice por qué.
 6. Con zombis o un choque en la carretera: los rodea o se rinde y te avisa. Baja del vehículo en marcha: deja de conducir.
@@ -382,14 +382,14 @@ Notas en el mapa:
 
 Conducir a un punto y registro de viajes:
 
-10. Clic derecho en un vehículo, «Conducir solo a un punto del mapa»: se abre el mapa, clic en el destino, sale la ruta y al confirmar conduce. Junto a una carretera, va a ella.
+10. Mantén V junto a un vehículo, «Los Nuestros», «Conducir solo a un punto del mapa»: se abre el mapa, clic en el destino, sale la ruta y al confirmar conduce. Junto a una carretera, va a ella.
 11. A mitad de camino, «Cambiar el destino en el mapa»: sigue hacia el nuevo sin parar. Mover el mapa con el teclado no te devuelve el volante.
 12. Un destino demasiado lejos para la gasolina: lo dice y no deja confirmar.
 13. Al terminar, «Misiones», «Viajes»: está el viaje, con atascos y paradas. «Ver la ruta en el mapa» la dibuja y se quita al cerrarlo.
 
 Convoy:
 
-14. Con dos personas siguiéndote y otro vehículo cerca, al volante: clic derecho, «Que me sigan en otro vehículo». Van detrás, por tu camino.
+14. Con dos personas siguiéndote y otro vehículo cerca, al volante: mantén V, «Los Nuestros», «Que me sigan en otro vehículo». Van detrás, por tu camino.
 15. A 80 km/h dejan mucho más hueco que a 20, y al frenar en seco no te embisten. Al parar quedan en fila, sin pegarse.
 16. Con «El convoy guarda la distancia» desactivado, van como en LOS: todos a 12 casillas.
 
@@ -431,7 +431,7 @@ Con Neat Building activo y en la base:
 2. Guarda, sal y vuelve: el orden es el mismo.
 3. Deja en la base solo una caja de clavos cerrada y encarga algo que los pida: alguien la abre. Lo mismo con semillas o verduras dentro de un saco guardado en un mueble.
 4. En un taller, clic derecho en un elevador: «Desmontar el elevador de autos» pide máscara y soplete. Con ambos, tu personaje se acerca, corta, y el elevador entero desaparece dejando metal.
-5. Clic derecho en un auto entero con el motor apagado: se puede cortar después de confirmar. Con alguien dentro, en marcha, remolcado o marcado como del grupo, la opción sale apagada y dice por qué.
+5. Mantén V junto a un auto entero con el motor apagado: se puede cortar. Con alguien dentro, en marcha o remolcado, la opción sale apagada y dice por qué.
 6. Con AdminOptions activo, en un auto entero solo sale nuestra opción; en uno quemado, la suya.
 7. Abre el panel y pulsa Esc: se cierra sin que salga el menú del juego. Con el cursor en el buscador, el primer Esc también lo cierra. La pestaña, los avisos y el botón siguen en la pantalla.
 8. Todas nuestras opciones del clic derecho, en el suelo, el mapa, los vehículos y la rocola, tienen su icono.
@@ -470,9 +470,9 @@ Ninguna prueba automática puede confirmar que el personaje llega a cada sitio: 
 3. Elige una pared para la que no llevas nada y ponla. El fantasma se quita, sale «Reúno lo que hace falta» y al volver la construye. Con algo de muchos troncos, hace varios viajes y los deja junto a la obra.
 4. Muévelo a mitad: deja de reunir y lo dice. «Romper toda la ropa» y opciones parecidas del clic derecho solo ven lo de siempre.
 5. Cocina con la ventana de Project Cook y con la del juego: va por los ingredientes.
-6. Clic derecho en un vehículo viejo de la base, «Taller». Sale su icono encima y nadie lo elige para viajar.
-7. Clic derecho en él, «Entrenar mecánica aquí»: trae las herramientas, entrena y las guarda. Con la autonomía encendida lo hace solo, una vez cada doce horas del juego.
-8. Quita una rueda o la batería a otro vehículo de la base: alguien libre la saca del taller, la guarda, y el mecánico la pone. Con clic derecho, «Ponerle repuestos del taller» lo haces tú.
+6. Mantén V junto a un vehículo viejo de la base, «Taller». Sale su icono encima y nadie lo elige para viajar.
+7. Mantén V junto a él, «Entrenar mecánica aquí»: trae las herramientas, entrena y las guarda. Con la autonomía encendida lo hace solo, una vez cada doce horas del juego.
+8. Quita una rueda o la batería a otro vehículo de la base: alguien libre la saca del taller, la guarda, y el mecánico la pone. Con la V, «Ponerle repuestos del taller» lo haces tú.
 9. Dale a alguien la meta de aprender mecánica: en un rato libre ensaya con el vehículo del taller.
 
 ## Sacos de dormir (1.56.0)
@@ -493,3 +493,15 @@ Ninguna prueba automática puede confirmar que el personaje llega a cada sitio: 
 3. Ponle a alguien un nivel 1 en una tarea: sigue yendo antes que las demás.
 4. Pide que te lleven a la base entrando por el lado del huerto, y manda volver a un superviviente en otro vehículo. Ninguno pisa las parcelas ni los surcos sueltos, aunque tenga que rodear. Al aparcar, tampoco.
 5. Con una parcela que cierre el único paso hasta el aparcamiento, el vehículo la cruza: no se queda fuera.
+
+## Rueda de los vehículos, planos y despensa (1.58.0)
+
+1. Mantén V junto a un vehículo y dentro de él: sale «Los Nuestros» en la rueda del juego y abre la nuestra, con todo lo que antes estaba en el clic derecho. «Volver» regresa. En el clic derecho ya no queda nada nuestro sobre vehículos.
+2. Desguaza un auto sin marcar: empieza sin preguntar. Marca otro como del grupo: pide confirmación.
+3. Con un punto de quema puesto, clic derecho encima: «quitar». A cuatro casillas: «traer aquí». Lejos o en otra planta: ninguna de las dos.
+4. «Obras», «Añadir una obra», «Bases completas»: pulsa un plano. Se dibuja abajo a la izquierda; gira con un clic y el botón cambia entre por fuera y cada planta. Elige otro acabado: cambian el dibujo y el material.
+5. Encarga un plano pequeño con acabado cuidado y otro de troncos. Las paredes salen de ese acabado. Un porche lleva postes y se puede entrar por la puerta.
+6. Encarga encima de una habitación rústica el mismo plano con acabado cuidado: cambian las paredes y no se repite el resto.
+7. Juega un rato en la base con el Medidor encendido y cajas muy llenas. No deben quedar tirones con «Tidy» en el registro.
+8. Con dos generadores conectados y «Luz en toda la base», uno se apaga y queda de reserva. Si el otro se queda sin gasolina, se enciende el de reserva. Knox Dominion no pone uno nuevo en tu base.
+9. Con poca comida, «Qué falta» dice cuánta hay de verdad, lo podrido y las plantas. «Salir a buscar» manda a alguien, aunque tenga hambre.

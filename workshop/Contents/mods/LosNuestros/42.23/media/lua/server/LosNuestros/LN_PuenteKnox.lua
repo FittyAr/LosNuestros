@@ -32,6 +32,26 @@ function Puente.regionEn(x, y)
     return { nombre = F.zoneName(z.name), dueno = de and F.ownerName(de) or nil, trato = trato }
 end
 
+-- Sin red eléctrica, Knox pone un generador ya encendido junto a la radio de cada base, también en la tuya y aunque ya tengas.
+local function sobraGenerador(zid, d)
+    local F = knox()
+    if not F or F.ownerOf(zid) ~= F.PLAYER or not LN.Config.valor("UnSoloGenerador") or not Puente.tiene("generador") then return false end
+    if not d.x or not LastOnesStanding.Storage.inBase(d.x, d.y) then return false end
+    return Puente.generadoresVistos() ~= 0 -- Lo vuelve a intentar cada minuto: mientras no se sepa, que espere.
+end
+
+function Puente.vigilarGeneradorKnox()
+    local F = knox()
+    if not F or F.lnGenerador then return end
+    F.lnGenerador = true
+    local poner = F.placeGenerator
+    F.placeGenerator = function(zid, d, ...)
+        local ok, sobra = LN.cada("Generador de Knox", sobraGenerador, zid, d)
+        if ok and sobra then return nil end
+        return poner(zid, d, ...)
+    end
+end
+
 --- Si en esa región no tiene sentido otra mesa de mando: ya la hay, o la región es de alguien.
 function Puente.falloMesaKnox(x, y)
     local F = knox()

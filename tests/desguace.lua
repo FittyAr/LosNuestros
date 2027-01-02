@@ -25,16 +25,18 @@ function M.pruebas(P)
     prueba("desguace: un vehiculo entero, con lo guardado a salvo", function()
         empieza({ mascara, soplete(25) }) local v = J.coche(7, 10) local sq = { AddWorldInventoryItem = function(_, it) suelo[#suelo + 1] = it end } v.getSquare = function() return sq end
         local lata, bolsa = { "lata" }, J.bolsa("TruckBed") bolsa:AddItem(lata) bolsa:AddItem({ "venda" }) v:getPartById("TruckBed").getItemContainer = function() return bolsa end
-        local function menu(nombre) local m = J.menu() if nombre then m:addOption(nombre) end LN.UI.MenuDesguace.coche(m, v) return m end
-        local viejo = getTextOrNull getTextOrNull = function(k) return k == "ContextMenu_RemoveVehicle" and "Desmantelar" or viejo(k) end local m = menu("Desmantelar") getTextOrNull = viejo igual(#m.opciones, 1, "la que no hace nada se quita")
-        local o = busca(m, LN.T("Desguace_Coche")) igual(o.notAvailable, false) assert(string.find(o.toolTip.description, "25/10", 1, true), o.toolTip.description) o.elegir() igual(#hechas, 0, "pregunta antes") local q = hechas.pregunta q.pulsa("NO") igual(#hechas, 0) igual(q:isKeyConsumed(Keyboard.KEY_ESCAPE), true)
-        q.pulsa("YES") igual(#hechas, 1) igual(hechas.puesta, mascara) local a = hechas[1] igual(a.maxTime, 800) igual(a:isValid(), true)
-        v.isEngineRunning = function() return true end igual(a:isValid(), false, "si lo arrancan, no") igual(menu().opciones[1].notAvailable, true) v.isEngineRunning = function() return false end
+        local function opcion() local t = {} LN.UI.MenuDesguace.coche(t, v) return t[1] end
+        J.apuntado = v local viejo, m = getTextOrNull, J.menu() getTextOrNull = function(k) return k == "ContextMenu_RemoveVehicle" and "Desmantelar" or viejo(k) end m:addOption("Desmantelar") J.emitir("OnFillWorldObjectContextMenu", 0, m, {}, false) getTextOrNull = viejo igual(#m.opciones, 0, "la que no hace nada se quita")
+        local function elige() local o = opcion() o.fn(o.d) end LN.Canal.pedir("marcarvehiculo", { clave = "1007:Base.Van", uso = "grupo" }) igual(opcion().motivo, nil)
+        elige() igual(#hechas, 0, "si es de los tuyos, pregunta antes") local q = hechas.pregunta q.pulsa("NO") igual(#hechas, 0) igual(q:isKeyConsumed(Keyboard.KEY_ESCAPE), true) q.pulsa("YES") igual(#hechas, 1) hechas[1], hechas.pregunta, hechas.puesta = nil, nil, nil
+        LN.Canal.pedir("marcarvehiculo", { clave = "1007:Base.Van" }) elige() igual(hechas.pregunta, nil, "sin marcar, sin preguntar")
+        igual(#hechas, 1) igual(hechas.puesta, mascara) local a = hechas[1] igual(a.maxTime, 800) igual(a:isValid(), true)
+        v.isEngineRunning = function() return true end igual(a:isValid(), false, "si lo arrancan, no") assert(opcion().motivo) v.isEngineRunning = function() return false end
         v.asientos[1] = {} igual(LN.Canal.pedir("desguazar", { id = 7 }).motivo, "genteDentro") v.asientos[1] = nil v.datos.remolca = {} igual(LN.Canal.pedir("desguace", { id = 7 }).motivo, "remolca") v.datos.remolca = nil
         igual(a:complete(), true) igual(#suelo, 3) igual(suelo[1], lata) igual(#bolsa.t, 0) igual(#J.coches, 0) igual(LN.Canal.pedir("desguace", { id = 7 }), nil) igual(LN.Canal.pedir("desguazar", { id = 7 }).motivo, "sinCoche")
         -- Los quemados son del juego y los del grupo no se tocan sin querer.
         local quemado = J.coche(8, 10) quemado.getScript = function() return { getName = function() return "VanBurnt" end } end igual(LN.Canal.pedir("desguace", { id = 8 }), nil) v = J.coche(9, 10) v.getSquare = function() return sq end usos = 25
-        LN.Canal.pedir("marcarvehiculo", { clave = "1009:Base.Van", uso = "grupo" }) igual(LN.Canal.pedir("desguazar", { id = 9 }).motivo, "cocheMarcado") LN.Canal.pedir("marcarvehiculo", { clave = "1009:Base.Van" }) usos = 9 igual(LN.Canal.pedir("desguazar", { id = 9 }).motivo, "sinSoplete") usos = 25 hechas.lejos = true igual(LN.Canal.pedir("desguazar", { id = 9 }).motivo, "sinCamino")
+        LN.Canal.pedir("marcarvehiculo", { clave = "1009:Base.Van", uso = "grupo" }) igual(LN.Canal.pedir("desguazar", { id = 9 }).motivo, "cocheMarcado", "sin confirmar, no") LN.Canal.pedir("marcarvehiculo", { clave = "1009:Base.Van" }) usos = 9 igual(LN.Canal.pedir("desguazar", { id = 9 }).motivo, "sinSoplete") usos = 25 hechas.lejos = true igual(LN.Canal.pedir("desguazar", { id = 9 }).motivo, "sinCamino")
         acaba()
     end)
 

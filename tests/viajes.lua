@@ -120,7 +120,7 @@ function M.pruebas(P)
     prueba("convoy: desde el menu del vehiculo", function()
         empieza() v = J.coche(7, 0) local yo = J.jugador.getVehicle igual(LN.Canal.pedir("convoy", { id = 7 }), nil) J.jugador.getVehicle = function() return v end for _, r in pairs(L.fichas) do r.order = { kind = "stay" } end
         igual(LN.Canal.pedir("convoy", { id = 7 }).pueden, 0) L.fichas[1].order = { kind = "follow" } local c = LN.Canal.pedir("convoy", { id = 7 }) igual(c.pueden, 1) igual(c.van, false) igual(LN.Canal.pedir("convoy", { id = 7, que = "venir" }), true) L.detras = true
-        J.apuntado = v local m = J.menu() J.emitir("OnFillWorldObjectContextMenu", 0, m, {}, false) for _, o in ipairs(m.opciones) do if o.nombre == LN.T("Convoy_parar") then o.elegir() end end igual(#llamadas("paran"), 1) J.jugador.getVehicle, J.apuntado = yo, nil fin()
+        J.apuntado = v local m = J.menuCoche() for _, o in ipairs(m.opciones) do if o.nombre == LN.T("Convoy_parar") then o.elegir() end end igual(#llamadas("paran"), 1) J.jugador.getVehicle, J.apuntado = yo, nil fin()
     end)
 
     prueba("formacion: lo que le falta al grupo", function()

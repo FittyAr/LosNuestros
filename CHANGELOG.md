@@ -2,6 +2,33 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.58.0 (2027-01-02)
+
+### Añadido
+
+- **Cuarenta y cuatro planos nuevos.** Casas en L, en U, con patio interior, con galería, con balcón y para dos familias; una casona, una torre y una granja; taberna, biblioteca, hospital, barracón y gimnasio; patios con fogata, escenario, mercado y huerto vallado; establos y corrales con techo.
+- **Cuatro acabados para cada plano:** rústico, cuidado, fino y de troncos. Cuidado y fino gastan lo mismo que el rústico y piden más carpintería. Se propone el mejor que alguien del grupo sepa hacer.
+- **El plano se ve antes de encargarlo.** Al pulsarlo se dibuja en la ventana con los gráficos del juego, por fuera o por dentro de cada planta, y se gira.
+- **Mejorar lo construido.** Encargar el mismo plano encima con un acabado mejor cambia las paredes viejas por las nuevas.
+- **La comida que queda, en «Qué falta».** Dice cuánta hay de verdad, cuánta está podrida y cuántas plantas crecen en el huerto, con un botón para salir a buscar.
+- Ajuste «Un solo generador»: con luz en toda la base, los que sobran se apagan y quedan de reserva. Si el encendido se para, se enciende otro.
+
+### Cambiado
+
+- **Lo de los vehículos pasa a la rueda de la tecla V.** Conducir solo, convoy, de quién es, taller, repuestos y desguace están en «Los Nuestros», dentro de la rueda del juego. Ya no salen en el clic derecho.
+- **Desguazar solo pregunta si el vehículo está marcado** como del grupo o de alguien. Si no, se hace al momento.
+
+### Corregido
+
+- **Tirones en la base con cajas muy llenas.** Al ordenar, Last Ones Standing recorría cajas de cientos de objetos sin descansar y comparaba cada uno con todas las marcas de la base. Ahora descansa también dentro de cada caja y cada tipo de objeto se compara una sola vez.
+- **Pasaban hambre con la despensa «llena».** La hierba, las semillas, la sal y lo podrido contaban como comida, así que nadie salía a buscar. Ahora solo cuenta lo que alimenta, y con poca comida se sale antes que nada, también quien tiene hambre.
+- **El segundo generador.** Knox Dominion ponía uno encendido en tu base aunque ya hubiera otro. Ya no lo hace.
+- «Quitar este punto de quema» solo sale encima del punto y en su misma planta. Algo más lejos se ofrece traerlo ahí.
+
+### Compatibilidad
+
+- Las obras y los planos empezados con una versión anterior siguen igual.
+
 ## 1.57.0 (2027-01-01)
 
 ### Corregido

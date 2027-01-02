@@ -22,6 +22,8 @@ local CONTAR_MS = 10000
 local RENGLONES, CADA_VEZ = 3, 30 -- Lo que se encarga en una salida.
 local SIN_SUERTE = 2              -- Horas de espera si no hay edificios seguros cerca.
 local MAXIMO = 999
+local VITAL = { comida = 2, bebida = 2 }  -- Por persona: con menos, se busca antes que nada y sale hasta quien tiene hambre.
+local HAMBRE, HAMBRIENTO = 0.6, 0.85     -- Con cuánta hambre o sed no se sale, y cuando la salida es para remediarlo.
 local CERCA, AL_DIA = 60, 24      -- Casillas a las que se cuenta la despensa; horas entre avisos.
 
 local function datos() return LN.Estado.datos().base end
@@ -80,6 +82,13 @@ local function contar(jugador)
     if hay then datos().existencias = hay end
 end
 
+--- Lo que queda de comida o bebida si no llega para todos, o nil.
+function Base.escasea(cual)
+    local hay = datos().existencias
+    local n = hay and (hay[cual] or 0)
+    return n and VITAL[cual] and n < VITAL[cual] * (#LN.Puente.miembros() + 1) and n or nil
+end
+
 --- Lo que falta por categoría, de más a menos urgente. Descuenta lo que ya viene de camino.
 function Base.faltas()
     local d, viene, t = datos(), {}, {}
@@ -95,7 +104,7 @@ function Base.faltas()
     for _, c in ipairs(LN.Categorias.LISTA) do
         local debe = minimo(c, somos)
         local falta = debe - (d.existencias[c.id] or 0) - (viene[c.id] or 0)
-        if falta > 0 then t[#t + 1] = { clave = c.clave, cantidad = math.min(falta, CADA_VEZ), parte = falta / debe } end
+        if falta > 0 then t[#t + 1] = { clave = c.clave, cantidad = math.min(falta, CADA_VEZ), parte = falta / debe + (Base.escasea(c.id) and 1 or 0) } end
     end
     for _, otros in ipairs({ LN.Existencias.faltan(), LN.Formacion.faltan(), LN.Obras.faltan(), LN.Platos.faltan(), LN.Huerta.faltan() }) do
         for _, p in ipairs(otros) do
@@ -112,8 +121,9 @@ function Base.faltas()
 end
 
 local function listo(p, C)
+    local tope = (Base.escasea("comida") or Base.escasea("bebida")) and HAMBRIENTO or HAMBRE
     return p and not p.perdido and not p.puesto and not p.duerme and (p.salud or 0) >= C("SaludSalida") / 100
-        and p.hambre < 0.6 and p.sed < 0.6 and p.cansancio < 0.7 and LN.Puente.turno(p.id) ~= "night" and not LN.Puente.ocupadoPorHorario(p.id)
+        and p.hambre < tope and p.sed < tope and p.cansancio < 0.7 and LN.Puente.turno(p.id) ~= "night" and not LN.Puente.ocupadoPorHorario(p.id)
         and (datos().descanso[tostring(p.id)] or 0) <= hora() and not LN.Puente.esMenorPara(p.id, "explore") and not LN.Puente.desanimo(p.id)
 end
 
@@ -194,13 +204,19 @@ local function sale(id)
     end
 end
 
+--- Alguien sale ahora a por lo que falta, si se puede. Devuelve si va alguien y el motivo por el que no.
+function Base.salir(jugador)
+    contar(jugador)
+    local id, motivo = Base.elegir(jugador)
+    if id then LN.Equipo.preparar({ id }, LN.Equipo.deSalida(), function(ids) if ids[1] then sale(ids[1]) end end) end
+    return id ~= nil, motivo
+end
+
 --- Cada diez minutos del juego.
 function Base.repasar(jugador)
     limpiar()
-    contar(jugador)
     LN.cada("Caducidad", avisarCaducidad, jugador)
-    local id = Base.elegir(jugador)
-    if id then LN.Equipo.preparar({ id }, LN.Equipo.deSalida(), function(ids) if ids[1] then sale(ids[1]) end end) end
+    Base.salir(jugador)
 end
 
 --- Al terminar cualquier salida: descanso para quien vuelve y lo traído se suma a la cuenta.

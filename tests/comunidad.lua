@@ -274,7 +274,7 @@ function M.pruebas(P)
         P.base() local l = L() l.Auto.isNearBase, l.niveles = function() return true end, {} local caja = J.mueble("crate", 3, 0, 99) J.deposito(l, { caja })
         local suelo, antes = {}, J.casilla J.casilla = function(x, y) local sq = antes(x, y) sq.AddWorldInventoryItem = function(_, tipo) suelo[#suelo + 1] = tipo end return sq end
         igual(LN.Canal.pedir("obra", { id = "cajon", x = 5, y = 5, z = 0 }).ok, true) local o = LN.Estado.datos().obras.lista[1] o.puesto["Base.Plank"] = 2 igual(LN.Canal.pedir("quitarobra", { n = o.n }), true) igual(#suelo, 2) igual(LN.Canal.pedir("quitarobra", { n = o.n }), false) J.casilla = antes
-        igual(#LN.Canal.pedir("obras"), #LN.Obras.LISTA - 2 + #LN.Planos.LISTA - 1, "ni las que el juego no tiene ni la de Knox") LN.Config.fijar("ObrasMaximo", 12) for i = 1, 12 do igual(LN.Canal.pedir("obra", { id = "silla", x = i, y = 9, z = 0 }).cupo.van, i) end igual(LN.Canal.pedir("obra", { id = "silla", x = 20, y = 9, z = 0 }).motivo, "muchasObras")
+        igual(#LN.Canal.pedir("obras"), #LN.Obras.LISTA - 2 + #LN.Planos.LISTA - 2, "ni las que el juego no tiene ni la de Knox") LN.Config.fijar("ObrasMaximo", 12) for i = 1, 12 do igual(LN.Canal.pedir("obra", { id = "silla", x = i, y = 9, z = 0 }).cupo.van, i) end igual(LN.Canal.pedir("obra", { id = "silla", x = 20, y = 9, z = 0 }).motivo, "muchasObras")
         -- Con la cola llena se dice antes de sacar el cursor; con más tope, vuelve a caber.
         local silla for _, x in ipairs(LN.Canal.pedir("obras")) do if x.id == "silla" then silla = x end end J.cursor = nil igual(LN.UI.FilasObras.marcar(silla), false) igual(J.cursor, nil)
         local d, dicho, ido = LN.Canal.pedir("base", { parte = "obras" }), nil, nil igual(d.obras.cupo.van, 12) assert(LN.Canal.esSimple(d)) local h = { abiertas = {}, decir = function(x) dicho = x end, irA = function(x) ido = x end, actualizar = function() end } local t = {} LN.UI.FilasObras.seccion(t, d, h) igual(t[2].apagada, true) t[2].pulsar() assert(dicho:find("12 de 12"), dicho) igual(ido, nil) igual(t[4].nombre, "Silla 2")
@@ -317,6 +317,7 @@ function M.pruebas(P)
     J.taller.pruebas(P)
     J.sacos.pruebas(P)
     J.planes.pruebas(P)
+    J.sitios.pruebas(P)
     J.huerta.pruebas(P)
 end
 

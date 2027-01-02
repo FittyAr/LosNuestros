@@ -6,6 +6,7 @@ require "LosNuestros/LN_Puente"
 local Puente = LN.Puente
 local function los() return LastOnesStanding end
 
+local POSTE = "walls_exterior_wooden_01_27"
 local ARMAZON = { woodenwallframe = true, metalwallframe = true }
 
 -- Lo que hay en un borde: "hoja" (puerta o ventana), "vano" (hueco de puerta), "marco" (armazón), "pared" o nil.
@@ -25,6 +26,18 @@ local function borde(sq, norte)
     if not o then return nil end
     local s = o:getSprite()
     return s and s:getProperties():has(norte and IsoFlagType.DoorWallN or IsoFlagType.DoorWallW) and "vano" or "pared"
+end
+
+-- Si ahí hay una pared más basta que la que se pide: el juego deja ponerle la buena encima.
+local function mejorable(sq, norte, que)
+    local cosas = sq:getSpecialObjects()
+    for i = 0, cosas:size() - 1 do
+        local o = cosas:get(i)
+        if instanceof(o, "IsoThumpable") and o:getNorth() == norte and o:getName() then
+            for _, peor in ipairs(LN.Planos.peores(que)) do if string.lower(o:getName()) == string.lower(peor) then return true end end
+        end
+    end
+    return false
 end
 
 local MIRA = {}
@@ -51,7 +64,9 @@ local function enBorde(hecho, antes)
     end
 end
 MIRA.marco = enBorde({ marco = true, pared = true, vano = true, hoja = true })
-MIRA.pared = enBorde({ pared = true, vano = true, hoja = true }, "marco")
+local nueva = enBorde({ pared = true, vano = true, hoja = true }, "marco")
+function MIRA.pared(p, sq) return sq and mejorable(sq, p.lado == 2, p.que) and "falta" or nueva(p, sq) end
+MIRA.muro = enBorde({ pared = true, vano = true, hoja = true }) -- De troncos: no lleva armazón.
 MIRA.vano = enBorde({ pared = true, vano = true, hoja = true })
 MIRA.puerta = enBorde({ pared = true, hoja = true }, "vano")
 MIRA.valla = enBorde({ marco = true, pared = true, vano = true, hoja = true })
@@ -64,6 +79,14 @@ function MIRA.mueble(p)
         if not sq:isFree(false) then return "estorba" end
     end
     return "falta"
+end
+
+-- Un poste va en la esquina de una casilla y no estorba a nada: solo se sabe que está por su dibujo.
+function MIRA.poste(p, sq)
+    if not sq then return "espera" end
+    local cosas = sq:getObjects()
+    for i = 0, cosas:size() - 1 do if cosas:get(i):getSpriteName() == POSTE then return "hecha" end end
+    return sq:isVehicleIntersecting() and "estorba" or "falta"
 end
 
 function MIRA.escalera(p, sq)

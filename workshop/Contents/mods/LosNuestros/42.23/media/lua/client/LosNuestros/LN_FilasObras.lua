@@ -12,7 +12,7 @@ local Filas = {}
 LN.UI.FilasObras = Filas
 
 local COLOR = { enMarcha = C.radio, espera = C.bien, sinMaterial = C.regular, sinSaber = C.mal, sinPlano = C.mal, fallo = C.mal, apagadas = C.tenue }
-local GRUPO = { agua = "agua", huerto = "cultivar", almacen = "almacen", dormitorio = "cama", comedor = "servir", mando = "radio", estructura = "tablas", libre = "obras", ambientes = "puerta", bases = "base", corrales = "animales" }
+local GRUPO = { agua = "agua", huerto = "cultivar", almacen = "almacen", dormitorio = "cama", comedor = "servir", mando = "radio", estructura = "tablas", libre = "obras", patios = "fuego", ambientes = "puerta", bases = "base", corrales = "animales" }
 
 -- { tipo, nombre }: un objeto, o "una radio cualquiera".
 local function material(m)
@@ -224,10 +224,10 @@ end
 
 -- Elegir qué construir -----------------------------------------------------------------------------------------------
 
---- o: { id, que, plano, giros, nombre }, como en "obras". Con la cola llena no saca el cursor: lo dice en el panel o sobre el personaje.
+--- o: { id, que, plano, acabado, giros, nombre }, como en "obras". Con la cola llena no saca el cursor: lo dice en el panel o sobre el personaje.
 function Filas.marcar(o)
     local lleno = llena(LN.Canal.pedir("cupoobras"))
-    if not lleno then return LN.UI.Marcador.empezar({ cual = "obra", id = o.id, que = o.que, plano = o.plano, giros = o.giros, nombre = o.nombre or LN.T("Obra_" .. o.id) }) end
+    if not lleno then return LN.UI.Marcador.empezar({ cual = "obra", id = o.id, que = o.que, plano = o.plano, acabado = o.acabado, giros = o.giros, nombre = o.nombre or LN.T("Obra_" .. o.id) }) end
     local p = LN.Panel and LN.Panel.instancia
     if p and p:getIsVisible() then p:decir(lleno, C.mal) else HaloTextHelper.addBadText(getSpecificPlayer(0), lleno) end
     return false
@@ -247,22 +247,20 @@ function Filas.grupos(lista)
     return t
 end
 
--- Una obra del catálogo. El botón la marca; el resto de la fila enseña lo que pide.
-local function opcion(t, o, icono, h)
-    local pide = o.nivel > 0 and LN.T("Obra_Pide", o.habilidad, tostring(o.nivel)) or ""
-    local abierta = h.abiertas.catalogo == o.id
-    t[#t + 1] = {
-        dibujar = Comun.detalle, icono = icono, color = o.sabe and C.bien or C.regular, parte = 0.55, nombre = LN.T("Obra_" .. o.id), boton = LN.T("Marcar_Boton"), elegida = abierta,
-        detalle = o.plano and LN.T(o.nivel > 0 and "Plano_Medida" or "Plano_Tamano", tostring(o.ancho), tostring(o.alto), pide) or pide,
-        ayuda = LN.T(o.plano and "Plano_Pieza_ayuda" or "Obra_Pieza_ayuda", o.sabe or LN.T("Formacion_Nadie")),
-        pulsar = function(d, x, ancho)
-            if Comun.enBoton(d, x, ancho) then return Filas.marcar(o) end
-            h.abiertas.catalogo = not abierta and o.id or nil
-            h.actualizar()
-        end,
-    }
-    if not abierta then return end
-    for _, m in ipairs(o.materiales) do
+-- El acabado con el que se va a encargar un plano: el elegido o, mientras no se elija, el que se propone.
+local function acabadoDe(o, h)
+    local propuesto = o.acabados[1]
+    for _, a in ipairs(o.acabados) do
+        if a.n == h.abiertas.acabado then return a end
+        if a.n == o.acabado then propuesto = a end
+    end
+    return propuesto
+end
+
+local function pide(q) return q.nivel > 0 and LN.T("Obra_Pide", q.habilidad, tostring(q.nivel)) or "" end
+
+local function materiales(t, lista)
+    for _, m in ipairs(lista) do
         if m.tipo ~= "Base.Hammer" then
             local que, textura = material(m)
             t[#t + 1] = { dibujar = Comun.detalle, hondo = true, icono = "objeto", textura = textura, nombre = que, detalle = tostring(m.n), ayuda = LN.T("Obra_Pide_ayuda") }
@@ -270,7 +268,52 @@ local function opcion(t, o, icono, h)
     end
 end
 
---- Página para elegir. h: { volver, abiertas, actualizar }. Devuelve los grupos y lo del elegido.
+-- Un plano abierto: cómo verlo, los acabados y lo que pide con el elegido.
+local function abrirPlano(t, o, h)
+    local m, elegido = h.muestra, acabadoDe(o, h)
+    m:poner(o, elegido.n)
+    local d = m:datos()
+    if not d then return end
+    local botones = { { icono = "rueda", nombre = LN.T("Muestra_Girar"), ayuda = LN.T("Muestra_Girar_ayuda"), pulsar = function() m:girar() end } }
+    botones[2] = {
+        icono = "camara", nombre = LN.T(not m.planta and "Muestra_Fuera" or d.plantas == 1 and "Muestra_Dentro" or "Muestra_Planta", tostring((m.planta or 0) + 1)), ayuda = LN.T("Muestra_Ver_ayuda"),
+        pulsar = function()
+            m:otraPlanta()
+            h.actualizar()
+        end,
+    }
+    t[#t + 1] = { dibujar = Comun.botones, nivel = 1, pulsar = Comun.pulsarBotones, botones = botones }
+    for _, a in ipairs(o.acabados) do
+        t[#t + 1] = {
+            dibujar = Comun.detalle, hondo = true, icono = a.n == elegido.n and "marcada" or "sinmarcar", color = a.sabe and C.bien or C.regular, elegida = a.n == elegido.n, nombre = LN.T("Acabado_" .. a.n),
+            detalle = pide(a), ayuda = LN.T("Acabado_" .. a.n .. "_ayuda") .. " " .. LN.T("Plano_Pieza_ayuda", a.sabe or LN.T("Formacion_Nadie")),
+            pulsar = function()
+                h.abiertas.acabado = a.n
+                h.actualizar()
+            end,
+        }
+    end
+    materiales(t, d.materiales)
+end
+
+-- Una obra del catálogo. El botón la marca; el resto de la fila enseña lo que pide.
+local function opcion(t, o, icono, h)
+    local q = o.plano and acabadoDe(o, h) or o
+    local abierta = h.abiertas.catalogo == o.id
+    t[#t + 1] = {
+        dibujar = Comun.detalle, icono = icono, color = q.sabe and C.bien or C.regular, parte = 0.55, nombre = LN.T("Obra_" .. o.id), boton = LN.T("Marcar_Boton"), elegida = abierta,
+        detalle = o.plano and LN.T(q.nivel > 0 and "Plano_Medida" or "Plano_Tamano", tostring(o.ancho), tostring(o.alto), LN.T("Plano_Nivel", tostring(q.nivel))) or pide(q),
+        ayuda = LN.T(o.plano and "Plano_Pieza_ayuda" or "Obra_Pieza_ayuda", q.sabe or LN.T("Formacion_Nadie")),
+        pulsar = function(d, x, ancho)
+            if Comun.enBoton(d, x, ancho) then return Filas.marcar(o.plano and { id = o.id, plano = true, giros = o.giros, acabado = q.n } or o) end
+            h.abiertas.catalogo = not abierta and o.id or nil
+            h.actualizar()
+        end,
+    }
+    if abierta then if o.plano then abrirPlano(t, o, h) else materiales(t, o.materiales) end end
+end
+
+--- Página para elegir. h: { volver, abiertas, actualizar, muestra }. Devuelve los grupos y lo del elegido.
 function Filas.elegir(lista, h)
     local cupo = LN.Canal.pedir("cupoobras")
     local lleno = llena(cupo)
@@ -290,6 +333,7 @@ function Filas.elegir(lista, h)
     end
     if not visto then return { t[1], { dibujar = Comun.nota, nombre = LN.T("Motivo_noDisponible") } }, otra end
     otra[1] = titulo(visto.icono, visto.nombre)
+    h.muestra:poner(nil)
     for _, o in ipairs(visto.lista) do opcion(otra, o, visto.icono, h) end
     otra[#otra + 1] = { dibujar = Comun.nota, nombre = LN.T("Obra_Donde") }
     return t, otra

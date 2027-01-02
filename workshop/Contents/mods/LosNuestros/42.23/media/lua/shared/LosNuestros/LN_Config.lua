@@ -98,6 +98,7 @@ Config.LISTA = {
     { id = "GeneradorGasolina", tipo = "enum", opciones = 3, defecto = 2, icono = "gasolina", grupo = "Base" },
     { id = "GeneradorEncender", tipo = "boolean", defecto = true, icono = "generador", grupo = "Base" },
     { id = "TallerRepuestos", tipo = "boolean", defecto = true, icono = "vehiculos", grupo = "Base" },
+    { id = "UnSoloGenerador", tipo = "boolean", defecto = true, icono = "generador", grupo = "Base" },
     { id = "ConductaInicial", tipo = "enum", opciones = 3, defecto = 2, icono = "conducta", grupo = "Combate" },
     { id = "AvisarAgotado", tipo = "boolean", defecto = true, icono = "cansancio", grupo = "Combate" },
     { id = "DormirSolos", tipo = "boolean", defecto = true, icono = "duerme", grupo = "Combate" },

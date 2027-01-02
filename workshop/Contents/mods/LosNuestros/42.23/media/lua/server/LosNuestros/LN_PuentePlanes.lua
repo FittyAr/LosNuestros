@@ -7,6 +7,7 @@
 
 require "LosNuestros/LN_Medidor"
 require "LosNuestros/LN_Puente"
+require "LosNuestros/LN_PuenteSitios"
 
 local Puente = LN.Puente
 local function los() return LastOnesStanding end
@@ -38,15 +39,6 @@ local function pausa(lista)
     coroutine.yield()
 end
 
--- Dónde está un objeto: la lista que se está recorriendo. Si cambia mientras se espera, hay que empezar otra vez.
-local function listaDe(it)
-    local c = it:getContainer()
-    if c then return c:getItems() end
-    local enSuelo = it:getWorldItem()
-    local sq = enSuelo and enSuelo:getSquare()
-    return sq and sq:getWorldObjects()
-end
-
 local function trozo(f)
     local L = los()
     local St, n = L.Storage, 0
@@ -55,10 +47,10 @@ local function trozo(f)
     local function tipo(it, ...)
         n = n + 1
         if actual and n % 4 == 0 and getTimestampMs() >= limite then
-            local lista = listaDe(it)
-            if lista then pausa(lista) end
+            local lista = Puente.listaDe(it)
+            if lista then pausa(lista) end -- Si cambia mientras se espera, hay que empezar otra vez.
         end
-        return tipoDe(it, ...)
+        return Puente.tipoRecordado(tipoDe, it, ...)
     end
     local function recorrer(partes, fn, ...)
         local fila = nil
@@ -70,8 +62,13 @@ local function trozo(f)
             return fn(sq, x, y, z)
         end, ...)
     end
+    Puente.renovarTipos(limite)
     St.typeOf, L.eachSquare = tipo, recorrer
+    -- El medidor no sabe de pausas: contaría como trabajo lo que se espera entre un trozo y otro.
+    local mide = LN.mide
+    LN.mide = false
     local ok, r = coroutine.resume(f.co, f.desde + f.adelanto)
+    LN.mide = mide
     actual = nil
     -- Enhanced puede envolverlas justo aquí, la primera vez que mira: entonces se quedan, y fuera de aquí no se detienen.
     if St.typeOf == tipo then St.typeOf = tipoDe end
@@ -159,6 +156,8 @@ local function deFondo(f)
             return
         end
         f.hasta = nil
+        Puente.olvidarTipos()
+        Puente.olvidarSitios()
         if f.co then f.co, f.pide = nil, true end
     end
     local nuevo = de.reset

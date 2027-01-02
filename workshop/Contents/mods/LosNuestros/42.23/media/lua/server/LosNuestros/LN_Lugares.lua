@@ -9,6 +9,7 @@ local Lugares = {}
 LN.Lugares = Lugares
 
 local MAXIMO = 5
+local ENCIMA = 2 -- A menos de esto se está señalando el propio punto.
 local JUNTOS = 6 -- Dos puntos más cerca que esto serían la misma pila.
 local PEGADOS, FUERA = 2, 20 -- Puestos de guardia: separación y lejanía de la base.
 
@@ -162,10 +163,13 @@ function Lugares.sitios(cual)
     return t
 end
 
---- Lo que hay en una casilla, para el menú del suelo: { quema, guardia, aparcar y servir = número, refugio, despensas, mesa }.
+--- Lo que hay en una casilla, para el menú del suelo; quemaCerca, el punto que hay al lado y se puede traer aquí: { quema, guardia, aparcar y servir = número, refugio, despensas, mesa }.
 function Lugares.en(d)
     local t, r = {}, datos().refugio
-    for i, p in ipairs(datos().quema) do if IsoUtils.DistanceTo(d.x, d.y, p.x, p.y) < JUNTOS then t.quema = i end end
+    for i, p in ipairs(datos().quema) do
+        local lejos = p.z == d.z and IsoUtils.DistanceTo(d.x, d.y, p.x, p.y) or JUNTOS
+        if lejos < ENCIMA then t.quema, t.quemaCerca = i, nil elseif lejos < JUNTOS and not t.quema then t.quemaCerca = i end
+    end
     for i, p in ipairs(Lugares.guardia()) do if IsoUtils.DistanceTo(d.x, d.y, p.x, p.y) < PEGADOS then t.guardia = i end end
     for i, p in ipairs(datos().aparcar) do if IsoUtils.DistanceTo(d.x, d.y, p.x, p.y) < ANCHO then t.aparcar = i end end
     for i, p in ipairs(datos().servir) do if d.x == p.x and d.y == p.y and d.z == p.z then t.servir = i end end

@@ -1,8 +1,9 @@
--- Clic derecho en un vehículo entero o en el elevador de un taller: cortarlo con soplete para sacar materiales. Los quemados y
--- los chocados ya los corta el juego.
+-- Cortar con soplete para sacar materiales: un vehículo entero, desde su rueda, o el elevador de un taller, con clic derecho.
+-- Los quemados y los chocados ya los corta el juego.
 
 require "LosNuestros/LN_Canal"
 require "LosNuestros/LN_Menu"
+require "LosNuestros/LN_Rueda"
 
 local Menu = {}
 LN.UI.MenuDesguace = Menu
@@ -26,26 +27,33 @@ local function opcion(menu, clave, que, d, fn)
     return LN.UI.Menu.explicar(o, texto, que.motivo ~= nil or not que.mascara or que.usos < USOS)
 end
 
--- Se pierde para siempre: se pregunta antes.
+-- Es de los tuyos y se pierde para siempre: se pregunta antes.
 local function preguntar(d)
     local w, h = getCore():getScreenWidth(), getCore():getScreenHeight()
     local v = ISModalDialog:new(w / 2 - 210, h / 2 - 80, 420, 160, LN.T("Desguace_Seguro", d.nombre), true, nil, function(_, boton)
-        if boton.internal == "YES" then LN.intentar("Desguazar", empezar, { id = d.id }) end
+        if boton.internal == "YES" then LN.intentar("Desguazar", empezar, { id = d.id, seguro = true }) end
     end)
     v:initialise()
     v:addToUIManager()
     LN.conEsc(v, v.destroy)
 end
 
-function Menu.coche(menu, v)
+--- Uno marcado como vuestro pide confirmación; los demás se cortan sin preguntar.
+function Menu.coche(lista, v)
     if getSpecificPlayer(0):getVehicle() then return end
     local que = LN.Canal.pedir("desguace", { id = v:getId() })
     if not que then return end
-    -- AdminOptions pone su opción en todos los vehículos, pero con los enteros no hace nada.
-    local ajena = getTextOrNull("ContextMenu_RemoveVehicle")
-    if ajena then menu:removeOptionByName(ajena) end
-    opcion(menu, "Desguace_Coche", que, { id = v:getId(), nombre = que.nombre }, preguntar)
+    local motivo = que.motivo or (not que.mascara or que.usos < USOS) and "sinSoplete" or nil
+    LN.UI.Rueda.opcion(lista, "desguace", LN.T("Desguace_Coche"), { id = v:getId(), nombre = que.nombre }, que.marcado and preguntar or empezar, motivo)
 end
+
+-- AdminOptions pone su opción en todos los vehículos, pero con los enteros no hace nada.
+local function quitarAjena(jugador, menu, _, prueba)
+    local ajena = not prueba and jugador == 0 and getTextOrNull("ContextMenu_RemoveVehicle")
+    local v = ajena and IsoObjectPicker.Instance:PickVehicle(getMouseXScaled(), getMouseYScaled())
+    if v and LN.Canal.pedir("desguace", { id = v:getId() }) then menu:removeOptionByName(ajena) end
+end
+Events.OnFillWorldObjectContextMenu.Add(function(...) LN.intentar("Menu del desguace", quitarAjena, ...) end)
 
 function Menu.elevador(menu, sq)
     local d = { x = sq:getX(), y = sq:getY(), z = sq:getZ() }

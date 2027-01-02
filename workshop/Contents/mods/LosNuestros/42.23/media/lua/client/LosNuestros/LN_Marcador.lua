@@ -42,7 +42,7 @@ local function motivo(clave) return LN.UI.FilasComunidad.motivo(clave) end
 
 -- Lo que se pide al servidor para esa casilla.
 local function datos(c, x, y, z, probar)
-    local d = { cual = c.cual, id = c.id, que = c.id == "libre" and c.que or nil, x = x, y = y, z = z, dir = c.dir, probar = probar or nil, lado = (c.tipo.gira == "caras" or c.formas) and cara(c) or nil, clave = c.mueble }
+    local d = { cual = c.cual, id = c.id, que = c.id == "libre" and c.que or nil, acabado = c.acabado, x = x, y = y, z = z, dir = c.dir, probar = probar or nil, lado = (c.tipo.gira == "caras" or c.formas) and cara(c) or nil, clave = c.mueble }
     for k, v in pairs(c.tipo.con or {}) do d[k] = v end
     if c.tipo.zona then d.x2, d.y2 = c.finX or x, c.finY or y end
     return d
@@ -107,7 +107,7 @@ local function piezas(c, lado)
         end
         return t
     end
-    for _, q in ipairs(c.plano and LN.Canal.pedir("vistaplano", { id = c.id, lado = lado }) or { { que = c.que, lado = lado, x = 0, y = 0, z = 0 } }) do
+    for _, q in ipairs(c.plano and LN.Canal.pedir("vistaplano", { id = c.id, lado = lado, acabado = c.acabado }) or { { que = c.que, lado = lado, x = 0, y = 0, z = 0 } }) do
         for _, p in ipairs(LN.Fantasmas.piezas(q.que, q.lado)) do
             if not imagen[p.nombre] then
                 imagen[p.nombre] = IsoSprite.new()
@@ -234,7 +234,7 @@ local function claseCartel()
     return Cartel
 end
 
---- que: { cual, id y que (obras), plano, giros, nombre }. Oculta el panel y lo devuelve al terminar.
+--- que: { cual, id y que (obras), plano, acabado, giros, nombre }. Oculta el panel y lo devuelve al terminar.
 function Marcador.empezar(que)
     local jugador = getSpecificPlayer(0)
     local tipo = TIPO[que.cual]
@@ -243,7 +243,7 @@ function Marcador.empezar(que)
     local c = setmetatable({}, clase())
     c:init()
     c.cual, c.id, c.que, c.tipo, c.vale = que.cual, que.id, que.que, tipo, 0
-    c.plano, c.giros = que.plano, que.giros or 2
+    c.plano, c.giros, c.acabado = que.plano, que.giros or 2, que.acabado
     c.character, c.player, c.skipBuildAction, c.noNeedHammer = jugador, 0, true, true
     c.titulo, c.grupo = que.nombre or LN.T("Marcar_" .. que.cual), que.grupo
     if c.grupo and not siguiente(c) then return false end

@@ -17,7 +17,7 @@ local PESA_MS = 4      -- Lo que tarda menos no explica un tirón.
 
 local c, dentro = nil, 0
 local ultimo, informe = nil, nil
-local marco = {}       -- Lo que pesó en el fotograma en curso: { { que, ms } }.
+local marco, hubo = {}, false -- Lo que pesó en el fotograma en curso: marco[que] = { ms, veces }.
 
 local function vaciar(ahora) c = { desde = ahora, n = 0, total = 0, peor = 0, lentos = 0, partes = {}, caros = {}, tirones = 0, mayor = 0 } end
 
@@ -36,7 +36,13 @@ function Medidor.salir(parte, que, desde, antes)
     if not c or propio <= 0 then return end
     c.partes[parte] = (c.partes[parte] or 0) + propio
     c.caros[que] = (c.caros[que] or 0) + propio
-    if propio >= PESA_MS then marco[#marco + 1] = { que = que, ms = propio } end
+    -- Mil llamadas de un milisegundo también hacen un tirón: se suman por nombre.
+    local m = marco[que]
+    if not m then
+        m = { que = que, ms = 0, veces = 0 }
+        marco[que], hubo = m, true
+    end
+    m.ms, m.veces = m.ms + propio, m.veces + 1
     if parte == "nuestro" and propio >= LENTO_MS then LN.medida("Lento: %s, %d ms", que, propio) end
 end
 
@@ -71,12 +77,16 @@ local function tiron(tardo)
     c.tirones = c.tirones + 1
     if c.tirones > TIRONES and tardo <= c.mayor then return end -- El peor del minuto se apunta siempre.
     c.mayor = math.max(c.mayor, tardo)
-    local t, suma = {}, 0
-    table.sort(marco, function(a, b) return a.ms > b.ms end)
-    for i, x in ipairs(marco) do
+    local t, lista, suma = {}, {}, 0
+    for _, x in pairs(marco) do
         suma = suma + x.ms
-        if i <= CAROS then t[i] = x.que .. " " .. x.ms end
+        if x.ms >= PESA_MS then lista[#lista + 1] = x end
     end
+    table.sort(lista, function(a, b)
+        if a.ms ~= b.ms then return a.ms > b.ms end
+        return a.que < b.que
+    end)
+    for i = 1, math.min(#lista, CAROS) do t[i] = lista[i].que .. " " .. lista[i].ms .. (lista[i].veces > 1 and " (" .. lista[i].veces .. ")" or "") end
     LN.medida("Tiron de %d ms: %s. Del juego y otros mods: %d ms", tardo, #t > 0 and table.concat(t, ", ") or "nada nuestro ni de LOS", math.max(0, tardo - suma))
 end
 
@@ -91,7 +101,7 @@ local function cuadro()
         if tardo >= LENTO_MS then c.lentos = c.lentos + 1 end
         if tardo >= TIRON_MS and tardo * c.n >= c.total * 2 then tiron(tardo) end
     end
-    if #marco > 0 then marco = {} end
+    if hubo then marco, hubo = {}, false end
     if c.total >= INFORME_MS then
         informe = informar()
         vaciar(ahora)

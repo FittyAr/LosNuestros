@@ -13,6 +13,7 @@ Paquetes.LISTA = {
     ["Base.FishingHookBox"] = { da = "Base.FishingHook", n = 10, abre = "OpenBoxOfFishingHooks" },
     ["Base.AdhesiveBandageBox"] = { da = "Base.Bandaid", n = 24, abre = "UnpackBoxOfAdhesiveBandages" },
     ["Base.TongueDepressorBox"] = { da = "Base.TongueDepressor", n = 20, abre = "UnpackTongueDepressors" },
+    ["Base.EggCarton"] = { da = "Base.Egg", n = 12, abre = "OpenEggCarton" },
     ["Base.NailsCarton"] = { da = "Base.Nails", n = 1200 }, ["Base.ScrewsCarton"] = { da = "Base.Screws", n = 1200 },
     ["Base.BandageBox"] = { da = "Base.Bandage", n = 12 }, ["Base.BatteryBox"] = { da = "Base.Battery", n = 12 },
     ["Base.DuctTapeBox"] = { da = "Base.DuctTape", n = 12 }, ["Base.AdhesiveTapeBox"] = { da = "Base.Scotchtape", n = 12 },

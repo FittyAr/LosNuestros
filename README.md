@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.57.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.58.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -92,11 +92,11 @@ luces.
   fondo, el ancho, cuántos se ven, cuándo se quitan y si además salen sobre tu personaje. Los repetidos se agrupan.
   Los marcados con una flecha se pueden atender: pasa por encima y sale su botón, que señala el sitio, abre la página o da la orden.
 - **Vehículos:** vacían el maletero de todo lo aparcado en la base, salvo el que desmarques.
-- **Conducir solo hasta la base:** clic derecho en un vehículo y tu personaje sube, espera a quienes te siguen y conduce hasta
+- **Conducir solo hasta la base:** junto a un vehículo, mantén V, «Los Nuestros», y tu personaje sube, espera a quienes te siguen y conduce hasta
   un aparcamiento marcado o la carretera más cercana. Cualquier tecla de conducir te devuelve el control.
-- **Conducir a un punto del mapa:** el mismo menú abre el mapa. Haz clic en el destino, mira la ruta y confirma. Avisa si pasa
+- **Conducir a un punto del mapa:** la misma rueda abre el mapa. Haz clic en el destino, mira la ruta y confirma. Avisa si pasa
   junto a algo peligroso y en marcha se puede cambiar.
-- **Convoy:** al volante, clic derecho y «Que me sigan en otro vehículo». Van en fila por tu mismo camino, con más hueco cuanto más
+- **Convoy:** al volante, mantén V, «Los Nuestros», y «Que me sigan en otro vehículo». Van en fila por tu mismo camino, con más hueco cuanto más
   rápido vayas, y avisa si alguien se queda atrás o se pierde.
 - **Notas en el mapa:** hordas, gente hostil, bases ajenas, caminos cortados, atascos y caídos se anotan solos cuando tú o los tuyos
   los ven. Las rutas los evitan, las misiones avisan y se borran al ver el sitio despejado. Quien no tiene radio lo cuenta al volver.
@@ -107,7 +107,7 @@ luces.
   dos en primer lugar y quien está fuera no cuenta hasta que vuelve. Lo que fijes a mano no se toca.
 - **Por qué cada número:** en la tabla de «Equipo», pasa el ratón por una tarea y al pie dice por qué esa persona tiene ese nivel.
 - **Lo que le falta al grupo:** en «Comunidad», «Formación», qué no sabe hacer nadie, qué sabe solo una persona y quién puede aprenderlo.
-- **De quién es cada vehículo:** clic derecho en él, o en «Misiones», y elige: del grupo, solo tuyo o de las
+- **De quién es cada vehículo:** mantén V junto a él, o en «Misiones», y elige: del grupo, solo tuyo o de las
   personas que digas. Con «Vuelve a la base», quien esté lejos va en uno cercano que tenga permitido.
 - **Cocina:** sirve una cocina con luz, una hoguera, una estufa, una chimenea o una barbacoa de carbón o de
   gas. Si solo hay un microondas, también, sin meter metal.
@@ -149,7 +149,7 @@ luces.
   Desde un piso alto se marca dónde un recolector llega a los lavabos, duchas y lavadoras de debajo. Llega lo que el juego tiene cargado.
 - **Reunir solo lo que hace falta:** en la base, las ventanas de fabricar, construir y cocinar cuentan todos los almacenes. Tu
   personaje va por lo que falta, vuelve, trabaja y devuelve las herramientas. Si una obra pesa demasiado, hace varios viajes.
-- **Taller:** marca vehículos de la base como «Taller» (clic derecho o «Misiones», «Vehículos»). Nadie viaja en ellos y llevan un
+- **Taller:** marca vehículos de la base como «Taller» (manteniendo V, o en «Misiones», «Vehículos»). Nadie viaja en ellos y llevan un
   icono encima. Sirven para entrenar mecánica, tú con Better Auto Mechanics y ellos en sus ratos libres, y como repuestos de los demás.
 - **Tu personaje, por su cuenta:** dentro de la base se cura, bebe, come, descansa y duerme. También llena botellas y el generador, cambia pilas, recoge lo
   suelto, se lava, ve vídeos y lee. Lo hace con la vista libre abierta o tras un rato sin tocar nada. Lo que tú le mandes va primero, y al moverlo lo deja.
@@ -172,14 +172,16 @@ La cola se hace de arriba abajo. Cambia el orden con las flechas de cada fila o 
 
 **Bolsas y cajas.** Lo guardado dentro de una bolsa o una caja también cuenta. Si de algo no queda nada suelto en los muebles, alguien saca un puñado de la bolsa o de la caja de cosecha, o abre una caja de clavos, tornillos, vendas o anzuelos. Los favoritos y lo privado no se tocan. Se apaga en los ajustes, «Usar lo que hay en bolsas y cajas».
 
-**Desguace.** Clic derecho en un elevador de taller o en un auto sin quemar, con máscara de soldar y soplete, para cortarlo y sacar metal, como con los autos quemados. Pide confirmación: se pierden las piezas que tenga puestas, y lo que lleve dentro cae al suelo. Un auto marcado como del grupo no se puede cortar.
+**Desguace.** Con máscara de soldar y soplete, clic derecho en un elevador de taller, o mantén V junto a un auto sin quemar, para cortarlo y sacar metal, como con los autos quemados. Solo pide confirmación si el auto está marcado como del grupo o de alguien; si no, tu personaje empieza enseguida. Se pierden las piezas que tenga puestas, y lo que lleve dentro cae al suelo.
 
 **Aprender.** En «Comunidad», «Formación», abres una habilidad y eliges quién la aprende y hasta qué nivel, con la escala de diez cuadros. Leen el libro que ayuda, reciben una clase al día de quien
 sabe más y ensayan dos veces al día con material que sobre: tablas, trapos, chatarra o electrónica. Si una obra pide algo que nadie sabe, la persona
 que más cerca está se pone a aprenderlo.
 
 **Planos.** El mismo catálogo tiene conjuntos completos: suelo, cobertizo, caseta, torre con escalera; dormitorios, enfermería, comedor, taller y
-almacén amueblados; casas de una y dos plantas, y corrales para aves, cerdos, ovejas y vacas. Se ven enteros antes de ponerlos y se giran con R.
+almacén amueblados; casas de una y dos plantas, y corrales para aves, cerdos, ovejas y vacas. Hay más de sesenta, también casas en L y en U, con patio,
+con porche o con balcón, patios con fogata, un escenario, un huerto vallado y establos. Cada uno se hace en cuatro acabados: rústico, cuidado, fino o de
+troncos. Al pulsar un plano se dibuja en la ventana, por fuera o por dentro. Encargar el mismo plano encima con un acabado mejor cambia las paredes. Se ven enteros antes de ponerlos y se giran con R.
 Los levantan entre varias personas, por fases, juntando el material de cada tanda. Lo que ya existe se aprovecha: sirven para ampliar un edificio,
 incluida una terraza, o para empezar en mitad del campo.
 
