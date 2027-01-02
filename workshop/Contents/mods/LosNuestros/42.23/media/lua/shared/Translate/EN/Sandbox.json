@@ -179,7 +179,7 @@
     "Sandbox_LosNuestros_AvisarAcceso": "Avisar si no llegan a algo",
     "Sandbox_LosNuestros_AvisarAcceso_tooltip": "Dicen a qué contenedor de la base no llegan y por qué: puerta cerrada, tapiada o muebles delante. Queda en «Qué falta en la base».",
     "Sandbox_LosNuestros_CamasSolas": "Repartir las camas",
-    "Sandbox_LosNuestros_CamasSolas_tooltip": "Quien no tiene cama recibe una libre de la base. No se cambian las que asignaste ni la tuya.",
+    "Sandbox_LosNuestros_CamasSolas_tooltip": "Quien no tiene cama recibe una libre de la base. No se cambian las que asignaste ni la tuya. Si no quedan, extienden un saco de dormir o un catre de los guardados.",
     "Sandbox_LosNuestros_AvisarCama": "Avisar de quien no tiene cama",
     "Sandbox_LosNuestros_AvisarCama_tooltip": "Aviso cuando faltan camas e icono sobre quien no tiene.",
     "Sandbox_LosNuestros_AguaCorte": "Corte del agua corriente",

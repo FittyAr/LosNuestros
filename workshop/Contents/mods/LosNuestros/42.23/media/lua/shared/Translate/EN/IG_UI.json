@@ -992,7 +992,7 @@
     "IGUI_LosNuestros_Falta_agua": "El agua corriente se corta pronto %1",
     "IGUI_LosNuestros_Falta_agua_ayuda": "Llena bañeras, cubos y botellas, y coloca recolectores de lluvia. La orden «Traer agua» sirve para esto.",
     "IGUI_LosNuestros_Falta_camas": "Sin cama: %1",
-    "IGUI_LosNuestros_Falta_camas_ayuda": "No quedan camas libres. Coloca más dentro de la base: se reparten solas.",
+    "IGUI_LosNuestros_Falta_camas_ayuda": "No quedan camas libres. Coloca más dentro de la base, o deja un saco de dormir o un catre en cualquier contenedor: lo extienden y se reparte solo.",
     "IGUI_LosNuestros_Falta_camaslibres": "Sin cama, pero hay libres: %1",
     "IGUI_LosNuestros_Falta_camaslibres_boton": "Repartir",
     "IGUI_LosNuestros_Falta_camaslibres_ayuda": "Reparte las camas libres entre quienes no tienen. No cambia las ya asignadas.",

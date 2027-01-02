@@ -474,3 +474,9 @@ Ninguna prueba automática puede confirmar que el personaje llega a cada sitio: 
 7. Clic derecho en él, «Entrenar mecánica aquí»: trae las herramientas, entrena y las guarda. Con la autonomía encendida lo hace solo, una vez cada doce horas del juego.
 8. Quita una rueda o la batería a otro vehículo de la base: alguien libre la saca del taller, la guarda, y el mecánico la pone. Con clic derecho, «Ponerle repuestos del taller» lo haces tú.
 9. Dale a alguien la meta de aprender mecánica: en un rato libre ensaya con el vehículo del taller.
+
+## Sacos de dormir (1.56.0)
+
+1. Con más gente que camas, guarda un saco enrollado en un contenedor de la base. En la hora siguiente de juego alguien lo extiende dentro de la casa y quien no tenía cama pasa a tenerla. Esa noche duerme en él.
+2. Repite con el saco dentro de una mochila guardada, y con una cama marcada como enfermería vacía: también se extiende.
+3. Con todos con cama, los sacos guardados se quedan donde están.

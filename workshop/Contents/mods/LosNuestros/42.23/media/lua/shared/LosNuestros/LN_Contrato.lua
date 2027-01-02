@@ -165,6 +165,7 @@ LN.CONTRATO = {
     traslado = { "Livestock.pens", "Livestock.penAt", "Livestock.addPen", "Movers.turned", "Movers.blocked", "Records.get", "notOneOfTheDead", "Scavenge.standingSquare", "Objectives.walkTo", "Behaviours.add" },
     alcance = { "Storage.typeOf", "Storage.placeFor", "Storage.containers", "Storage.coldPlaces", "Storage.looseBoxes", "Storage.marks", "Storage.boxOfMark", "Storage.inBase", "Storage.cooksIn", "Auto.hasBase", "Auto.isNearBase" },
     taller = { "Trades.mechanic", "vehicles", "Skills.gain", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Storage.containers", "Orders.of", "Auto.isNearBase", "isNight" },
+    sacos = { "Furnish.update", "Beds.people", "placeMoveable", "Storage.inBase" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 

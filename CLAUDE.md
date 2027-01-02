@@ -59,7 +59,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
-                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteRuta, LN_PuenteTrayecto, LN_PuenteConductor, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteOcio, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteMuro, LN_PuenteAccesos, LN_PuenteMedidor, LN_PuenteFabricar, LN_PuenteFormacion, LN_PuenteAnimo, LN_PuenteObras, LN_PuenteDiplomacia, LN_PuenteTareas, LN_PuenteEquipo, LN_PuenteDiario, LN_PuenteMudanza, LN_PuenteTraslado, LN_PuenteRelevo, LN_PuenteFundar, LN_PuenteYo, LN_PuenteConservas, LN_PuenteLluvia, LN_PuenteLevantar, LN_PuentePractica, LN_PuenteLibres, LN_PuenteRecetas, LN_PuenteGenerador, LN_PuentePlatos, LN_PuenteNotas, LN_PuenteBitacora, LN_PuenteDestino, LN_PuenteConvoy, LN_PuentePaquetes, LN_PuenteDesguace, LN_PuenteHuerta, LN_PuenteAlcance (reunir lo que pide una receta o una obra), LN_PuenteTaller,
+                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteRuta, LN_PuenteTrayecto, LN_PuenteConductor, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteOcio, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteMuro, LN_PuenteAccesos, LN_PuenteMedidor, LN_PuenteFabricar, LN_PuenteFormacion, LN_PuenteAnimo, LN_PuenteObras, LN_PuenteDiplomacia, LN_PuenteTareas, LN_PuenteEquipo, LN_PuenteDiario, LN_PuenteMudanza, LN_PuenteTraslado, LN_PuenteRelevo, LN_PuenteFundar, LN_PuenteYo, LN_PuenteConservas, LN_PuenteLluvia, LN_PuenteLevantar, LN_PuentePractica, LN_PuenteLibres, LN_PuenteRecetas, LN_PuenteGenerador, LN_PuentePlatos, LN_PuenteNotas, LN_PuenteBitacora, LN_PuenteDestino, LN_PuenteConvoy, LN_PuentePaquetes, LN_PuenteDesguace, LN_PuenteHuerta, LN_PuenteAlcance (reunir lo que pide una receta o una obra), LN_PuenteTaller, LN_PuenteSacos,
                        LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteLuz, LN_PuenteGuardia, LN_PuenteHorario, LN_PuenteAvanzado, LN_PuenteCarros, LN_PuenteInventario, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
@@ -200,6 +200,8 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
   Los viajes se ponen delante de la acción del juego al envolver `ISTimedActionQueue.add`; `ir` usa `sumar`, la cola sin envolver.
 - **Taller.** Un vehículo con uso `taller` no viaja (`Vehiculos.viaja`) y el mecánico de LOS no lo ve. Nuestro `lnTaller` saca la
   pieza y la guarda; ponerla es de LOS. Una pieza tapada por otra en el vehículo que la recibe no se cambia: LOS tampoco lo hace.
+- **Sacos de dormir.** Extenderlos es de LOS (`Furnish`). `LN_PuenteSacos` solo le alarga `Beds.people` mientras corre su `update`,
+  si alguien no tiene plaza: él cuenta como libres la enfermería y la cama del jugador. Uno cada vez, y se vuelve a repartir.
 - **Trabajo.** Solo se trabaja con la orden `chores`; el rol y «Trabajo automático» no la dan por sí solos.
   La alarma de Enhanced guarda la orden anterior en `losAutoPreRally` y la repone al acabar: quien dé una
   orden nueva llama antes a `Puente.dejarAlarma`. `LucesBase` escribe en `Auto.cfg()` de la partida.
@@ -442,6 +444,8 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.54.1 | El Medidor nombra la conducta que causa cada tirón |
 | 1.55.0 | Tu personaje reúne solo lo que necesita; taller para entrenar mecánica y sacar repuestos |
 | 1.55.0 | Tu personaje reúne solo lo que necesita; taller para entrenar mecánica y sacar repuestos |
+| 1.56.0 | Sacos de dormir y catres para quien no tiene cama |
+| 1.56.0 | Sacos de dormir y catres para quien no tiene cama |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

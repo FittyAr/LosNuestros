@@ -5,6 +5,7 @@ require "LosNuestros/LN_Config"
 require "LosNuestros/LN_Estado"
 require "LosNuestros/LN_PuenteAlmacen"
 require "LosNuestros/LN_PuenteCamas"
+require "LosNuestros/LN_PuenteSacos"
 require "LosNuestros/LN_PuenteDespensa"
 require "LosNuestros/LN_PuenteRefugio"
 require "LosNuestros/LN_PuenteRoles"
@@ -94,11 +95,12 @@ end
 
 -- Camas ----------------------------------------------------------------------------------------------
 
-local function camas()
+local function camas(todas)
     if not LN.Puente.tiene("camas") then return nil end
     local dadas, libres = LN.Puente.repartirCamas(valor("CamasSolas"))
     local sin = LN.Puente.sinCama()
     if dadas > 0 then LN.Puente.anunciar("base", LN.T("Camas_Repartidas", tostring(dadas))) end
+    LN.Puente.pedirSacos(valor("CamasSolas") and libres == 0 and sin or {}, todas)
     if #sin > 0 and libres == 0 and valor("AvisarCama") then avisar("camas", LN.T("Camas_Faltan", tostring(#sin)), { va = "marcar", cual = "obra", id = "cama" }) end
     return libres
 end
@@ -150,7 +152,7 @@ local function preparar(cuantos, jugador)
             if puede and f.cubos > 0 and f.cubosLlenos == f.cubos and f.quema ~= "pronto" and valor("BasuraSola") then avisar("cubolleno", LN.T("Almacen_CuboLleno"), #LN.Lugares.quema() == 0 and { va = "marcar", cual = "quema" } or nil) end
         end,
         despues(function() return LN.Accesos.mirador(todas) end),
-        function() f.libres = camas() end,
+        function() f.libres = camas(todas) end,
         despues(function() return LN.Puente.contarDespensa(jugador) end),
         function()
             local comida = LN.Puente.comidaHecha(jugador)
@@ -286,6 +288,10 @@ function Almacen.empezar()
     LN.Puente.vigilarConservas()
     LN.Puente.vigilarLluvia()
     LN.Puente.vigilarBasura(LN.Lugares.quema)
+    LN.Puente.vigilarSacos(function()
+        local libres = camas()
+        if foto then foto.libres = libres end
+    end)
     LN.Accesos.empezar()
 end
 

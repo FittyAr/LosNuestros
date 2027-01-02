@@ -2,6 +2,16 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.56.0 (2027-01-01)
+
+### Añadido
+
+- **Sacos de dormir y catres para quien no tiene cama.** Si faltan plazas en la base, extienden uno de los guardados y se le asigna en el momento. Sirven también los que están dentro de una mochila guardada y los que lleva encima quien no tiene cama. Va con el ajuste «Repartir las camas».
+
+### Corregido
+
+- Last Ones Standing contaba la cama de la enfermería y la tuya como libres, y por eso a veces nadie extendía un saco aunque hubiera gente sin cama.
+
 ## 1.55.0 (2027-01-01)
 
 ### Añadido
