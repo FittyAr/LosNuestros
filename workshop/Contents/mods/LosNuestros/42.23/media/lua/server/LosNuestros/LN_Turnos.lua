@@ -13,9 +13,12 @@ LN.Turnos = Turnos
 
 local ENTRE_MS = 60 -- Entre un repaso y el siguiente.
 local CABE_MS = 3   -- Pasado esto, en un fotograma no empieza nada más.
+local COMBATE_MS = 5000   -- Tras dejar de apuntar, lo que se espera por si sigue la pelea.
+local AGUANTA_MS = 180000 -- Y lo máximo que un repaso espera por ella.
 
 local repasos, seguidos = {}, {}
 local espera, toca, vuelta = {}, 0, 1
+local pelea, desdeCuando = nil, nil -- Cuándo apuntaste por última vez y desde cuándo esperan los repasos por eso.
 
 function Turnos.repaso(nombre, fn) repasos[#repasos + 1] = { nombre = nombre, fn = fn } end
 
@@ -34,8 +37,20 @@ end
 --- Cuántos repasos esperan.
 function Turnos.faltan() return #espera end
 
+--- Estás apuntando: los repasos, que pueden costar un tirón, esperan a que acabe la pelea.
+function Turnos.apuntando(ahora) pelea = ahora end
+
+local function enPelea(ahora)
+    if not pelea or ahora < pelea or ahora - pelea >= COMBATE_MS then
+        pelea, desdeCuando = nil, nil
+        return false
+    end
+    desdeCuando = desdeCuando or ahora
+    return ahora - desdeCuando < AGUANTA_MS
+end
+
 local function unRepaso(ahora)
-    if #espera == 0 or ahora < toca then return false end
+    if #espera == 0 or ahora < toca or enPelea(ahora) then return false end
     local r = table.remove(espera, 1)
     r.espera = nil
     toca = ahora + ENTRE_MS

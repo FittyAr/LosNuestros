@@ -136,6 +136,13 @@ function Puente.vigilarAccesos(fn)
     L.Steps.resting = function(br, sq, ...) return Puente.apartado(sq) or descansa(br, sq, ...) end
     local orden = L.Auto.BaseSort
     orden.step, orden.hasWork = sinApartados(orden.step), sinApartados(orden.hasWork)
+    -- Al alejarse de golpe la base se descarga mientras Enhanced la repasa, y lee casillas que ya están vacías.
+    local hay = orden.hasWork
+    orden.hasWork = function(...)
+        local a = L.Auto.baseAnchor()
+        if a and not Puente.cargada(math.floor(a.x), math.floor(a.y)) then return false end
+        return hay(...)
+    end
     L.Steps.noReach = function(npc, br, sq, ...)
         noLlega(npc, br, sq, ...)
         LN.cada("Accesos", avisar, npc, sq)

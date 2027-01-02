@@ -46,7 +46,9 @@ function Vigilancia.estados(jugador)
     if not a.Iconos then return t end
     local conConducta = LN.Puente.tiene("conducta")
     for _, id in ipairs(LN.Puente.miembros()) do
-        local ok, p = LN.cada("Leer estado", LN.Puente.integrante, id, jugador)
+        -- Solo se dibujan sobre quien está en el mundo: de los que quedaron en la base no se lee nada.
+        local ok, p = LN.Puente.presente(id), nil
+        if ok then ok, p = LN.cada("Leer estado", LN.Puente.integrante, id, jugador) end
         if ok and p and p.presente then
             local _, arma = LN.cada("Leer arma", LN.Puente.faltaArma, id)
             t[tostring(id)] = Vigilancia.de(p, a, arma, conConducta and LN.Conducta.de(id) or nil, a.Linternas and LN.Luz.aOscuras(id))

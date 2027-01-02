@@ -89,10 +89,17 @@ function Puente.radioLista(jugador)
     return Puente.tiene("radioAjena") and los().Radio.playerRadio(jugador) ~= nil
 end
 
+local RADIO_MS = 3000 -- Para saber quién escucha, LOS busca la radio de cada persona de cada grupo del mapa.
+local escuchan, escuchanHasta = nil, 0
+
+function Puente.olvidarEscuchas() escuchan = nil end
+
 --- Grupos que escuchan tu canal de radio.
 function Puente.contactosRadio(jugador)
+    if not Puente.tiene("radioAjena") then return {} end
+    local ahora = getTimestampMs()
+    if escuchan and ahora < escuchanHasta and escuchanHasta <= ahora + RADIO_MS and Puente.radioLista(jugador) then return escuchan end
     local lista = {}
-    if not Puente.tiene("radioAjena") then return lista end
     for _, e in ipairs(los().Hail.listening(jugador)) do
         local nivel = los().Standing.level(e.owner)
         lista[#lista + 1] = {
@@ -101,6 +108,7 @@ function Puente.contactosRadio(jugador)
             distancia = math.floor(e.dist + 0.5), presentes = {}, armados = 0, rendidos = 0,
         }
     end
+    escuchan, escuchanHasta = lista, ahora + RADIO_MS
     return lista
 end
 

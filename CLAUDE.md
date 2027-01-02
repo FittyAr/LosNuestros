@@ -355,6 +355,12 @@ Un tirón es un fotograma largo, y el contador de FPS no lo enseña. Lo que el m
   se sabe», no como «no hay». Para una pasada suelta, `Puente.recorrerBase` da un paso como los de `Puente.recorrerCajas`.
 - **Mirar lo guardado**: `Puente.despensa(jugador)` da la última cuenta, que se hace de fondo; `Puente.contarTambien(nombre, fn)` añade algo que
   contar. Abrir todos los contenedores en el momento son unas décimas de segundo en una base hecha. Lejos de la base vale la última cuenta.
+- **En combate**: mientras el jugador apunta, y cinco segundos después, los repasos de `LN_Turnos` esperan (tres minutos como mucho).
+- **La radio del jugador** (`Radio.playerRadio`) obliga a LOS a mirar todo lo que lleva, y se pregunta por cada integrante. `LN_PuenteRadio` la
+  recuerda medio segundo mientras siga encendida y en su poder. No la busques por otro camino.
+- **Nada de `error()` para salir de un bucle ajeno**: en modo debug abre el depurador y detiene la partida, y dentro de una corrutina Kahlua lo
+  convierte en un fallo suyo («coroutine changed in pcall»). Una corrutina que ya no vale se deja parada (`LN_PuenteSitios`).
+- **El modo debug (`-debug`) falsea las medidas**: el Medidor lo dice en su línea. No compares con sesiones sin él.
 - En las pruebas no hay fotogramas, así que al preguntar se mira en el momento; `tests/turnos.lua` prueba el reparto.
 - El ajuste **Medidor** apunta cada tirón con lo que corrió en él («Tiron de 120 ms: …»): es lo primero que hay que mirar si el juego se detiene.
 
@@ -474,6 +480,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.59.0 | Planos de piedra, ladrillo y metal, y el canal de la base en todas las radios |
 | 1.60.0 | Attachments UI dice qué falta para montar una pieza de Gunsmith, y la monta |
 | 1.61.0 | Mejor puntería contra personas con Gunsmith, opcional |
+| 1.61.1 | Menos gasto en combate y sin errores al ordenar la base |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

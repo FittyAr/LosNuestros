@@ -534,3 +534,12 @@ Ninguna prueba automática puede confirmar que el personaje llega a cada sitio: 
 3. Con la ayuda encendida, mira el arma en Gunsmith antes y después de disparar: su precisión no cambia.
 4. Con uno de los tuyos delante del enemigo, el tiro no mejora.
 5. Con «Acierto que se recupera» a la mitad, el resultado queda entre los dos.
+
+## Combate más fluido (1.61.1)
+
+1. Inicia el juego sin `-debug` y con el Medidor encendido. Sal lejos de la base con la mochila llena y deja al grupo en ella: «Contacto», «Leer estado» y «Pedido resumen» no deben salir entre lo más caro.
+2. Combate un par de minutos contra otra facción: mientras apuntas no deben apuntarse tirones con repasos de la base.
+3. Apaga tu radio, enciéndela y dásela a alguien: el panel lo refleja en menos de un segundo.
+4. Con la emisora de la base encendida, habla por radio desde muy lejos: se sigue pudiendo. En otro canal, no.
+5. Mientras alguien ordena la base, saca cosas de la caja que está mirando: no aparece ningún error y al rato sigue ordenando.
+6. Con la base ordenándose, aléjate de golpe (viaje rápido o modo dios): no aparece «scanMoves» en el registro.

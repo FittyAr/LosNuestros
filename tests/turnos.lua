@@ -18,6 +18,35 @@ function M.pruebas(P)
         T.repaso("roto", function() error("aviso de prueba", 0) end) T.repaso("d", function() hechos[#hechos + 1] = "d" end) T.encolar() for i = 6, 14 do T.paso(t + i * 60) end igual(T.faltan(), 0) igual(hechos[#hechos], "d") LN.Turnos = viejo
     end)
 
+    prueba("turnos: mientras apuntas los repasos esperan, pero no para siempre", function()
+        local viejo, n = LN.Turnos, 0 local T = J.cargar(raiz .. "/server/LosNuestros/LN_Turnos.lua") T.repaso("a", function() n = n + 1 end)
+        T.encolar() T.apuntando(1000) T.paso(1000) T.paso(5900) igual(n, 0, "puede seguir la pelea") T.paso(6000) igual(n, 1)
+        T.encolar() local t = 10000 while n == 1 and t < 400000 do T.apuntando(t) T.paso(t) t = t + 500 end igual(t > 180000 and t < 200000, true, "como mucho tres minutos: " .. t)
+        local s = 0 T.seguido("s", function() s = s + 1 end) T.apuntando(500000) T.paso(500000) igual(s, 1, "lo demas sigue") LN.Turnos = viejo
+    end)
+
+    prueba("combate: tu radio se busca una vez para todos, y nada de quien quedo en la base", function()
+        P.base() local l = L() local Rd, A = l.Radio, l.Auto local de = { playerRadio = Rd.playerRadio, inContact = Rd.inContact, companionRadio = Rd.companionRadio } local contacto = A.canContact
+        local w, busca, estado = J.walkie({ canal = 90000, pila = 1 }), 0, "out of range (9 of 1 tiles)" w.es = "Radio" local fuera = J.jugador:getInventory() w.getOutermostContainer = function() return fuera end
+        local instancia = instanceof instanceof = function(o, c) if o == w then return c == "Radio" or c == "InventoryItem" end return instancia(o, c) end
+        Rd.playerRadio = function() busca = busca + 1 if w.d.apagado then return nil end return w:getDeviceData(), w end
+        Rd.inContact = function(j) Rd.playerRadio(j) return false, estado end
+        Rd.lnEmisora = nil local nexo = { lista = true, alcance = 7500, canal = 90000 } LN.Puente.vigilarRadio(function() return nexo end) LN.Puente.olvidarMiRadio()
+        for id = 1, 4 do l.fichas[id].role = "companion" igual((Rd.inContact(J.jugador, id)), true, "por la emisora") end igual(busca, 1, "una busqueda para los cuatro")
+        estado = "on another channel" igual((Rd.inContact(J.jugador, 3)), LN.Puente.juntosEnBase(3, J.jugador), "otro canal no pasa por la emisora")
+        w.d.apagado = true igual(Rd.playerRadio(J.jugador), nil, "apagarla se nota en el acto") w.d.apagado = false J.reloj = J.reloj + 600 assert(Rd.playerRadio(J.jugador)) fuera = {} local n = busca Rd.playerRadio(J.jugador) igual(busca, n + 1, "y darsela a alguien") J.reloj = J.reloj + 600
+        for k, v in pairs(de) do Rd[k] = v end A.canContact, instanceof = contacto, instancia LN.Puente.olvidarMiRadio() LN.Puente.vigilarRadio(LN.Puente.buscarEmisora)
+        local lee, leidos = LN.Puente.integrante, {} LN.Puente.integrante = function(id, j) leidos[#leidos + 1] = id return lee(id, j) end LN.Config.fijar("Iconos", true)
+        local cuerpo = l.Bodies.byId[1] l.Bodies.byId[1] = nil LN.Vigilancia.estados(J.jugador) for _, id in ipairs(leidos) do assert(id ~= 1, "no esta en el mundo") end assert(#leidos > 0) l.Bodies.byId[1] = cuerpo LN.Puente.integrante = lee P.fueraBase()
+    end)
+
+    prueba("combate: con la base descargada no se busca que ordenar", function()
+        P.base() local l = L() local O = l.Auto.BaseSort local cargada, ancla = LN.Puente.cargada, l.Auto.baseAnchor l.Auto.baseAnchor = function() return { x = 5.5, y = 5, z = 0 } end
+        local hay, paso, lnA = O.hasWork, O.step, l.Steps.lnAccesos local n = 0 O.hasWork = function() n = n + 1 return true end l.Steps.lnAccesos = nil LN.Puente.vigilarAccesos(function() end)
+        LN.Puente.cargada = function() return false end igual(O.hasWork(1), false) igual(n, 0) LN.Puente.cargada = function(x) return x == 5 end igual(O.hasWork(1), true) igual(n, 1)
+        LN.Puente.cargada, l.Auto.baseAnchor, O.hasWork, O.step, l.Steps.lnAccesos = cargada, ancla, hay, paso, lnA P.fueraBase()
+    end)
+
     prueba("turnos: lo seguido comparte el fotograma", function()
         local viejo, cuenta = LN.Turnos, {} local T = J.cargar(raiz .. "/server/LosNuestros/LN_Turnos.lua")
         for i = 1, 4 do cuenta[i] = 0 T.seguido("s" .. i, function() cuenta[i] = cuenta[i] + 1 J.reloj = J.reloj + 3 end, i == 4 and 500 or 0) end

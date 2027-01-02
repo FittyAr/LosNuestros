@@ -75,8 +75,13 @@ function J.radios(L)
     Rd.groupChannel = function() return L.canal end
     Rd.inContact = function(j, id)
         local mia, suya = Rd.playerRadio(j), Rd.companionRadio(id)
-        if not mia or not suya then return false, "no working radio on them" end
-        return suya.channel == mia:getChannel() and math.abs(L.fichas[id].x) <= math.min(mia:getTransmitRange(), suya.range), "out of range"
+        -- En el mismo orden que LOS: el alcance es lo último que mira.
+        if not mia then return false, "your radio isn't on (or has no power)" end
+        if L.fichas[id].lost then return false, "no answer" end
+        if not suya then return false, "no working radio on them" end
+        if suya.channel ~= mia:getChannel() then return false, "on another channel" end
+        if math.abs(L.fichas[id].x) > math.min(mia:getTransmitRange(), suya.range) then return false, "out of range (9 of 1 tiles)" end
+        return true, nil
     end
     Rd.setGroupChannel = function(j) L.canal = Rd.playerRadio(j):getChannel() end
     L.Records.kitFind = function(rec, f) for _, e in ipairs(rec.kit or {}) do if f(e) then return e end end end

@@ -2,6 +2,15 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.61.1 (2027-01-02)
+
+- **Menos gasto en combate.** Tu radio se buscaba entre todo lo que llevas una vez por cada integrante, varias veces por segundo. Ahora se busca una vez cada medio segundo para todos. De quien no está contigo ya no se lee el estado para los iconos.
+- **Mientras apuntas, los repasos de la base esperan.** Siguen cinco segundos después de la pelea, y nunca esperan más de tres minutos.
+- **Corregido: el juego se detenía al ordenar la base.** Si alguien sacaba algo de una caja que se estaba repasando, el mod cortaba el repaso con un error; en modo debug, eso abría el depurador.
+- **Corregido: errores de Enhanced al alejarse de golpe de la base.** Ya no intenta ordenar una base que no está cargada.
+- La ventana de encuentros pregunta cada tres segundos qué grupos escuchan tu radio, y no en cada refresco.
+- El Medidor avisa si el juego está en modo debug, porque va mucho más lento.
+
 ## 1.61.0 (2027-01-02)
 
 ### Añadido

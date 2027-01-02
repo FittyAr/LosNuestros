@@ -136,22 +136,56 @@ local function nexo()
     return e and e.lista and e.alcance >= NEXO and e or nil
 end
 
+-- Tu radio y si estás en la base se preguntan una vez por cada integrante, varias veces por segundo. LOS busca la radio
+-- mirando el suelo de alrededor y todo lo que llevas: con la mochila llena, varios milisegundos cada vez.
+local MIA_MS = 500
+local mia, aqui = {}, {}
+
+function Puente.olvidarMiRadio() mia, aqui = {}, {} end
+
+local function vale(m, ahora) return m.hasta ~= nil and ahora < m.hasta and m.hasta <= ahora + MIA_MS end
+
+-- La que se encontró sigue encendida y la llevas tú.
+local function sigue(jugador)
+    if not mia.dd then return true end
+    if not mia.dd:getIsTurnedOn() then return false end
+    return not instanceof(mia.de, "InventoryItem") or mia.de:getOutermostContainer() == jugador:getInventory()
+end
+
+local function recordandoMiRadio(buscar)
+    return function(jugador)
+        local ahora = getTimestampMs()
+        if jugador == nil or jugador ~= mia.jugador or not vale(mia, ahora) or not sigue(jugador) then
+            local dd, de = buscar(jugador)
+            mia = { jugador = jugador, dd = dd, de = de, hasta = ahora + MIA_MS }
+        end
+        return mia.dd, mia.de
+    end
+end
+
+local function estoyEnBase(jugador)
+    local x, y, ahora = math.floor(jugador:getX()), math.floor(jugador:getY()), getTimestampMs()
+    if x ~= aqui.x or y ~= aqui.y or not vale(aqui, ahora) then
+        aqui = { x = x, y = y, hasta = ahora + MIA_MS, si = los().Auto.isNearBase(x, y, BORDE) == true }
+    end
+    return aqui.si
+end
+
 --- Si los dos están dentro de la base: ahí no hace falta radio ni acercarse.
 function Puente.juntosEnBase(id, jugador)
-    if not LN.Config.valor("OrdenesEnBase") or not los().Auto.hasBase() then return false end
+    if not LN.Config.valor("OrdenesEnBase") or not los().Auto.hasBase() or not estoyEnBase(jugador) then return false end
     local rec = los().Records.get(id)
     if not rec or rec.role ~= "companion" or rec.lost then return false end
     local x, y = sitioDe(id)
-    return x ~= nil and los().Auto.isNearBase(jugador:getX(), jugador:getY(), BORDE) == true and los().Auto.isNearBase(x, y, BORDE) == true
+    return x ~= nil and los().Auto.isNearBase(x, y, BORDE) == true
 end
 
--- Los dos llevan radio en el mismo canal y la emisora repite la señal: la distancia no cuenta.
-local function porNexo(jugador, id)
-    local rec = nexo() and los().Records.get(id)
-    if not rec or rec.role ~= "companion" or rec.lost then return false end
-    local mia = los().Radio.playerRadio(jugador)
-    local suya = mia and los().Radio.companionRadio(id)
-    return suya ~= nil and suya ~= false and suya.channel == mia:getChannel()
+-- Los dos llevan radio en el mismo canal y la emisora repite la señal: la distancia no cuenta. Si LOS dice que está
+-- fuera de alcance ya miró lo demás: las dos radios funcionan y el canal es el mismo.
+local function porNexo(id, porque)
+    if Puente.motivo(porque) ~= "fueraAlcance" or not nexo() then return false end
+    local rec = los().Records.get(id)
+    return rec ~= nil and rec.role == "companion" and not rec.lost
 end
 
 --- fn(): los datos de la emisora de la base.
@@ -165,11 +199,12 @@ function Puente.vigilarRadio(fn)
         local ok, r = LN.cada("Emisora", conEmisora, id)
         return ok and r or suya(id)
     end
+    Rd.playerRadio = recordandoMiRadio(Rd.playerRadio)
     local alcanza, oye = Rd.inContact, los().Auto.canContact
     Rd.inContact = function(jugador, id)
         local si, porque = alcanza(jugador, id)
         if si or not jugador then return si, porque end
-        local ok, vale = LN.cada("Contacto", function() return Puente.juntosEnBase(id, jugador) or porNexo(jugador, id) end)
+        local ok, vale = LN.cada("Contacto", function() return Puente.juntosEnBase(id, jugador) or porNexo(id, porque) end)
         if ok and vale then return true, nil end
         return si, porque
     end

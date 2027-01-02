@@ -82,11 +82,13 @@ function M.pruebas(P)
         for _, it in ipairs(c.t) do it.getContainer = function() return c end end
         local de, co, cuenta = St.typeOf, nil, 0 St.typeOf = function() J.reloj = J.reloj + 1 return "tools" end
         L.Tidy.need = function() if not co then cuenta = 0 co = coroutine.create(function() for i = 0, c:getItems():size() - 1 do if St.typeOf(c:getItems():get(i)) then cuenta = cuenta + 1 end end return cuenta end) end
-            local ok, n = coroutine.resume(co) if not ok then co = nil error(n, 0) end if coroutine.status(co) == "dead" then co = nil return n end return -1 end
-        L.lnSitios = nil LN.Puente.acelerarSitios() local resume, tipo = coroutine.resume, St.typeOf
+            local ok, n = coroutine.resume(co) if not ok then J.cortes = (J.cortes or 0) + 1 co = nil error(n, 0) end if coroutine.status(co) == "dead" then co = nil return type(n) == "table" and #n or n end return -1 end
+        L.lnSitios = nil LN.Puente.acelerarSitios() local resume, tipo, estado = coroutine.resume, St.typeOf, coroutine.status J.cortes = nil
         local veces, peor, r = 0, 0, -1 while r == -1 and veces < 500 do local a = J.reloj r = L.Tidy.need() peor = math.max(peor, J.reloj - a) veces = veces + 1 end
         igual(r, 300) assert(peor <= 9, "en un fotograma: " .. peor) assert(veces > 20) igual(coroutine.resume == resume, true) igual(St.typeOf == tipo, true)
         J.reloj = J.reloj + 30000 L.Tidy.need() for _ = 1, 50 do c:Remove(c.t[1]) end igual(L.Tidy.need(), 0, "se llevaron algo: se deja") r = -1 for _ = 1, 500 do if r == -1 then r = L.Tidy.need() end end igual(r, 250, "y luego se repite")
+        -- Nada de error() para dejarlo: en modo debug el juego se detiene en el depurador.
+        igual(J.cortes, nil) igual(coroutine.status == estado and coroutine.resume == resume, true)
         St.typeOf = de acaba()
     end)
 

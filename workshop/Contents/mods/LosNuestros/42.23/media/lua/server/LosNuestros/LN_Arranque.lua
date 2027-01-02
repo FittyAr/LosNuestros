@@ -401,7 +401,11 @@ local function ponerEnMarcha()
 
     -- Cada diez minutos del juego, de uno en uno (LN_Turnos).
     Events.EveryTenMinutes.Add(LN.Turnos.encolar)
-    Events.OnTick.Add(function() LN.Turnos.paso(getTimestampMs()) end)
+    Events.OnTick.Add(function()
+        local ahora, j = getTimestampMs(), yo()
+        if j and j:isAiming() then LN.Turnos.apuntando(ahora) end
+        LN.Turnos.paso(ahora)
+    end)
     R("Repasar roles", LN.Comunidad.repasar)
     R("Asistente", LN.Asistente.repasar)
     if listaBase() then

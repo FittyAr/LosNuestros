@@ -13,7 +13,6 @@ local VALE_MS = 200        -- Lo que dura la lista de marcas: lo que se tarda en
 local TIPOS_MS = 20000     -- Lo que dura el tipo de un objeto, solo para los repasos. Al ir a por él se vuelve a mirar.
 local PORCION_MS = 4       -- Lo mismo que se da LOS en cada fotograma.
 local HERIDOS_MS = 1000
-local CAMBIO = "lnCajaCambiada"
 local COMIDA = { dryfood = true, freshfood = true, usefirst = true }
 local COMO = { "marked", "food", "anything" }
 
@@ -124,9 +123,14 @@ end
 Puente.listaDe = listaDe
 
 -- Mientras corre el repaso de LOS, preguntar por el tipo de un objeto también es un momento para descansar. Si al seguir
--- alguien se llevó algo de esa caja, la cuenta ya no vale: se deja, y LOS repite el repaso cuando le toca.
+-- alguien se llevó algo de esa caja, la cuenta ya no vale: se deja, y LOS repite el repaso cuando le toca. Se deja parado
+-- y a LOS se le dice que acabó sin nada que guardar. Cortarlo con error() no sirve: dentro de una corrutina Kahlua lo
+-- convierte en un fallo suyo, que llega hasta LOS, y con el juego en modo debug abre el depurador y detiene la partida.
+local dejado = nil
+
 local function conDescansos(reanudar)
     return function(co, ...)
+        dejado = nil
         local St, n, limite = los().Storage, 0, nil
         local antes = St.typeOf
         local function tipo(it, ...)
@@ -136,7 +140,10 @@ local function conDescansos(reanudar)
                 local cuantos = lista and lista:size()
                 if cuantos then
                     coroutine.yield()
-                    if lista:size() < cuantos then error(CAMBIO, 0) end
+                    if lista:size() < cuantos then
+                        dejado = co
+                        while true do coroutine.yield() end
+                    end
                 end
             end
             return Puente.tipoRecordado(antes, it, ...)
@@ -146,18 +153,19 @@ local function conDescansos(reanudar)
         St.typeOf = tipo
         local ok, r = reanudar(co, ...)
         if St.typeOf == tipo then St.typeOf = antes end
+        if dejado == co then return true, {} end
         return ok, r
     end
 end
 
-local function trocear(paso, vacio)
+local function trocear(paso)
     return function(...)
-        local reanudar = coroutine.resume
+        local reanudar, estado = coroutine.resume, coroutine.status
         coroutine.resume = conDescansos(reanudar)
+        coroutine.status = function(co) return co == dejado and "dead" or estado(co) end
         local r = { pcall(paso, ...) }
-        coroutine.resume = reanudar
+        coroutine.resume, coroutine.status, dejado = reanudar, estado, nil
         if r[1] then return r[2], r[3], r[4] end
-        if string.find(tostring(r[2]), CAMBIO, 1, true) then return vacio, 0 end
         error(r[2], 0)
     end
 end
@@ -186,7 +194,7 @@ function Puente.acelerarSitios()
     if not Puente.tiene("sitios") or L.lnSitios then return end
     L.lnSitios = true
     L.Storage.placeFor = sitioRapido
-    if coroutine then L.Tidy.need, L.Tidy.step = trocear(L.Tidy.need, 0), trocear(L.Tidy.step, false) end
+    if coroutine then L.Tidy.need, L.Tidy.step = trocear(L.Tidy.need), trocear(L.Tidy.step) end
     local Me = L.Auto.Medic
     local buscar = Me.findPatient
     Me.findPatient = function(id, npc, ahora, forzado, ...)

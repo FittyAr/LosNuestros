@@ -485,7 +485,7 @@ prueba("todos los tratos se pueden ejecutar", function()
         assert(a.en.mios or LN.CONTRATO[a.parte], a.id .. ": parte desconocida")
         encuentro()
         L.admite, L.obligable = true, true
-        L.oyen = { { owner = { id = "lejos", known = true, hostilePlayer = true }, key = "fz", dist = 90 } }
+        L.oyen = { { owner = { id = "lejos", known = true, hostilePlayer = true }, key = "fz", dist = 90 } } LN.Puente.olvidarEscuchas()
         local c = "s20"
         if a.en.mios then c = "mios" elseif a.en.radio then c = "rfz" elseif a.en.hostil or a.en.tregua then c = "fbanda" end
         if a.id == "unirsetodos" then J.ajeno(30, "Uma", 2, "grupo") c = "fgrupo" end
@@ -1819,7 +1819,7 @@ end)
 prueba("knox: regiones", function()
     empezar() LN.Misiones.empezar() igual(LN.Canal.pedir("misiones").region, nil) knox()
     local r = LN.Canal.pedir("misiones").region igual(r.nombre, "Region1") igual(r.trato, "tuya") igual(LN.Puente.regionEn(2000, 0).trato, "libre")
-    L.oyen = { { key = "f9", dist = 3, owner = { id = 9 }, speaker = { fwFaction = "convicts" } } } igual(LN.Puente.contactosRadio(J.jugador)[1].nombre, "The Convicts") L.oyen = {}
+    L.oyen = { { key = "f9", dist = 3, owner = { id = 9 }, speaker = { fwFaction = "convicts" } } } LN.Puente.olvidarEscuchas() igual(LN.Puente.contactosRadio(J.jugador)[1].nombre, "The Convicts") L.oyen = {} LN.Puente.olvidarEscuchas()
     dar("mision", { 1 }) L.capa.rect = ZONA L.capa:recount() assert(string.find(L.capa.warn, "The Convicts")) L.capa.rect = { x1 = 1, x2 = 9, y1 = 1, y2 = 9 } L.capa.warn = nil L.capa:recount() igual(L.capa.warn, nil)
     FactionWar = nil
 end)

@@ -67,8 +67,9 @@ local function informar()
     local r, t = resumir(), {}
     for _, x in ipairs(r.caros) do t[#t + 1] = string.format("%s %.1f", x.que, x.parte) end
     local p = r.partes
-    LN.medida("Medidor: %d FPS, peor fotograma %d ms, %d de mas de %d ms. Tiempo: este mod %.1f, LOS %.1f, Enhanced %.1f, juego y otros %.1f por ciento. Lo mas caro: %s",
-        r.fps, r.peor, r.lentos, LENTO_MS, p.nuestro, p.los, p.enhanced, p.resto, #t > 0 and table.concat(t, ", ") or "nada")
+    -- Con -debug el juego va mucho más lento: sin decirlo, las cifras engañan.
+    LN.medida("Medidor%s: %d FPS, peor fotograma %d ms, %d de mas de %d ms. Tiempo: este mod %.1f, LOS %.1f, Enhanced %.1f, juego y otros %.1f por ciento. Lo mas caro: %s",
+        getDebug and getDebug() and " (juego en modo debug)" or "", r.fps, r.peor, r.lentos, LENTO_MS, p.nuestro, p.los, p.enhanced, p.resto, #t > 0 and table.concat(t, ", ") or "nada")
     return r
 end
 
