@@ -21,7 +21,7 @@ local ENSAYO, SOBRA = 12, 10 -- Horas entre ensayos de una persona y lo que tien
 -- Con qué se ensaya. Lo que no está aquí se aprende trabajando.
 local GASTA = {
     Woodwork = "Base.Plank", Tailoring = "Base.RippedSheets", Doctor = "Base.RippedSheets", Electricity = "Base.ElectronicsScrap",
-    MetalWelding = "Base.ScrapMetal", Mechanics = "Base.ScrapMetal",
+    MetalWelding = "Base.ScrapMetal", Mechanics = "Base.ScrapMetal", Masonry = "Base.Stone2",
 }
 
 local function clases() return LN.Estado.datos().formacion.clases end

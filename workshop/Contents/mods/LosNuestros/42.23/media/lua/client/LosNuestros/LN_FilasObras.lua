@@ -11,7 +11,7 @@ local Comun, Buscador = LN.UI.Filas, LN.UI.Buscador
 local Filas = {}
 LN.UI.FilasObras = Filas
 
-local COLOR = { enMarcha = C.radio, espera = C.bien, sinMaterial = C.regular, sinSaber = C.mal, sinPlano = C.mal, fallo = C.mal, apagadas = C.tenue }
+local COLOR = { enMarcha = C.radio, espera = C.bien, sinMaterial = C.regular, sinUtil = C.regular, sinSaber = C.mal, sinPlano = C.mal, fallo = C.mal, apagadas = C.tenue }
 local GRUPO = { agua = "agua", huerto = "cultivar", almacen = "almacen", dormitorio = "cama", comedor = "servir", mando = "radio", estructura = "tablas", libre = "obras", patios = "fuego", ambientes = "puerta", bases = "base", corrales = "animales" }
 
 -- { tipo, nombre }: un objeto, o "una radio cualquiera".
@@ -257,13 +257,18 @@ local function acabadoDe(o, h)
     return propuesto
 end
 
-local function pide(q) return q.nivel > 0 and LN.T("Obra_Pide", q.habilidad, tostring(q.nivel)) or "" end
+-- Lo que hay que saber, con todos los oficios de un plano.
+local function pide(q)
+    local t = {}
+    for _, x in ipairs(q.pide or { q }) do if x.nivel > 0 then t[#t + 1] = LN.T("Obra_Pide", x.habilidad, tostring(x.nivel)) end end
+    return table.concat(t, ", ")
+end
 
 local function materiales(t, lista)
     for _, m in ipairs(lista) do
         if m.tipo ~= "Base.Hammer" then
             local que, textura = material(m)
-            t[#t + 1] = { dibujar = Comun.detalle, hondo = true, icono = "objeto", textura = textura, nombre = que, detalle = tostring(m.n), ayuda = LN.T("Obra_Pide_ayuda") }
+            t[#t + 1] = { dibujar = Comun.detalle, hondo = true, icono = "objeto", textura = textura, nombre = que, detalle = m.usos and LN.T("Plano_Usos", tostring(m.usos)) or tostring(m.n), ayuda = LN.T(m.usos and "Plano_Usos_ayuda" or "Obra_Pide_ayuda") }
         end
     end
 end

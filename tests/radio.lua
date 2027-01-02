@@ -35,6 +35,28 @@ local function sirve(it)
     return dd and dd:getIsTwoWay() and dd:getIsTurnedOn() and (dd:getIsBatteryPowered() and dd:getPower() > 0 or dd:canBePoweredHere()) and true or false
 end
 
+--- El módulo de canales de la ventana de radio del juego, con sus mismas cuentas: el desplegable va por número de canal guardado.
+RWMChannel = {
+    isValidPresets = function(p) return p.presets and p.comboBox.selected > 0 and p.comboBox.selected <= #p.presets end,
+    readPresets = function(p, cual)
+        p.comboBox.options, p.comboBox.selected = {}, 0
+        for i, x in ipairs(p.presets) do p.comboBox:addOption(x[1]) if not cual and x[2] == p.deviceData:getChannel() then p.comboBox.selected = i end end
+        if cual and cual > 0 and cual <= #p.presets then p.comboBox.selected = cual end
+    end,
+    doTuneInButton = function(p) if p:isValidPresets() then ISTimedActionQueue.add({ que = "canal", a = p.presets[p.comboBox.selected][2] }) end end,
+    update = function(p) p.editPresetButton:setEnable(true) p.deletePresetButton:setEnable(true) end,
+    doWalkTo = function(p) return p.cerca ~= false end,
+}
+ISRadioAction = { new = function(_, modo, _, aparato, canal) return { que = modo, a = canal, aparato = aparato } end }
+--- Su panel abierto con una radio de esos canales guardados, en ese canal y con ese alcance de canales.
+function J.panelCanal(guardados, canal, min, max)
+    local function boton() return { setEnable = function(b, si) b.si = si end } end
+    local p = setmetatable({ presets = guardados, player = J.jugador, device = {}, editPresetButton = boton(), deletePresetButton = boton() }, { __index = RWMChannel })
+    p.comboBox = { options = {}, selected = 0, getWidth = function() return 400 end, addOption = function(c, s) c.options[#c.options + 1] = s end }
+    p.deviceData = { getChannel = function() return canal end, getMinChannelRange = function() return min or 200 end, getMaxChannelRange = function() return max or 1000000 end, canPlayerRemoteInteract = function() return false end }
+    p:readPresets() return p
+end
+
 function J.radios(L)
     J.misCosas = J.bolsa()
     --- Pone al jugador esa radio, o ninguna.

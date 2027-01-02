@@ -59,7 +59,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        datos: LN_Catalogo (órdenes)   LN_Roles   LN_Tratos (acciones con ajenos)   LN_Conductas
                               LN_Categorias (tipos de objeto)
   server/LosNuestros/  LN_Puente, LN_PuenteRoles, LN_PuenteTrato, LN_PuenteCombate, LN_PuenteSalidas,
-                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteRuta, LN_PuenteCultivos, LN_PuentePlanes, LN_PuenteSitios, LN_PuenteTrayecto, LN_PuenteConductor, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteOcio, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteMuro, LN_PuenteAccesos, LN_PuenteMedidor, LN_PuenteFabricar, LN_PuenteFormacion, LN_PuenteAnimo, LN_PuenteObras, LN_PuenteDiplomacia, LN_PuenteTareas, LN_PuenteEquipo, LN_PuenteDiario, LN_PuenteMudanza, LN_PuenteTraslado, LN_PuenteRelevo, LN_PuenteFundar, LN_PuenteYo, LN_PuenteConservas, LN_PuenteLluvia, LN_PuenteLevantar, LN_PuentePractica, LN_PuenteLibres, LN_PuenteRecetas, LN_PuenteGenerador, LN_PuentePlatos, LN_PuenteNotas, LN_PuenteBitacora, LN_PuenteDestino, LN_PuenteConvoy, LN_PuentePaquetes, LN_PuenteDesguace, LN_PuenteHuerta, LN_PuenteAlcance (reunir lo que pide una receta o una obra), LN_PuenteTaller, LN_PuenteSacos,
+                       LN_PuenteBase, LN_PuenteTrabajo, LN_PuenteMisiones, LN_PuenteCoches, LN_PuentePiezas, LN_PuenteRuta, LN_PuenteCultivos, LN_PuentePlanes, LN_PuenteSitios, LN_PuenteTrayecto, LN_PuenteConductor, LN_PuenteAparcar, LN_PuenteSuciedad, LN_PuenteCocina, LN_PuenteDespensa, LN_PuenteOcio, LN_PuenteAlmacen, LN_PuenteCamas, LN_PuenteMesa, LN_PuentePedidos, LN_PuenteRadio, LN_PuenteTrapos, LN_PuenteQuema, LN_PuenteMuro, LN_PuenteAccesos, LN_PuenteMedidor, LN_PuenteFabricar, LN_PuenteFormacion, LN_PuenteAnimo, LN_PuenteObras, LN_PuenteDiplomacia, LN_PuenteTareas, LN_PuenteEquipo, LN_PuenteDiario, LN_PuenteMudanza, LN_PuenteTraslado, LN_PuenteRelevo, LN_PuenteFundar, LN_PuenteYo, LN_PuenteConservas, LN_PuenteLluvia, LN_PuenteLevantar, LN_PuentePractica, LN_PuenteLibres, LN_PuenteMezcla, LN_PuenteRecetas, LN_PuenteGenerador, LN_PuentePlatos, LN_PuenteNotas, LN_PuenteBitacora, LN_PuenteDestino, LN_PuenteConvoy, LN_PuentePaquetes, LN_PuenteDesguace, LN_PuenteHuerta, LN_PuenteAlcance (reunir lo que pide una receta o una obra), LN_PuenteTaller, LN_PuenteSacos,
                        LN_PuenteRefugio, LN_PuenteLugares, LN_PuenteLuz, LN_PuenteGuardia, LN_PuenteHorario, LN_PuenteAvanzado, LN_PuenteCarros, LN_PuenteInventario, LN_PuenteKnox (adaptador)
                        LN_Arranque (servicios)   LN_Conducta (ante los zombis)   LN_Vigilancia (iconos)
                        LN_Ordenes (validar y ejecutar)   LN_Comunidad (roles)   LN_Encuentros   LN_Tregua
@@ -86,7 +86,7 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
                        LN_Mapa (misiones, notas y rutas en el mapa y el minimapa)   LN_FilasViajes (notas y viajes, en Misiones)
                        LN_Menu (opciones del clic derecho, con icono)   LN_Rueda (ruedas propias)   LN_RuedaCoche (lo de los vehículos, al mantener V)   LN_MenuDesguace (cortar elevadores y autos)
                        LN_FilasGuia (página Ayuda: temas y primeros pasos, como datos)
-                       LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)   LN_MenuSuelo (clic derecho)   LN_MenuObras (botón en el menú de construcción del juego)   LN_Marcador (sitios sobre el escenario)   LN_VentanaAvisos (lo último, flotante)   LN_Atender (el botón de cada aviso)   LN_Plano (el plano de la base)   LN_Muestra (dibujo de lo que se va a construir)
+                       LN_Buscador (objetos)   LN_Mapa (zonas en el mapa del juego)   LN_MenuSuelo (clic derecho)   LN_MenuObras (botón en el menú de construcción del juego)   LN_Marcador (sitios sobre el escenario)   LN_VentanaAvisos (lo último, flotante)   LN_Atender (el botón de cada aviso)   LN_Plano (el plano de la base)   LN_Muestra (dibujo de lo que se va a construir)   LN_CanalBase (el canal de la base en las radios del juego)
                        LN_VentanaTrato   LN_Pestana (riesgo, en un borde)   LN_Marcas (iconos sobre ellos)
                        LN_Aviso   LN_Entrada (teclas y vigilancia)
 ```
@@ -174,6 +174,10 @@ workshop/Contents/mods/LosNuestros/42.23/media/lua/
 - **Conservas y lluvia.** Son tareas propias (`Tareas.registrar`): `lnConserva` solo trae la lata y con qué abrirla, y LOS la abre y la come;
   `lnLluvia` recoge, hierve y guarda. El juego da por contaminada la lluvia. Solo se llenan envases de las categorías de `PARA_BEBER`: un bidón de gasolina vacío también admite agua.
 - **Cola de obras.** El tope es `ObrasMaximo` y lo da `Obras.cupo()`; quien ofrezca una obra pasa por `FilasObras.marcar`, que avisa si no cabe.
+- **Acabados de oficio.** Piedra, ladrillo y metal (`Planos.conUtiles`) se levantan con los útiles de su receta, no con el martillo. Lo que se gasta por usos y no se
+  encuentra hecho se prepara en `LN_PuenteMezcla`: hormigón (saco, cubo y 10 litros) y soplete (bombona). Si falta algo para prepararlo, `o.sinUtil` lo dice. Un plano pide un
+  nivel por oficio (`Plano.requisitos`). Tejas y suelo de chapa quedan fuera: las tejas solo salen de un horno y el suelo gasta un soplete cada diez casillas.
+- **Radios.** `LN_CanalBase` añade su opción a `RWMChannel`, que también usa la ventana de Neat Rocco. No se guarda como canal de la radio: se pide al abrir y al sintonizar.
 - **Ventana de construcción.** Neat Building sustituye la del juego (`NB_BuildingPanel`, `NB_BuildingInfoPanel`): lo que se añada a `LN_MenuObras` va en las dos. No es una dependencia: si no está, no se engancha.
 - **Obras libres.** Lo encargado desde el menú del juego lleva `id = "libre"` y su `que`. Su fila sale de la receta (`Puente.fichaLibre`), así que no se guarda;
   el nombre, siempre con `Obras.nombre(o)`, nunca con `"Obra_" .. o.id`. Si cabe lo decide el cursor del juego (`falloLibre`), y los útiles los lleva quien construye.
@@ -461,6 +465,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.56.1 | Menos tirones: LOS no rehace la lista de cajas en cada pregunta |
 | 1.57.0 | Sin tirones al elegir tarea y sin pisar el huerto |
 | 1.58.0 | 45 planos nuevos con acabados y vista previa, rueda de la V, generador de sobra, hambre y tirones |
+| 1.59.0 | Planos de piedra, ladrillo y metal, y el canal de la base en todas las radios |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.

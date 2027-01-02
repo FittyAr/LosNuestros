@@ -4,7 +4,9 @@ local J = dofile(aqui .. "/juego.lua")
 J.textos = dofile(textos)
 
 -- El código del mod se carga y se ejecuta solo con lo que tiene el Lua del juego.
+local PARTE, PARTE_LARGA = PARTE, (PARTE or 1) > 1
 local io, os, dofile, next, alContar = io, os, dofile, next, debug.sethook
+J.parte = PARTE
 J.soloKahlua()
 
 local cargados = {}
@@ -32,6 +34,7 @@ end
 local fallos, hechas = 0, 0
 local function prueba(nombre, fn)
     if arg[5] then return end -- Al dibujar una captura no se repiten las pruebas.
+    if PARTE_LARGA and not string.find(nombre, "^planos: caben") then return end -- run.py reparte la más larga entre varios procesos.
     hechas = hechas + 1
     local ok, e = pcall(fn)
     if not ok then fallos = fallos + 1 J.imprimir("FALLA  " .. nombre .. ": " .. tostring(e)) end
@@ -65,6 +68,7 @@ J.autonomia = dofile(aqui .. "/autonomia.lua")(J)
 J.provisiones = dofile(aqui .. "/provisiones.lua")(J)
 J.planos = dofile(aqui .. "/planos.lua")(J)
 J.libres = dofile(aqui .. "/libres.lua")(J)
+J.mezcla = dofile(aqui .. "/mezcla.lua")(J)
 J.generador = dofile(aqui .. "/generador.lua")(J)
 J.platos = dofile(aqui .. "/platos.lua")(J)
 J.aprender = dofile(aqui .. "/aprender.lua")(J)
@@ -1866,6 +1870,23 @@ prueba("radio: la emisora de la base y la mesa de Knox", function()
     igual(LN.Canal.pedir("vistazo").radio.mando, nil) knox() J.mensajes = 3 local m = LN.Canal.pedir("vistazo").radio.mando igual(m.mensajes, 3) igual(m.puede, true) igual(L.Radio.companionRadio(4).range, 7500, "junto a la mesa")
     J.llamadas = {} igual(LN.Canal.pedir("radio", { que = "mando" }).ok, true) igual(llamadas("mando")[1][3], true) J.conRadio(nil) igual(LN.Canal.pedir("radio", { que = "mando" }).ok, false) FactionWar, J.mensajes = nil, nil
     fueraBase()
+end)
+
+prueba("radio: el canal de la base en el desplegable de cualquier radio", function()
+    base() LN.Radio.empezar() LN.Estado.datos().radio.emisora = nil local function sintonizan() local t = {} for _, x in ipairs(J.llamadas) do if x[1] == "SetChannel" or x[1] == "canal" then t[#t + 1] = x[2] end end return t end
+    -- Sin canal elegido lo dice en lugar de callarse; con él, se sintoniza sin saber el número.
+    L.canal = nil local p = J.panelCanal({}, 90000) igual(p.comboBox.options[1], "Mi base: aún sin canal") J.llamadas = {} p:doTuneInButton() igual(#sintonizan(), 0)
+    L.canal = 91200 p = J.panelCanal({ { "Policía", 90000 }, { "Otra", 95000 } }, 90000) igual(#p.comboBox.options, 3) igual(p.comboBox.options[3], "Mi base - 91.2 MHz") igual(p.comboBox.selected, 1, "la que suena sigue elegida")
+    J.llamadas = {} p:doTuneInButton() igual(sintonizan()[1], 90000, "los del juego, como siempre") p:update() igual(p.editPresetButton.si, true)
+    p.comboBox.selected = 3 p:update() igual(p.editPresetButton.si, false) igual(p.deletePresetButton.si, false) L.canal = 93400 J.llamadas = {} p:doTuneInButton() igual(sintonizan()[1], 93400, "el de ahora, aunque cambiara con la ventana abierta") igual(#p.presets, 2, "no se guarda nada en la radio")
+    p.cerca = false J.llamadas = {} p:doTuneInButton() igual(#sintonizan(), 0, "si no llega, no")
+    igual(J.panelCanal({ { "Otra", 95000 } }, 88000).comboBox.selected, 2, "en un canal sin guardar, ya queda elegida")
+    L.canal = 120400 p = J.panelCanal({}, 90000, 88000, 108000) igual(p.comboBox.options[1], "Mi base: esta radio no llega a 120.4 MHz") J.llamadas = {} p:doTuneInButton() igual(#sintonizan(), 0)
+    -- Sin canal del grupo vale el de la emisora, y el nombre es el que se le puso en Knox Dominion.
+    L.canal = nil LN.Estado.datos().radio.emisora = { canal = 98600 } igual(LN.Canal.pedir("canalbase").canal, 98600) LN.Estado.datos().radio.emisora = nil
+    FactionWar = { PLAYER = "player" } for _, r in ipairs(LN.CONTRATO_KNOX) do FactionWar[string.gsub(r, "FactionWar.", "")] = function() return true end end local e = {} FactionWar.state = function() return e end
+    igual(LN.Canal.pedir("canalbase").nombre, "Mi base") e.playerName = "Los Halcones" igual(LN.Canal.pedir("canalbase").nombre, "Mi base, Los Halcones") FactionWar = nil
+    fueraBase() L.base = nil igual(LN.Canal.pedir("canalbase"), nil) igual(#J.panelCanal({}, 90000).comboBox.options, 0, "sin base, la ventana del juego tal cual")
 end)
 
 prueba("ordenes: en toda la base sin acercarse ni radio", function()

@@ -273,6 +273,9 @@ function Puente.encenderEmisora()
     return false
 end
 
+--- El canal en el que se oye el grupo, o nil si nadie lo ha elegido.
+function Puente.canalGrupo() return los().Radio.groupChannel() end
+
 --- El grupo pasa a tu canal: los que te oyen, ya; el resto, cuando se acerque.
 function Puente.ponerCanal(jugador)
     local Rd = los().Radio

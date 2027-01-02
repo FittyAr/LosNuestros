@@ -6,7 +6,7 @@ function M.mods(L)
     for i, k in ipairs({ "ENDURANCE", "BOREDOM", "UNHAPPINESS" }) do CharacterStat[k] = "e" .. i end
     MoodleType.PANIC, CharacterTrait.ILLITERATE, Fluid = "panico", "noLee", { Petrol = "gasolina" }
     for i, k in ipairs({ "FLASHLIGHT", "USES_BATTERY", "UNINTERESTING" }) do ItemTag[k] = "et" .. i end
-    L.Water = { isCleanSource = function(o) return o.agua ~= nil and o.agua > 0 end, whyNotFillable = function(it) return it.lleno and it.lleno >= 1 and "full" or it.cual ~= nil and it.cual ~= "agua" and "otro" or nil end }
+    L.Water = { findSource = function() end, useSource = function() return 0 end, isCleanSource = function(o) return o.agua ~= nil and o.agua > 0 end, whyNotFillable = function(it) return it.lleno and it.lleno >= 1 and "full" or it.cual ~= nil and it.cual ~= "agua" and "otro" or nil end }
     L.Beds = L.Beds or {}
     L.Beds.isBed, L.Beds.of = function(o) return o.cama ~= nil end, function(o) return { key = o.cama, obj = o, realBed = true } end
     L.Needs.vermin, L.Needs.eatenBefore = function(it) return it.bicho == true end, function(a, b) return a.dias < b.dias end

@@ -21,6 +21,7 @@ LN.Planos = Planos
 
 local T, C, H, TRONCO, TRAPO = "Base.Plank", "Base.Nails", { "Base.Hammer", 1 }, "Base.Log", "Base.RippedSheets"
 local BISAGRA, POMO = "Base.Hinge", "Base.Doorknob"
+local BLOQUE, LADRILLO, CHAPA, BARRA = "Base.StoneBlock", "Base.ClayBrick", "Base.SmallSheetMetal", "Base.MetalBar"
 local SUELO, MARCO, PARED, VENTANA = "WoodFloorLvl1", "WoodenWallFrame", "WoodenWallLvl1", "WoodenWindowFrameLvl1"
 local VANO, PUERTA, VALLA, PORTON, ESCALERA, POSTE = "WoodDoorFrameLvl1", "WoodenDoorLvl1", "WoodFenceLvl1", "WoodFenceGate", "Wood_Stairs", "WoodenPole"
 
@@ -32,6 +33,13 @@ Planos.MATERIALES = {
     Wood_TableDrawerLvl1 = { H, { T, 4 }, { C, 4 } }, Wood_Bookcase_Lvl1 = { H, { T, 4 }, { C, 4 } }, Wood_Crate_Lvl1 = { H, { T, 4 }, { C, 4 } },
     Wood_TableSmall_Lvl1 = { H, { T, 2 }, { C, 2 } }, Wood_BarElement_Lvl1 = { H, { T, 4 }, { C, 4 } }, Wood_BookcaseSmall_Lvl1 = { H, { T, 2 }, { C, 2 } },
     FeedingTroughSimple = { H, { T, 2 }, { C, 2 } }, FeedingTroughDouble = { H, { T, 4 }, { C, 2 } }, ChickenHutch = { H, { T, 5 }, { C, 5 } }, Campfire = { H, { "Base.Stone2", 3 } },
+-- De piedra, de ladrillo y de metal. Además llevan herramientas y cemento o soplete: eso lo dice la receta del juego.
+    StoneWall = { { BLOQUE, 6 } }, StoneWindowFrame = { { BLOQUE, 5 } }, StoneDoorFrame = { { BLOQUE, 4 } },
+    BrickWallLvl1 = { { LADRILLO, 4 } }, BrickWindowFrameLvl1 = { { LADRILLO, 4 } }, BrickDoorFrameLvl1 = { { LADRILLO, 4 } },
+    BrickWallLvl2 = { { LADRILLO, 4 } }, BrickWindowFrameLvl2 = { { LADRILLO, 4 } }, BrickDoorFrameLvl2 = { { LADRILLO, 4 } }, BrickFenceLvl2 = { { LADRILLO, 2 } },
+    MetalWallLvl1 = { { CHAPA, 3 } }, MetalWindowFrameLvl1 = { { CHAPA, 3 } }, MetalDoorFrameLvl1 = { { BARRA, 4 } }, MetalDoorLvl1 = { { CHAPA, 3 }, { BISAGRA, 2 }, { POMO, 1 } },
+    MetalWallLvl2 = { { CHAPA, 4 } }, MetalWindowFrameLvl2 = { { CHAPA, 4 } }, MetalDoorFrameLvl2 = { { BARRA, 4 } }, MetalDoorLvl2 = { { CHAPA, 3 }, { BISAGRA, 2 }, { POMO, 1 } },
+    MetalFenceLvl2 = { { BARRA, 2 } },
     LogWall = { H, { TRONCO, 4 }, { TRAPO, 4 } }, LogWindowFrameLvl1 = { H, { TRONCO, 4 }, { TRAPO, 4 } }, LogDoorFrameLvl1 = { H, { TRONCO, 3 }, { TRAPO, 3 } }, LogFence = { H, { TRONCO, 2 }, { TRAPO, 2 } },
 }
 
@@ -50,9 +58,27 @@ local function de(hasta)
     return t
 end
 
+-- Las paredes de otro material; las puertas, los muebles y las vallas que no se digan, de madera y lo mejor que se sepa.
+local function otro(paredes, suelo)
+    local t = de(3)
+    for base, que in pairs(paredes) do t[base] = que end
+    t[SUELO] = suelo
+    return t
+end
+
 --- Qué pieza del juego se usa en lugar de la más basta. El número es el que guarda cada obra: 1 o nil, tal cual.
-Planos.ACABADOS = { {}, de(2), de(3), { [PARED] = "LogWall", [VENTANA] = "LogWindowFrameLvl1", [VANO] = "LogDoorFrameLvl1", [VALLA] = "LogFence", [SUELO] = "WoodFloorLvl2" } }
-local TRONCOS = 4
+-- Las tejas solo salen de un horno y el suelo de chapa gasta un soplete cada diez casillas: pisos y techos son de tablas.
+Planos.ACABADOS = {
+    {}, de(2), de(3),
+    { [PARED] = "LogWall", [VENTANA] = "LogWindowFrameLvl1", [VANO] = "LogDoorFrameLvl1", [VALLA] = "LogFence", [SUELO] = "WoodFloorLvl2" },
+    otro({ [PARED] = "StoneWall", [VENTANA] = "StoneWindowFrame", [VANO] = "StoneDoorFrame" }, "WoodFloorLvl2"),
+    otro({ [PARED] = "BrickWallLvl1", [VENTANA] = "BrickWindowFrameLvl1", [VANO] = "BrickDoorFrameLvl1" }, "WoodFloorLvl2"),
+    otro({ [PARED] = "BrickWallLvl2", [VENTANA] = "BrickWindowFrameLvl2", [VANO] = "BrickDoorFrameLvl2", [VALLA] = "BrickFenceLvl2" }, "WoodFloorLvl3"),
+    otro({ [PARED] = "MetalWallLvl1", [VENTANA] = "MetalWindowFrameLvl1", [VANO] = "MetalDoorFrameLvl1", [PUERTA] = "MetalDoorLvl1" }, "WoodFloorLvl2"),
+    otro({ [PARED] = "MetalWallLvl2", [VENTANA] = "MetalWindowFrameLvl2", [VANO] = "MetalDoorFrameLvl2", [PUERTA] = "MetalDoorLvl2", [VALLA] = "MetalFenceLvl2" }, "WoodFloorLvl3"),
+}
+-- Los que no llevan armazón: la pared se levanta de una vez. El metal se suelda sobre uno de madera.
+local SIN_ARMAZON = { [4] = true, [5] = true, [6] = true, [7] = true }
 
 -- De cada pieza, la misma en más basto, de mejor a peor. Cuestan lo mismo: solo cambia lo que hay que saber.
 local peores = {}
@@ -65,6 +91,13 @@ for _, a in ipairs({ 2, 3 }) do
     end
 end
 Planos.MATERIALES.WoodFloorLvl2 = Planos.MATERIALES[SUELO]
+for _, que in ipairs({ "MetalWallLvl", "MetalWindowFrameLvl", "MetalDoorFrameLvl", "MetalDoorLvl" }) do peores[que .. 2] = { que .. 1 } end
+
+--- La pared de un acabado: lo que dice de qué oficio es.
+function Planos.pared(acabado) return Planos.ACABADOS[Planos.acabado(acabado)][PARED] or PARED end
+
+--- Si una pieza se levanta con las herramientas de su receta y no con un martillo.
+function Planos.conUtiles(que) return Planos.MATERIALES[que] ~= nil and Planos.MATERIALES[que][1][1] ~= H[1] end
 
 --- Las versiones más bastas de una pieza, de mejor a peor.
 function Planos.peores(que) return peores[que] or {} end
@@ -237,13 +270,13 @@ local function planta(t, d, nivel)
     for _, m in ipairs(d.muebles or {}) do o.pon("mueble", m[1], m[2], m[3], m[4]) end
 end
 
--- Cambia las piezas por las del acabado. Una pared de troncos no lleva armazón.
+-- Cambia las piezas por las del acabado.
 local function acabar(t, acabado)
     local cambio, r = Planos.ACABADOS[acabado], {}
     for _, p in ipairs(t) do
         p.que = cambio[p.que] or p.que
-        if acabado == TRONCOS and p.clase == "pared" then p.clase = "muro" end
-        if acabado ~= TRONCOS or p.clase ~= "marco" then r[#r + 1] = p end
+        if SIN_ARMAZON[acabado] and p.clase == "pared" then p.clase = "muro" end
+        if not SIN_ARMAZON[acabado] or p.clase ~= "marco" then r[#r + 1] = p end
     end
     return r
 end
@@ -360,7 +393,7 @@ function Planos.tipos(id, acabado)
         local cuartos = d.cuartos or d.cubiertos or d.muros or string.find(letras, "%u")
         if cuartos or d.suelos or string.find(letras, "[ptc]") then pon("suelo", SUELO) end
         if cuartos then
-            if acabado ~= TRONCOS then pon("marco", MARCO) end
+            if not SIN_ARMAZON[acabado] then pon("marco", MARCO) end
             pon("pared", PARED)
             if not d.ciega then pon("pared", VENTANA) end
             if d.puertas then pon("vano", VANO) pon("puerta", PUERTA) end
@@ -373,6 +406,15 @@ function Planos.tipos(id, acabado)
     end
     p.tipos[acabado] = t
     return t
+end
+
+--- Si un acabado cambia algo en un plano: una terraza de ladrillo sin ninguna pared sería igual que una de tablas.
+function Planos.cambia(id, acabado)
+    if acabado < 4 then return true end
+    local suya = {}
+    for _, que in pairs(Planos.ACABADOS[acabado]) do suya[que] = string.sub(que, 1, 4) ~= "Wood" end
+    for _, que in ipairs(Planos.tipos(id, acabado)) do if suya[que] then return true end end
+    return false
 end
 
 --- La suma de lo que piden unas piezas, con la forma de los materiales de una obra.

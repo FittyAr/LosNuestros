@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.58.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.59.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -87,6 +87,7 @@ luces.
 - **Si no llegan a algo:** dicen por qué (puerta con llave, tapiada, muebles delante) y un botón señala dónde.
 - **Radio:** qué le falta a cada uno para oírte y un botón para arreglarlo. Con una radio de aficionado encendida en la base,
   te oye quien esté en ella aunque no lleve walkie. Con Knox Dominion, tu mesa de mando también sirve.
+  En cualquier radio, el desplegable de canales termina con «Mi base»: se elige y se sintoniza sin recordar el número.
 - **Avisos:** una ventana flotante y translúcida, siempre a la vista, con lo último que pasó: salidas, peligro, base, llegadas y bajas.
   El ratón la atraviesa; al pasar por encima sale una barra para moverla, fijarla u ocultarla. En «Ajustes», «Avisos», se eligen el
   fondo, el ancho, cuántos se ven, cuándo se quitan y si además salen sobre tu personaje. Los repetidos se agrupan.
@@ -180,8 +181,9 @@ que más cerca está se pone a aprenderlo.
 
 **Planos.** El mismo catálogo tiene conjuntos completos: suelo, cobertizo, caseta, torre con escalera; dormitorios, enfermería, comedor, taller y
 almacén amueblados; casas de una y dos plantas, y corrales para aves, cerdos, ovejas y vacas. Hay más de sesenta, también casas en L y en U, con patio,
-con porche o con balcón, patios con fogata, un escenario, un huerto vallado y establos. Cada uno se hace en cuatro acabados: rústico, cuidado, fino o de
-troncos. Al pulsar un plano se dibuja en la ventana, por fuera o por dentro. Encargar el mismo plano encima con un acabado mejor cambia las paredes. Se ven enteros antes de ponerlos y se giran con R.
+con porche o con balcón, patios con fogata, un escenario, un huerto vallado y establos. Cada uno se hace en varios acabados: rústico, cuidado, fino, de
+troncos, de piedra, de ladrillo tosco o fino, de chapa o de metal. La piedra y el ladrillo piden albañilería; el metal, soldadura y su revista. El hormigón lo mezclan
+solos con un saco, un cubo y agua, y el soplete lo recargan en una bombona de gas. Al pulsar un plano se dibuja en la ventana, por fuera o por dentro. Encargar el mismo plano encima con un acabado mejor de tablas, o de metal sobre chapa, cambia las paredes. Se ven enteros antes de ponerlos y se giran con R.
 Los levantan entre varias personas, por fases, juntando el material de cada tanda. Lo que ya existe se aprovecha: sirven para ampliar un edificio,
 incluida una terraza, o para empezar en mitad del campo.
 

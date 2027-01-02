@@ -7,7 +7,7 @@ local ANCHO = { Wood_TableLvl2 = { 2, 1 }, Wood_TableLvl3 = { 2, 1 }, Wood_Bed =
 local CARAS = { Wood_TableLvl2 = { [2] = 1, [3] = 1 }, Wood_TableLvl3 = { [2] = 1, [3] = 1 }, Wood_TableSmall_Lvl1 = { [2] = 1 }, Wood_TableSmall_Lvl2 = { [2] = 1 }, Wood_TableSmall_Lvl3 = { [2] = 1 }, Wood_Crate_Lvl2 = { [2] = 1 }, Campfire = { [1] = 1 }, Wood_Bed = { [2] = 1, [3] = 1 }, Wood_TableLvl1 = { [2] = 1, [3] = 1 }, FeedingTroughDouble = { [2] = 1, [3] = 1 }, FeedingTroughSimple = { [2] = 1, [3] = 1 }, ChickenHutch = { [1] = 1 }, Wood_Stairs = { [1] = 1, [2] = 1 }, Wood_Crate_Lvl1 = { [2] = 1 } }
 
 local function info(nombre)
-    local r = { nombre = nombre, needToBeLearn = function() return false end, getTime = function() return 200 end, getRequiredSkillCount = function() return 1 end, getRequiredSkill = function() return { getPerk = function() return { getName = function() return "Carpinteria" end } end, getLevel = function() return (LastOnesStanding.niveles or {})[nombre] or 1 end } end }
+    local r = { nombre = nombre, getTimedActionScript = function() end, needToBeLearn = function() return false end, getTime = function() return 200 end, getRequiredSkillCount = function() return 1 end, getRequiredSkill = function() return { getPerk = function() return { getName = function() return "Carpinteria" end } end, getLevel = function() return (LastOnesStanding.niveles or {})[nombre] or 1 end } end }
     r.nivel = function() return (LastOnesStanding.niveles or {})[nombre] or 1 end
     return { getRecipe = function() return { getCraftRecipe = function() return r end } end, getFace = function(_, n)
         if CARAS[nombre] and not CARAS[nombre][n] then return nil end
@@ -75,7 +75,7 @@ function M.pruebas(P)
 
     prueba("planos: caben, no se pisan y se llega a todo, en cada postura", function()
         local mal = {} con(function() for _, p in ipairs(LN.Planos.LISTA) do local ok, por = pcall(function()
-            for a = 1, #LN.Planos.ACABADOS do local n for lado = 1, LN.Planos.giros(p.id) do local van = revisar(p.id, lado, a) n = n or van igual(van, n, p.id) end end
+            for a = J.parte or 1, #LN.Planos.ACABADOS, J.parte and 3 or 1 do local n for lado = 1, LN.Planos.giros(p.id) do local van = revisar(p.id, lado, a) n = n or van igual(van, n, p.id) end end
             assert(#LN.Planos.vista(p.id, 1) > 0, p.id) assert(LN.TO("Obra_" .. p.id), p.id) end) if not ok then mal[#mal + 1] = string.gsub(por, "^.-:%d+: ", "") end
         end end) if #mal > 0 then error(table.concat(mal, " | "), 0) end
         igual(LN.Planos.giros("torre"), 2, "el juego no tiene escaleras hacia el sur") igual(LN.Planos.giros("dormitorio"), 4)
@@ -99,7 +99,7 @@ function M.pruebas(P)
         P.base() local l = P.L() l.niveles = {} local veces, antes = 0, LN.Planos.piezas LN.Planos.piezas = function(...) veces = veces + 1 return antes(...) end
         local t, grupos = LN.Canal.pedir("obras"), {} igual(veces, 0, "abrir el menu no calcula las casas") LN.Planos.piezas = antes
         local casal for _, o in ipairs(t) do grupos[o.grupo] = (grupos[o.grupo] or 0) + 1 if o.id == "casal" then casal = o end end
-        for g, n in pairs({ bases = 15, ambientes = 15, patios = 7, corrales = 7, estructura = 12 }) do assert((grupos[g] or 0) >= n, g .. ": " .. tostring(grupos[g])) end igual(#casal.acabados, 4) igual(casal.acabado, 3, "el mejor que saben")
+        for g, n in pairs({ bases = 15, ambientes = 15, patios = 7, corrales = 7, estructura = 12 }) do assert((grupos[g] or 0) >= n, g .. ": " .. tostring(grupos[g])) end igual(#casal.acabados, 9) igual(casal.acabado, 3, "el mejor que saben")
         local m = LN.Canal.pedir("muestraplano", { id = "casabalcon", lado = 1, acabado = 2 }) igual(m.plantas, 2) assert(#m.piezas > 200 and #m.materiales > 2) assert(LN.Canal.esSimple(m)) igual(LN.Canal.pedir("muestraplano", { id = "nada" }), nil)
         -- El dibujo: se prepara una vez, cabe en su sitio y se gira con un clic.
         local u = LN.UI.Muestra.crear({ addChild = function() end }) u:colocar(0, 0, 400, 300) local imagen, pinta, n = getTexture, u.drawTextureScaledUniform, 0 getTexture = function(x) return x end

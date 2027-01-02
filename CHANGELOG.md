@@ -2,6 +2,30 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.59.0 (2027-01-02)
+
+### Añadido
+
+- **Planos de piedra, ladrillo y metal.** Cinco acabados más en todos los planos con paredes: piedra, ladrillo tosco, ladrillo fino, chapa y metal. Los de piedra y ladrillo piden albañilería y los de metal, soldadura; las puertas, los pisos y los muebles siguen pidiendo carpintería. Lo pueden hacer entre varias personas, cada una con su oficio.
+- **Hormigón.** Si no queda mezclado, quien construye toma un saco y un cubo del almacén, lo llena de agua y lo mezcla junto a la obra.
+- **Soplete.** Cuando se vacía, quien suelda lo recarga en una bombona de gas guardada, con lo mismo que gasta el juego.
+- **Revistas.** Las paredes de metal piden su revista: las salidas la buscan y alguien la lee, como ya pasaba con lo encargado desde el menú del juego.
+- **El canal de tu base en todas las radios.** El desplegable de canales de cualquier radio termina con «Mi base» y su canal, para elegirlo y sintonizar sin recordar el número. Siempre es el actual, y lleva el nombre de tu facción si le pusiste uno en Knox Dominion.
+
+### Cambiado
+
+- Un plano dice todos los oficios que pide y cuenta como sabido cuando entre todos los cubren.
+- Las salidas buscan también las herramientas, los sacos, el cubo y la bombona que piden los planos.
+- Una obra que no avanza porque falta con qué preparar el hormigón o el soplete dice qué falta.
+
+### Corregido
+
+- Al cargar otra partida sin salir del juego, un plano podía usar por un momento lo calculado para la anterior.
+
+### Compatibilidad
+
+- Las partidas y los planos ya encargados siguen igual. Neat Rocco: el canal de la base sale también en su ventana de radio.
+
 ## 1.58.0 (2027-01-02)
 
 ### Añadido

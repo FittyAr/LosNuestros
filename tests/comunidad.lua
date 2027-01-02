@@ -80,7 +80,7 @@ function M.mods(L)
     SpriteConfigManager = { GetObjectInfo = function(nombre)
         if nombre == "ChickenHutch" then return nil end
         local function n() return (LastOnesStanding.niveles or {})[nombre] or 0 end
-        local r = { nombre = nombre, nivel = n, getTranslationName = function() return nombre end, needToBeLearn = function() return false end, getTime = function() return 200 end, getRequiredSkillCount = function() return n() > 0 and 1 or 0 end, getRequiredSkill = function() return { getPerk = function() return "Woodwork" end, getLevel = n } end }
+        local r = { nombre = nombre, nivel = n, getTranslationName = function() return nombre end, getTimedActionScript = function() end, needToBeLearn = function() return false end, getTime = function() return 200 end, getRequiredSkillCount = function() return n() > 0 and 1 or 0 end, getRequiredSkill = function() return { getPerk = function() return "Woodwork" end, getLevel = n } end }
         return { getFace = function(_, n) return n == 1 and cara(nombre) or nil end, getRecipe = function() return { getCraftRecipe = function() return r end } end }
     end }
     ISBuildIsoEntity = { new = function(_, _, _, lado) return lado end }
@@ -116,6 +116,7 @@ function M.pruebas(P)
     J.provisiones.pruebas(P)
     J.planos.pruebas(P)
     J.libres.pruebas(P)
+    J.mezcla.pruebas(P)
     J.generador.pruebas(P)
     J.platos.pruebas(P)
 

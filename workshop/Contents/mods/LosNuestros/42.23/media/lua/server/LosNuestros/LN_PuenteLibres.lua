@@ -1,11 +1,13 @@
 -- Adaptador, parte de lo que se encarga desde el menú de construcción del juego: cualquier estructura que tenga receta,
 -- sin estar en el catálogo. Lo que pide, si cabe en un sitio, quién conoce el plano y qué revista lo enseña.
---   ficha = { que, materiales = { { tipo, n, vale } }, utiles = { { tipo, n, vale, i, usos } } }
+--   ficha = { que, materiales = { { tipo, n, vale } }, utiles = { { tipo, n, vale, i, usos, cada, saco, gas } } }
 -- Los materiales se dejan en la obra. Los útiles los lleva quien construye: herramientas y lo que se gasta por usos,
--- como el soplete o el alambre; lo que sobra vuelve al almacén. i: su entrada en la receta del juego.
+-- como el soplete o el alambre; lo que sobra vuelve al almacén. i: su entrada en la receta
+-- del juego; cada: los usos de uno lleno; saco y gas: que se puede mezclar o recargar (LN_PuenteMezcla).
 
 require "LosNuestros/LN_PuenteObras"
 require "LosNuestros/LN_PuenteLevantar"
+require "LosNuestros/LN_PuenteMezcla"
 
 local Puente = LN.Puente
 local function los() return LastOnesStanding end
@@ -44,7 +46,8 @@ local function leer(que)
         local m = { tipo or vale[1], math.max(1, e:getIntAmount()), vale = #vale > 1 and vale or nil }
         if e:isKeep() or e:isDestroy() or usos then
             m.i = i
-            if usos and not e:isKeep() then m.usos, m[2] = m[2], math.ceil(m[2] / usos) end
+            if usos and not e:isKeep() then m.usos, m.cada, m[2] = m[2], usos, math.ceil(m[2] / usos) end
+            m.saco, m.gas = m[1] == "Base.BucketConcreteFull" and Puente.SACO or nil, m[1] == "Base.BlowTorch" and Puente.TANQUE or nil
             anotar(f.utiles, m)
         else anotar(f.materiales, m) end
     end

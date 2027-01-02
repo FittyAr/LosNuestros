@@ -85,8 +85,8 @@ for f, s in lua.items():
     # La interfaz solo habla por LN.Canal: es lo que permitiría un multijugador.
     if "client" in f.parts:
         pide(not re.search(r"LastOnesStanding|FactionWar|LN\.(Puente|Ordenes|Estado|Comunidad|Tregua|Encuentros|Salidas|Busqueda|Base|Misiones|Viajes)\b|ModData|LN\.Config\.(fijar|restablecer)", codigo), f"{f.name}: la interfaz toca la lógica directamente")
-        # Todo lo que añadimos a los menús lleva icono: LN_Menu.lua se lo pone.
-        pide(f.name == "LN_Menu.lua" or ":addOption(" not in codigo, f"{f.name}: opción de menú sin icono; usa LN.UI.Menu.opcion")
+        # Todo lo que añadimos a los menús lleva icono: LN_Menu.lua se lo pone. El desplegable de las radios no es un menú y no los admite.
+        pide(f.name in ("LN_Menu.lua", "LN_CanalBase.lua") or ":addOption(" not in codigo, f"{f.name}: opción de menú sin icono; usa LN.UI.Menu.opcion")
     elif not f.name.startswith("LN_Puente") and f.name not in ("LN_Dependencias.lua", "LN_Contrato.lua"):
         pide(not re.search("LastOnesStanding|FactionWar", codigo), f"{f.name}: solo LN_Puente*.lua puede tocar los mods base")
 
@@ -232,7 +232,14 @@ if motor:
             pass
         if len(sys.argv) > 1:  # tools/captura.py: archivo de trazos y página
             args += ([""] if len(args) == 5 else []) + sys.argv[1:]
-        pide(subprocess.run(args).returncode == 0, "fallaron las pruebas de Lua")
+        # La prueba de todos los planos es la más larga: va en tres procesos a la vez, cada uno con una parte de los acabados.
+        partes = [1] if len(sys.argv) > 1 else [1, 2, 3]
+        en_marcha = [subprocess.Popen([motor, "-e", f"PARTE={n}", *args[1:]], stdout=None if n == 1 else subprocess.PIPE, text=True) for n in partes]
+        for n, p in zip(partes, en_marcha):
+            salida = p.communicate()[0] or ""
+            if p.returncode:
+                print(salida, end="")
+            pide(p.returncode == 0, "fallaron las pruebas de Lua")
 
 print("\n".join(errores) or "Todo correcto")
 sys.exit(1 if errores else 0)

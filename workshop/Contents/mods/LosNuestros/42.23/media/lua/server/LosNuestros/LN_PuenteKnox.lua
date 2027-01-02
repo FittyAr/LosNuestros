@@ -21,6 +21,14 @@ end
 
 function Puente.hayKnox() return knox() ~= nil end
 
+--- El nombre que le ha puesto el jugador a los suyos, o nil si no les ha puesto ninguno.
+function Puente.nombreGrupo()
+    local F = knox()
+    local e = F and F.state()
+    local n = e and e.playerName
+    return type(n) == "string" and n ~= "" and n or nil
+end
+
 --- La región de un punto: { nombre, dueno, trato }. trato: "tuya", "guerra", "libre" u "otra".
 function Puente.regionEn(x, y)
     local F = knox()

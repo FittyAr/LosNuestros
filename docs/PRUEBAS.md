@@ -505,3 +505,14 @@ Ninguna prueba automática puede confirmar que el personaje llega a cada sitio: 
 7. Juega un rato en la base con el Medidor encendido y cajas muy llenas. No deben quedar tirones con «Tidy» en el registro.
 8. Con dos generadores conectados y «Luz en toda la base», uno se apaga y queda de reserva. Si el otro se queda sin gasolina, se enciende el de reserva. Knox Dominion no pone uno nuevo en tu base.
 9. Con poca comida, «Qué falta» dice cuánta hay de verdad, lo podrido y las plantas. «Salir a buscar» manda a alguien, aunque tenga hambre.
+
+## Acabados de piedra, ladrillo y metal, y canal de la base (1.59.0)
+
+1. «Obras», «Añadir una obra», un plano con paredes: salen nueve acabados. Los de piedra y ladrillo piden albañilería; los de metal, soldadura; todos, también carpintería. En una terraza sin paredes no salen.
+2. Encarga algo pequeño en ladrillo, con ladrillos, una paleta, un saco de hormigón y un cubo vacío en el almacén, y agua cerca. Quien construye toma el cubo, lo llena, mezcla junto a la obra y levanta dos paredes por cubo. Al acabar, el cubo vacío vuelve al almacén.
+3. Quita el cubo del almacén a mitad de obra: la obra dice «falta: Cubo». Al devolverlo, sigue en el intento siguiente (unos cinco minutos reales).
+4. Encarga una pared de metal sin que nadie sepa hacerla: dice que falta el plano y qué revista lo enseña. Con la revista en el almacén, la leen y construyen.
+5. Con un soplete casi vacío y una bombona de gas guardada, quien suelda la lleva a la bombona, lo recarga y sigue. La bombona no se mueve.
+6. Encarga en metal encima de una habitación de chapa: cambian las paredes. En ladrillo encima de una de madera: las paredes que ya había se quedan.
+7. Abre un walkie-talkie, una emisora y la radio de un vehículo: al final del desplegable sale «Mi base» con su canal. Elígelo y pulsa «Sintonizar». Repítelo con Neat Rocco encendido y apagado.
+8. Cambia el canal del grupo en «Base», «Radio»: al volver a abrir cualquier radio, sale el nuevo. Una radio comercial que no llegue a esa frecuencia lo dice.

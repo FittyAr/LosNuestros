@@ -66,7 +66,7 @@ end
 MIRA.marco = enBorde({ marco = true, pared = true, vano = true, hoja = true })
 local nueva = enBorde({ pared = true, vano = true, hoja = true }, "marco")
 function MIRA.pared(p, sq) return sq and mejorable(sq, p.lado == 2, p.que) and "falta" or nueva(p, sq) end
-MIRA.muro = enBorde({ pared = true, vano = true, hoja = true }) -- De troncos: no lleva armazón.
+MIRA.muro = enBorde({ pared = true, vano = true, hoja = true }) -- De troncos, piedra o ladrillo: no lleva armazón.
 MIRA.vano = enBorde({ pared = true, vano = true, hoja = true })
 MIRA.puerta = enBorde({ pared = true, hoja = true }, "vano")
 MIRA.valla = enBorde({ marco = true, pared = true, vano = true, hoja = true })
@@ -156,9 +156,10 @@ local function construir(npc, p, materiales)
     -- El juego gasta lo que lleve encima: se le da justo lo que hay en la obra y se retira lo que sobre.
     for _, m in ipairs(materiales) do for _ = 1, m[1] ~= "Base.Hammer" and m[2] or 0 do dados[#dados + 1] = inv:AddItem(m[1]) end end
     local habia, libre = sq:getObjects():size(), p.clase == "libre"
+    local sobras = libre or LN.Planos.conUtiles(p.que)
     local casillas = libre and b:getOccupiedTiles(sq) or {}
     local antes, llevaba = foto(casillas), {}
-    for i = 0, libre and inv:getItems():size() - 1 or -1 do llevaba[inv:getItems():get(i)] = true end
+    for i = 0, sobras and inv:getItems():size() - 1 or -1 do llevaba[inv:getItems():get(i)] = true end
     LN.intentar("Construir", function()
         local logica = b.buildPanelLogic
         logica:setManualSelectInputs(false)
@@ -169,12 +170,14 @@ local function construir(npc, p, materiales)
         b:onActionComplete()
     end)
     for _, it in ipairs(dados) do if it and inv:contains(it) then inv:Remove(it) end end
-    if libre then
-        -- Lo que quede de la obra, como un cubo vacío, va al almacén.
+    if sobras then
+        -- Lo que quede de la obra, como un balde vacío, va al almacén.
         for i = 0, inv:getItems():size() - 1 do
             local it = inv:getItems():get(i)
             if not llevaba[it] then it:getModData().LOS_Haul = true end
         end
+    end
+    if libre then
         if cambio(antes, casillas) then return true end
         return false, "receta"
     end

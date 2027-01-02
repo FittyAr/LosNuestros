@@ -7,6 +7,7 @@ require "LosNuestros/LN_PuenteFabricar"
 require "LosNuestros/LN_PuenteDespensa"
 require "LosNuestros/LN_PuentePedidos"
 require "LosNuestros/LN_PuenteTareas"
+require "LosNuestros/LN_PuenteMezcla"
 
 local Puente = LN.Puente
 local Tareas = Puente.Tareas
@@ -227,14 +228,14 @@ local function martillar(npc, job, sitio)
     return hacia(npc, job, "traer", b.sq)
 end
 
--- Los útiles de lo encargado desde el menú del juego, uno a uno, y al sitio.
+-- Los útiles de lo que se levanta con su propia receta, uno a uno, y al sitio. Lo que se acaba se prepara, si se puede.
 local function equipar(npc, job, sitio)
-    local o, inv = job.obra, npc:getInventory()
-    local ficha = Puente.fichaLibre(o.que)
+    local o, inv, que = job.obra, npc:getInventory(), job.hace.que
+    local ficha = Puente.fichaLibre(que)
     if not ficha then return false end
-    job.usa, job.martillo = {}, nil
+    job.usa, job.martillo, o.sinUtil = {}, nil, nil
     for _, u in ipairs(ficha.utiles) do
-        local vale, van = Puente.valeUtil(o.que, u, npc), 0
+        local vale, van = Puente.valeUtil(que, u, npc), 0
         local lleva = inv:getAllEvalRecurse(vale)
         for i = 0, lleva:size() - 1 do
             if van < (u.usos or u[2]) then
@@ -244,9 +245,13 @@ local function equipar(npc, job, sitio)
         end
         if van < (u.usos or u[2]) then
             local b = buscar(npc, vale)
-            if not b then return false end
-            job.trae = { c = b.c, martillo = b.it }
-            return hacia(npc, job, "traer", b.sq)
+            if b then
+                job.trae = { c = b.c, martillo = b.it }
+                return hacia(npc, job, "traer", b.sq)
+            end
+            local si, falta = Puente.reponer(npc, job, u, sitio)
+            if not si then o.sinUtil = falta end
+            return si
         end
     end
     job.martillo = job.usa[1]
@@ -265,7 +270,8 @@ local function prepararPlano(npc, job, sitio)
         if not i then return false end
         job.pieza, job.hace = i, planos.pieza(o, i, job.id)
         local donde = getCell():getGridSquare(job.hace.x, job.hace.y, o.z)
-        if donde and martillar(npc, job, donde) then return true end
+        job.usa = nil
+        if donde and (planos.conUtiles(job.hace.que) and equipar or martillar)(npc, job, donde) then return true end
         job.pieza = nil
         if not donde or not job.martillo then return false end
         -- A esa no se llega: queda para luego y se prueba con otra.
@@ -368,6 +374,19 @@ function LLEGA.sitio(c, job)
     return preparar(c.npc, job) or acabar(c, ESPERA)
 end
 
+-- Llenar el balde, mezclar o recargar: una acción, y a ver qué toca después.
+for fase, empezar in pairs(Puente.PREPARA) do
+    LLEGA[fase] = function(c, job)
+        if job.obra.quitada then return acabar(c, ESPERA) end
+        if job.preparando then
+            job.preparando = nil
+            return preparar(c.npc, job) or acabar(c, ESPERA_FALLO)
+        end
+        job.preparando = true
+        return empezar(c, job) or acabar(c, ESPERA_FALLO)
+    end
+end
+
 function LLEGA.construir(c, job)
     if job.intento then
         if job.hecha ~= nil then alAcabar(job.obra, c.id, job.hecha, job.fallo, job.pieza) end
@@ -404,7 +423,7 @@ local function trabajar(c)
 end
 
 --- cual(id) da la obra en la que puede trabajar alguien; fin(obra, id, hecha, fallo, pieza) la cierra, o una pieza suya;
--- reparto: paso(obra, id) y pieza(obra, i, id) de los planos.
+-- reparto: paso(obra, id), pieza(obra, i, id) y conUtiles(que) de los planos.
 function Puente.vigilarObras(cual, fin, reparto)
     siguiente, alAcabar, planos = cual, fin, reparto
     if not Puente.tiene("obras") then return end

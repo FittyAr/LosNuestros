@@ -47,6 +47,16 @@ function Radio.ver(jugador)
     return t
 end
 
+--- El canal de la base, para elegirlo en cualquier radio: { canal, nombre }. canal es nil si aún no hay; nil entero, sin
+-- base ni canal.
+function Radio.canalBase()
+    if not LN.Puente.tiene("radios") then return nil end
+    local canal = LN.Puente.canalGrupo() or emisora() and emisora().canal
+    if not canal and not LN.Puente.hayBase() then return nil end
+    local nombre = LN.Puente.nombreGrupo()
+    return { canal = canal, nombre = nombre and LN.T("Canal_BaseDe", nombre) or LN.T("Canal_Base") }
+end
+
 local HACER = {
     pila = function(id, jugador) return LN.Puente.pilaDeRadio(id, jugador) end,
     encender = function(id) return LN.Puente.encenderRadio(id) end,
