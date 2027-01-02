@@ -6,7 +6,7 @@ Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y version
 
 ### Añadido
 
-- **Cuarenta y cuatro planos nuevos.** Casas en L, en U, con patio interior, con galería, con balcón y para dos familias; una casona, una torre y una granja; taberna, biblioteca, hospital, barracón y gimnasio; patios con fogata, escenario, mercado y huerto vallado; establos y corrales con techo.
+- **Cuarenta y cinco planos nuevos.** Casas en L, en U, con patio interior, con galería, con balcón y para dos familias; una casona, una torre y una granja; taberna, biblioteca, hospital, barracón y gimnasio; patios con fogata, escenario, mercado y huerto vallado; establos y corrales con techo.
 - **Cuatro acabados para cada plano:** rústico, cuidado, fino y de troncos. Cuidado y fino gastan lo mismo que el rústico y piden más carpintería. Se propone el mejor que alguien del grupo sepa hacer.
 - **El plano se ve antes de encargarlo.** Al pulsarlo se dibuja en la ventana con los gráficos del juego, por fuera o por dentro de cada planta, y se gira.
 - **Mejorar lo construido.** Encargar el mismo plano encima con un acabado mejor cambia las paredes viejas por las nuevas.

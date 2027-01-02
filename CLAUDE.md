@@ -460,7 +460,7 @@ máximo; al comprobar una versión nueva se sube `probado` en `LN_Dependencias.l
 | 1.56.0 | Sacos de dormir y catres para quien no tiene cama |
 | 1.56.1 | Menos tirones: LOS no rehace la lista de cajas en cada pregunta |
 | 1.57.0 | Sin tirones al elegir tarea y sin pisar el huerto |
-| 1.58.0 | 44 planos nuevos con acabados y vista previa, rueda de la V, generador de sobra, hambre y tirones |
+| 1.58.0 | 45 planos nuevos con acabados y vista previa, rueda de la V, generador de sobra, hambre y tirones |
 | Después | Otros idiomas |
 
 Para trabajar en la interfaz, usa la skill `pz-neatui`.
