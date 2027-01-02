@@ -30,7 +30,7 @@ function M.pruebas(P)
     prueba("fantasmas: el muro, tramo a tramo", function()
         P.base() L = P.L() L.elMuro = nil ajustes() LN.Canal.pedir("trazarmuro", { x = 3, y = 3, z = 0, x2 = 6, y2 = 5 }) igual(#LN.Trazas.ver().piezas, 14, "el borde de 4 por 3") local n = #pinta() assert(n > 0)
         LN.Canal.pedir("puertamuro", { x = 4, y = 3, z = 0 }) local t = LN.Trazas.ver().piezas igual(#t, 13, "la puerta ocupa dos") local puertas = 0 for _, p in ipairs(t) do if p.que == "LogGate" then puertas = puertas + 1 end end igual(puertas, 1)
-        L.tramos = { ["6,3,N"] = "built", ["3,3,W"] = "going", ["3,4,W"] = "house" } t = LN.Trazas.ver().piezas igual(#t, 11) for _, p in ipairs(t) do if p.x == 3 and p.y == 3 and p.lado == 1 then igual(p.estado, "enMarcha") end end
+        L.tramos = { ["6,3,N"] = "built", ["3,3,W"] = "going", ["3,4,W"] = "house" } igual(#LN.Trazas.ver().piezas, 13, "se mira por trozos") LN.Puente.seguirTramos() t = LN.Trazas.ver().piezas igual(#t, 11) for _, p in ipairs(t) do if p.x == 3 and p.y == 3 and p.lado == 1 then igual(p.estado, "enMarcha") end end
         L.tramos, L.elMuro = nil, nil igual(#pinta(), 0) P.fueraBase()
     end)
 

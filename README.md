@@ -7,7 +7,7 @@ está, qué hace y qué orden puedes darle, de viva voz o por radio.
 
 *Composición de ejemplo generada con `tools/captura.py`; no es una captura del juego.*
 
-> **Versión 1.56.1.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
+> **Versión 1.57.0.** Está completa y pasa todas sus pruebas, pero son simulaciones: de la 0.5.0 en
 > adelante falta recorrerla dentro del juego. Guarda una copia de tu partida. Todavía no está en el
 > Workshop. Lo siguiente está en la [hoja de ruta](CLAUDE.md#hoja-de-ruta).
 
@@ -102,7 +102,7 @@ luces.
   los ven. Las rutas los evitan, las misiones avisan y se borran al ver el sitio despejado. Quien no tiene radio lo cuenta al volver.
 - **Registro de viajes:** por dónde fue cada vehículo, dónde se atascó y dónde paró, con la ruta en el mapa. Se puede apagar.
 - **Siempre por caminos:** tu personaje y tus supervivientes van por carretera o por caminos de ripio. Solo salen de ellos para
-  rodear un obstáculo, y al salir o al llegar si no hay camino hasta allí.
+  rodear un obstáculo, y al salir o al llegar si no hay camino hasta allí. Rodean también el huerto y cualquier surco.
 - **Reparto equilibrado:** las tareas en automático se reparten entre todos. Cada una tiene un encargado, nadie carga con más de
   dos en primer lugar y quien está fuera no cuenta hasta que vuelve. Lo que fijes a mano no se toca.
 - **Por qué cada número:** en la tabla de «Equipo», pasa el ratón por una tarea y al pie dice por qué esa persona tiene ese nivel.

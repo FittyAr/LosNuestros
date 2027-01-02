@@ -485,3 +485,11 @@ Ninguna prueba automática puede confirmar que el personaje llega a cada sitio: 
 
 1. Con el Medidor encendido y varios supervivientes libres en la base, compara en el registro los «Tiron de … Brain.tick» con los de antes. Si quedan, la línea nombra ahora la conducta («Hacer …», «Pensar …» o «Almacen.…»).
 2. Con ellos trabajando, marca una caja para una categoría nueva: la usan enseguida.
+
+## Tirones al elegir tarea y huerto al conducir (1.57.0)
+
+1. Juega un rato en la base con varios supervivientes en automático y el Medidor encendido. No deben quedar tirones de casi un segundo con «Hacer order». Si alguno pasa de 100 ms, el registro nombra ahora la tarea («Auto.BaseSort.step», «Cook.step», «Mirar wood»…).
+2. Deja algo en una caja marcada para otra cosa. En menos de un minuto, si hay alguien libre, lo lleva a su sitio. Tras marcar una caja nueva tardan unos segundos en empezar: la base se mira poco a poco.
+3. Ponle a alguien un nivel 1 en una tarea: sigue yendo antes que las demás.
+4. Pide que te lleven a la base entrando por el lado del huerto, y manda volver a un superviviente en otro vehículo. Ninguno pisa las parcelas ni los surcos sueltos, aunque tenga que rodear. Al aparcar, tampoco.
+5. Con una parcela que cierre el único paso hasta el aparcamiento, el vehículo la cruza: no se queda fuera.

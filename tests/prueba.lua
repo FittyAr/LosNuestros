@@ -81,6 +81,7 @@ J.mudanza, J.relevo = dofile(aqui .. "/mudanza.lua")(J), dofile(aqui .. "/relevo
 J.alcance = dofile(aqui .. "/alcance.lua")(J)
 J.taller = dofile(aqui .. "/taller.lua")(J)
 J.sacos = dofile(aqui .. "/sacos.lua")(J)
+J.planes = dofile(aqui .. "/planes.lua")(J)
 J.comunidad = dofile(aqui .. "/comunidad.lua")(J)
 local L = J.mods()
 dofile(aqui .. "/carros.lua")(J)

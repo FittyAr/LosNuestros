@@ -5,6 +5,7 @@
 
 require "LosNuestros/LN_Config"
 require "LosNuestros/LN_Puente"
+require "LosNuestros/LN_PuenteCultivos"
 
 local Puente = LN.Puente
 local function los() return LastOnesStanding end
@@ -102,6 +103,7 @@ function Puente.preferirCarretera()
     local original = Ro.plan
     Ro.plan = function(x1, y1, x2, y2, opciones, intento)
         local ruta = original(x1, y1, x2, y2, opciones, intento)
+        if opciones and (opciones.own or opciones.guia) then LN.intentar("Rodear los cultivos", Puente.rodearCultivos, ruta) end
         if opciones and (opciones.own or opciones.guia) and (opciones.porCarretera or not opciones.town) and LN.Config.valor("PorCarretera") then
             LN.intentar("Ruta por carretera", function()
                 encarecer(ruta)

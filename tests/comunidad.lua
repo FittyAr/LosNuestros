@@ -316,6 +316,7 @@ function M.pruebas(P)
     J.alcance.pruebas(P)
     J.taller.pruebas(P)
     J.sacos.pruebas(P)
+    J.planes.pruebas(P)
     J.huerta.pruebas(P)
 end
 

@@ -4,6 +4,7 @@
 require "LosNuestros/LN_Config"
 require "LosNuestros/LN_PuenteCoches"
 require "LosNuestros/LN_PuentePiezas"
+require "LosNuestros/LN_PuenteCultivos"
 
 local Puente = LN.Puente
 local function los() return LastOnesStanding end
@@ -30,7 +31,7 @@ local function cabe(x, y, a, b, calle)
     for dx = -a, a do
         for dy = -b, b do
             local sq = celda:getGridSquare(x + dx, y + dy, 0)
-            if not sq or (calle and not calles(sq)) or not C.standsOn(sq, true) then return false end
+            if not sq or (calle and not calles(sq)) or not C.standsOn(sq, true) or Puente.sembrado(x + dx, y + dy) then return false end
         end
     end
     return true

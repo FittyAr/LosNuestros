@@ -6,6 +6,7 @@ require "LosNuestros/LN_Estado"
 require "LosNuestros/LN_PuenteAlmacen"
 require "LosNuestros/LN_PuenteCamas"
 require "LosNuestros/LN_PuenteSacos"
+require "LosNuestros/LN_PuentePlanes"
 require "LosNuestros/LN_PuenteDespensa"
 require "LosNuestros/LN_PuenteRefugio"
 require "LosNuestros/LN_PuenteRoles"
@@ -283,6 +284,7 @@ function Almacen.empezar()
     LN.Puente.olvidarCamas()
     LN.Puente.acelerarMarcas()
     LN.Puente.acelerarPensar()
+    LN.Puente.repartirPlanes() -- Antes que Accesos, que envuelve lo mismo.
     LN.Puente.guardarCargas()
     LN.Puente.vigilarBotellas()
     LN.Puente.vigilarTrapos()

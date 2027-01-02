@@ -221,7 +221,7 @@ function Puente.porHacer()
     if ahora < proxima and pendiente then return pendiente end
     proxima = ahora + PENDIENTE_MS
     local _, manchas = L.Clean.need(ahora)
-    pendiente = { manchas = manchas or 0, basura = Puente.suciedad(), ordenar = L.Auto.BaseSort.hasWork(ahora) == true }
+    pendiente = { manchas = manchas or 0, basura = Puente.suciedad(), ordenar = Puente.faltaOrdenar(ahora) }
     if pendiente.manchas > 0 then pendiente.lejia, pendiente.fregona = hayEnAlmacen(L.wantTests.bleach), hayEnAlmacen(L.wantTests.scrubber) end
     return pendiente
 end

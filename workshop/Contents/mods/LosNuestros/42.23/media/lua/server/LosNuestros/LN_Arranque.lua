@@ -436,6 +436,8 @@ local function ponerEnMarcha()
     -- Seguido, pero compartiendo el tiempo de cada fotograma. Sin número, son trabajos por trozos: en cuanto les toque.
     S("Ronda de la base", LN.Puente.rondar)
     si("despensa", function() S("Cuenta de lo guardado", LN.Puente.contarDeFondo) end)
+    si("planes", function() S("Que falta por ordenar", LN.Puente.pensarDeFondo) end)
+    si("tramos", function() S("Valla por hacer", LN.Puente.seguirTramos) end)
     S("Repaso del almacen", LN.Almacen.avanzar)
     S("Cuenta y descarga de la mudanza", LN.Mudanza.avanzar)
     si("paquetes", function() S("Bolsas y cajas", LN.Puente.mirarPaquetes) end)

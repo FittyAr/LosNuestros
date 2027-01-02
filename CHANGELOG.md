@@ -2,6 +2,18 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## 1.57.0 (2027-01-01)
+
+### Corregido
+
+- **Los tirones de casi un segundo en la base.** Cuando un superviviente en automático buscaba tarea, Enhanced repasaba de una vez todo lo guardado en la base y las 26 tareas posibles, con el juego parado. Ahora se hace por trozos de unos milisegundos, y el repaso de lo guardado cuesta la mitad. Eligen lo mismo que antes y con las mismas prioridades; empezar a ordenar puede tardar unos segundos más.
+- **Al conducir solo ya no se pisa el huerto.** La ruta de tu personaje y la de los supervivientes rodea las parcelas que marcaste y cualquier surco, y al volver nadie aparca encima. Solo se cruza si no hay otra forma de llegar.
+- Repasar la valla para dibujar lo que falta también se hace por trozos: daba un tirón pequeño cada dos segundos y medio.
+
+### Añadido
+
+- El Medidor nombra en el registro la tarea concreta que causa un tirón, en lugar de «Hacer order».
+
 ## 1.56.1 (2027-01-01)
 
 ### Corregido

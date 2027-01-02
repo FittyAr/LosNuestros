@@ -167,6 +167,7 @@ LN.CONTRATO = {
     taller = { "Trades.mechanic", "vehicles", "Skills.gain", "Behaviours.add", "Objectives.walkTo", "Scavenge.standingSquare", "Storage.containers", "Orders.of", "Auto.isNearBase", "isNight" },
     sacos = { "Furnish.update", "Beds.people", "placeMoveable", "Storage.inBase" },
     pensar = { "Brain.tick", "Supply.count", "Storage.containers", "Storage.looseBoxes", "Storage.markOf", "Storage.boxOfMark" },
+    planes = { "Auto.Jobs.step", "Auto.getPriority", "Auto.computeAutoMatrix", "Auto.isIdCard", "Auto.cfg", "Auto.BaseSort.hasWork", "Auto.BaseSort.step", "Auto.BaseSort.invalidate", "Auto.Unpack.hasWork", "Auto.Unpack.step", "Auto.Unpack.invalidate", "Storage.base", "Storage.typeOf", "eachSquare", "Leisure.study" },
     ruedas = { "Keys.talkButton", "Keys.commands" },
 }
 

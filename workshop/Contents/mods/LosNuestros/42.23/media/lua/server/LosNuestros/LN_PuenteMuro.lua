@@ -133,15 +133,45 @@ end
 -- Cómo va un tramo según LOS. Lo demás (hecho, casa o sin cargar) no se enseña.
 local PENDIENTE = { todo = "espera", going = "enMarcha", blocked = "fallo" }
 
---- Lo que falta del muro trazado, pieza a pieza: { { que, lado, x, y, z, estado } }. Una puerta ocupa dos tramos y sale una vez.
-function Puente.tramosPendientes()
-    local t, w = {}, Puente.tiene("muro") and Puente.tiene("tramos") and muro().get()
-    if not w or not (w.on or w.own and #w.own > 0) then return t end
-    local ahora = getTimestampMs()
-    for _, s in ipairs((muro().segments())) do
+local TROZO = 40 -- Tramos por fotograma: mirar los de toda la valla a la vez tarda casi 20 ms.
+local tramos = { de = nil, lista = nil, nueva = nil, i = 0 }
+
+local function mirarTramos(w, hasta)
+    local segmentos, ahora = muro().segments(), getTimestampMs()
+    while tramos.i < #segmentos and tramos.i < hasta do
+        tramos.i = tramos.i + 1
+        local s = segmentos[tramos.i]
         local puerta = muro().gateOf(s.key)
         local estado = (not puerta or puerta == s.key) and PENDIENTE[muro().stateOf(s, w, ahora)]
-        if estado then t[#t + 1] = { que = puerta and (muro().GATE and muro().GATE.key or "LogGate") or w.kind or "LogWall", lado = s.north and 2 or 1, x = s.x, y = s.y, z = 0, estado = estado } end
+        if estado then tramos.nueva[#tramos.nueva + 1] = { que = puerta and (muro().GATE and muro().GATE.key or "LogGate") or w.kind or "LogWall", lado = s.north and 2 or 1, x = s.x, y = s.y, z = 0, estado = estado } end
     end
+    if tramos.i >= #segmentos then tramos.lista, tramos.nueva = tramos.nueva, nil end
+end
+
+local function muroActivo()
+    local w = Puente.tiene("muro") and Puente.tiene("tramos") and muro().get()
+    return w and (w.on or w.own and #w.own > 0) and w or nil
+end
+
+--- Lo que falta del muro trazado, pieza a pieza: { { que, lado, x, y, z, estado } }. Una puerta ocupa dos tramos y sale una vez.
+-- Es lo de la última vuelta, y empieza otra. La primera, o si cambió lo que se construye, se mira entera.
+function Puente.tramosPendientes()
+    local w = muroActivo()
+    if not w then
+        tramos = { i = 0 }
+        return {}
+    end
+    local de = tostring(w.kind) .. " " .. #muro().segments()
+    for k in pairs(w.gates or {}) do de = de .. k end
+    if tramos.de ~= de then tramos = { de = de, nueva = {}, i = 0 } mirarTramos(w, math.huge) end
+    if not tramos.nueva then tramos.nueva, tramos.i = {}, 0 end
+    local t = {} -- Una copia: quien la pide añade las demás obras.
+    for i, p in ipairs(tramos.lista or {}) do t[i] = p end
     return t
+end
+
+--- Un trozo de la vuelta. Va en cada fotograma.
+function Puente.seguirTramos()
+    local w = tramos.nueva and muroActivo()
+    if w then mirarTramos(w, tramos.i + TROZO) end
 end

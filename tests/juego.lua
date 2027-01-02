@@ -593,7 +593,7 @@ function J.mods()
     J.provisiones.mods(L)
     J.planos.mods(L)
     J.generador.mods(L) J.platos.mods(L)
-    J.aprender.mods(L) J.ocio.mods(L) J.taller.mods(L) J.sacos.mods(L)
+    J.aprender.mods(L) J.ocio.mods(L) J.taller.mods(L) J.sacos.mods(L) J.planes.mods(L)
     J.llamadas = {}
     return L
 end
